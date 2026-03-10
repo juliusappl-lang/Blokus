@@ -1,3 +1,5 @@
+//Sebastian Streitenfeld
+
 package de.blokus.game;
 
 public interface Board {
@@ -5,17 +7,18 @@ public interface Board {
 
     boolean isValidMove(Piece piece, int x, int y, Player player);
 
+    void placePiece(Piece piece, int x, int y, Player player);
+
     Player getOccupant(int x, int y);
+    
+    boolean isInsideBounds(int x, int y);
 
     boolean hasValidMovesLeft(Player player);
-    
-    int getSize();
 
-    boolean isEmpty(int x, int y);
+    int getWidth();
+    int getHeight();
 
-    boolean isOccupied(int x, int y);
+    BlokusMode getMode();
 
-    void placePiece(Piece piece, int x, int y);
-
-    boolean canPlacePiece(Piece piece, int x, int y);
+    void reset();
 }
