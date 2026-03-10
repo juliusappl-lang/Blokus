@@ -1,23 +1,21 @@
 package de.blokus.game;
 
-public class Board {
-    private final int size;
-    private final int[][] board;
+public interface Board {
+    void initialize();
 
-    public Board(int size) {
-        this.size = size;
-        this.board = new int[size][size];
-    }
+    boolean isValidMove(Piece piece, int x, int y, Player player);
 
-    public int getSize() {
-        return size;
-    }
+    Player getOccupant(int x, int y);
 
-    public int getCell(int x, int y) {
-        return board[y][x];
-    }
+    boolean hasValidMovesLeft(Player player);
+    
+    int getSize();
 
-    public void setCell(int x, int y, int value) {
-        board[y][x] = value;
-    }
+    boolean isEmpty(int x, int y);
+
+    boolean isOccupied(int x, int y);
+
+    void placePiece(Piece piece, int x, int y);
+
+    boolean canPlacePiece(Piece piece, int x, int y);
 }
