@@ -1,5 +1,6 @@
 package de.blokus.gui;
 
+//@author: juliappl
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

@@ -1,23 +1,134 @@
-/* ===== Global Styles ===== */
+/* =============================================================
+   BLOKUS – Global Stylesheet
+   @author: juliappl
+   ============================================================= */
 
+/* ===== Root ===== */
 .root {
-    -fx-background-color: #2c3e50;
+    -fx-background-color: #1a1a2e;
     -fx-font-family: "System";
 }
 
-/* ===== Labels ===== */
+/* ===== Welcome Card (glassmorphism) ===== */
+.welcome-card {
+    -fx-background-color: rgba(20, 20, 40, 0.82);
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(255, 255, 255, 0.08);
+    -fx-border-radius: 20;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 30, 0.15, 0, 8);
+}
 
+/* ===== Title Letters ===== */
+.title-letter {
+    -fx-font-size: 52px;
+    -fx-font-weight: bold;
+    -fx-font-family: "System";
+    -fx-padding: 0 2 0 2;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 6, 0.3, 0, 2);
+}
+
+.title-blue   { -fx-text-fill: #00aaff; }
+.title-yellow { -fx-text-fill: #ffdd00; }
+.title-red    { -fx-text-fill: #ff2244; }
+.title-green  { -fx-text-fill: #00ff88; }
+
+/* ===== Subtitle ===== */
+.subtitle-label {
+    -fx-text-fill: rgba(255, 255, 255, 0.55);
+    -fx-font-size: 14px;
+    -fx-font-style: italic;
+}
+
+/* ===== Welcome Separator ===== */
+.welcome-separator .line {
+    -fx-border-color: transparent;
+    -fx-background-color: linear-gradient(
+        to right,
+        transparent,
+        rgba(0, 170, 255, 0.4),
+        rgba(255, 221, 0, 0.4),
+        rgba(255, 34, 68, 0.4),
+        rgba(0, 255, 136, 0.4),
+        transparent
+    );
+    -fx-pref-height: 2;
+}
+
+/* ===== Welcome Buttons (shared) ===== */
+.welcome-btn {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-width: 1.5;
+    -fx-cursor: hand;
+    -fx-padding: 8 20 8 20;
+}
+
+/* Login Button – Blokus Blue */
+.btn-login {
+    -fx-background-color: linear-gradient(to bottom right, #0088cc, #00aaff);
+    -fx-border-color: rgba(0, 170, 255, 0.5);
+}
+.btn-login:hover {
+    -fx-background-color: linear-gradient(to bottom right, #009ee6, #33bbff);
+}
+.btn-login:pressed {
+    -fx-background-color: #006699;
+}
+
+/* Register Button – Blokus Yellow */
+.btn-register {
+    -fx-background-color: linear-gradient(to bottom right, #cc9900, #e6b800);
+    -fx-border-color: rgba(255, 221, 0, 0.5);
+    -fx-text-fill: #1a1a2e;
+}
+.btn-register:hover {
+    -fx-background-color: linear-gradient(to bottom right, #e6ac00, #ffcc00);
+}
+.btn-register:pressed {
+    -fx-background-color: #997300;
+    -fx-text-fill: white;
+}
+
+/* Settings Button – Blokus Green */
+.btn-settings {
+    -fx-background-color: linear-gradient(to bottom right, #009960, #00cc77);
+    -fx-border-color: rgba(0, 255, 136, 0.4);
+}
+.btn-settings:hover {
+    -fx-background-color: linear-gradient(to bottom right, #00b36b, #00e680);
+}
+.btn-settings:pressed {
+    -fx-background-color: #006644;
+}
+
+/* ===== Disabled elements ===== */
+.welcome-btn:disabled {
+    -fx-opacity: 0.35;
+    -fx-cursor: default;
+}
+
+/* ===== Mini decorative blocks ===== */
+.mini-block {
+    -fx-stroke-width: 1;
+    -fx-arc-width: 3;
+    -fx-arc-height: 3;
+}
+.mini-blue   { -fx-fill: #00aaff; -fx-stroke: #0088cc; }
+.mini-yellow { -fx-fill: #ffdd00; -fx-stroke: #ccaa00; }
+.mini-red    { -fx-fill: #ff2244; -fx-stroke: #cc1133; }
+.mini-green  { -fx-fill: #00ff88; -fx-stroke: #00cc66; }
+
+/* ===== General Labels ===== */
 .title-label {
     -fx-text-fill: #ecf0f1;
     -fx-font-weight: bold;
 }
 
-.subtitle-label {
-    -fx-text-fill: #bdc3c7;
-}
-
-/* ===== Buttons ===== */
-
+/* ===== Standard Buttons ===== */
 .primary-button {
     -fx-background-color: #3498db;
     -fx-text-fill: white;
@@ -26,11 +137,9 @@
     -fx-background-radius: 5;
     -fx-cursor: hand;
 }
-
 .primary-button:hover {
     -fx-background-color: #2980b9;
 }
-
 .primary-button:pressed {
     -fx-background-color: #1f6fa5;
 }
@@ -43,19 +152,14 @@
     -fx-background-radius: 5;
     -fx-cursor: hand;
 }
-
 .secondary-button:hover {
     -fx-background-color: #7f8c8d;
 }
-
 .secondary-button:pressed {
     -fx-background-color: #6c7a7b;
 }
-
-/* ===== Disabled elements ===== */
 
 .button:disabled {
     -fx-opacity: 0.4;
     -fx-cursor: default;
 }
-

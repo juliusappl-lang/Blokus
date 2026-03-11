@@ -1,3 +1,5 @@
+//@author juliappl
+
 package de.blokus.gui.controller;
 
 import de.blokus.gui.SceneManager;
