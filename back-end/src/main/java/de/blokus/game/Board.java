@@ -1,4 +1,4 @@
-//Sebastian Streitenfeld
+//@author sestreit
 
 package de.blokus.game;
 
