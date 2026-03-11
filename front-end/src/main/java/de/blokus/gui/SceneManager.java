@@ -1,0 +1,45 @@
+package de.blokus.gui;
+
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+/**
+ * Utility class to switch between different FXML views.
+ *
+ * Usage:
+ *   SceneManager.switchTo(stage, "MainMenuView.fxml");
+ */
+public class SceneManager {
+
+    private static final String VIEWS_PATH = "views/";
+
+    /**
+     * Load an FXML file and set it as the current scene root.
+     */
+    public static void switchTo(Stage stage, String fxmlFile) throws IOException {
+        Parent root = FXMLLoader.load(
+                SceneManager.class.getResource(VIEWS_PATH + fxmlFile));
+
+        Scene scene = stage.getScene();
+        if (scene == null) {
+            scene = new Scene(root, 1024, 768);
+            scene.getStylesheets().add(
+                    SceneManager.class.getResource("css/style.css").toExternalForm());
+            stage.setScene(scene);
+        } else {
+            scene.setRoot(root);
+        }
+    }
+
+    /**
+     * Get the Stage from any controller's root node.
+     */
+    public static Stage getStage(javafx.scene.Node node) {
+        return (Stage) node.getScene().getWindow();
+    }
+}
+
