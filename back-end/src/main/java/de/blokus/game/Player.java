@@ -7,6 +7,7 @@ public class Player {
     private PlayerColor color;
     private boolean isBot;
     private int stones; 
+    private boolean firstMove; 
 
     public Player(String name, PlayerColor color, boolean isBot){
         this.name = name; 
@@ -38,6 +39,13 @@ public class Player {
      public int getStones() {
         return stones;
     }
-   
+    public boolean isFirstMove() {
+        return firstMove;
+    }
+
+    public void setFirstMove(boolean firstMove) {
+        this.firstMove = firstMove;
+    }
+
     
 }
