@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- @author: juliappl -->
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Rectangle?>
+
+<StackPane fx:id="rootPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="de.blokus.gui.controller.HomeController">
+
+    <!-- Background image -->
+    <ImageView fx:id="backgroundImage" pickOnBounds="true" preserveRatio="false">
+        <image><Image url="@../../images/background-welcome.jpg"/></image>
+    </ImageView>
+
+    <!-- Dark vignette overlay -->
+    <Pane fx:id="vignetteLayer" mouseTransparent="true"
+          style="-fx-background-color: radial-gradient(center 50% 50%, radius 65%, #0a0a1a44 0%, #0a0a1aee 100%);"/>
+
+    <!-- Floating ambient pieces -->
+    <Pane fx:id="particleLayer" mouseTransparent="true"/>
+
+    <!-- ═══════ LEFT-ALIGNED NAVIGATION PANEL ═══════ -->
+    <VBox fx:id="navPanel" alignment="TOP_LEFT" spacing="0" maxWidth="420" prefWidth="420"
+          style="-fx-background-color: linear-gradient(to right, #0c0c1cf0 0%, #0c0c1cdd 80%, #0c0c1c00 100%);"
+          StackPane.alignment="CENTER_LEFT">
+        <padding><Insets top="60" left="50" right="40" bottom="40"/></padding>
+
+        <!-- BLOKUS title – left aligned -->
+        <HBox fx:id="titleBox" alignment="CENTER_LEFT" spacing="5">
+            <Label fx:id="titleB" text="B" style="-fx-text-fill: #339dff; -fx-font-size: 56px; -fx-font-weight: bold;"/>
+            <Label fx:id="titleL" text="L" style="-fx-text-fill: #f0d000; -fx-font-size: 56px; -fx-font-weight: bold;"/>
+            <Label fx:id="titleO" text="O" style="-fx-text-fill: #e8304a; -fx-font-size: 56px; -fx-font-weight: bold;"/>
+            <Label fx:id="titleK" text="K" style="-fx-text-fill: #2ae88a; -fx-font-size: 56px; -fx-font-weight: bold;"/>
+            <Label fx:id="titleU" text="U" style="-fx-text-fill: #339dff; -fx-font-size: 56px; -fx-font-weight: bold;"/>
+            <Label fx:id="titleS" text="S" style="-fx-text-fill: #f0d000; -fx-font-size: 56px; -fx-font-weight: bold;"/>
+        </HBox>
+
+        <Region prefHeight="4"/>
+
+        <Label fx:id="welcomeLabel" text="Welcome back, Player"
+               style="-fx-text-fill: #ffffff44; -fx-font-size: 13px;"/>
+
+        <Region prefHeight="20"/>
+
+        <!-- Color separator -->
+        <HBox alignment="CENTER_LEFT" spacing="0" prefHeight="2" maxWidth="220">
+            <Rectangle width="10" height="2" fill="#339dff" arcWidth="1" arcHeight="1" opacity="0.7"/>
+            <Rectangle width="40" height="1" fill="#ffffff10" arcWidth="1" arcHeight="1"/>
+            <Rectangle width="10" height="2" fill="#f0d000" arcWidth="1" arcHeight="1" opacity="0.7"/>
+            <Rectangle width="40" height="1" fill="#ffffff10" arcWidth="1" arcHeight="1"/>
+            <Rectangle width="10" height="2" fill="#e8304a" arcWidth="1" arcHeight="1" opacity="0.7"/>
+            <Rectangle width="40" height="1" fill="#ffffff10" arcWidth="1" arcHeight="1"/>
+            <Rectangle width="10" height="2" fill="#2ae88a" arcWidth="1" arcHeight="1" opacity="0.7"/>
+            <Rectangle width="30" height="1" fill="#ffffff10" arcWidth="1" arcHeight="1"/>
+        </HBox>
+
+        <Region prefHeight="30"/>
+
+        <!-- ═══ NAVIGATION BUTTONS ═══ -->
+        <VBox fx:id="buttonContainer" spacing="14" alignment="CENTER_LEFT">
+
+            <!-- Create Game – Blue -->
+            <Button fx:id="createGameBtn" text="Create Game" onAction="#onCreateGame"
+                    prefWidth="280" prefHeight="52" alignment="CENTER_LEFT" graphicTextGap="14"
+                    style="-fx-background-color: #1e4570; -fx-text-fill: #ddeeff; -fx-font-size: 16px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #339dff44; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 0 0 0 20;"/>
+
+            <!-- Join Game – Yellow -->
+            <Button fx:id="joinGameBtn" text="Join Game" onAction="#onJoinGame"
+                    prefWidth="280" prefHeight="52" alignment="CENTER_LEFT" graphicTextGap="14"
+                    style="-fx-background-color: #4a3d12; -fx-text-fill: #fff0aa; -fx-font-size: 16px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #f0d00044; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 0 0 0 20;"/>
+
+            <!-- Scoreboard – Red -->
+            <Button fx:id="scoreboardBtn" text="Scoreboard" onAction="#onScoreboard"
+                    prefWidth="280" prefHeight="52" alignment="CENTER_LEFT" graphicTextGap="14"
+                    style="-fx-background-color: #4a1520; -fx-text-fill: #ffb3be; -fx-font-size: 16px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #e8304a44; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 0 0 0 20;"/>
+
+            <!-- Manage Account – Green -->
+            <Button fx:id="accountBtn" text="Manage Account" onAction="#onAccount"
+                    prefWidth="280" prefHeight="52" alignment="CENTER_LEFT" graphicTextGap="14"
+                    style="-fx-background-color: #163d2a; -fx-text-fill: #aaffd4; -fx-font-size: 16px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #2ae88a44; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 0 0 0 20;"/>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- Accent dots bottom -->
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Circle radius="3" fill="#339dff" opacity="0.4"/>
+            <Circle radius="3" fill="#f0d000" opacity="0.4"/>
+            <Circle radius="3" fill="#e8304a" opacity="0.4"/>
+            <Circle radius="3" fill="#2ae88a" opacity="0.4"/>
+        </HBox>
+    </VBox>
+
+    <!-- Logout button – bottom right -->
+    <Button fx:id="logoutBtn" text="Logout" onAction="#onLogout"
+            style="-fx-background-color: transparent; -fx-text-fill: #ffffff44; -fx-font-size: 13px; -fx-cursor: hand; -fx-padding: 8 16; -fx-border-color: #ffffff15; -fx-border-radius: 8; -fx-background-radius: 8; -fx-border-width: 1;"
+            StackPane.alignment="BOTTOM_RIGHT">
+        <StackPane.margin><Insets bottom="20" right="20"/></StackPane.margin>
+    </Button>
+
+    <!-- Settings gear – bottom left -->
+    <Button fx:id="settingsButton" onAction="#onSettings" text="⚙"
+            style="-fx-background-color: transparent; -fx-text-fill: #ffffff66; -fx-font-size: 28px; -fx-cursor: hand; -fx-padding: 8;"
+            StackPane.alignment="BOTTOM_LEFT">
+        <StackPane.margin><Insets bottom="20" left="20"/></StackPane.margin>
+    </Button>
+</StackPane>
+

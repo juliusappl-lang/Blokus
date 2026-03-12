@@ -35,6 +35,7 @@ public class WelcomeController {
     @FXML private Label titleB, titleL, titleO, titleK, titleU, titleS;
     @FXML private Label subtitleLabel;
     @FXML private Button loginButton, registerButton, settingsButton;
+    @FXML private Button devSkipButton;
 
     private static final Color BLUE   = Color.web("#339dff");
     private static final Color YELLOW = Color.web("#f0d000");
@@ -130,6 +131,17 @@ public class WelcomeController {
         gearFade.setDelay(Duration.millis(1400));
         gearFade.play();
         setupGearHover();
+
+        // ── Dev skip button: fade in + hover ──
+        devSkipButton.setOpacity(0);
+        FadeTransition devFade = new FadeTransition(Duration.millis(1000), devSkipButton);
+        devFade.setToValue(1);
+        devFade.setDelay(Duration.millis(1600));
+        devFade.play();
+
+        String devNormal = devSkipButton.getStyle();
+        String devHover  = "-fx-background-color: #ffffff18; -fx-text-fill: #ffffff88; -fx-font-size: 11px; -fx-cursor: hand; -fx-padding: 4 12; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #ffffff30; -fx-border-width: 1;";
+        setupButtonHover(devSkipButton, devNormal, devHover);
     }
 
     // ═══════════════════════════════════════════════════════
@@ -315,6 +327,37 @@ public class WelcomeController {
 
     @FXML
     private void onLoginClicked(ActionEvent event) {
+        MainMenuController.setStartOnRegister(false);
+        transitionToMainMenu();
+    }
+
+    @FXML
+    private void onRegisterClicked(ActionEvent event) {
+        MainMenuController.setStartOnRegister(true);
+        transitionToMainMenu();
+    }
+
+    @FXML
+    private void onDevSkipClicked(ActionEvent event) {
+        // Skip login/register and go straight to HomeView
+        ScaleTransition zoom = new ScaleTransition(Duration.millis(350), contentCard);
+        zoom.setToX(0.92);
+        zoom.setToY(0.92);
+        zoom.setInterpolator(Interpolator.EASE_IN);
+        FadeTransition fade = new FadeTransition(Duration.millis(350), contentCard);
+        fade.setToValue(0);
+        fade.setInterpolator(Interpolator.EASE_IN);
+        ParallelTransition exit = new ParallelTransition(zoom, fade);
+        exit.setOnFinished(e -> {
+            try {
+                Stage stage = SceneManager.getStage(contentCard);
+                SceneManager.switchTo(stage, "HomeView.fxml");
+            } catch (Exception ex) { ex.printStackTrace(); }
+        });
+        exit.play();
+    }
+
+    private void transitionToMainMenu() {
         ScaleTransition zoom = new ScaleTransition(Duration.millis(400), contentCard);
         zoom.setToX(0.95);
         zoom.setToY(0.95);
@@ -332,13 +375,9 @@ public class WelcomeController {
         exit.play();
     }
 
-    @FXML
-    private void onRegisterClicked(ActionEvent event) {
-        System.out.println("Register clicked");
-    }
 
     @FXML
     private void onSettingsClicked(ActionEvent event) {
-        System.out.println("Settings clicked");
+        de.blokus.gui.SettingsOverlay.getInstance().show(rootpane);
     }
 }

@@ -101,4 +101,14 @@
             <Insets bottom="20" left="20"/>
         </StackPane.margin>
     </Button>
+
+    <!-- DEV SKIP – bottom right corner -->
+    <Button fx:id="devSkipButton" onAction="#onDevSkipClicked"
+            style="-fx-background-color: #ffffff08; -fx-text-fill: #ffffff33; -fx-font-size: 11px; -fx-cursor: hand; -fx-padding: 4 12; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #ffffff10; -fx-border-width: 1;"
+            text="DEV SKIP ⟩"
+            StackPane.alignment="BOTTOM_RIGHT">
+        <StackPane.margin>
+            <Insets bottom="22" right="20"/>
+        </StackPane.margin>
+    </Button>
 </StackPane>

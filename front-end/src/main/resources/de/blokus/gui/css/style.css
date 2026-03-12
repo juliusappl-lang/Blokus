@@ -163,3 +163,81 @@
     -fx-opacity: 0.4;
     -fx-cursor: default;
 }
+
+/* ===== Auth TextFields ===== */
+.text-field, .password-field {
+    -fx-background-color: #161630;
+    -fx-text-fill: #ffffffdd;
+    -fx-prompt-text-fill: #ffffff33;
+    -fx-font-size: 14px;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #ffffff15;
+    -fx-border-width: 1;
+    -fx-padding: 8 14;
+}
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #339dff66;
+    -fx-background-color: #1a1a3a;
+}
+
+/* ===== Experience Slider ===== */
+.slider .track {
+    -fx-background-color: #ffffff12;
+    -fx-background-radius: 4;
+    -fx-pref-height: 6;
+}
+.slider .thumb {
+    -fx-background-color: linear-gradient(to bottom, #339dff, #2ae88a);
+    -fx-background-radius: 10;
+    -fx-pref-width: 18;
+    -fx-pref-height: 18;
+    -fx-effect: dropshadow(gaussian, rgba(51,157,255,0.4), 6, 0.2, 0, 0);
+}
+.slider .axis {
+    -fx-tick-label-fill: #ffffff33;
+    -fx-tick-label-font-size: 9;
+}
+.slider .tick-mark {
+    -fx-stroke: #ffffff22;
+}
+
+/* ===== Settings ComboBox ===== */
+.combo-box {
+    -fx-background-color: #161630;
+    -fx-border-color: #ffffff15;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-border-width: 1;
+}
+.combo-box .list-cell {
+    -fx-background-color: #161630;
+    -fx-text-fill: #ffffffcc;
+    -fx-font-size: 13px;
+}
+.combo-box-popup .list-view {
+    -fx-background-color: #12122a;
+    -fx-border-color: #ffffff18;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 12, 0.1, 0, 4);
+}
+.combo-box-popup .list-cell {
+    -fx-background-color: #12122a;
+    -fx-text-fill: #ffffffcc;
+    -fx-font-size: 13px;
+    -fx-padding: 6 12;
+}
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #339dff33;
+}
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #339dff44;
+    -fx-text-fill: #339dff;
+}
+.combo-box .arrow-button {
+    -fx-background-color: transparent;
+}
+.combo-box .arrow {
+    -fx-background-color: #ffffff55;
+}
