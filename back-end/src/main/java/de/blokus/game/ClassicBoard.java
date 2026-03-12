@@ -32,7 +32,7 @@ public class ClassicBoard implements Board {
     }
 
     @Override
-    public Player getOccupant(int x, int y) {
+    public PlayerColor getOccupant(int x, int y) {
         return board[x][y]; 
     }
 

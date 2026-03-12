@@ -10,7 +10,7 @@ public interface Board {
 
     void placePiece(Piece piece, int x, int y, Player player);
 
-    Player getOccupant(int x, int y);
+    PlayerColor getOccupant(int x, int y);
     
     boolean isInsideBounds(int x, int y);
 
