@@ -4,19 +4,19 @@ import de.blokus.modes.BlokusMode;
 
 public class ClassicBoard implements Board {
     private final int sizex, sizey;
-    private final int[][] board;
+    private final PlayerColor[][] board;
 
     public ClassicBoard(int sizex, int sizey) {
         this.sizex = sizex;
         this.sizey = sizey;
-        this.board = new int[sizex][sizey];
+        this.board = new PlayerColor[sizex][sizey];
     }
 
     @Override
     public void initialize() {
         for (int i = 0; i < sizex; i++) {
             for (int j = 0; j < sizey; j++) {
-                board[i][j] = 0; 
+                board[i][j] = null; 
             }
         }
     }
@@ -28,11 +28,12 @@ public class ClassicBoard implements Board {
 
     @Override
     public void placePiece(Piece piece, int x, int y, Player player) {
+
     }
 
     @Override
     public Player getOccupant(int x, int y) {
-        return null; //Placeholder
+        return board[x][y]; 
     }
 
     @Override
