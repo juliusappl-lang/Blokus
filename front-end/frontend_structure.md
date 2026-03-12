@@ -44,6 +44,13 @@
 - score overview
 - next round or return to menu
 
+11. Settingsscreen
+- sound
+- resolution
+- delete account
+- dark mode / light mode 
+- (keybinds)
+
 ## Global UI requirements
 
 - UI language must be English
