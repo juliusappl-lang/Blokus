@@ -1,4 +1,7 @@
 //@author sestreit
+package de.blokus.game;
+import de.blokus.modes.BlokusMode;
+
 public class ClassicBoard implements Board {
     private final int sizex, sizey;
     private final int[][] board;

@@ -1,6 +1,7 @@
 //@author sestreit
 
 package de.blokus.game;
+import de.blokus.modes.BlokusMode;
 
 public interface Board {
     void initialize();
