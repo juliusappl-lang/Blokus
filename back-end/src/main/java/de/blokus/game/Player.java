@@ -1,18 +1,26 @@
 package de.blokus.game;
-//@author
+//@author sagarip
+
+import java.util.List;
+import java.util.ArrayList;
 
 public class Player {
     private String name;
     private int score; 
     private PlayerColor color;
     private boolean isBot;
-    private boolean firstMove; 
+    private boolean firstMove;
+    private int remainingPieces;
+   
+    private List <Piece> pieces = new ArrayList<Piece>();   
 
      public Player(String name, PlayerColor color, boolean isBot){
         this.name = name; 
         this.color = color; 
         this.score  = 0; 
-        this.firstMove = true; 
+        this.isBot = isBot; 
+        this.firstMove = true;
+        this.remainingPieces = 0; 
 
     }
     
@@ -42,6 +50,15 @@ public class Player {
 
     public void setFirstMove(boolean firstMove) {
         this.firstMove = firstMove;
+    }
+    public void setRemainingPieces(int number){
+        this.remainingPieces = number; 
+    }
+    public int getRemainingPieces() {
+        return remainingPieces;
+    }
+     public void addPieces(Piece piece) {
+        pieces.add(piece); 
     }
     
 }
