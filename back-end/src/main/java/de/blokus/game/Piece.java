@@ -1,33 +1,22 @@
 package de.blokus.game;
+
+import java.util.HashMap;
+import java.util.Map;
+
+
 //@author sagarip
 public class Piece {
-    private int size; 
-    private int width, height;  
     private PlayerColor color; 
     private boolean isPlaced; 
+    private Shape shape;
 
 
     //1x1 Pieces for now 
-    public Piece(int width, int height, PlayerColor color){
-        this.size = 1; 
-        this.width = width; 
-        this.height = height; 
+    public Piece(Shape shape, PlayerColor color) {
+        this.shape = shape; 
         this.color = color;
         this.isPlaced = false; 
          
-    }
-
-    public int getWidth() {
-        return width;
-    }
-    public void setWidth(int width) {
-        this.width = width;
-    }
-    public int getHeight() {
-        return height;
-    }
-    public void setHeight(int height) {
-        this.height = height;
     }
 
     public boolean isPlaced() {
@@ -36,6 +25,43 @@ public class Piece {
 
     public void setPlaced(boolean isPlaced) {
         this.isPlaced = isPlaced;
+    }
+    public PlayerColor getPlayerColor() {
+        return color; 
+    }
+    public Shape getShape() {
+        return this.shape; 
+
+    }
+
+    public static Map<Integer,Shape> pieceMap() {
+        Map<Integer,Shape> shapeMap = new HashMap<Integer,Shape>(); 
+        shapeMap.put(1, Shape.createOnePieceSquare());
+        shapeMap.put(2, Shape.createTwoPieceLine());
+        shapeMap.put(3, Shape.createThreePieceLine());
+        shapeMap.put(4, Shape.createThreePieceL());
+
+        shapeMap.put(5, Shape.createFourPieceLine());
+        shapeMap.put(6, Shape.createFourPieceL());
+        shapeMap.put(7, Shape.createFourPieceT());
+        shapeMap.put(8, Shape.createFourPieceSquare());
+        shapeMap.put(9, Shape.createFourPieceZ());
+
+        shapeMap.put(10, Shape.createFivePieceI());
+        shapeMap.put(11, Shape.createFivePieceL());
+        shapeMap.put(12, Shape.createFivePieceN());
+        shapeMap.put(13, Shape.createFivePieceP());
+        shapeMap.put(14, Shape.createFivePieceU());
+        shapeMap.put(15, Shape.createFivePieceF());
+        shapeMap.put(16, Shape.createFivePieceT());
+        shapeMap.put(17, Shape.createFivePieceV());
+        shapeMap.put(18, Shape.createFivePieceW());
+        shapeMap.put(19, Shape.createFivePieceZ());
+        shapeMap.put(20, Shape.createFivePieceY());
+        shapeMap.put(21, Shape.createX());
+
+        return shapeMap; 
+
     }
 
 
