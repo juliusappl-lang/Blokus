@@ -22,6 +22,11 @@ public class Shape {
     public List<Point> getPointList() {
         return pointList;
     }
+
+     public int getIdNumber() {
+        return idNumber;
+    }
+    
     //@author sagarip
     //One piece square, with 1 score point
     public static Shape createOnePieceSquare() {

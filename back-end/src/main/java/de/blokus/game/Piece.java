@@ -33,7 +33,8 @@ public class Piece {
         return this.shape; 
 
     }
-
+    //Gives back a HashMap with all different shapes and takes their ID as their key. 
+    //We are using this to give the player those shapes he need for the different modes 
     public static Map<Integer,Shape> pieceMap() {
         Map<Integer,Shape> shapeMap = new HashMap<Integer,Shape>(); 
         shapeMap.put(1, Shape.createOnePieceSquare());
