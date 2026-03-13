@@ -47,8 +47,8 @@ public abstract class AbstractBoard implements Board {
 		initialize();
 	}
     //@author sestreit
-    /*This method checks if the piece touches the edge
-     of another piece from the same color */
+    /*This method checks if the coordinates touch the edge
+     of another coordinate from the same color */
 	protected boolean touchesOwnEdge(int x, int y, PlayerColor color) {
 		int[][] directions = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 		for (int[] dir : directions) {
@@ -61,8 +61,8 @@ public abstract class AbstractBoard implements Board {
 		return false;
 	}
     //@author sestreit
-    /*This method checks if the piece given touches a corner
-    of another piece from the same color */
+    /*This method checks if the coordinates touch a corner
+    of another coordinate from the same color */
 	protected boolean touchesOwnCorner(int x, int y, PlayerColor color) {
 		int[][] directions = { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
 		for (int[] dir : directions) {
@@ -91,5 +91,4 @@ public abstract class AbstractBoard implements Board {
 	}
 
 	protected abstract int[] getStartCorner(PlayerColor color);
-
 }
