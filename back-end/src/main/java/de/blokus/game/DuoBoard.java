@@ -109,8 +109,9 @@ public class DuoBoard extends AbstractBoard {
     }
 
     @Override
-    protected int[] getStartCorner(PlayerColor color) {
+    protected int[] getStartCoordinate(PlayerColor color) {
         // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getStartCorner'");
+        throw new UnsupportedOperationException("Unimplemented method 'getStartCoordinate'");
     }
+
 }
