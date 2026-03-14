@@ -76,10 +76,10 @@ public abstract class AbstractBoard implements Board {
 	}
 
     //@author sestreit
-    /*This method checks if the piece covers the starting corner of the player
+    /*This method checks if the piece covers the starting coordinate of the player
      * This is only relevant for the first move of each player */
-	protected boolean coversStartCorner(Piece piece, int x, int y, PlayerColor color) {
-		int[] start = getStartCorner(color);
+	protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
+		int[] start = getStartCoordinate(color);
 		for (Point point : piece.getShape().getPointList()) {
 			int px = x + point.getX();
 			int py = y + point.getY();
@@ -90,5 +90,5 @@ public abstract class AbstractBoard implements Board {
 		return false;
 	}
 
-	protected abstract int[] getStartCorner(PlayerColor color);
+	protected abstract int[] getStartCoordinate(PlayerColor color);
 }
