@@ -4,18 +4,17 @@ import java.util.Map;
 
 import de.blokus.modes.BlokusMode;
 
-public class DuoBoard implements Board {
+public class DuoBoard extends AbstractBoard {
 
     private int sizeX = 14; 
     private int sizeY = 14; 
-    private PlayerColor[][] board;
     private Player[] players;
     public static final int NUMBER_OF_PIECES = 21; 
 
     //@auhtor sagarip
     // Idea : Every board should give the players their pieces, one Map with all the different shapes
     public DuoBoard(String namePlayer1,boolean player1Bot, String namePlayer2,boolean player2Bot) {
-        this.board = new PlayerColor[14][14];
+        super(14,14);
         this.players = new Player[2];
         this.players[0] = new Player(namePlayer1, PlayerColor.BLUE,player1Bot);
         this.players[1] = new Player(namePlayer2, PlayerColor.YELLOW,player2Bot); 
@@ -30,14 +29,6 @@ public class DuoBoard implements Board {
         } 
     }
 
-    @Override
-    public void initialize() {
-        for (int i = 0; i < sizeX; i++) {
-            for (int j = 0; j < sizeY; j++) {
-                board[i][j] = null; 
-            }
-        }
-    }
     //@author sagarip
     //checks if the move is valid and places the piece
     public void move(Piece piece, int x, int y, Player player) {
@@ -115,5 +106,11 @@ public class DuoBoard implements Board {
     public int getHeight() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getHeight'");
+    }
+
+    @Override
+    protected int[] getStartCorner(PlayerColor color) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getStartCorner'");
     }
 }
