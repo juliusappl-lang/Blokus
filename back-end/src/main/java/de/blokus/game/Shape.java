@@ -2,7 +2,7 @@ package de.blokus.game;
 
 import java.util.ArrayList;
 import java.util.List;
-//@auhtor sagarip
+//@author sagarip
 public class Shape {
     private int value;  // one square equals one point for the Score
     private List<Point> pointList;
