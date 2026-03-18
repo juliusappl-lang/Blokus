@@ -11,8 +11,7 @@ public class Player {
     private boolean isBot;
     private boolean firstMove;
     private int remainingPieces;
-   
-    private List <Piece> pieces = new ArrayList<Piece>();   
+    private List <Piece> playerPieceList = new ArrayList<Piece>();   
 
      public Player(String name, PlayerColor color, boolean isBot){
         this.name = name; 
@@ -51,14 +50,29 @@ public class Player {
     public void setFirstMove(boolean firstMove) {
         this.firstMove = firstMove;
     }
-    public void setRemainingPieces(int number){
+    public void setNumberOfRemainingPieces(int number){
         this.remainingPieces = number; 
     }
-    public int getRemainingPieces() {
+    public int getNumberOfRemainingPieces() {
         return remainingPieces;
     }
-     public void addPieces(Piece piece) {
-        pieces.add(piece); 
+    public void addPieces(Piece piece) {
+        playerPieceList.add(piece); 
+    }
+
+    public List<Piece> getPlayerPieceList() {
+        return playerPieceList;
+    }
+
+    public List<Piece> getUnplacedPlayerPieceList() {
+        List <Piece> unplacedPieceList = new ArrayList<Piece>();   
+        for(int i = 0; i<playerPieceList.size(); i++){
+            if(!playerPieceList.get(i).isPlaced()){
+                unplacedPieceList.add(playerPieceList.get(i)); 
+            }
+        }
+        return unplacedPieceList;
+        
     }
     
 }
