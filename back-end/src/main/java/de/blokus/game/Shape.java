@@ -26,7 +26,39 @@ public class Shape {
      public int getIdNumber() {
         return idNumber;
     }
+    //@author sestreit
+    /*This method rotates the shape 90 degrees clockwise.
+    This is done by changing the x to the y coordinate and
+    the y to the negative x coordinate. */
+    public Shape rotate90Degrees(){
+        List<Point> rotatedPoints = new ArrayList<>();
+        for (Point point : pointList) {
+            int newX = -point.getY();
+            int newY = point.getX();
+            rotatedPoints.add(new Point(newX, newY));
+        }
+        return new Shape(value, rotatedPoints, idNumber);
+    }
     
+    //@author sestreit
+    /*This method mirrors the shape vertically.
+    This is done by changing the x coordinate 
+    to the negative x coordinate. */
+    public Shape mirrorVertikal(){
+        List<Point> mirroredPoints = new ArrayList<>();
+        for (Point point : pointList) {
+            int newX = -point.getX();
+            int newY = point.getY();
+            mirroredPoints.add(new Point(newX, newY));
+        }
+        return new Shape(value, mirroredPoints, idNumber);
+    }
+    //@author sestreit
+    //Idea: This method normalizes the shape back to the origin
+    private Shape normalizeBackToOrigin() {
+       
+    }
+
     //@author sagarip
     //One piece square, with 1 score point
     public static Shape createOnePieceSquare() {
