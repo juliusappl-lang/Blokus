@@ -5,8 +5,11 @@ import de.blokus.modes.BlokusMode;
 
 public class ClassicBoard extends AbstractBoard {
 
-    public ClassicBoard(int sizeX, int sizeY) {
-        super(sizeX, sizeY);
+    public static final int width = 20;
+    public static final int height = 20;
+
+    public ClassicBoard() {
+        super(width, height);
     }
     //@author sestreit
     /*This method checks if the move is valid by checking
@@ -84,11 +87,11 @@ public class ClassicBoard extends AbstractBoard {
             case BLUE:
                 return new int[] { 0, 0 };
             case YELLOW:
-                return new int[] { sizeX - 1, sizeY - 1 };
+                return new int[] { width - 1, height - 1 };
             case RED:
-                return new int[] { sizeX - 1, 0 };
+                return new int[] { width - 1, 0 };
             case GREEN:
-                return new int[] { 0, sizeY - 1 };
+                return new int[] { 0, height - 1 };
             default:
                 throw new IllegalArgumentException("Unsupported color: " + color);
         }
