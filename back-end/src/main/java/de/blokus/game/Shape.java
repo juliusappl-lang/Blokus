@@ -56,7 +56,7 @@ public class Shape {
     //@author sestreit
     //Idea: This method normalizes the shape back to the origin
     private Shape normalizeBackToOrigin() {
-       
+       return new Shape(value, pointList, idNumber); //dummy return
     }
 
     //@author sagarip
