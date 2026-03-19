@@ -18,11 +18,11 @@ public class DuoBoard extends AbstractBoard {
         this.players = new Player[2];
         this.players[0] = new Player(namePlayer1, PlayerColor.BLUE,player1Bot);
         this.players[1] = new Player(namePlayer2, PlayerColor.YELLOW,player2Bot); 
-        Map<Integer,Shape> pieceMap = Piece.pieceMap(); 
+        Map<Integer,Shape> shapeMap = Piece.createShapeMap(); 
         for (int i = 0; i < 2; i++) {
-            this.players[i].setRemainingPieces(NUMBER_OF_PIECES); 
+            this.players[i].setNumberOfRemainingPieces(NUMBER_OF_PIECES); 
             for(int j = 1; j<=NUMBER_OF_PIECES; j++) {
-                Piece piece = new Piece(pieceMap.get(j), players[i].getColor()); 
+                Piece piece = new Piece(shapeMap.get(j), players[i].getColor()); 
                 this.players[i].addPieces(piece); 
             }
             
@@ -34,7 +34,7 @@ public class DuoBoard extends AbstractBoard {
     public void move(Piece piece, int x, int y, Player player) {
         if(isValidMove(piece, x, y, player)) {
             this.placePiece(piece, x, y, player); 
-            player.setRemainingPieces(player.getRemainingPieces() - 1);
+            player.setNumberOfRemainingPieces(player.getNumberOfRemainingPieces() - 1);
         }
     }
 
