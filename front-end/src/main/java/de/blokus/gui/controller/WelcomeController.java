@@ -2,17 +2,26 @@
 
 package de.blokus.gui.controller;
 
+import java.util.Random;
+
 import de.blokus.gui.SceneManager;
-import javafx.animation.*;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ParallelTransition;
+import javafx.animation.RotateTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Group;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -21,26 +30,22 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-import java.util.List;
-import java.util.Random;
-
 public class WelcomeController {
 
     @FXML private StackPane rootpane;
     @FXML private ImageView backgroundimage;
+    @FXML private ImageView titleLogo;
     @FXML private Pane vignetteLayer;
     @FXML private Pane particleLayer;
     @FXML private VBox contentCard;
-    @FXML private HBox titleBox;
-    @FXML private Label titleB, titleL, titleO, titleK, titleU, titleS;
-    @FXML private Label subtitleLabel;
-    @FXML private Button loginButton, registerButton, settingsButton;
-    @FXML private Button devSkipButton;
+    @FXML private javafx.scene.control.Label subtitleLabel;
+    @FXML private Button welcomeButton;
+    @FXML private Button settingsButton;
 
-    private static final Color BLUE   = Color.web("#339dff");
+    private static final Color BLUE = Color.web("#339dff");
     private static final Color YELLOW = Color.web("#f0d000");
-    private static final Color RED    = Color.web("#e8304a");
-    private static final Color GREEN  = Color.web("#2ae88a");
+    private static final Color RED = Color.web("#e8304a");
+    private static final Color GREEN = Color.web("#2ae88a");
     private static final Color[] COLORS = { BLUE, YELLOW, RED, GREEN };
 
     private static final int[][][] PIECE_SHAPES = {
@@ -53,15 +58,15 @@ public class WelcomeController {
             {{0,0},{1,0},{1,1},{1,2},{2,2}},
             {{0,0},{0,1},{1,1},{1,2},{2,2}},
             {{0,0},{1,0},{2,0},{3,0},{4,0}},
-            {{0,0},{1,0},{1,1},{2,1},{2,2}},
+            {{0,0},{1,0},{1,1},{2,1},{2,2}}
     };
 
-    private String loginStyle, registerStyle, settingsStyle;
     private final Random random = new Random();
+    private String welcomeStyle;
+    private String settingsStyle;
 
     @FXML
     private void initialize() {
-        // Background: fill + blur for depth
         backgroundimage.fitWidthProperty().bind(rootpane.widthProperty());
         backgroundimage.fitHeightProperty().bind(rootpane.heightProperty());
         backgroundimage.setPreserveRatio(false);
@@ -70,155 +75,122 @@ public class WelcomeController {
         vignetteLayer.prefWidthProperty().bind(rootpane.widthProperty());
         vignetteLayer.prefHeightProperty().bind(rootpane.heightProperty());
 
-        loginStyle    = loginButton.getStyle();
-        registerStyle = registerButton.getStyle();
+        welcomeStyle = welcomeButton.getStyle();
         settingsStyle = settingsButton.getStyle();
 
-        // ── Ambient falling pieces ──
         startFallingPieces();
+        animateLogo();
 
-        // ── Title animations ──
-        animateTitle();
-
-        // ── Subtitle fade ──
         subtitleLabel.setOpacity(0);
-        FadeTransition subFade = new FadeTransition(Duration.millis(1500), subtitleLabel);
-        subFade.setToValue(1);
-        subFade.setDelay(Duration.millis(400));
-        subFade.setInterpolator(Interpolator.EASE_BOTH);
-        subFade.play();
+        FadeTransition subtitleFade = new FadeTransition(Duration.millis(1400), subtitleLabel);
+        subtitleFade.setToValue(1);
+        subtitleFade.setDelay(Duration.millis(400));
+        subtitleFade.setInterpolator(Interpolator.EASE_BOTH);
+        subtitleFade.play();
 
-        // ── Card entrance ──
         contentCard.setOpacity(0);
-        contentCard.setTranslateY(35);
+        contentCard.setTranslateY(32);
         new Timeline(
                 new KeyFrame(Duration.ZERO,
                         new KeyValue(contentCard.opacityProperty(), 0),
-                        new KeyValue(contentCard.translateYProperty(), 35)),
-                new KeyFrame(Duration.millis(1200),
+                        new KeyValue(contentCard.translateYProperty(), 32)),
+                new KeyFrame(Duration.millis(1150),
                         new KeyValue(contentCard.opacityProperty(), 1, Interpolator.EASE_OUT),
                         new KeyValue(contentCard.translateYProperty(), 0, Interpolator.EASE_OUT))
         ).play();
 
-        // ── Button entrance ──
-        List<Button> cardButtons = List.of(loginButton, registerButton);
-        for (int i = 0; i < cardButtons.size(); i++) {
-            Button btn = cardButtons.get(i);
-            btn.setOpacity(0);
-            btn.setTranslateY(20);
-            Timeline btnIn = new Timeline(
-                    new KeyFrame(Duration.ZERO,
-                            new KeyValue(btn.opacityProperty(), 0),
-                            new KeyValue(btn.translateYProperty(), 20)),
-                    new KeyFrame(Duration.millis(700),
-                            new KeyValue(btn.opacityProperty(), 1, Interpolator.EASE_OUT),
-                            new KeyValue(btn.translateYProperty(), 0, Interpolator.EASE_OUT))
-            );
-            btnIn.setDelay(Duration.millis(900 + i * 200));
-            btnIn.play();
-        }
+        welcomeButton.setOpacity(0);
+        welcomeButton.setTranslateY(20);
+        Timeline welcomeIn = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(welcomeButton.opacityProperty(), 0),
+                        new KeyValue(welcomeButton.translateYProperty(), 20)),
+                new KeyFrame(Duration.millis(760),
+                        new KeyValue(welcomeButton.opacityProperty(), 1, Interpolator.EASE_OUT),
+                        new KeyValue(welcomeButton.translateYProperty(), 0, Interpolator.EASE_OUT))
+        );
+        welcomeIn.setDelay(Duration.millis(1100));
+        welcomeIn.play();
 
-        // Hover for card buttons
-        setupButtonHover(loginButton, loginStyle,
-                "-fx-background-color: #28567e; -fx-text-fill: #ffffff; -fx-font-size: 17px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #339dff88; -fx-border-width: 1; -fx-cursor: hand;");
-        setupButtonHover(registerButton, registerStyle,
-                "-fx-background-color: #5c4e18; -fx-text-fill: #ffffff; -fx-font-size: 17px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #f0d00088; -fx-border-width: 1; -fx-cursor: hand;");
+        setupButtonHover(
+                welcomeButton,
+                welcomeStyle,
+            "-fx-background-color: linear-gradient(to bottom, #fff7cb 0%, #ffe06d 44%, #f6c24b 100%); " +
+                "-fx-text-fill: #12283e; -fx-font-size: 22px; -fx-font-weight: bold; " +
+                "-fx-letter-spacing: 2.2px; -fx-padding: 12 34; -fx-background-radius: 32; " +
+                "-fx-border-radius: 32; -fx-border-color: #ffffffdd; -fx-border-width: 1;"
+        );
 
-        // ── Settings gear: fade in + hover ──
+        ScaleTransition pulse = new ScaleTransition(Duration.millis(1700), welcomeButton);
+        pulse.setFromX(1.0);
+        pulse.setFromY(1.0);
+        pulse.setToX(1.035);
+        pulse.setToY(1.035);
+        pulse.setAutoReverse(true);
+        pulse.setCycleCount(Animation.INDEFINITE);
+        pulse.setInterpolator(Interpolator.EASE_BOTH);
+        pulse.setDelay(Duration.millis(2200));
+        pulse.play();
+
         settingsButton.setOpacity(0);
-        FadeTransition gearFade = new FadeTransition(Duration.millis(1000), settingsButton);
-        gearFade.setToValue(1);
-        gearFade.setDelay(Duration.millis(1400));
-        gearFade.play();
+        FadeTransition settingsFade = new FadeTransition(Duration.millis(900), settingsButton);
+        settingsFade.setToValue(1);
+        settingsFade.setDelay(Duration.millis(1300));
+        settingsFade.play();
         setupGearHover();
-
-        // ── Dev skip button: fade in + hover ──
-        devSkipButton.setOpacity(0);
-        FadeTransition devFade = new FadeTransition(Duration.millis(1000), devSkipButton);
-        devFade.setToValue(1);
-        devFade.setDelay(Duration.millis(1600));
-        devFade.play();
-
-        String devNormal = devSkipButton.getStyle();
-        String devHover  = "-fx-background-color: #ffffff18; -fx-text-fill: #ffffff88; -fx-font-size: 11px; -fx-cursor: hand; -fx-padding: 4 12; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #ffffff30; -fx-border-width: 1;";
-        setupButtonHover(devSkipButton, devNormal, devHover);
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  SETTINGS GEAR – Hover: brighten + slow spin
-    // ═══════════════════════════════════════════════════════
-
     private void setupGearHover() {
-        RotateTransition spin = new RotateTransition(Duration.millis(600), settingsButton);
+        RotateTransition spin = new RotateTransition(Duration.millis(560), settingsButton);
         spin.setByAngle(90);
         spin.setInterpolator(Interpolator.EASE_BOTH);
 
         settingsButton.setOnMouseEntered(e -> {
-            settingsButton.setStyle(
-                    "-fx-background-color: transparent; -fx-text-fill: #ffffffcc; -fx-font-size: 32px; -fx-cursor: hand; -fx-padding: 8;");
+            settingsButton.setStyle("-fx-background-color: transparent; -fx-text-fill: #ffffffcc; -fx-font-size: 32px; -fx-cursor: hand; -fx-padding: 8;");
             spin.playFromStart();
         });
 
-        settingsButton.setOnMouseExited(e -> {
-            settingsButton.setStyle(settingsStyle);
-        });
+        settingsButton.setOnMouseExited(e -> settingsButton.setStyle(settingsStyle));
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  TITLE – Wave + soft glow + breathing
-    // ═══════════════════════════════════════════════════════
-
-    private void animateTitle() {
-        Color[] letterColors = { BLUE, YELLOW, RED, GREEN, BLUE, YELLOW };
-        List<Label> letters = List.of(titleB, titleL, titleO, titleK, titleU, titleS);
-
-        for (int i = 0; i < letters.size(); i++) {
-            Label letter = letters.get(i);
-            Color col = letterColors[i];
-
-            TranslateTransition wave = new TranslateTransition(Duration.millis(2800 + i * 250), letter);
-            wave.setFromY(0);
-            wave.setToY(-6);
-            wave.setCycleCount(Animation.INDEFINITE);
-            wave.setAutoReverse(true);
-            wave.setInterpolator(Interpolator.EASE_BOTH);
-            wave.setDelay(Duration.millis(i * 220));
-            wave.play();
-
-            DropShadow glow = new DropShadow();
-            glow.setColor(col.deriveColor(0, 0.7, 1, 0.6));
-            glow.setRadius(6);
-            glow.setSpread(0.2);
-            letter.setEffect(glow);
-
-            Timeline glowPulse = new Timeline(
-                    new KeyFrame(Duration.ZERO,
-                            new KeyValue(glow.radiusProperty(), 6)),
-                    new KeyFrame(Duration.millis(1800),
-                            new KeyValue(glow.radiusProperty(), 14, Interpolator.EASE_BOTH)),
-                    new KeyFrame(Duration.millis(3600),
-                            new KeyValue(glow.radiusProperty(), 6, Interpolator.EASE_BOTH))
-            );
-            glowPulse.setCycleCount(Animation.INDEFINITE);
-            glowPulse.setDelay(Duration.millis(i * 300));
-            glowPulse.play();
-
-            ScaleTransition breathe = new ScaleTransition(Duration.millis(3800 + i * 250), letter);
-            breathe.setFromX(1.0);
-            breathe.setFromY(1.0);
-            breathe.setToX(1.03);
-            breathe.setToY(1.03);
-            breathe.setCycleCount(Animation.INDEFINITE);
-            breathe.setAutoReverse(true);
-            breathe.setInterpolator(Interpolator.EASE_BOTH);
-            breathe.setDelay(Duration.millis(i * 350));
-            breathe.play();
+    private void animateLogo() {
+        // Ensure logo image is loaded (if not set by FXML)
+        if (titleLogo.getImage() == null) {
+            titleLogo.setImage(new javafx.scene.image.Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
         }
-    }
 
-    // ═══════════════════════════════════════════════════════
-    //  BACKGROUND – Ambient falling pieces
-    // ═══════════════════════════════════════════════════════
+        DropShadow logoGlow = new DropShadow();
+        logoGlow.setColor(Color.web("#ffffff", 0.48));
+        logoGlow.setRadius(32);
+        logoGlow.setSpread(0.18);
+        titleLogo.setEffect(logoGlow);
+
+        ScaleTransition breathe = new ScaleTransition(Duration.millis(3400), titleLogo);
+        breathe.setFromX(1.0);
+        breathe.setFromY(1.0);
+        breathe.setToX(1.055);
+        breathe.setToY(1.055);
+        breathe.setAutoReverse(true);
+        breathe.setCycleCount(Animation.INDEFINITE);
+        breathe.setInterpolator(Interpolator.EASE_BOTH);
+        breathe.play();
+
+        TranslateTransition floatUp = new TranslateTransition(Duration.millis(2800), titleLogo);
+        floatUp.setFromY(0);
+        floatUp.setToY(-10);
+        floatUp.setAutoReverse(true);
+        floatUp.setCycleCount(Animation.INDEFINITE);
+        floatUp.setInterpolator(Interpolator.EASE_BOTH);
+        floatUp.play();
+
+        Timeline glowPulse = new Timeline(
+            new KeyFrame(Duration.ZERO, new KeyValue(logoGlow.radiusProperty(), 26)),
+            new KeyFrame(Duration.millis(1700), new KeyValue(logoGlow.radiusProperty(), 44, Interpolator.EASE_BOTH)),
+            new KeyFrame(Duration.millis(3400), new KeyValue(logoGlow.radiusProperty(), 26, Interpolator.EASE_BOTH))
+        );
+        glowPulse.setCycleCount(Animation.INDEFINITE);
+        glowPulse.play();
+    }
 
     private void startFallingPieces() {
         Timeline spawner = new Timeline(
@@ -251,46 +223,44 @@ public class WelcomeController {
             piece.getChildren().add(r);
         }
 
-        double startX = random.nextDouble() * 1200;
-        piece.setLayoutX(startX);
+        double sceneWidth = Math.max(rootpane.getWidth(), 800);
+        double sceneHeight = Math.max(rootpane.getHeight(), 600);
+
+        piece.setLayoutX(random.nextDouble() * sceneWidth);
         piece.setLayoutY(-cellSize * 6);
         piece.setRotate(random.nextDouble() * 360);
-        piece.setOpacity(0.4 + random.nextDouble() * 0.25);
+        piece.setOpacity(0.38 + random.nextDouble() * 0.22);
 
         if (random.nextDouble() < 0.4) {
-            piece.setEffect(new GaussianBlur(2.5));
-            piece.setOpacity(0.15 + random.nextDouble() * 0.1);
+            piece.setEffect(new GaussianBlur(2.4));
+            piece.setOpacity(0.12 + random.nextDouble() * 0.10);
         }
 
         particleLayer.getChildren().add(piece);
 
-        double dur = 12000 + random.nextDouble() * 14000;
+        double duration = 12000 + random.nextDouble() * 14000;
         double drift = (random.nextDouble() - 0.5) * 200;
 
-        TranslateTransition fall = new TranslateTransition(Duration.millis(dur), piece);
+        TranslateTransition fall = new TranslateTransition(Duration.millis(duration), piece);
         fall.setFromY(0);
-        fall.setToY(900 + cellSize * 6);
+        fall.setToY(sceneHeight + cellSize * 8);
         fall.setFromX(0);
         fall.setToX(drift);
         fall.setInterpolator(Interpolator.LINEAR);
 
-        RotateTransition tumble = new RotateTransition(Duration.millis(dur), piece);
+        RotateTransition tumble = new RotateTransition(Duration.millis(duration), piece);
         tumble.setByAngle(60 + random.nextDouble() * 120);
         tumble.setInterpolator(Interpolator.LINEAR);
 
-        FadeTransition fade = new FadeTransition(Duration.millis(dur * 0.5), piece);
+        FadeTransition fade = new FadeTransition(Duration.millis(duration * 0.5), piece);
         fade.setFromValue(piece.getOpacity());
         fade.setToValue(0);
-        fade.setDelay(Duration.millis(dur * 0.5));
+        fade.setDelay(Duration.millis(duration * 0.5));
 
         ParallelTransition anim = new ParallelTransition(fall, tumble, fade);
         anim.setOnFinished(e -> particleLayer.getChildren().remove(piece));
         anim.play();
     }
-
-    // ═══════════════════════════════════════════════════════
-    //  BUTTON HOVER
-    // ═══════════════════════════════════════════════════════
 
     private void setupButtonHover(Button btn, String normalStyle, String hoverStyle) {
         ScaleTransition scaleUp = new ScaleTransition(Duration.millis(180), btn);
@@ -304,7 +274,7 @@ public class WelcomeController {
         scaleDown.setInterpolator(Interpolator.EASE_OUT);
 
         DropShadow glow = new DropShadow();
-        glow.setColor(Color.web("#ffffff", 0.25));
+        glow.setColor(Color.web("#ffffff", 0.28));
         glow.setRadius(16);
         glow.setSpread(0.08);
 
@@ -321,40 +291,9 @@ public class WelcomeController {
         });
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  ACTIONS
-    // ═══════════════════════════════════════════════════════
-
     @FXML
-    private void onLoginClicked(ActionEvent event) {
-        MainMenuController.setStartOnRegister(false);
+    private void onWelcomeClicked(ActionEvent event) {
         transitionToMainMenu();
-    }
-
-    @FXML
-    private void onRegisterClicked(ActionEvent event) {
-        MainMenuController.setStartOnRegister(true);
-        transitionToMainMenu();
-    }
-
-    @FXML
-    private void onDevSkipClicked(ActionEvent event) {
-        // Skip login/register and go straight to HomeView
-        ScaleTransition zoom = new ScaleTransition(Duration.millis(350), contentCard);
-        zoom.setToX(0.92);
-        zoom.setToY(0.92);
-        zoom.setInterpolator(Interpolator.EASE_IN);
-        FadeTransition fade = new FadeTransition(Duration.millis(350), contentCard);
-        fade.setToValue(0);
-        fade.setInterpolator(Interpolator.EASE_IN);
-        ParallelTransition exit = new ParallelTransition(zoom, fade);
-        exit.setOnFinished(e -> {
-            try {
-                Stage stage = SceneManager.getStage(contentCard);
-                SceneManager.switchTo(stage, "HomeView.fxml");
-            } catch (Exception ex) { ex.printStackTrace(); }
-        });
-        exit.play();
     }
 
     private void transitionToMainMenu() {
@@ -362,19 +301,22 @@ public class WelcomeController {
         zoom.setToX(0.95);
         zoom.setToY(0.95);
         zoom.setInterpolator(Interpolator.EASE_IN);
+
         FadeTransition fade = new FadeTransition(Duration.millis(400), contentCard);
         fade.setToValue(0);
         fade.setInterpolator(Interpolator.EASE_IN);
+
         ParallelTransition exit = new ParallelTransition(zoom, fade);
         exit.setOnFinished(e -> {
             try {
                 Stage stage = SceneManager.getStage(contentCard);
                 SceneManager.switchTo(stage, "MainMenuView.fxml");
-            } catch (Exception ex) { ex.printStackTrace(); }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
         });
         exit.play();
     }
-
 
     @FXML
     private void onSettingsClicked(ActionEvent event) {
