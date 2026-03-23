@@ -1,243 +1,75 @@
-/* =============================================================
-   BLOKUS – Global Stylesheet
-   @author: juliappl
-   ============================================================= */
-
-/* ===== Root ===== */
 .root {
-    -fx-background-color: #1a1a2e;
-    -fx-font-family: "System";
+	-fx-font-family: "Trebuchet MS";
 }
 
-/* ===== Welcome Card (glassmorphism) ===== */
+.welcome-root {
+	-fx-background-color: linear-gradient(to bottom, #12263a 0%, #0b1826 100%);
+}
+
+.welcome-vignette {
+	-fx-background-color:
+		radial-gradient(center 50% 38%, radius 66%, rgba(255,255,255,0.14), rgba(255,255,255,0.02) 45%, rgba(0,0,0,0.52) 100%),
+		linear-gradient(to bottom, rgba(0,0,0,0.08), rgba(0,0,0,0.46));
+}
+
 .welcome-card {
-    -fx-background-color: rgba(20, 20, 40, 0.82);
-    -fx-background-radius: 20;
-    -fx-border-color: rgba(255, 255, 255, 0.08);
-    -fx-border-radius: 20;
-    -fx-border-width: 1.5;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 30, 0.15, 0, 8);
+	-fx-background-color:
+		linear-gradient(to bottom right, rgba(255,255,255,0.26), rgba(255,255,255,0.09));
+	-fx-background-insets: 0;
+	-fx-background-radius: 34;
+	-fx-border-color: rgba(255,255,255,0.40);
+	-fx-border-width: 1;
+	-fx-border-radius: 34;
+	-fx-effect: dropshadow(three-pass-box, rgba(7, 20, 36, 0.76), 42, 0.18, 0, 18);
 }
 
-/* ===== Title Letters ===== */
-.title-letter {
-    -fx-font-size: 52px;
-    -fx-font-weight: bold;
-    -fx-font-family: "System";
-    -fx-padding: 0 2 0 2;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 6, 0.3, 0, 2);
+.welcome-logo-title {
+	-fx-effect: dropshadow(gaussian, rgba(255,255,255,0.52), 54, 0.28, 0, 18);
+	-fx-padding: 32 0 18 0;
 }
 
-.title-blue   { -fx-text-fill: #00aaff; }
-.title-yellow { -fx-text-fill: #ffdd00; }
-.title-red    { -fx-text-fill: #ff2244; }
-.title-green  { -fx-text-fill: #00ff88; }
-
-/* ===== Subtitle ===== */
-.subtitle-label {
-    -fx-text-fill: rgba(255, 255, 255, 0.55);
-    -fx-font-size: 14px;
-    -fx-font-style: italic;
+.welcome-subtitle {
+	-fx-font-family: "Georgia";
+	-fx-font-size: 20px;
+	-fx-font-style: italic;
+	-fx-text-fill: rgba(246, 250, 255, 0.92);
+	-fx-text-alignment: center;
+	-fx-alignment: center;
+	-fx-wrap-text: true;
 }
 
-/* ===== Welcome Separator ===== */
-.welcome-separator .line {
-    -fx-border-color: transparent;
-    -fx-background-color: linear-gradient(
-        to right,
-        transparent,
-        rgba(0, 170, 255, 0.4),
-        rgba(255, 221, 0, 0.4),
-        rgba(255, 34, 68, 0.4),
-        rgba(0, 255, 136, 0.4),
-        transparent
-    );
-    -fx-pref-height: 2;
+.welcome-button {
+	-fx-background-color:
+		linear-gradient(to bottom, #fff3bf 0%, #ffd958 44%, #f2bb3c 100%),
+		linear-gradient(to right, rgba(255,255,255,0.40), rgba(255,255,255,0.04));
+	-fx-text-fill: #1a2b3d;
+	-fx-font-family: "Verdana";
+	-fx-font-size: 21px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 2.2px;
+	-fx-padding: 12 34;
+	-fx-background-radius: 32;
+	-fx-border-radius: 32;
+	-fx-border-color: rgba(255,255,255,0.80);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(255, 214, 80, 0.56), 26, 0.18, 0, 8);
 }
 
-/* ===== Welcome Buttons (shared) ===== */
-.welcome-btn {
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-text-fill: white;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-border-width: 1.5;
-    -fx-cursor: hand;
-    -fx-padding: 8 20 8 20;
+.welcome-button:pressed {
+	-fx-scale-x: 0.98;
+	-fx-scale-y: 0.98;
 }
 
-/* Login Button – Blokus Blue */
-.btn-login {
-    -fx-background-color: linear-gradient(to bottom right, #0088cc, #00aaff);
-    -fx-border-color: rgba(0, 170, 255, 0.5);
-}
-.btn-login:hover {
-    -fx-background-color: linear-gradient(to bottom right, #009ee6, #33bbff);
-}
-.btn-login:pressed {
-    -fx-background-color: #006699;
+.settings-button {
+	-fx-background-color: transparent;
+	-fx-text-fill: rgba(255,255,255,0.78);
+	-fx-font-size: 30px;
+	-fx-font-family: "Trebuchet MS";
+	-fx-cursor: hand;
+	-fx-padding: 8;
 }
 
-/* Register Button – Blokus Yellow */
-.btn-register {
-    -fx-background-color: linear-gradient(to bottom right, #cc9900, #e6b800);
-    -fx-border-color: rgba(255, 221, 0, 0.5);
-    -fx-text-fill: #1a1a2e;
-}
-.btn-register:hover {
-    -fx-background-color: linear-gradient(to bottom right, #e6ac00, #ffcc00);
-}
-.btn-register:pressed {
-    -fx-background-color: #997300;
-    -fx-text-fill: white;
-}
-
-/* Settings Button – Blokus Green */
-.btn-settings {
-    -fx-background-color: linear-gradient(to bottom right, #009960, #00cc77);
-    -fx-border-color: rgba(0, 255, 136, 0.4);
-}
-.btn-settings:hover {
-    -fx-background-color: linear-gradient(to bottom right, #00b36b, #00e680);
-}
-.btn-settings:pressed {
-    -fx-background-color: #006644;
-}
-
-/* ===== Disabled elements ===== */
-.welcome-btn:disabled {
-    -fx-opacity: 0.35;
-    -fx-cursor: default;
-}
-
-/* ===== Mini decorative blocks ===== */
-.mini-block {
-    -fx-stroke-width: 1;
-    -fx-arc-width: 3;
-    -fx-arc-height: 3;
-}
-.mini-blue   { -fx-fill: #00aaff; -fx-stroke: #0088cc; }
-.mini-yellow { -fx-fill: #ffdd00; -fx-stroke: #ccaa00; }
-.mini-red    { -fx-fill: #ff2244; -fx-stroke: #cc1133; }
-.mini-green  { -fx-fill: #00ff88; -fx-stroke: #00cc66; }
-
-/* ===== General Labels ===== */
-.title-label {
-    -fx-text-fill: #ecf0f1;
-    -fx-font-weight: bold;
-}
-
-/* ===== Standard Buttons ===== */
-.primary-button {
-    -fx-background-color: #3498db;
-    -fx-text-fill: white;
-    -fx-font-size: 16px;
-    -fx-padding: 10 20 10 20;
-    -fx-background-radius: 5;
-    -fx-cursor: hand;
-}
-.primary-button:hover {
-    -fx-background-color: #2980b9;
-}
-.primary-button:pressed {
-    -fx-background-color: #1f6fa5;
-}
-
-.secondary-button {
-    -fx-background-color: #95a5a6;
-    -fx-text-fill: white;
-    -fx-font-size: 16px;
-    -fx-padding: 10 20 10 20;
-    -fx-background-radius: 5;
-    -fx-cursor: hand;
-}
-.secondary-button:hover {
-    -fx-background-color: #7f8c8d;
-}
-.secondary-button:pressed {
-    -fx-background-color: #6c7a7b;
-}
-
-.button:disabled {
-    -fx-opacity: 0.4;
-    -fx-cursor: default;
-}
-
-/* ===== Auth TextFields ===== */
-.text-field, .password-field {
-    -fx-background-color: #161630;
-    -fx-text-fill: #ffffffdd;
-    -fx-prompt-text-fill: #ffffff33;
-    -fx-font-size: 14px;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-border-color: #ffffff15;
-    -fx-border-width: 1;
-    -fx-padding: 8 14;
-}
-.text-field:focused, .password-field:focused {
-    -fx-border-color: #339dff66;
-    -fx-background-color: #1a1a3a;
-}
-
-/* ===== Experience Slider ===== */
-.slider .track {
-    -fx-background-color: #ffffff12;
-    -fx-background-radius: 4;
-    -fx-pref-height: 6;
-}
-.slider .thumb {
-    -fx-background-color: linear-gradient(to bottom, #339dff, #2ae88a);
-    -fx-background-radius: 10;
-    -fx-pref-width: 18;
-    -fx-pref-height: 18;
-    -fx-effect: dropshadow(gaussian, rgba(51,157,255,0.4), 6, 0.2, 0, 0);
-}
-.slider .axis {
-    -fx-tick-label-fill: #ffffff33;
-    -fx-tick-label-font-size: 9;
-}
-.slider .tick-mark {
-    -fx-stroke: #ffffff22;
-}
-
-/* ===== Settings ComboBox ===== */
-.combo-box {
-    -fx-background-color: #161630;
-    -fx-border-color: #ffffff15;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-border-width: 1;
-}
-.combo-box .list-cell {
-    -fx-background-color: #161630;
-    -fx-text-fill: #ffffffcc;
-    -fx-font-size: 13px;
-}
-.combo-box-popup .list-view {
-    -fx-background-color: #12122a;
-    -fx-border-color: #ffffff18;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 12, 0.1, 0, 4);
-}
-.combo-box-popup .list-cell {
-    -fx-background-color: #12122a;
-    -fx-text-fill: #ffffffcc;
-    -fx-font-size: 13px;
-    -fx-padding: 6 12;
-}
-.combo-box-popup .list-cell:hover {
-    -fx-background-color: #339dff33;
-}
-.combo-box-popup .list-cell:selected {
-    -fx-background-color: #339dff44;
-    -fx-text-fill: #339dff;
-}
-.combo-box .arrow-button {
-    -fx-background-color: transparent;
-}
-.combo-box .arrow {
-    -fx-background-color: #ffffff55;
+.settings-button:hover {
+	-fx-text-fill: rgba(255,255,255,1);
 }

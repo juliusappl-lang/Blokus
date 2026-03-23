@@ -1,114 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- @author: juliappl -->
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Circle?>
-<?import javafx.scene.shape.Rectangle?>
 
-<StackPane fx:id="rootpane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="de.blokus.gui.controller.WelcomeController">
+<StackPane fx:id="rootpane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="768.0" prefWidth="1024.0" styleClass="welcome-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.WelcomeController">
+   <children>
+      <ImageView fx:id="backgroundimage" fitHeight="768.0" fitWidth="1024.0" pickOnBounds="true" preserveRatio="false">
+         <image>
+            <Image url="@../../images/BackGround.png" />
+         </image>
+      </ImageView>
 
-    <!-- Background image (blur applied in controller) -->
-    <ImageView fx:id="backgroundimage" pickOnBounds="true" preserveRatio="false">
-        <image>
-            <Image url="@../../images/background-welcome.jpg"/>
-        </image>
-    </ImageView>
+      <Pane fx:id="vignetteLayer" mouseTransparent="true" pickOnBounds="false" styleClass="welcome-vignette" />
+      <Pane fx:id="particleLayer" mouseTransparent="true" pickOnBounds="false" />
 
-    <!-- Dark vignette overlay -->
-    <Pane fx:id="vignetteLayer" mouseTransparent="true"
-          style="-fx-background-color: radial-gradient(center 50% 50%, radius 65%, #0a0a1a44 0%, #0a0a1aee 100%);"/>
+      <ImageView fx:id="titleLogo" fitHeight="340.0" fitWidth="700.0" pickOnBounds="true" preserveRatio="true" styleClass="welcome-logo-title" StackPane.alignment="TOP_CENTER"/>
 
-    <!-- Floating ambient pieces -->
-    <Pane fx:id="particleLayer" mouseTransparent="true"/>
+      <VBox fx:id="contentCard" alignment="CENTER" maxWidth="680.0" prefWidth="680.0" spacing="18.0" styleClass="welcome-card" StackPane.alignment="CENTER">
+         <children>
+            <Label fx:id="subtitleLabel" styleClass="welcome-subtitle" text="Welcome to the ultimate strategy board challenge" wrapText="true" />
+            <Button fx:id="welcomeButton" mnemonicParsing="false" onAction="#onWelcomeClicked" prefHeight="60.0" prefWidth="300.0" styleClass="welcome-button" text="WELCOME" />
+         </children>
+         <padding>
+            <Insets bottom="36.0" left="44.0" right="44.0" top="30.0" />
+         </padding>
+         <VBox.margin>
+            <Insets top="120.0" />
+         </VBox.margin>
+      </VBox>
 
-    <!-- Main content card -->
-    <VBox fx:id="contentCard" alignment="CENTER" maxHeight="560" maxWidth="480" spacing="10"
-          style="-fx-background-color: #0c0c1cdd; -fx-background-radius: 28; -fx-border-color: #ffffff18; -fx-border-radius: 28; -fx-border-width: 1;"
-          StackPane.alignment="CENTER">
-        <padding>
-            <Insets bottom="48" left="55" right="55" top="44"/>
-        </padding>
-
-        <!-- BLOKUS title -->
-        <HBox fx:id="titleBox" alignment="CENTER" spacing="8">
-            <Label fx:id="titleB" text="B" style="-fx-text-fill: #339dff; -fx-font-size: 72px; -fx-font-weight: bold;"/>
-            <Label fx:id="titleL" text="L" style="-fx-text-fill: #f0d000; -fx-font-size: 72px; -fx-font-weight: bold;"/>
-            <Label fx:id="titleO" text="O" style="-fx-text-fill: #e8304a; -fx-font-size: 72px; -fx-font-weight: bold;"/>
-            <Label fx:id="titleK" text="K" style="-fx-text-fill: #2ae88a; -fx-font-size: 72px; -fx-font-weight: bold;"/>
-            <Label fx:id="titleU" text="U" style="-fx-text-fill: #339dff; -fx-font-size: 72px; -fx-font-weight: bold;"/>
-            <Label fx:id="titleS" text="S" style="-fx-text-fill: #f0d000; -fx-font-size: 72px; -fx-font-weight: bold;"/>
-        </HBox>
-
-        <Region prefHeight="2"/>
-
-        <Label fx:id="subtitleLabel" text="THE  STRATEGY  BOARD  GAME"
-               style="-fx-text-fill: #ffffff55; -fx-font-size: 13px;"/>
-
-        <Region prefHeight="16"/>
-
-        <!-- Separator -->
-        <HBox alignment="CENTER" spacing="0" prefHeight="2" maxWidth="260">
-            <Rectangle width="30" height="1" fill="#ffffff15" arcWidth="1" arcHeight="1"/>
-            <Rectangle width="10" height="2" fill="#339dff" arcWidth="1" arcHeight="1" opacity="0.7"/>
-            <Rectangle width="40" height="1" fill="#ffffff10" arcWidth="1" arcHeight="1"/>
-            <Rectangle width="10" height="2" fill="#f0d000" arcWidth="1" arcHeight="1" opacity="0.7"/>
-            <Rectangle width="40" height="1" fill="#ffffff10" arcWidth="1" arcHeight="1"/>
-            <Rectangle width="10" height="2" fill="#e8304a" arcWidth="1" arcHeight="1" opacity="0.7"/>
-            <Rectangle width="40" height="1" fill="#ffffff10" arcWidth="1" arcHeight="1"/>
-            <Rectangle width="10" height="2" fill="#2ae88a" arcWidth="1" arcHeight="1" opacity="0.7"/>
-            <Rectangle width="30" height="1" fill="#ffffff15" arcWidth="1" arcHeight="1"/>
-        </HBox>
-
-        <Region prefHeight="20"/>
-
-        <!-- Buttons: brighter text, higher contrast -->
-        <Button fx:id="loginButton" onAction="#onLoginClicked" prefWidth="280" prefHeight="52"
-                style="-fx-background-color: #1e4570; -fx-text-fill: #ddeeff; -fx-font-size: 17px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #339dff55; -fx-border-width: 1; -fx-cursor: hand;"
-                text="Login"/>
-
-        <Button fx:id="registerButton" onAction="#onRegisterClicked" prefWidth="280" prefHeight="52"
-                style="-fx-background-color: #4a3d12; -fx-text-fill: #fff0aa; -fx-font-size: 17px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #f0d00055; -fx-border-width: 1; -fx-cursor: hand;"
-                text="Register"/>
-
-        <Region prefHeight="4"/>
-
-        <!-- Accent dots -->
-        <HBox alignment="CENTER" spacing="14">
-            <padding><Insets top="6"/></padding>
-            <Circle radius="4" fill="#339dff" opacity="0.5"/>
-            <Circle radius="4" fill="#f0d000" opacity="0.5"/>
-            <Circle radius="4" fill="#e8304a" opacity="0.5"/>
-            <Circle radius="4" fill="#2ae88a" opacity="0.5"/>
-        </HBox>
-    </VBox>
-
-    <!-- Settings gear button – bottom left corner -->
-    <Button fx:id="settingsButton" onAction="#onSettingsClicked"
-            style="-fx-background-color: transparent; -fx-text-fill: #ffffff66; -fx-font-size: 28px; -fx-cursor: hand; -fx-padding: 8;"
-            text="⚙"
-            StackPane.alignment="BOTTOM_LEFT">
-        <StackPane.margin>
-            <Insets bottom="20" left="20"/>
-        </StackPane.margin>
-    </Button>
-
-    <!-- DEV SKIP – bottom right corner -->
-    <Button fx:id="devSkipButton" onAction="#onDevSkipClicked"
-            style="-fx-background-color: #ffffff08; -fx-text-fill: #ffffff33; -fx-font-size: 11px; -fx-cursor: hand; -fx-padding: 4 12; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #ffffff10; -fx-border-width: 1;"
-            text="DEV SKIP ⟩"
-            StackPane.alignment="BOTTOM_RIGHT">
-        <StackPane.margin>
-            <Insets bottom="22" right="20"/>
-        </StackPane.margin>
-    </Button>
+      <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" styleClass="settings-button" text="⚙">
+         <StackPane.margin>
+            <Insets right="26.0" top="18.0" />
+         </StackPane.margin>
+      </Button>
+   </children>
 </StackPane>
