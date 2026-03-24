@@ -17,7 +17,6 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-import java.util.List;
 import java.util.Random;
 
 /**
@@ -32,8 +31,7 @@ public class MainMenuController {
     @FXML private Pane vignetteLayer;
     @FXML private Pane particleLayer;
     @FXML private VBox contentCard;
-    @FXML private HBox titleBox;
-    @FXML private Label titleB, titleL, titleO, titleK, titleU, titleS;
+    @FXML private ImageView authLogo;
     @FXML private HBox tabBar;
     @FXML private Button tabLogin, tabRegister;
 
@@ -79,13 +77,13 @@ public class MainMenuController {
     };
 
     private static final String TAB_ACTIVE_LOGIN =
-            "-fx-background-color: #339dff22; -fx-text-fill: #339dff; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; -fx-border-color: #339dff55; -fx-border-width: 1; -fx-cursor: hand;";
+            "-fx-background-color: #2f89de66; -fx-text-fill: #f5fbff; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; -fx-border-color: #9fd1ff99; -fx-border-width: 1; -fx-cursor: hand;";
     private static final String TAB_INACTIVE_LOGIN =
-            "-fx-background-color: transparent; -fx-text-fill: #ffffff44; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; -fx-border-color: #ffffff22; -fx-border-width: 1; -fx-cursor: hand;";
+            "-fx-background-color: rgba(12,28,46,0.50); -fx-text-fill: #dce9f8; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; -fx-border-color: #b8cde544; -fx-border-width: 1; -fx-cursor: hand;";
     private static final String TAB_ACTIVE_REGISTER =
-            "-fx-background-color: #f0d00022; -fx-text-fill: #f0d000; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-border-color: #f0d00055; -fx-border-width: 1; -fx-cursor: hand;";
+            "-fx-background-color: #c8983d88; -fx-text-fill: #fff8e9; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-border-color: #f3d18899; -fx-border-width: 1; -fx-cursor: hand;";
     private static final String TAB_INACTIVE_REGISTER =
-            "-fx-background-color: transparent; -fx-text-fill: #ffffff44; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-border-color: #ffffff22; -fx-border-width: 1; -fx-cursor: hand;";
+            "-fx-background-color: rgba(12,28,46,0.50); -fx-text-fill: #dce9f8; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-border-color: #b8cde544; -fx-border-width: 1; -fx-cursor: hand;";
 
     private String settingsStyle;
     private String loginSubmitStyle, registerSubmitStyle;
@@ -120,8 +118,8 @@ public class MainMenuController {
         // ── Falling pieces ──
         startFallingPieces();
 
-        // ── Title animation ──
-        animateTitle();
+        // ── Logo animation ──
+        animateAuthLogo();
 
         // ── Card entrance ──
         contentCard.setOpacity(0);
@@ -281,55 +279,45 @@ public class MainMenuController {
     }
 
     // ═══════════════════════════════════════════════════════
-    //  TITLE – Wave + soft glow + breathing
+    //  LOGO – cinematic breathing + floating glow
     // ═══════════════════════════════════════════════════════
 
-    private void animateTitle() {
-        Color[] letterColors = { BLUE, YELLOW, RED, GREEN, BLUE, YELLOW };
-        List<Label> letters = List.of(titleB, titleL, titleO, titleK, titleU, titleS);
-
-        for (int i = 0; i < letters.size(); i++) {
-            Label letter = letters.get(i);
-            Color col = letterColors[i];
-
-            TranslateTransition wave = new TranslateTransition(Duration.millis(2800 + i * 250), letter);
-            wave.setFromY(0);
-            wave.setToY(-5);
-            wave.setCycleCount(Animation.INDEFINITE);
-            wave.setAutoReverse(true);
-            wave.setInterpolator(Interpolator.EASE_BOTH);
-            wave.setDelay(Duration.millis(i * 220));
-            wave.play();
-
-            DropShadow glow = new DropShadow();
-            glow.setColor(col.deriveColor(0, 0.7, 1, 0.5));
-            glow.setRadius(5);
-            glow.setSpread(0.15);
-            letter.setEffect(glow);
-
-            Timeline glowPulse = new Timeline(
-                    new KeyFrame(Duration.ZERO,
-                            new KeyValue(glow.radiusProperty(), 5)),
-                    new KeyFrame(Duration.millis(2000),
-                            new KeyValue(glow.radiusProperty(), 10, Interpolator.EASE_BOTH)),
-                    new KeyFrame(Duration.millis(4000),
-                            new KeyValue(glow.radiusProperty(), 5, Interpolator.EASE_BOTH))
-            );
-            glowPulse.setCycleCount(Animation.INDEFINITE);
-            glowPulse.setDelay(Duration.millis(i * 300));
-            glowPulse.play();
-
-            ScaleTransition breathe = new ScaleTransition(Duration.millis(3800 + i * 250), letter);
-            breathe.setFromX(1.0);
-            breathe.setFromY(1.0);
-            breathe.setToX(1.02);
-            breathe.setToY(1.02);
-            breathe.setCycleCount(Animation.INDEFINITE);
-            breathe.setAutoReverse(true);
-            breathe.setInterpolator(Interpolator.EASE_BOTH);
-            breathe.setDelay(Duration.millis(i * 350));
-            breathe.play();
+    private void animateAuthLogo() {
+        if (authLogo.getImage() == null) {
+            authLogo.setImage(new javafx.scene.image.Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
         }
+
+        DropShadow logoGlow = new DropShadow();
+        logoGlow.setColor(Color.web("#ffffff", 0.52));
+        logoGlow.setRadius(28);
+        logoGlow.setSpread(0.16);
+        authLogo.setEffect(logoGlow);
+
+        ScaleTransition breathe = new ScaleTransition(Duration.millis(3600), authLogo);
+        breathe.setFromX(1.0);
+        breathe.setFromY(1.0);
+        breathe.setToX(1.04);
+        breathe.setToY(1.04);
+        breathe.setCycleCount(Animation.INDEFINITE);
+        breathe.setAutoReverse(true);
+        breathe.setInterpolator(Interpolator.EASE_BOTH);
+        breathe.play();
+
+        TranslateTransition floatUp = new TranslateTransition(Duration.millis(3000), authLogo);
+        floatUp.setFromY(0);
+        floatUp.setToY(-7);
+        floatUp.setAutoReverse(true);
+        floatUp.setCycleCount(Animation.INDEFINITE);
+        floatUp.setInterpolator(Interpolator.EASE_BOTH);
+        floatUp.play();
+
+        Timeline glowPulse = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(logoGlow.radiusProperty(), 20)),
+                new KeyFrame(Duration.millis(1800), new KeyValue(logoGlow.radiusProperty(), 38, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(3600), new KeyValue(logoGlow.radiusProperty(), 20, Interpolator.EASE_BOTH))
+        );
+        glowPulse.setCycleCount(Animation.INDEFINITE);
+        glowPulse.play();
     }
 
     // ═══════════════════════════════════════════════════════
