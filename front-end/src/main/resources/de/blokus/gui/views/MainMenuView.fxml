@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- @author: juliappl -->
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" styleClass="welcome-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.MainMenuController">
+   <children>
+	  <ImageView fx:id="backgroundImage" fitHeight="768.0" fitWidth="1024.0" preserveRatio="false">
+		 <image>
+			<Image url="@../../images/BackGround.png" />
+		 </image>
+	  </ImageView>
+
+	  <Pane fx:id="vignetteLayer" mouseTransparent="true" styleClass="welcome-vignette" />
+	  <Pane fx:id="particleLayer" mouseTransparent="true" />
+
+	  <VBox fx:id="contentCard" alignment="CENTER" maxWidth="700.0" prefWidth="660.0" spacing="14.0" styleClass="welcome-card main-auth-card" StackPane.alignment="CENTER">
+		 <children>
+			<ImageView fx:id="authLogo" fitHeight="322.0" fitWidth="600.0" preserveRatio="true" styleClass="main-auth-logo">
+			   <image>
+				  <Image url="@../../images/Logo.png" />
+			   </image>
+			</ImageView>
+
+			<HBox fx:id="tabBar" alignment="CENTER" spacing="0.0">
+			   <children>
+				  <Button fx:id="tabLogin" mnemonicParsing="false" onAction="#onTabLoginClicked" prefHeight="42.0" prefWidth="150.0" style="-fx-background-color: #2f89de66; -fx-text-fill: #f5fbff; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; -fx-border-color: #9fd1ff99; -fx-border-width: 1; -fx-cursor: hand;" text="LOGIN" />
+				  <Button fx:id="tabRegister" mnemonicParsing="false" onAction="#onTabRegisterClicked" prefHeight="42.0" prefWidth="150.0" style="-fx-background-color: rgba(12,28,46,0.50); -fx-text-fill: #dce9f8; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-border-color: #b8cde544; -fx-border-width: 1; -fx-cursor: hand;" text="REGISTER" />
+			   </children>
+			</HBox>
+
+			<StackPane fx:id="formArea" maxWidth="430.0" prefWidth="430.0" styleClass="auth-glass-panel">
+			   <padding>
+				  <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+			   </padding>
+			   <children>
+				  <VBox fx:id="loginForm" alignment="CENTER" spacing="14.0">
+					 <children>
+						<TextField fx:id="loginUsername" promptText="Username" styleClass="auth-input" />
+						<PasswordField fx:id="loginPassword" promptText="Password" styleClass="auth-input" />
+						<Button fx:id="loginSubmit" mnemonicParsing="false" onAction="#onLoginSubmit" prefHeight="50.0" prefWidth="260.0" styleClass="auth-submit-login" text="LOGIN" />
+					 </children>
+				  </VBox>
+
+				  <VBox fx:id="registerForm" alignment="CENTER" spacing="12.0" visible="false" opacity="0.0">
+					 <children>
+						<TextField fx:id="registerUsername" promptText="Username" styleClass="auth-input" />
+						<PasswordField fx:id="registerPassword" promptText="Password" styleClass="auth-input" />
+						<Label styleClass="auth-slider-label" text="Experience" />
+						<Slider fx:id="experienceSlider" blockIncrement="1.0" majorTickUnit="1.0" max="4.0" minorTickCount="0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="1.0" />
+						<Label fx:id="experienceLabel" styleClass="auth-slider-value" text="Beginner" />
+						<Button fx:id="registerSubmit" mnemonicParsing="false" onAction="#onRegisterSubmit" prefHeight="50.0" prefWidth="260.0" styleClass="auth-submit-register" text="REGISTER" />
+					 </children>
+				  </VBox>
+			   </children>
+			</StackPane>
+
+			<Region prefHeight="4.0" />
+		 </children>
+		 <padding>
+			<Insets bottom="34.0" left="44.0" right="44.0" top="12.0" />
+		 </padding>
+		 <StackPane.margin>
+			<Insets top="-86.0" />
+		 </StackPane.margin>
+	  </VBox>
+
+	  <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" styleClass="settings-button" text="⚙" StackPane.alignment="BOTTOM_LEFT">
+		 <StackPane.margin>
+			<Insets bottom="22.0" left="22.0" />
+		 </StackPane.margin>
+	  </Button>
+
+	  <Button fx:id="devSkipButton" mnemonicParsing="false" onAction="#onDevSkipClicked" style="-fx-background-color: transparent; -fx-text-fill: #ffffff66; -fx-font-size: 11px; -fx-cursor: hand; -fx-padding: 4 12; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #ffffff24; -fx-border-width: 1;" text="Skip to Home" StackPane.alignment="BOTTOM_RIGHT">
+		 <StackPane.margin>
+			<Insets bottom="20.0" right="22.0" />
+		 </StackPane.margin>
+	  </Button>
+   </children>
+</StackPane>
+
+

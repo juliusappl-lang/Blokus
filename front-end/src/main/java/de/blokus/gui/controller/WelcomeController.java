@@ -5,6 +5,7 @@ package de.blokus.gui.controller;
 import java.util.Random;
 
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.controller.MainMenuController;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -19,6 +20,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Group;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.ImageView;
@@ -38,9 +40,12 @@ public class WelcomeController {
     @FXML private Pane vignetteLayer;
     @FXML private Pane particleLayer;
     @FXML private VBox contentCard;
-    @FXML private javafx.scene.control.Label subtitleLabel;
+    @FXML private VBox authChoiceBox;
+    @FXML private Label introLabel;
     @FXML private Button welcomeButton;
+    @FXML private Button registerButton;
     @FXML private Button settingsButton;
+    @FXML private Rectangle lightSweepRect;
 
     private static final Color BLUE = Color.web("#339dff");
     private static final Color YELLOW = Color.web("#f0d000");
@@ -65,53 +70,42 @@ public class WelcomeController {
     private String welcomeStyle;
     private String settingsStyle;
 
+    private Timeline lightSweepTimeline;
+    private boolean parallaxActive = false;
+
     @FXML
     private void initialize() {
         backgroundimage.fitWidthProperty().bind(rootpane.widthProperty());
         backgroundimage.fitHeightProperty().bind(rootpane.heightProperty());
         backgroundimage.setPreserveRatio(false);
         backgroundimage.setEffect(new GaussianBlur(8));
-
         vignetteLayer.prefWidthProperty().bind(rootpane.widthProperty());
         vignetteLayer.prefHeightProperty().bind(rootpane.heightProperty());
 
+        // Light Sweep vorbereiten
+        lightSweepRect.setOpacity(0.0);
+        lightSweepRect.setTranslateX(-rootpane.getPrefWidth() / 2 - 320); // Start ganz links
+        lightSweepRect.setVisible(true);
+
         welcomeStyle = welcomeButton.getStyle();
         settingsStyle = settingsButton.getStyle();
-
         startFallingPieces();
         animateLogo();
-
-        subtitleLabel.setOpacity(0);
-        FadeTransition subtitleFade = new FadeTransition(Duration.millis(1400), subtitleLabel);
-        subtitleFade.setToValue(1);
-        subtitleFade.setDelay(Duration.millis(400));
-        subtitleFade.setInterpolator(Interpolator.EASE_BOTH);
-        subtitleFade.play();
-
         contentCard.setOpacity(0);
         contentCard.setTranslateY(32);
-        new Timeline(
+        Timeline introCardIn = new Timeline(
                 new KeyFrame(Duration.ZERO,
                         new KeyValue(contentCard.opacityProperty(), 0),
                         new KeyValue(contentCard.translateYProperty(), 32)),
                 new KeyFrame(Duration.millis(1150),
                         new KeyValue(contentCard.opacityProperty(), 1, Interpolator.EASE_OUT),
                         new KeyValue(contentCard.translateYProperty(), 0, Interpolator.EASE_OUT))
-        ).play();
-
-        welcomeButton.setOpacity(0);
-        welcomeButton.setTranslateY(20);
-        Timeline welcomeIn = new Timeline(
-                new KeyFrame(Duration.ZERO,
-                        new KeyValue(welcomeButton.opacityProperty(), 0),
-                        new KeyValue(welcomeButton.translateYProperty(), 20)),
-                new KeyFrame(Duration.millis(760),
-                        new KeyValue(welcomeButton.opacityProperty(), 1, Interpolator.EASE_OUT),
-                        new KeyValue(welcomeButton.translateYProperty(), 0, Interpolator.EASE_OUT))
         );
-        welcomeIn.setDelay(Duration.millis(1100));
-        welcomeIn.play();
-
+        introCardIn.play();
+        authChoiceBox.setOpacity(0);
+        authChoiceBox.setTranslateY(18);
+        authChoiceBox.setVisible(false);
+        authChoiceBox.setManaged(false);
         setupButtonHover(
                 welcomeButton,
                 welcomeStyle,
@@ -120,7 +114,6 @@ public class WelcomeController {
                 "-fx-letter-spacing: 2.2px; -fx-padding: 12 34; -fx-background-radius: 32; " +
                 "-fx-border-radius: 32; -fx-border-color: #ffffffdd; -fx-border-width: 1;"
         );
-
         ScaleTransition pulse = new ScaleTransition(Duration.millis(1700), welcomeButton);
         pulse.setFromX(1.0);
         pulse.setFromY(1.0);
@@ -131,13 +124,144 @@ public class WelcomeController {
         pulse.setInterpolator(Interpolator.EASE_BOTH);
         pulse.setDelay(Duration.millis(2200));
         pulse.play();
-
+        setupButtonHover(
+                registerButton,
+                registerButton.getStyle(),
+                "-fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.34) 0%, rgba(224,236,248,0.20) 100%); " +
+                        "-fx-text-fill: #eaf3ff; -fx-font-size: 18px; -fx-font-weight: bold; " +
+                        "-fx-letter-spacing: 1.2px; -fx-padding: 10 28; -fx-background-radius: 28; " +
+                        "-fx-border-radius: 28; -fx-border-color: #d9e6f6cc; -fx-border-width: 1;"
+        );
+        playIntroTextSequence();
         settingsButton.setOpacity(0);
         FadeTransition settingsFade = new FadeTransition(Duration.millis(900), settingsButton);
         settingsFade.setToValue(1);
         settingsFade.setDelay(Duration.millis(1300));
         settingsFade.play();
         setupGearHover();
+
+        // Parallax-Listener für Welcome-Text
+        rootpane.setOnMouseMoved(e -> {
+            if (introLabel.isVisible()) {
+                double x = e.getX() / rootpane.getWidth();
+                double y = e.getY() / rootpane.getHeight();
+                double dx = (x - 0.5) * 8; // max ±4px
+                double dy = (y - 0.5) * 8;
+                introLabel.setTranslateX(dx);
+                introLabel.setTranslateY(14 + dy);
+            }
+        });
+        rootpane.setOnMouseExited(e -> {
+            introLabel.setTranslateX(0);
+            introLabel.setTranslateY(14);
+        });
+    }
+
+    private void revealAuthChoices() {
+        authChoiceBox.setManaged(true);
+        authChoiceBox.setVisible(true);
+        welcomeButton.setOpacity(0);
+        welcomeButton.setTranslateY(18);
+        registerButton.setOpacity(0);
+        registerButton.setTranslateY(18);
+        Timeline loginIn = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(welcomeButton.opacityProperty(), 0),
+                        new KeyValue(welcomeButton.translateYProperty(), 18)),
+                new KeyFrame(Duration.millis(340),
+                        new KeyValue(welcomeButton.opacityProperty(), 1, Interpolator.EASE_OUT),
+                        new KeyValue(welcomeButton.translateYProperty(), 0, Interpolator.EASE_OUT))
+        );
+        Timeline registerIn = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(registerButton.opacityProperty(), 0),
+                        new KeyValue(registerButton.translateYProperty(), 18)),
+                new KeyFrame(Duration.millis(340),
+                        new KeyValue(registerButton.opacityProperty(), 1, Interpolator.EASE_OUT),
+                        new KeyValue(registerButton.translateYProperty(), 0, Interpolator.EASE_OUT))
+        );
+        loginIn.setOnFinished(e -> {
+            registerIn.setDelay(Duration.millis(180));
+            registerIn.play();
+        });
+        loginIn.play();
+        Timeline authBoxFade = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(authChoiceBox.opacityProperty(), 0)),
+                new KeyFrame(Duration.millis(620),
+                        new KeyValue(authChoiceBox.opacityProperty(), 1, Interpolator.EASE_OUT))
+        );
+        authBoxFade.play();
+    }
+
+    private void playIntroTextSequence() {
+        DropShadow introGlow = new DropShadow();
+        introGlow.setColor(Color.web("#edc785", 0.34));
+        introGlow.setRadius(8);
+        introGlow.setSpread(0.08);
+        introGlow.setOffsetX(-8);
+        introGlow.setOffsetY(1.5);
+        introLabel.setEffect(introGlow);
+
+        introLabel.setOpacity(0);
+        introLabel.setScaleX(0.88);
+        introLabel.setScaleY(0.88);
+        introLabel.setTranslateY(14);
+
+        // Light Sweep starten
+        playLightSweep();
+
+        Timeline shimmer = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(introGlow.radiusProperty(), 8),
+                        new KeyValue(introGlow.offsetXProperty(), -8),
+                        new KeyValue(introGlow.colorProperty(), Color.web("#edc785", 0.30))),
+                new KeyFrame(Duration.millis(520),
+                        new KeyValue(introGlow.radiusProperty(), 12, Interpolator.EASE_BOTH),
+                        new KeyValue(introGlow.offsetXProperty(), 0, Interpolator.EASE_BOTH),
+                        new KeyValue(introGlow.colorProperty(), Color.web("#f6e0ae", 0.44), Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(1040),
+                        new KeyValue(introGlow.radiusProperty(), 8, Interpolator.EASE_BOTH),
+                        new KeyValue(introGlow.offsetXProperty(), 8, Interpolator.EASE_BOTH),
+                        new KeyValue(introGlow.colorProperty(), Color.web("#edc785", 0.30), Interpolator.EASE_BOTH))
+        );
+        shimmer.setCycleCount(3);
+
+        Timeline introPop = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(introLabel.opacityProperty(), 0),
+                        new KeyValue(introLabel.scaleXProperty(), 0.88),
+                        new KeyValue(introLabel.scaleYProperty(), 0.88),
+                        new KeyValue(introLabel.translateYProperty(), 14)),
+                new KeyFrame(Duration.millis(620),
+                        new KeyValue(introLabel.opacityProperty(), 1, Interpolator.EASE_OUT),
+                        new KeyValue(introLabel.scaleXProperty(), 1.03, Interpolator.EASE_OUT),
+                        new KeyValue(introLabel.scaleYProperty(), 1.03, Interpolator.EASE_OUT),
+                        new KeyValue(introLabel.translateYProperty(), 0, Interpolator.EASE_OUT)),
+                new KeyFrame(Duration.millis(900),
+                        new KeyValue(introLabel.scaleXProperty(), 1.0, Interpolator.EASE_BOTH),
+                        new KeyValue(introLabel.scaleYProperty(), 1.0, Interpolator.EASE_BOTH))
+        );
+
+        Timeline introFadeOut = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(introLabel.opacityProperty(), 1),
+                        new KeyValue(introLabel.translateYProperty(), 0)),
+                new KeyFrame(Duration.millis(760),
+                        new KeyValue(introLabel.opacityProperty(), 0, Interpolator.EASE_IN),
+                        new KeyValue(introLabel.translateYProperty(), -12, Interpolator.EASE_IN))
+        );
+        introFadeOut.setDelay(Duration.millis(2200));
+        introFadeOut.setOnFinished(e -> {
+            shimmer.stop();
+            introLabel.setVisible(false);
+            introLabel.setManaged(false);
+            revealAuthChoices();
+        });
+
+        introPop.play();
+        shimmer.play();
+        introFadeOut.play();
     }
 
     private void setupGearHover() {
@@ -293,23 +417,39 @@ public class WelcomeController {
 
     @FXML
     private void onWelcomeClicked(ActionEvent event) {
+        MainMenuController.setStartOnRegister(false);
+        transitionToMainMenu();
+    }
+
+    @FXML
+    private void onRegisterClicked(ActionEvent event) {
+        MainMenuController.setStartOnRegister(true);
         transitionToMainMenu();
     }
 
     private void transitionToMainMenu() {
-        ScaleTransition zoom = new ScaleTransition(Duration.millis(400), contentCard);
-        zoom.setToX(0.95);
-        zoom.setToY(0.95);
-        zoom.setInterpolator(Interpolator.EASE_IN);
+        ScaleTransition logoZoom = new ScaleTransition(Duration.millis(380), contentCard);
+        logoZoom.setToX(0.96);
+        logoZoom.setToY(0.96);
+        logoZoom.setInterpolator(Interpolator.EASE_IN);
 
-        FadeTransition fade = new FadeTransition(Duration.millis(400), contentCard);
-        fade.setToValue(0);
-        fade.setInterpolator(Interpolator.EASE_IN);
+        FadeTransition logoFade = new FadeTransition(Duration.millis(380), contentCard);
+        logoFade.setToValue(0);
+        logoFade.setInterpolator(Interpolator.EASE_IN);
 
-        ParallelTransition exit = new ParallelTransition(zoom, fade);
+        ScaleTransition authZoom = new ScaleTransition(Duration.millis(380), authChoiceBox);
+        authZoom.setToX(0.96);
+        authZoom.setToY(0.96);
+        authZoom.setInterpolator(Interpolator.EASE_IN);
+
+        FadeTransition authFade = new FadeTransition(Duration.millis(380), authChoiceBox);
+        authFade.setToValue(0);
+        authFade.setInterpolator(Interpolator.EASE_IN);
+
+        ParallelTransition exit = new ParallelTransition(logoZoom, logoFade, authZoom, authFade);
         exit.setOnFinished(e -> {
             try {
-                Stage stage = SceneManager.getStage(contentCard);
+                Stage stage = SceneManager.getStage(rootpane);
                 SceneManager.switchTo(stage, "MainMenuView.fxml");
             } catch (Exception ex) {
                 ex.printStackTrace();
@@ -321,5 +461,29 @@ public class WelcomeController {
     @FXML
     private void onSettingsClicked(ActionEvent event) {
         de.blokus.gui.SettingsOverlay.getInstance().show(rootpane);
+    }
+
+    private void playLightSweep() {
+        lightSweepRect.setOpacity(0.0);
+        lightSweepRect.setTranslateX(-rootpane.getPrefWidth() / 2 - 320);
+        lightSweepRect.setVisible(true);
+        if (lightSweepTimeline != null) lightSweepTimeline.stop();
+        double startX = -rootpane.getPrefWidth() / 2 - 320;
+        double endX = rootpane.getPrefWidth() / 2 + 320;
+        lightSweepTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(lightSweepRect.opacityProperty(), 0.0),
+                        new KeyValue(lightSweepRect.translateXProperty(), startX)),
+                new KeyFrame(Duration.millis(180),
+                        new KeyValue(lightSweepRect.opacityProperty(), 0.85)),
+                new KeyFrame(Duration.millis(900),
+                        new KeyValue(lightSweepRect.opacityProperty(), 0.65)),
+                new KeyFrame(Duration.millis(1200),
+                        new KeyValue(lightSweepRect.opacityProperty(), 0.0)),
+                new KeyFrame(Duration.millis(1100),
+                        new KeyValue(lightSweepRect.translateXProperty(), endX, Interpolator.EASE_IN))
+        );
+        lightSweepTimeline.setOnFinished(e -> lightSweepRect.setVisible(false));
+        lightSweepTimeline.play();
     }
 }
