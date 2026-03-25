@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- @author: lohuber -->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" styleClass="welcome-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.HomeController">
+   <children>
+      <ImageView fx:id="backgroundImage" fitHeight="768.0" fitWidth="1024.0" preserveRatio="false">
+         <image>
+            <Image url="@../../images/BackGround.png" />
+         </image>
+      </ImageView>
+      <VBox fx:id="contentCard" alignment="CENTER" maxWidth="700.0" prefWidth="660.0" spacing="5.0"  StackPane.alignment="CENTER">
+         <children>
+            <VBox fx:id="logoBox" alignment="TOP_CENTER">
+               <children>
+                  <ImageView fx:id="homeLogo" fitHeight="322.0" fitWidth="660.0" preserveRatio="true" styleClass="main-auth-logo">
+                     <image>
+                        <Image url="@../../images/Logo.png" />
+                     </image>
+                  </ImageView>
+               </children>
+               <padding>
+                  <Insets top="8.0" />
+               </padding>
+            </VBox >
+            <VBox fx:id="controlsBox" alignment="CENTER" spacing="20.0" styleClass="welcome-card">
+               <children>
+                  <Button fx:id="createGameButton" onAction="#onCreateGameClicked" styleClass="welcome-button" text="Create Game" />
+                  <Button fx:id="joinGameButton" onAction="#onJoinGameClicked" styleClass="register-button" text="Join Game" />
+                  <ScrollPane fitToWidth="true" maxHeight="180.0" pannable="true" prefHeight="171.0" prefWidth="612.0" styleClass="highscore-scroll" vbarPolicy="AS_NEEDED">
+                     <content>
+                        <VBox fx:id="highscoreList" alignment="TOP_CENTER" prefWidth="597.0" spacing="8.0" styleClass="highscore-list">
+                           <children>
+                              <HBox alignment="CENTER_LEFT" prefHeight="69.0" prefWidth="610.0" styleClass="highscore-item">
+                                 <children>
+                                    <ImageView fitHeight="62.0" fitWidth="96.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../images/FirstPlace-logo.png" />
+                                       </image>
+                                    </ImageView>
+                                    <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../images/Ring-Avatar.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Label text="Louis" />
+                                    <Label text="150PKT" />
+                                 </children>
+                              </HBox>
+                              <HBox alignment="CENTER_LEFT" prefHeight="69.0" prefWidth="610.0" styleClass="highscore-item">
+                                 <children>
+                                    <ImageView fitHeight="62.0" fitWidth="96.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../images/SecondPlace-logo.png" />
+                                       </image>
+                                    </ImageView>
+                                    <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../images/Ring-Avatar.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Label text="Louis" />
+                                    <Label text="150PKT" />
+                                 </children>
+                              </HBox>
+                              <HBox alignment="CENTER_LEFT" prefHeight="69.0" prefWidth="610.0" styleClass="highscore-item">
+                                 <children>
+                                    <ImageView fitHeight="62.0" fitWidth="96.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../images/ThirdPlace-logo.png" />
+                                       </image>
+                                    </ImageView>
+                                    <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../images/Ring-Avatar.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Label text="Louis" />
+                                    <Label text="150PKT" />
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </content>
+                  </ScrollPane>
+                  <Button fx:id="logoutButton" onAction="#onLogoutClicked" styleClass="register-button" text="Logout" />
+               </children>
+            </VBox>
+         </children>
+         <padding>
+            <Insets bottom="34.0" left="44.0" right="44.0" top="12.0" />
+         </padding>
+         <StackPane.margin>
+            <Insets top="-86.0" />
+         </StackPane.margin>
+      </VBox>
+      <VBox fx:id="floatingProfileBox" alignment="BOTTOM_LEFT" pickOnBounds="false" spacing="1.0">
+         <children>
+            <ImageView fx:id="profileAvatar" fitHeight="83.0" fitWidth="93.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../images/Ring-Avatar.png" />
+               </image>
+            </ImageView>
+            <Button fx:id="profileButton" mnemonicParsing="false" styleClass="register-button" text="Profile">
+               <VBox.margin>
+                  <Insets bottom="10.0" left="12.0" />
+               </VBox.margin>
+            </Button>
+         </children>
+      </VBox>
+
+      <HBox fx:id="settingsBox" pickOnBounds="false" spacing="6.0" StackPane.alignment="TOP_RIGHT">
+         <children>
+            <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" styleClass="settings-button" text="⚙" />
+         </children>
+         <StackPane.margin>
+            <Insets right="22.0" top="22.0" />
+         </StackPane.margin>
+      </HBox>
+   </children>
+</StackPane>

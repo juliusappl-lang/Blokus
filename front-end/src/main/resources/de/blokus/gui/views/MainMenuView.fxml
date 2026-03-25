@@ -21,7 +21,6 @@
 			<Image url="@../../images/BackGround.png" />
 		 </image>
 	  </ImageView>
-
 	  <Pane fx:id="vignetteLayer" mouseTransparent="true" styleClass="welcome-vignette" />
 	  <Pane fx:id="particleLayer" mouseTransparent="true" />
 
