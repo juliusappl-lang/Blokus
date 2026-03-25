@@ -27,23 +27,20 @@ public class Shape {
         return idNumber;
     }
     //@author sestreit
-    /*This method rotates the shape 90 degrees clockwise.
-    This is done by changing the x to the y coordinate and
-    the y to the negative x coordinate. */
+    //This method rotates the shape 90 degrees clockwise.    
     public Shape rotate90Degrees(){
         List<Point> rotatedPoints = new ArrayList<>();
         for (Point point : pointList) {
-            int newX = -point.getY();
-            int newY = point.getX();
+            int newX = point.getY();
+            int newY = -point.getX();
             rotatedPoints.add(new Point(newX, newY));
         }
-        return new Shape(value, rotatedPoints, idNumber);
+        return normalizeBackToOrigin(rotatedPoints);
     }
     
     //@author sestreit
-    /*This method mirrors the shape vertically.
-    This is done by changing the x coordinate 
-    to the negative x coordinate. */
+    //This method mirrors the shape vertically.
+    //This is done by changing the x coordinate to the negative x coordinate. 
     public Shape mirrorVertikal(){
         List<Point> mirroredPoints = new ArrayList<>();
         for (Point point : pointList) {
@@ -51,12 +48,28 @@ public class Shape {
             int newY = point.getY();
             mirroredPoints.add(new Point(newX, newY));
         }
-        return new Shape(value, mirroredPoints, idNumber);
+        return normalizeBackToOrigin(mirroredPoints);
     }
     //@author sestreit
     //Idea: This method normalizes the shape back to the origin
-    private Shape normalizeBackToOrigin() {
-       return new Shape(value, pointList, idNumber); //dummy return
+    private Shape normalizeBackToOrigin(List<Point> pointList) {
+        int minX = 5;
+        int minY = 5;
+        for (Point point : pointList) {
+            if (point.getX() < minX) {
+                minX = point.getX();
+            }
+            if (point.getY() < minY) {
+                minY = point.getY();
+            }
+        }
+        List<Point> normalizedPoints = new ArrayList<>();
+        for (Point point : pointList) {
+            int newX = point.getX() - minX;
+            int newY = point.getY() - minY;
+            normalizedPoints.add(new Point(newX, newY));
+        }
+       return new Shape(value, normalizedPoints, idNumber);
     }
 
     //@author sagarip
