@@ -42,6 +42,7 @@
     <artifactId>jersey-container-servlet</artifactId>
     <version>2.39.1</version>
 </dependency>
+
 <dependency>
     <groupId>org.glassfish.jersey.inject</groupId>
     <artifactId>jersey-hk2</artifactId>
@@ -59,6 +60,13 @@
     <artifactId>websocket-server</artifactId>
     <version>9.4.53.v20231009</version>
 </dependency>
+
+<dependency>
+    <groupId>org.eclipse.jetty.websocket</groupId>
+    <artifactId>javax-websocket-server-impl</artifactId>
+    <version>9.4.53.v20231009</version>
+</dependency>
+
 
 <dependency>
   <groupId>commons-codec</groupId>
