@@ -4,6 +4,7 @@ package de.blokus.gui.controller;
 
 import java.util.Random;
 
+import de.blokus.UiAnimations;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -11,7 +12,6 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.ParallelTransition;
 import javafx.animation.RotateTransition;
-import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
@@ -99,12 +99,9 @@ public class HomeController {
 		}
 
 		// Button hover behaviours
-		setupButtonHover(createGameButton, createGameButton.getStyle(),
-				"-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%); -fx-text-fill: #1a2b3d; -fx-font-weight: bold; -fx-background-radius: 24; -fx-border-radius: 24; -fx-cursor: hand;");
-		setupButtonHover(joinGameButton, joinGameButton.getStyle(),
-				"-fx-background-color: linear-gradient(to bottom, rgba(245,252,255,0.28) 0%, rgba(194,218,239,0.22) 100%); -fx-text-fill: rgba(232,242,252,0.98); -fx-font-weight: bold; -fx-background-radius: 24; -fx-border-radius: 24; -fx-cursor: hand;");
-		setupButtonHover(logoutButton, logoutButton.getStyle(),
-				"-fx-background-color: #ff1e1e; -fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-background-radius: 24; -fx-border-radius: 24; -fx-cursor: hand;");
+		 UiAnimations.setupButtonHoverAnimation(createGameButton);
+		 UiAnimations.setupButtonHoverAnimation(joinGameButton);
+		 UiAnimations.setupButtonHoverAnimation(logoutButton);
 
 		// Settings gear fade-in + hover
 		if (settingsButton != null) {
@@ -113,16 +110,11 @@ public class HomeController {
 			gearFade.setToValue(1);
 			gearFade.setDelay(Duration.millis(600));
 			gearFade.play();
-			setupGearHover();
+			
 		}
 
         if (profileButton != null) {
-    String profileNormal = profileButton.getStyle();
-	if (profileNormal == null || profileNormal.isBlank()) {
-		profileNormal = "-fx-background-color: transparent; -fx-text-fill: #ffffffcc; -fx-font-size: 12px; -fx-cursor: hand; -fx-padding: 6 12; -fx-background-radius: 8; -fx-border-radius: 8;";
-	}
-	String profileHover = "-fx-background-color: rgba(255,255,255,0.09); -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-cursor: hand; -fx-padding: 6 12; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: rgba(255,255,255,0.14); -fx-border-width: 1;";
-    setupButtonHover(profileButton, profileNormal, profileHover);
+     UiAnimations.setupButtonHoverAnimation(profileButton);
    }
 		// Ensure floating profile box is anchored bottom-left
 		if (floatingProfileBox != null) {
@@ -158,35 +150,7 @@ public class HomeController {
 		System.out.println("Logout clicked");
 	}
 
-	private void setupButtonHover(Button btn, String normalStyle, String hoverStyle) {
-		ScaleTransition scaleUp = new ScaleTransition(Duration.millis(160), btn);
-		scaleUp.setToX(1.03);
-		scaleUp.setToY(1.03);
-		scaleUp.setInterpolator(Interpolator.EASE_OUT);
-
-		ScaleTransition scaleDown = new ScaleTransition(Duration.millis(160), btn);
-		scaleDown.setToX(1.0);
-		scaleDown.setToY(1.0);
-		scaleDown.setInterpolator(Interpolator.EASE_OUT);
-
-		// Only animate scale on hover — avoid applying inline styles which override CSS classes.
-		btn.setOnMouseEntered(e -> scaleUp.playFromStart());
-		btn.setOnMouseExited(e -> scaleDown.playFromStart());
-	}
-
-	private void setupGearHover() {
-		RotateTransition spin = new RotateTransition(Duration.millis(560), settingsButton);
-		spin.setByAngle(90);
-		spin.setInterpolator(Interpolator.EASE_BOTH);
-
-		String saved = settingsButton.getStyle();
-		settingsButton.setOnMouseEntered(e -> {
-			settingsButton.setStyle("-fx-background-color: transparent; -fx-text-fill: #ffffffcc; -fx-font-size: 32px; -fx-cursor: hand; -fx-padding: 8;");
-			spin.playFromStart();
-		});
-		settingsButton.setOnMouseExited(e -> settingsButton.setStyle(saved));
-	}
-
+	
 	private void startFallingPieces() {
 		Timeline spawner = new Timeline(
 				new KeyFrame(Duration.millis(1400), e -> spawnFallingPiece())

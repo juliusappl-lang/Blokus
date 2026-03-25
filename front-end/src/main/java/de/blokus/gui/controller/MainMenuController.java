@@ -4,6 +4,7 @@ package de.blokus.gui.controller;
 
 import java.util.Random;
 
+import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
@@ -150,10 +151,8 @@ public class MainMenuController {
         ).play();
 
         // ── Button hovers ──
-        setupButtonHover(loginSubmit, loginSubmitStyle,
-                "-fx-background-color: #7e2828; -fx-text-fill: #ffffff; -fx-font-size: 16px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #339dff88; -fx-border-width: 1; -fx-cursor: hand;");
-        setupButtonHover(registerSubmit, registerSubmitStyle,
-                "-fx-background-color: #5c4e18; -fx-text-fill: #ffffff; -fx-font-size: 16px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #f0d00088; -fx-border-width: 1; -fx-cursor: hand;");
+        UiAnimations.setupButtonHoverAnimation(loginSubmit);
+        UiAnimations.setupButtonHoverAnimation(registerSubmit);
 
         // ── Settings gear ──
         settingsButton.setOpacity(0);
@@ -181,10 +180,7 @@ public class MainMenuController {
         devFade.setToValue(1);
         devFade.setDelay(Duration.millis(1200));
         devFade.play();
-
-        String devNormal = devSkipButton.getStyle();
-        String devHover  = "-fx-background-color: #ffffff18; -fx-text-fill: #ffffff88; -fx-font-size: 11px; -fx-cursor: hand; -fx-padding: 4 12; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #ffffff30; -fx-border-width: 1;";
-        setupButtonHover(devSkipButton, devNormal, devHover);
+        UiAnimations.setupButtonHoverAnimation(devSkipButton);
     }
 
     // ═══════════════════════════════════════════════════════
@@ -404,38 +400,7 @@ public class MainMenuController {
         anim.play();
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  BUTTON HOVER
-    // ═══════════════════════════════════════════════════════
-
-    private void setupButtonHover(Button btn, String normalStyle, String hoverStyle) {
-        ScaleTransition scaleUp = new ScaleTransition(Duration.millis(180), btn);
-        scaleUp.setToX(1.04);
-        scaleUp.setToY(1.04);
-        scaleUp.setInterpolator(Interpolator.EASE_OUT);
-
-        ScaleTransition scaleDown = new ScaleTransition(Duration.millis(180), btn);
-        scaleDown.setToX(1.0);
-        scaleDown.setToY(1.0);
-        scaleDown.setInterpolator(Interpolator.EASE_OUT);
-
-        DropShadow glow = new DropShadow();
-        glow.setColor(Color.web("#ffffff", 0.2));
-        glow.setRadius(14);
-        glow.setSpread(0.06);
-
-        btn.setOnMouseEntered(e -> {
-            scaleUp.playFromStart();
-            btn.setStyle(hoverStyle);
-            btn.setEffect(glow);
-        });
-        btn.setOnMouseExited(e -> {
-            scaleDown.playFromStart();
-            btn.setStyle(normalStyle);
-            btn.setEffect(null);
-        });
-    }
-
+ 
     // ═══════════════════════════════════════════════════════
     //  SETTINGS GEAR – Hover: brighten + slow spin
     // ═══════════════════════════════════════════════════════
