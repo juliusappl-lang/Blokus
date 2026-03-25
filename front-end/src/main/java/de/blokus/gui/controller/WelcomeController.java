@@ -4,8 +4,8 @@ package de.blokus.gui.controller;
 
 import java.util.Random;
 
+import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
-import de.blokus.gui.controller.MainMenuController;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -87,7 +87,7 @@ public class WelcomeController {
         lightSweepRect.setTranslateX(-rootpane.getPrefWidth() / 2 - 320); // Start ganz links
         lightSweepRect.setVisible(true);
 
-        welcomeStyle = welcomeButton.getStyle();
+       
         settingsStyle = settingsButton.getStyle();
         startFallingPieces();
         animateLogo();
@@ -106,32 +106,10 @@ public class WelcomeController {
         authChoiceBox.setTranslateY(18);
         authChoiceBox.setVisible(false);
         authChoiceBox.setManaged(false);
-        setupButtonHover(
-                welcomeButton,
-                welcomeStyle,
-            "-fx-background-color: linear-gradient(to bottom, #fff7cb 0%, #ffe06d 44%, #f6c24b 100%); " +
-                "-fx-text-fill: #12283e; -fx-font-size: 22px; -fx-font-weight: bold; " +
-                "-fx-letter-spacing: 2.2px; -fx-padding: 12 34; -fx-background-radius: 32; " +
-                "-fx-border-radius: 32; -fx-border-color: #ffffffdd; -fx-border-width: 1;"
-        );
-        ScaleTransition pulse = new ScaleTransition(Duration.millis(1700), welcomeButton);
-        pulse.setFromX(1.0);
-        pulse.setFromY(1.0);
-        pulse.setToX(1.035);
-        pulse.setToY(1.035);
-        pulse.setAutoReverse(true);
-        pulse.setCycleCount(Animation.INDEFINITE);
-        pulse.setInterpolator(Interpolator.EASE_BOTH);
-        pulse.setDelay(Duration.millis(2200));
-        pulse.play();
-        setupButtonHover(
-                registerButton,
-                registerButton.getStyle(),
-                "-fx-background-color: linear-gradient(to bottom, rgba(255,255,255,0.34) 0%, rgba(224,236,248,0.20) 100%); " +
-                        "-fx-text-fill: #eaf3ff; -fx-font-size: 18px; -fx-font-weight: bold; " +
-                        "-fx-letter-spacing: 1.2px; -fx-padding: 10 28; -fx-background-radius: 28; " +
-                        "-fx-border-radius: 28; -fx-border-color: #d9e6f6cc; -fx-border-width: 1;"
-        );
+        UiAnimations.setupButtonHoverAnimation(welcomeButton);
+                
+         
+       UiAnimations.setupButtonHoverAnimation (registerButton );
         playIntroTextSequence();
         settingsButton.setOpacity(0);
         FadeTransition settingsFade = new FadeTransition(Duration.millis(900), settingsButton);
@@ -384,35 +362,6 @@ public class WelcomeController {
         ParallelTransition anim = new ParallelTransition(fall, tumble, fade);
         anim.setOnFinished(e -> particleLayer.getChildren().remove(piece));
         anim.play();
-    }
-
-    private void setupButtonHover(Button btn, String normalStyle, String hoverStyle) {
-        ScaleTransition scaleUp = new ScaleTransition(Duration.millis(180), btn);
-        scaleUp.setToX(1.04);
-        scaleUp.setToY(1.04);
-        scaleUp.setInterpolator(Interpolator.EASE_OUT);
-
-        ScaleTransition scaleDown = new ScaleTransition(Duration.millis(180), btn);
-        scaleDown.setToX(1.0);
-        scaleDown.setToY(1.0);
-        scaleDown.setInterpolator(Interpolator.EASE_OUT);
-
-        DropShadow glow = new DropShadow();
-        glow.setColor(Color.web("#ffffff", 0.28));
-        glow.setRadius(16);
-        glow.setSpread(0.08);
-
-        btn.setOnMouseEntered(e -> {
-            scaleUp.playFromStart();
-            btn.setStyle(hoverStyle);
-            btn.setEffect(glow);
-        });
-
-        btn.setOnMouseExited(e -> {
-            scaleDown.playFromStart();
-            btn.setStyle(normalStyle);
-            btn.setEffect(null);
-        });
     }
 
     @FXML
