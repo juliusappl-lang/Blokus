@@ -8,7 +8,6 @@ public class SecurityUtils {
     // Converts a plain text password into a SHA256 Hex string.  
     public static String hashPassword(String plainTextPassword) {
         if (plainTextPassword == null) return null;
-        // DigestUtils from commons-codec makes this a one-liner
         return DigestUtils.sha256Hex(plainTextPassword);
     }
 
