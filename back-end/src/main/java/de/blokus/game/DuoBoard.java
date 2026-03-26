@@ -1,6 +1,6 @@
 package de.blokus.game;
 
-import java.util.Map;
+
 
 import de.blokus.exceptions.IllegalColorException;
 import de.blokus.modes.BlokusMode;
@@ -77,10 +77,6 @@ public class DuoBoard extends AbstractBoard {
         player.setFirstMove(false);
     }
 
-    @Override
-    public boolean hasValidMovesLeft(Player player) {
-       return false; 
-    }
 
     @Override
     public BlokusMode getMode() {
@@ -97,10 +93,6 @@ public class DuoBoard extends AbstractBoard {
             default:
                 throw new IllegalColorException("Unsupported color in Duo mode: " + color);
         }
-    }
-
-    public static int getNumberOfPieces() {
-        return NUMBER_OF_PIECES;
     }
     
 }
