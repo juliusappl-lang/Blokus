@@ -39,4 +39,8 @@ public class DuoMode {
     public DuoBoard getBoard() {
         return board;
     }
+
+    public GameController getDuoController() {
+        return duoController;
+    }
 }
