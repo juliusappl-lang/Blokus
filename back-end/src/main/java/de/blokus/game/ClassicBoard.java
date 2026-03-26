@@ -5,7 +5,9 @@ import de.blokus.exceptions.IllegalColorException;
 import de.blokus.modes.BlokusMode;
 
 public class ClassicBoard extends AbstractBoard {
-
+    
+    public static final int NUMBER_OF_PIECES = 21;
+    
     public static final int width = 20;
     public static final int height = 20;
 
