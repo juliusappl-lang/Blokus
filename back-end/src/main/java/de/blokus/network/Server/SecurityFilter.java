@@ -55,7 +55,7 @@ public class SecurityFilter implements ContainerRequestFilter {
             abortWithUnauthorized(requestContext);
         }
     }
-    //if pass or user invalid - error 401
+    //if pass or user invalid - error 401 - Postman issues
     private void abortWithUnauthorized(ContainerRequestContext requestContext) {
         requestContext.abortWith(
             Response.status(Response.Status.UNAUTHORIZED)
