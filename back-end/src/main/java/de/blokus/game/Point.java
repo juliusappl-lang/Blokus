@@ -1,5 +1,5 @@
 package de.blokus.game;
-
+//@author sagarip -> wohle class
 public class Point {
     int x,y; 
 
