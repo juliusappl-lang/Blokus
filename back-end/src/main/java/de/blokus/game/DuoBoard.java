@@ -9,7 +9,7 @@ public class DuoBoard extends AbstractBoard {
 
     public static final int NUMBER_OF_PIECES = 21; 
 
-    //@auhtor sagarip
+    //@author sagarip
     // Idea : Every board should give the players their pieces, one Map with all the different shapes
     public DuoBoard() {
         super(14,14);
@@ -24,46 +24,7 @@ public class DuoBoard extends AbstractBoard {
         }
     }
 
-    @Override
-    //@author sagarip
-    /*This method checks if the move is valid by checking
-    if the piece is null, if it's already placed, if it 
-    touches the edge of another piece from the same color
-    and if it has a corner contact with another piece 
-    from the same color. For the first move it also 
-    checks if the piece covers the starting corner of 
-    the player */
-    public boolean isValidMove(Piece piece, int x, int y, Player player) {
-        if (piece == null || player == null || piece.isPlaced()) {
-            return false;
-        }
 
-        PlayerColor color = player.getColor();
-        boolean hasCornerContact = false;
-
-        for (Point point : piece.getShape().getPointList()) {
-            int px = x + point.getX();
-            int py = y + point.getY();
-
-            if (!isInsideBounds(px, py) || board[px][py] != null) {
-                return false;
-            }
-
-            if (touchesOwnEdge(px, py, color)) {
-                return false;
-            }
-
-            if (touchesOwnCorner(px, py, color)) {
-                hasCornerContact = true;
-            }
-        }
-
-        if (player.isFirstMove()) {
-            return coversStartCoordinate(piece, x, y, color);
-        }
-
-        return hasCornerContact;
-    }
     //author @sagarip
     //places piece and marks it as places, it also tells that it's no longer the first move
     @Override
@@ -77,7 +38,7 @@ public class DuoBoard extends AbstractBoard {
         player.setFirstMove(false);
     }
 
-
+    //@author sagarip
     @Override
     public BlokusMode getMode() {
        return BlokusMode.Duo; 
