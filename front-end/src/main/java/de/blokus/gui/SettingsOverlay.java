@@ -1,16 +1,32 @@
-//@author: juliappl
+//@author: lohuber
 
 package de.blokus.gui;
 
-import javafx.animation.*;
+import de.blokus.UiAnimations;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.layout.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
@@ -52,7 +68,7 @@ public class SettingsOverlay {
         // ── Backdrop ──
         Pane backdrop = new Pane();
         backdrop.setId("settingsBackdrop");
-        backdrop.setStyle("-fx-background-color: #00000088;");
+        backdrop.setStyle("-fx-background-color: rgba(239, 246, 248, 0.22)");
         backdrop.prefWidthProperty().bind(root.widthProperty());
         backdrop.prefHeightProperty().bind(root.heightProperty());
         backdrop.setOnMouseClicked(e -> dismiss(root, backdrop));
@@ -137,7 +153,7 @@ public class SettingsOverlay {
         card.setAlignment(Pos.TOP_CENTER);
         card.setPadding(new Insets(36, 44, 36, 44));
         card.setStyle(
-                "-fx-background-color: #0c0c1cee; -fx-background-radius: 24; " +
+                "-fx-background-color:  rgba(15, 25, 62, 0.93); -fx-background-radius: 24; " +
                 "-fx-border-color: #ffffff18; -fx-border-radius: 24; -fx-border-width: 1;");
         card.setEffect(new DropShadow(30, Color.web("#000000", 0.5)));
 
@@ -239,7 +255,7 @@ public class SettingsOverlay {
                 "1600 × 900", "1920 × 1080");
         resCombo.setValue(resolution);
         resCombo.setStyle(
-                "-fx-background-color: #161630; -fx-text-fill: #ffffffdd; -fx-font-size: 13px; " +
+                "-fx-background-color: #ffffff; -fx-text-fill: #ffffffdd; -fx-font-size: 13px; " +
                 "-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #ffffff15; -fx-border-width: 1;");
         resCombo.valueProperty().addListener((obs, o, n) -> {
             resolution = n;
@@ -302,37 +318,51 @@ public class SettingsOverlay {
         Label header = sectionLabel("Theme");
 
         HBox row = new HBox(12);
-        row.setAlignment(Pos.CENTER_LEFT);
+        row.setAlignment(Pos.CENTER);
 
-        Label label = new Label("Appearance");
-        label.setStyle("-fx-text-fill: #ffffff88; -fx-font-size: 13px;");
+      VBox theme1Box = createThemeOption("BackGround.png", "Theme 1");
+        VBox theme2Box = createThemeOption("BackGround.png", "Theme 2");
+       VBox theme3Box = createThemeOption("BackGround.png", "Theme 3");
 
-        Button darkBtn = new Button("🌙 Dark");
-        Button lightBtn = new Button("☀ Light");
-        styleTogglePair(darkBtn, lightBtn, darkMode);
-
-        darkBtn.setOnAction(e -> {
-            darkMode = true;
-            styleTogglePair(darkBtn, lightBtn, true);
-            System.out.println("Theme: Dark");
-        });
-        lightBtn.setOnAction(e -> {
-            darkMode = false;
-            styleTogglePair(darkBtn, lightBtn, false);
-            System.out.println("Theme: Light");
-        });
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        row.getChildren().addAll(label, spacer, darkBtn, lightBtn);
-
+        row.getChildren().addAll(theme1Box, theme2Box, theme3Box);
+       
         VBox section = new VBox(8, header, row);
         return section;
     }
+  
 
     // ═══════════════════════════════════════════════════════
     //  HELPERS
     // ═══════════════════════════════════════════════════════
+
+    private final ToggleGroup themeGroup = new ToggleGroup();
+
+    private VBox createThemeOption(String imagePath, String buttonText) {
+    java.io.InputStream is = getClass().getResourceAsStream("/de/blokus/images/" + imagePath);
+    ImageView preview;
+    if (is != null) {
+        preview = new ImageView(new Image(is));
+    } else {
+        System.err.println("Missing image resource: /de/blokus/images/" + imagePath);
+        preview = new ImageView();
+    }
+    preview.setFitWidth(90);
+    preview.setFitHeight(60);
+    preview.setPreserveRatio(false);
+
+    ToggleButton  selectBtn = new ToggleButton (buttonText);
+    selectBtn.setToggleGroup(themeGroup);
+    selectBtn.getStyleClass().add("theme-select-btn");
+    UiAnimations.setupButtonHoverAnimation(selectBtn);
+    selectBtn.setOnAction(e -> {
+        System.out.println(buttonText + " ausgewählt");
+    });
+
+    VBox box = new VBox(8, preview, selectBtn);
+    box.setAlignment(Pos.CENTER);
+
+    return box;
+}
 
     private Label sectionLabel(String text) {
         Label l = new Label(text);

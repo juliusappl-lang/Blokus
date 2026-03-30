@@ -67,7 +67,7 @@ public class WelcomeController {
     };
 
     private final Random random = new Random();
-    private String welcomeStyle;
+   
     private String settingsStyle;
 
     private Timeline lightSweepTimeline;
@@ -409,6 +409,7 @@ public class WelcomeController {
 
     @FXML
     private void onSettingsClicked(ActionEvent event) {
+       
         de.blokus.gui.SettingsOverlay.getInstance().show(rootpane);
     }
 

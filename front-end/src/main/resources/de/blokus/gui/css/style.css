@@ -329,3 +329,26 @@
 	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
 
 }
+
+.theme-select-btn{
+	-fx-background-color:
+		linear-gradient(to bottom, rgba(245,252,255,0.26) 0%, rgba(194,218,239,0.20) 100%);
+	-fx-text-fill: rgba(255, 255, 255, 0.96);
+	-fx-font-family: "Verdana";
+	-fx-font-size: 10px;
+	-fx-font-weight: bold; 
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 8 15;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+}
+
+.theme-select-btn:selected {
+	-fx-background-color:
+		linear-gradient(to bottom, rgba(42, 158, 87, 0.511) 0%, rgba(194,218,239,0.20) 100%);
+	-fx-text-fill: rgba(255, 255, 255, 0.96);
+}
