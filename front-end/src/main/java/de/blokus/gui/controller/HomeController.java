@@ -5,6 +5,7 @@ package de.blokus.gui.controller;
 import java.util.Random;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.SceneManager;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -27,6 +28,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class HomeController {
@@ -135,14 +137,22 @@ public class HomeController {
 	@FXML
          
 	private void onCreateGameClicked(ActionEvent event) {
-		// placeholder
-		System.out.println("Create Game clicked");
+		try {
+			Stage stage = (Stage) rootPane.getScene().getWindow();
+			SceneManager.switchTo(stage, "CreateGame.fxml");
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
 	}
 
 	@FXML
 	private void onJoinGameClicked(ActionEvent event) {
-		// placeholder
-		System.out.println("Join Game clicked");
+		Stage stage = (Stage) rootPane.getScene().getWindow();
+		try {
+			de.blokus.gui.SceneManager.switchTo(stage, "JoinGameView.fxml");
+		} catch (java.io.IOException e) {
+			e.printStackTrace();
+		}
 	}
 
 	@FXML
@@ -210,4 +220,3 @@ public class HomeController {
 		anim.play();
 	}
 }
-
