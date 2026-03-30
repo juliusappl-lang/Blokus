@@ -1,16 +1,20 @@
 //@author sestreit
 package de.blokus.game;
 
+import de.blokus.exceptions.IllegalColorException;
 import de.blokus.modes.BlokusMode;
 
 public class ClassicBoard extends AbstractBoard {
-
+    
+    public static final int NUMBER_OF_PIECES = 21;
+    
     public static final int width = 20;
     public static final int height = 20;
 
     public ClassicBoard() {
         super(width, height);
     }
+
     //@author sestreit
     /*This method checks if the move is valid by checking
     if the piece is null, if it's already placed, if it 
@@ -65,20 +69,11 @@ public class ClassicBoard extends AbstractBoard {
         player.setFirstMove(false);
     }
 
-    //@author sestreit
-    /*Idea: This method should return if the player has 
-    any valid moves left by checking first the remaining
-    pieces of the player with all rotations and then
-    checking if any of them can be placed on the board */
-    @Override
-    public boolean hasValidMovesLeft(Player player) {
-        return false; //dummy return
-    }
-
     @Override
     public BlokusMode getMode() {
         return BlokusMode.Classic;
     }
+    
     //@author sestreit
     //This method returns the starting coordinates for each player (color)
     @Override
@@ -93,7 +88,7 @@ public class ClassicBoard extends AbstractBoard {
             case GREEN:
                 return new int[] { 0, height - 1 };
             default:
-                throw new IllegalArgumentException("Unsupported color: " + color);
+                throw new IllegalColorException("Unsupported color in Classic mode: " + color);
         }
     }
 }

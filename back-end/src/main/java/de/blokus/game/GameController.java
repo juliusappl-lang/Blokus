@@ -1,5 +1,197 @@
 package de.blokus.game;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GameController {
 
+    private Board board;
+    private Player[] players;
+    private int currentPlayer;//index of current player
+    private boolean finished; //flag if game is over 
+    private int round = 0; 
+
+    public GameController(Board board, Player[] players) {
+        this.board = board; 
+        this.players = players; 
+    }
+
+
+    public Board getBoard() {
+        return board;
+    }
+
+    public Player[] getPlayers() {
+        return players;
+    }
+
+    public Player getCurrentPlayer() {
+        return players[currentPlayer];
+    }
+
+    public boolean isGameOver() {
+        return finished; 
+    }
+
+    public int getRound() {
+        return round;
+    }
+    //author @sagarip
+    //initialize board and sets the game up
+    public void startGame() {
+        board.initialize();
+        currentPlayer = 0;
+        finished = false;
+        round = 1; 
+        for(Player player : players) {
+            player.setScore(remainingValueOfPieces(player));
+            player.setFirstMove(true); //first move is not done yet
+            player.setLastPiecePlaced(null);
+            player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
+        }
+    }
+    //author @sagarip
+    //checks if the game is over and sets the flag 
+    private void checkGameOver() {
+        for (Player player : players) {
+            if (board.hasValidMovesLeft(player)) {
+                return;
+            }
+        }
+
+        finished = true;
+    }
+    
+
+    public void resetGame() {
+        board.reset();
+        currentPlayer = 0;
+        finished = false;
+        round = 1;
+
+        for (Player player : players) { //important if the players stay the same
+            player.setScore(0);
+            player.setFirstMove(true);
+            player.setLastPiecePlaced(null);
+
+            for (Piece piece : player.getPlayerPieceList()) {
+                piece.setPlaced(false);
+            }
+
+            player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
+        }
+    }
+    //author @sagarip
+    /* places the piece if possible, returns a boolean that affirms the move
+    and updates the score */
+    public boolean makeMove(Piece piece, int x, int y) {
+        if (finished) {
+            return false;
+        }
+
+        Player player = getCurrentPlayer();
+
+        if (!board.isValidMove(piece, x, y, player)) {
+            return false;
+        }
+
+        board.placePiece(piece, x, y, player);
+        player.setLastPiecePlaced(piece);
+        player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
+        updateScores();
+        checkGameOver();
+
+        if (finished) {
+            finalScore();
+        } else {
+            nextPlayer();
+        }
+
+        return true;
+    }
+    //author @sagarip
+    /* game logic : sets the currentPlayer atribute after his turn
+    to the next player with valid moves
+     -> checks for valid moves and updates the score if game is finished.
+    Is used to skip one player in skipPlayer() method
+    */
+    private void nextPlayer() {
+        int startPlayer = currentPlayer; //the player's turn 
+        int followingPlayer = currentPlayer; // the following player
+
+        do {
+            followingPlayer = (followingPlayer + 1) % players.length;
+
+            if (followingPlayer == 0) {
+                round++;
+            }
+
+            if (board.hasValidMovesLeft(players[followingPlayer])) { 
+                currentPlayer = followingPlayer;
+                return;
+            }
+        } while (followingPlayer != startPlayer);
+
+        finished = true;
+        finalScore();
+    }
+    //author @sagarip
+    public void skipPlayer() {
+        if (!board.hasValidMovesLeft(getCurrentPlayer())) {
+            nextPlayer();
+        }
+    }
+    //author @sagarip
+    //gives back the valeu of the unplaced pieces using the
+    // unplaced piece list in the player class
+    public int remainingValueOfPieces(Player player) {
+        int sum = 0; 
+        for(Piece piece : player.getUnplacedPlayerPieceList()) {
+            sum += piece.getShape().getValue();
+        }
+        return sum; 
+    }
+    //author @sagarip
+    /*updates the score by counting remaining piece value (squares) and 
+    decreases the remaining piece counter in the player class  */
+    public void updateScores() {
+        for (Player player : players) {
+            player.setScore(remainingValueOfPieces(player));
+            player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
+        }
+    }
+    public void finalScore() {
+        updateScores();
+
+    }
+    //@author sagarip
+    // just one winner -> tie not includes 
+    public Player getWinner() { 
+        Player winner = null; 
+        if (!finished) {
+        return winner;
+        } else {
+            winner = players[0];
+
+            for (int i = 1; i < players.length; i++) {
+                if (players[i].getScore() < winner.getScore()) {
+                    winner = players[i];
+                }
+            }   
+        }
+        return winner;
+    }
+    //@author sagarip
+    //returns a player list by using a comparator (Player.class)
+    public List<Player> getLeaderboard() {
+        List<Player> leaderboard = new ArrayList<>();
+
+        for (Player player : players) {
+            leaderboard.add(player);
+        }
+
+        leaderboard.sort(null);
+        return leaderboard;
+    }
+    
 }

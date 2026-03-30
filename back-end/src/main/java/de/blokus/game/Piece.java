@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-//@author sagarip
+//@author sagarip --> whole class 
 public class Piece {
     private PlayerColor color; 
     private boolean isPlaced; 
@@ -19,6 +19,14 @@ public class Piece {
          
     }
 
+    public PlayerColor getPlayerColor() {
+        return color; 
+    }
+    
+    public Shape getShape() {
+        return this.shape; 
+    }
+
     public boolean isPlaced() {
         return isPlaced;
     }
@@ -26,13 +34,7 @@ public class Piece {
     public void setPlaced(boolean isPlaced) {
         this.isPlaced = isPlaced;
     }
-    public PlayerColor getPlayerColor() {
-        return color; 
-    }
-    public Shape getShape() {
-        return this.shape; 
 
-    }
     //Gives back a HashMap with all different shapes and takes their ID as their key. 
     //We are using this to give the player those shapes he need for the different modes 
     public static Map<Integer,Shape> createShapeMap() {

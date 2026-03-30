@@ -1,19 +1,22 @@
 package de.blokus.game;
 //@author sagarip
+// whole class is by sagarip implemented. 
+// Only setter und getter plus one contructor
 
 import java.util.List;
 import java.util.ArrayList;
 
-public class Player {
+public class Player implements Comparable<Player> {
     private String name;
     private int score; 
     private PlayerColor color;
     private boolean isBot;
     private boolean firstMove;
     private int remainingPieces;
+    private Piece lastPiecePlaced; 
     private List <Piece> playerPieceList = new ArrayList<Piece>();   
 
-     public Player(String name, PlayerColor color, boolean isBot){
+    public Player(String name, PlayerColor color, boolean isBot){
         this.name = name; 
         this.color = color; 
         this.score  = 0; 
@@ -23,47 +26,30 @@ public class Player {
 
     }
     
-     public String getName() {
+    public String getName() {
         return name;
     }
 
-     public int getScore() {
+    public int getScore() {
         return score;
-    }
-
-    public void setScore(int score) {
-        this.score = score;
     }
 
     public PlayerColor getColor() {
         return color;
     }
 
-     public boolean isBot() {
-        return isBot;
-    }
-    
-    public boolean isFirstMove() {
-        return firstMove;
-    }
-
-    public void setFirstMove(boolean firstMove) {
-        this.firstMove = firstMove;
-    }
-    public void setNumberOfRemainingPieces(int number){
-        this.remainingPieces = number; 
-    }
-    public int getNumberOfRemainingPieces() {
-        return remainingPieces;
-    }
-    public void addPieces(Piece piece) {
-        playerPieceList.add(piece); 
-    }
-
     public List<Piece> getPlayerPieceList() {
         return playerPieceList;
     }
 
+    public int getNumberOfRemainingPieces() {
+        return remainingPieces;
+    }
+
+    public Piece getLastPiecePlaced() {
+        return lastPiecePlaced;
+    }
+    
     public List<Piece> getUnplacedPlayerPieceList() {
         List <Piece> unplacedPieceList = new ArrayList<Piece>();   
         for(int i = 0; i<playerPieceList.size(); i++){
@@ -74,6 +60,44 @@ public class Player {
         return unplacedPieceList;
         
     }
+
+     public boolean isBot() {
+        return isBot;
+    }
+    
+    public boolean isFirstMove() {
+        return firstMove;
+    }
+
+    public void setNumberOfRemainingPieces(int number){
+        this.remainingPieces = number; 
+    }
+
+    public void addPieces(Piece piece) {
+        playerPieceList.add(piece); 
+    }
+
+     public void setScore(int score) {
+        this.score = score;
+    }
+
+    public void addScore(int points) {
+        this.score += points;
+    }
+
+    public void setFirstMove(boolean firstMove) {
+        this.firstMove = firstMove;
+    }
+
+    public void setLastPiecePlaced(Piece lastPiecePlaced) {
+        this.lastPiecePlaced = lastPiecePlaced;
+    }
+
+    @Override
+    public int compareTo(Player o) {
+        return Integer.compare(this.score, o.score);
+    }
+
     
 }
 

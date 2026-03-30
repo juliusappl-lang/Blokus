@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <!-- @author: juliappl -->
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -33,7 +35,7 @@
          </StackPane.margin>
       </VBox>
 
-      <!-- Cinematic Light Sweep Overlay: Rectangle wird per Controller animiert -->
+      <!-- Cinematic Light Sweep Overlay -->
       <Rectangle fx:id="lightSweepRect" width="640.0" height="120.0" arcWidth="64.0" arcHeight="64.0"
                  opacity="0.0" mouseTransparent="true" StackPane.alignment="CENTER"
                  styleClass="light-sweep-rect">
@@ -61,7 +63,7 @@
          </StackPane.margin>
       </VBox>
 
-      <Label alignment="CENTER" maxWidth="430.0" style="-fx-text-fill: rgba(224, 236, 249, 0.74); -fx-font-family: 'Georgia'; -fx-font-size: 15px; -fx-font-style: italic; -fx-letter-spacing: 0.4px;" text="Enter the arena and dominate every move" textAlignment="CENTER" wrapText="true" StackPane.alignment="BOTTOM_CENTER">
+      <Label alignment="CENTER" maxWidth="430.0" styleClass="welcome-subtitle" text="Enter the arena and dominate every move" textAlignment="CENTER" wrapText="true" StackPane.alignment="BOTTOM_CENTER">
          <StackPane.margin>
             <Insets bottom="40.0" />
          </StackPane.margin>
