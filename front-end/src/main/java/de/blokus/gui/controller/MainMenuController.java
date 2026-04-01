@@ -93,17 +93,6 @@ public class MainMenuController {
             "Newcomer", "Beginner", "Intermediate", "Advanced", "Expert"
     };
 
-    private static final String TAB_ACTIVE_LOGIN =
-            "-fx-background-color: #2f89de66; -fx-text-fill: #f5fbff; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; -fx-border-color: #9fd1ff99; -fx-border-width: 1; -fx-cursor: hand;";
-    private static final String TAB_INACTIVE_LOGIN =
-            "-fx-background-color: rgba(12,28,46,0.50); -fx-text-fill: #dce9f8; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 10 0 0 10; -fx-border-radius: 10 0 0 10; -fx-border-color: #b8cde544; -fx-border-width: 1; -fx-cursor: hand;";
-    private static final String TAB_ACTIVE_REGISTER =
-            "-fx-background-color: #c8983d88; -fx-text-fill: #fff8e9; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-border-color: #f3d18899; -fx-border-width: 1; -fx-cursor: hand;";
-    private static final String TAB_INACTIVE_REGISTER =
-            "-fx-background-color: rgba(12,28,46,0.50); -fx-text-fill: #dce9f8; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 0 10 10 0; -fx-border-radius: 0 10 10 0; -fx-border-color: #b8cde544; -fx-border-width: 1; -fx-cursor: hand;";
-
-    private String settingsStyle;
-    private String loginSubmitStyle, registerSubmitStyle;
     private boolean showingLogin = true;
     private final Random random = new Random();
 
@@ -121,10 +110,6 @@ public class MainMenuController {
 
         vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
         vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
-
-        settingsStyle      = settingsButton.getStyle();
-        loginSubmitStyle   = loginSubmit.getStyle();
-        registerSubmitStyle = registerSubmit.getStyle();
 
         // ── Experience slider ──
         experienceSlider.valueProperty().addListener((obs, oldV, newV) -> {
@@ -169,9 +154,12 @@ public class MainMenuController {
             loginForm.setOpacity(0);
             registerForm.setVisible(true);
             registerForm.setOpacity(1);
-            tabLogin.setStyle(TAB_INACTIVE_LOGIN);
-            tabRegister.setStyle(TAB_ACTIVE_REGISTER);
+            tabLogin.getStyleClass().remove("auth-tab-active");
+            tabRegister.getStyleClass().add("auth-tab-active");
             startOnRegister = false;
+        } else {
+            tabLogin.getStyleClass().add("auth-tab-active");
+            tabRegister.getStyleClass().remove("auth-tab-active");
         }
 
         // ── Dev skip button: fade in + hover ──
@@ -191,8 +179,8 @@ public class MainMenuController {
     private void onTabLoginClicked(ActionEvent event) {
         if (showingLogin) return;
         showingLogin = true;
-        tabLogin.setStyle(TAB_ACTIVE_LOGIN);
-        tabRegister.setStyle(TAB_INACTIVE_REGISTER);
+        tabLogin.getStyleClass().add("auth-tab-active");
+        tabRegister.getStyleClass().remove("auth-tab-active");
         crossFade(registerForm, loginForm);
     }
 
@@ -200,8 +188,8 @@ public class MainMenuController {
     private void onTabRegisterClicked(ActionEvent event) {
         if (!showingLogin) return;
         showingLogin = false;
-        tabLogin.setStyle(TAB_INACTIVE_LOGIN);
-        tabRegister.setStyle(TAB_ACTIVE_REGISTER);
+        tabLogin.getStyleClass().remove("auth-tab-active");
+        tabRegister.getStyleClass().add("auth-tab-active");
         crossFade(loginForm, registerForm);
     }
 
@@ -411,10 +399,9 @@ public class MainMenuController {
         spin.setInterpolator(Interpolator.EASE_BOTH);
 
         settingsButton.setOnMouseEntered(e -> {
-            settingsButton.setStyle(
-                    "-fx-background-color: transparent; -fx-text-fill: #ffffffcc; -fx-font-size: 32px; -fx-cursor: hand; -fx-padding: 8;");
+            settingsButton.getStyleClass().add("settings-button-hover");
             spin.playFromStart();
         });
-        settingsButton.setOnMouseExited(e -> settingsButton.setStyle(settingsStyle));
+        settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
 }
