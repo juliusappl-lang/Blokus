@@ -16,4 +16,4 @@ public class SecurityUtils {
         String inputHash = hashPassword(textPass);
         return inputHash != null && inputHash.equals(storedHash);
     }
-} 
+}

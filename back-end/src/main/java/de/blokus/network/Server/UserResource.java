@@ -1,3 +1,5 @@
+//@author sdyulger
+
 package de.blokus.network.server;
 
 import de.blokus.shared.User;
