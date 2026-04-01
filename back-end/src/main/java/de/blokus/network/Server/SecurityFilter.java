@@ -1,3 +1,4 @@
+//@author sdyulger
 package de.blokus.network.server;
 
 import de.blokus.network.utils.SecurityUtils;
@@ -55,7 +56,7 @@ public class SecurityFilter implements ContainerRequestFilter {
             abortWithUnauthorized(requestContext);
         }
     }
-    //if pass or user invalid - error 401 - Postman issues
+    //if pass or user invalid - error 401 - Postman issues (405 method not allowed)
     private void abortWithUnauthorized(ContainerRequestContext requestContext) {
         requestContext.abortWith(
             Response.status(Response.Status.UNAUTHORIZED)
