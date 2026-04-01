@@ -50,9 +50,71 @@ public abstract class AbstractBoard implements Board {
 	public void reset() {
 		initialize();
 	}
+	//@author sestreit
+	//This method checks if the move is valid and it places the piece 
+	public void move(Piece piece, int x, int y, Player player){
+		if(isValidMove(piece, x, y, player)){
+			placePiece(piece, x, y, player);
+			player.setNumberOfRemainingPieces(player.getNumberOfRemainingPieces() - 1);
+		}
+	}
 
 	//@author sestreit
-	/*This method controls all if there is any valid move left
+    //This method places the piece and marks it as places, it also tells that it's no longer the first move
+    @Override
+    public void placePiece(Piece piece, int x, int y, Player player) {
+        for (Point point : piece.getShape().getPointList()) {
+            int px = x + point.getX();
+            int py = y + point.getY();
+            board[px][py] = player.getColor();
+        }
+        piece.setPlaced(true);
+        player.setFirstMove(false);
+    }
+
+	//@author sestreit
+    /*This method checks if the move is valid by checking
+    if the piece is null, if it's already placed, if it 
+    touches the edge of another piece from the same color
+    and if it has a corner contact with another piece 
+    from the same color. For the first move it also 
+    checks if the piece covers the starting corner of 
+    the player */
+    @Override
+    public boolean isValidMove(Piece piece, int x, int y, Player player) {
+        if (piece == null || player == null || piece.isPlaced()) {
+            return false;
+        }
+
+        PlayerColor color = player.getColor();
+        boolean hasCornerContact = false;
+
+        for (Point point : piece.getShape().getPointList()) {
+            int px = x + point.getX();
+            int py = y + point.getY();
+
+            if (!isInsideBounds(px, py) || board[px][py] != null) {
+                return false;
+            }
+
+            if (touchesOwnEdge(px, py, color)) {
+                return false;
+            }
+
+            if (touchesOwnCorner(px, py, color)) {
+                hasCornerContact = true;
+            }
+        }
+
+        if (player.isFirstMove()) {
+            return coversStartCoordinate(piece, x, y, color);
+        }
+
+        return hasCornerContact;
+    }
+
+	//@author sestreit
+	/*This method controls if there is any valid move left
 	for the player by iterating through all unplaced pieces and
 	all their orientations and checking if any of them can be 
 	placed on the board according to the rules.*/
@@ -82,19 +144,48 @@ public abstract class AbstractBoard implements Board {
 	}
 
 	//@author sestreit
-	/*This method creates all 8 orientations (4 rotations + mirrored 
-	variants) without duplicate filtering.*/
+	//This method creates all 8 orientations (4 rotations + mirrored variants) without duplicates
 	protected List<Shape> getAllOrientations(Shape shape) {
 		List<Shape> orientations = new ArrayList<>();
-		Shape rotated = shape;
 
+		Shape rotated = shape;
 		for (int i = 0; i < 4; i++) {
-			orientations.add(rotated);
-			orientations.add(rotated.mirrorVertikal());
+			addIfNotPresent(rotated, orientations);
+			addIfNotPresent(rotated.mirrorVertikal(), orientations);
 			rotated = rotated.rotate90Degrees();
 		}
 
 		return orientations;
+	}
+
+	//author sestreit
+	//This method adds the shape to the List if its not a duplaicate
+	private void addIfNotPresent(Shape shape, List<Shape> orientations) {
+		for (Shape s : orientations) {
+			if (sameShape(s, shape)) {
+				return;
+			}
+		}
+		orientations.add(shape);
+	}
+
+	//author sestreit
+	//This method checks if two shapes are the same
+	private boolean sameShape(Shape a, Shape b){
+		return shapeToString(a).equals(shapeToString(b));
+	}
+
+	//author sestreit
+	//This method converts a shape to a String by adding the coordinates to a Stringbuffer
+	private String shapeToString(Shape shape){
+		StringBuffer sb = new StringBuffer();
+		for(Point point : shape.getPointList()){
+			int px = point.getX();
+			int py = point.getY();
+			sb.append(px+", ");
+			sb.append(py+", ");
+		}
+		return sb.toString();
 	}
 
     //@author sestreit
