@@ -29,6 +29,7 @@ public class ServerLauncher {
         try{
             //WebSockets setup
             //This initializes the container required for @ServerEndpoint classes
+            //deprecated method, see if replacement needed
             ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
 
             //TO DO - register specific WebSocket classes:
