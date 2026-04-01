@@ -66,8 +66,6 @@
     <artifactId>javax-websocket-server-impl</artifactId>
     <version>9.4.53.v20231009</version>
 </dependency>
-
-
 <dependency>
   <groupId>commons-codec</groupId>
   <artifactId>commons-codec</artifactId>
