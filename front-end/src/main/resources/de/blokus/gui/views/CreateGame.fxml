@@ -1,162 +1,137 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<!-- @author juliappl -->
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
+<!-- @author: juliappl -->
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.*?>
+<StackPane fx:id="rootPane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="de.blokus.gui.controller.CreateGameController"
+           stylesheets="@../css/style.css"
+           styleClass="cg-root-pane">
 
-<StackPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0"
-           styleClass="welcome-root"
-           xmlns="http://javafx.com/javafx/25"
-           xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="de.blokus.gui.controller.CreateGameController">
+    <!-- Background Layers -->
+    <ImageView fx:id="backgroundImage">
+        <image>
+            <Image url="@../../images/BackGround.png" />
+        </image>
+    </ImageView>
+    <Pane fx:id="particleLayer" />
+    <Pane fx:id="vignetteLayer" />
 
-    <children>
-        <ImageView fx:id="backgroundImage" fitHeight="768.0" fitWidth="1024.0" preserveRatio="false" />
-        <Pane fx:id="vignetteLayer" mouseTransparent="true" />
-        <Pane fx:id="particleLayer" mouseTransparent="true" />
+    <!-- Main Content Box -->
+    <VBox fx:id="mainContent" styleClass="cg-main-panel">
 
-        <VBox fx:id="contentCard" alignment="TOP_CENTER" spacing="20.0" StackPane.alignment="CENTER" styleClass="content-card">
-            <padding>
-                <Insets top="24.0" right="32.0" bottom="24.0" left="32.0" />
-            </padding>
-
-            <VBox alignment="CENTER" spacing="8.0">
-                <children>
-                    <ImageView fx:id="headerLogo" fitHeight="110.0" fitWidth="320.0" preserveRatio="true" styleClass="main-auth-logo" />
-                    <Label text="CREATE NEW GAME" styleClass="welcome-subtitle section-title" />
-                </children>
-            </VBox>
-
-            <HBox alignment="TOP_CENTER" spacing="18.0">
-                <children>
-                    <VBox fx:id="controlsBox" alignment="TOP_CENTER" spacing="20.0" styleClass="auth-glass-panel lobby-card left-pane">
-                        <padding>
-                            <Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
-                        </padding>
-
-                        <VBox alignment="CENTER_LEFT" spacing="8.0" styleClass="lobby-section">
-                            <Label text="Lobby Name" styleClass="section-title" />
-                            <TextField fx:id="gameNameField" promptText="Enter Lobby Name..." styleClass="auth-input lobby-name-field" />
-                        </VBox>
-
-                        <HBox alignment="CENTER_LEFT" spacing="18.0">
-                            <children>
-                                <VBox alignment="CENTER_LEFT" spacing="6.0">
-                                    <Label text="Bot Difficulty" styleClass="section-title" />
-                                    <ComboBox fx:id="botDifficultyCombo" styleClass="auth-input dropdown-control" />
-                                </VBox>
-                                <VBox alignment="CENTER_LEFT" spacing="6.0">
-                                    <Label text="Game Mode" styleClass="section-title" />
-                                    <ComboBox fx:id="modeCombo" styleClass="auth-input dropdown-control" />
-                                </VBox>
-                            </children>
-                        </HBox>
-
-                        <VBox alignment="CENTER_LEFT" spacing="6.0">
-                            <Label text="Number of Players" styleClass="section-title" />
-                            <Label fx:id="playerCountLabel" text="4 Players" styleClass="lobby-info-label" />
-                        </VBox>
-
-                        <VBox alignment="CENTER_LEFT" spacing="10.0">
-                            <Label text="Players in Lobby" styleClass="section-title" />
-
-                            <VBox fx:id="playersList" alignment="TOP_LEFT" spacing="8.0" styleClass="players-list">
-                                <HBox fx:id="hostRow" styleClass="player-row player-row-host">
-                                    <children>
-                                        <VBox spacing="2.0">
-                                            <children>
-                                                <Label fx:id="hostNameLabel" text="You" styleClass="player-name" />
-                                                <Label fx:id="hostMetaLabel" text="Host" styleClass="player-meta" />
-                                            </children>
-                                        </VBox>
-                                    </children>
-                                </HBox>
-
-                                <HBox fx:id="botSlot1Row" onMouseClicked="#onBotSlot1Clicked" styleClass="player-row player-row-clickable">
-                                    <children>
-                                        <VBox spacing="2.0">
-                                            <children>
-                                                <Label fx:id="bot1NameLabel" text="Empty Slot" styleClass="player-name" />
-                                                <Label fx:id="bot1MetaLabel" text="Click to add bot" styleClass="player-meta" />
-                                            </children>
-                                        </VBox>
-                                    </children>
-                                </HBox>
-
-                                <HBox fx:id="botSlot2Row" onMouseClicked="#onBotSlot2Clicked" styleClass="player-row player-row-clickable">
-                                    <children>
-                                        <VBox spacing="2.0">
-                                            <children>
-                                                <Label fx:id="bot2NameLabel" text="Empty Slot" styleClass="player-name" />
-                                                <Label fx:id="bot2MetaLabel" text="Click to add bot" styleClass="player-meta" />
-                                            </children>
-                                        </VBox>
-                                    </children>
-                                </HBox>
-
-                                <HBox fx:id="botSlot3Row" onMouseClicked="#onBotSlot3Clicked" styleClass="player-row player-row-clickable">
-                                    <children>
-                                        <VBox spacing="2.0">
-                                            <children>
-                                                <Label fx:id="bot3NameLabel" text="Empty Slot" styleClass="player-name" />
-                                                <Label fx:id="bot3MetaLabel" text="Click to add bot" styleClass="player-meta" />
-                                            </children>
-                                        </VBox>
-                                    </children>
-                                </HBox>
-                            </VBox>
-                        </VBox>
-
-                        <HBox alignment="CENTER" spacing="16.0">
-                            <children>
-                                <Button fx:id="backButton" onAction="#onBackClicked" styleClass="JoinGame-button" text="Back" />
-                                <Button fx:id="createButton" onAction="#onCreateClicked" styleClass="createGame-button" text="Start Game" />
-                            </children>
-                        </HBox>
-                    </VBox>
-
-                    <VBox fx:id="chatPane" alignment="TOP_CENTER" spacing="12.0" styleClass="auth-glass-panel lobby-chat-card">
-                        <padding>
-                            <Insets top="12.0" right="12.0" bottom="12.0" left="12.0" />
-                        </padding>
-                        <children>
-                            <Label text="Lobby Chat" styleClass="section-title" />
-                            <ScrollPane fx:id="chatScrollPane" fitToWidth="true" styleClass="chat-scroll" prefHeight="420.0">
-                                <content>
-                                    <VBox fx:id="chatMessagesBox" spacing="8.0" />
-                                </content>
-                            </ScrollPane>
-
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                <children>
-                                    <TextField fx:id="chatInputField" promptText="Type a message..." styleClass="auth-input chat-input" />
-                                    <Button fx:id="chatSendButton" onAction="#onChatSendClicked" text="Send" styleClass="chat-send-button" />
-                                </children>
-                            </HBox>
-                        </children>
-                    </VBox>
-                </children>
+        <!-- Header -->
+        <StackPane>
+            <ImageView fx:id="headerLogo" fitHeight="150" preserveRatio="true">
+                 <image>
+                     <Image url="@../../images/Logo.png" />
+                 </image>
+            </ImageView>
+            <HBox styleClass="cg-header-actions">
+                <Button fx:id="settingsButton" text="⚙" onAction="#onSettingsClicked"
+                        styleClass="settings-button" />
             </HBox>
+        </StackPane>
+
+        <HBox VBox.vgrow="ALWAYS" styleClass="cg-content-row">
+            <!-- Left Column: Settings & Players -->
+            <VBox HBox.hgrow="ALWAYS" styleClass="cg-inner-panel, cg-left-column">
+
+                <VBox styleClass="cg-input-container">
+                    <Label text="Lobby Name" styleClass="cg-standard-label"/>
+                    <TextField fx:id="gameNameField" promptText="Enter lobby name..." styleClass="cg-input-field" />
+                </VBox>
+
+                <HBox styleClass="cg-combo-row">
+                    <VBox HBox.hgrow="ALWAYS" styleClass="cg-combo-container">
+                        <Label text="Game Mode" styleClass="cg-standard-label"/>
+                        <ComboBox fx:id="modeCombo" maxWidth="10000" styleClass="cg-combo-box"/>
+                    </VBox>
+                    <VBox HBox.hgrow="ALWAYS" styleClass="cg-combo-container">
+                        <Label text="Bot Difficulty" styleClass="cg-standard-label"/>
+                        <ComboBox fx:id="botDifficultyCombo" maxWidth="10000" styleClass="cg-combo-box"/>
+                    </VBox>
+                </HBox>
+
+                <VBox VBox.vgrow="ALWAYS" styleClass="cg-players-container">
+                    <HBox styleClass="cg-players-header">
+                        <Label text="Players" styleClass="cg-subheader-label"/>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="playerCountLabel" text="4 Players" styleClass="cg-muted-label" />
+                    </HBox>
+
+                    <VBox fx:id="playersList" styleClass="cg-players-list">
+                        <!-- Host Slot -->
+                        <HBox styleClass="cg-player-row cg-host-row">
+                            <ImageView fitWidth="28" fitHeight="28" preserveRatio="true">
+                                <image>
+                                    <Image url="@../../images/Ring-Avatar.png" />
+                                </image>
+                            </ImageView>
+                            <Label fx:id="hostNameLabel" text="You (Host)" styleClass="cg-player-name"/>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label text="Ready" styleClass="cg-status-ready" />
+                        </HBox>
+
+                        <!-- Bot Slot 1 -->
+                        <HBox fx:id="botSlot1Row" onMouseClicked="#onBotSlot1Clicked" styleClass="cg-player-row">
+                            <ImageView fitWidth="28" fitHeight="28" preserveRatio="true">
+                                <image>
+                                    <Image url="@../../images/Ring-Avatar.png" />
+                                </image>
+                            </ImageView>
+                            <Label fx:id="bot1NameLabel" text="Empty Slot" styleClass="cg-player-name"/>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="bot1MetaLabel" text="Click to add" styleClass="cg-muted-label" />
+                        </HBox>
+
+                        <!-- Bot Slot 2 -->
+                        <HBox fx:id="botSlot2Row" onMouseClicked="#onBotSlot2Clicked" styleClass="cg-player-row">
+                            <ImageView fitWidth="28" fitHeight="28" preserveRatio="true">
+                                <image>
+                                    <Image url="@../../images/Ring-Avatar.png" />
+                                </image>
+                            </ImageView>
+                            <Label fx:id="bot2NameLabel" text="Empty Slot" styleClass="cg-player-name"/>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="bot2MetaLabel" text="Click to add" styleClass="cg-muted-label" />
+                        </HBox>
+
+                        <!-- Bot Slot 3 -->
+                        <HBox fx:id="botSlot3Row" onMouseClicked="#onBotSlot3Clicked" styleClass="cg-player-row">
+                            <ImageView fitWidth="28" fitHeight="28" preserveRatio="true">
+                                <image>
+                                    <Image url="@../../images/Ring-Avatar.png" />
+                                </image>
+                            </ImageView>
+                            <Label fx:id="bot3NameLabel" text="Empty Slot" styleClass="cg-player-name"/>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="bot3MetaLabel" text="Click to add" styleClass="cg-muted-label" />
+                        </HBox>
+                    </VBox>
+                </VBox>
             </VBox>
 
-        <HBox fx:id="settingsBox" pickOnBounds="false" spacing="6.0" StackPane.alignment="TOP_RIGHT">
-            <children>
-                <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" styleClass="settings-button" text="⚙" />
-            </children>
-            <StackPane.margin>
-                <Insets right="22.0" top="22.0" />
-            </StackPane.margin>
+            <!-- Right Column: Chat -->
+            <VBox HBox.hgrow="ALWAYS" styleClass="cg-inner-panel cg-chat-panel">
+                <Label text="Lobby Chat" styleClass="cg-subheader-label"/>
+
+                <ScrollPane fx:id="chatScrollPane" VBox.vgrow="ALWAYS" fitToWidth="true" styleClass="cg-chat-scroll">
+                    <VBox fx:id="chatMessagesBox" styleClass="cg-chat-messages" />
+                </ScrollPane>
+
+                <HBox styleClass="cg-chat-input-row">
+                    <TextField fx:id="chatInputField" HBox.hgrow="ALWAYS" promptText="Type a message..." onAction="#onChatSendClicked" styleClass="cg-input-field" />
+                    <Button fx:id="chatSendButton" text="Send" onAction="#onChatSendClicked" styleClass="cg-btn-send" />
+                </HBox>
+            </VBox>
         </HBox>
 
-    </children>
+        <!-- Bottom Buttons -->
+        <HBox styleClass="cg-bottom-actions">
+            <Button fx:id="backButton" text="BACK" onAction="#onBackClicked" styleClass="cg-btn-secondary" />
+            <Button fx:id="createButton" text="START GAME" onAction="#onCreateClicked" styleClass="cg-btn-primary" />
+        </HBox>
+    </VBox>
 </StackPane>
