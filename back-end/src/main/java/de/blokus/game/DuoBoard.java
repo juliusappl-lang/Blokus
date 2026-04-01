@@ -14,7 +14,7 @@ public class DuoBoard extends AbstractBoard {
     public DuoBoard() {
         super(14,14);
     }
-
+    
     //@author sagarip
     //checks if the move is valid and places the piece
     public void move(Piece piece, int x, int y, Player player) {
