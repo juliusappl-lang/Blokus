@@ -3,12 +3,10 @@ package de.blokus.network.server;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.blokus.shared.User;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
 
 public class UserRepository {
     private final String FILE_PATH = "users.json";
