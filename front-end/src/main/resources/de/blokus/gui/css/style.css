@@ -735,222 +735,334 @@
     -fx-background-color: #0069d9;
 }
 
-.cg-player-row {
+.cg-player-row, .cg-player-row-host {
     -fx-padding: 10;
     -fx-border-color: rgba(255, 255, 255, 0.1);
     -fx-border-width: 0 0 1 0;
+    -fx-alignment: center-left;
+    -fx-spacing: 10;
 }
-.cg-player-row:hover {
+.cg-player-row-host {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+}
+.cg-player-row:hover, .cg-player-row-host:hover {
     -fx-background-color: rgba(255, 255, 255, 0.1);
     -fx-cursor: hand;
 }
 
-/* --- Layout Classes for FXML refactoring --- */
-.cg-main-panel {
+/* -------- Game Screen Modern Refresh -------- */
+.game-root-pane {
+    -fx-font-family: "Segoe UI", "Roboto", "Arial", sans-serif;
+}
+
+.game-global-overlay {
+    -fx-background-color:
+        linear-gradient(to bottom, rgba(8, 16, 28, 0.28), rgba(8, 14, 26, 0.40)),
+        radial-gradient(center 50% 45%, radius 80%, rgba(255,255,255,0.05), rgba(0,0,0,0.35));
+}
+
+.game-main-layout {
+    -fx-spacing: 24;
     -fx-alignment: center;
-    -fx-spacing: 20;
-    -fx-max-width: 850;
-    -fx-max-height: 650;
 }
 
-.cg-header-actions {
-    -fx-alignment: top-right;
+.game-glass-panel {
+    -fx-background-color: rgba(12, 18, 32, 0.52);
+    -fx-border-color: rgba(255, 255, 255, 0.24);
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-background-radius: 16;
+    -fx-padding: 18;
+    -fx-spacing: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.35), 24, 0.16, 0, 10);
 }
 
-.cg-logo-image {
-    /* fitHeight alternative in CSS for ImageView is -fx-fit-height if supported, but typically managed via container. We can try standard properties, but JavaFX doesn't support -fx-fit-height directly. We will leave preserveRatio/fitHeight in FXML as they are attributes, not inline styles, but we will move spacing/alignment */
+.game-side-panel {
+    -fx-pref-width: 280;
+    -fx-max-width: 280;
 }
 
-.cg-content-row {
-    -fx-spacing: 30;
-}
-
-.cg-left-column {
-    -fx-spacing: 20;
-    -fx-pref-width: 400;
-}
-
-.cg-input-container {
-    -fx-spacing: 5;
-}
-
-.cg-combo-row {
-    -fx-spacing: 15;
-}
-
-.cg-combo-container {
-    -fx-spacing: 5;
-}
-
-.cg-players-container {
-    -fx-spacing: 10;
-}
-
-.cg-players-header {
-    -fx-alignment: center-left;
-}
-
-.cg-players-list {
-    -fx-spacing: 8;
-}
-
-.cg-player-row {
-    -fx-alignment: center-left;
-    -fx-spacing: 10;
-}
-
-.cg-chat-panel {
-    -fx-spacing: 10;
-    -fx-pref-width: 300;
-}
-
-.cg-chat-messages {
-    -fx-spacing: 5;
-}
-
-.cg-chat-input-row {
-    -fx-spacing: 10;
-}
-
-.cg-bottom-actions {
-    -fx-spacing: 20;
-    -fx-alignment: center-right;
-}
-
-
-
-/*Profile Screen author @lohuber */
-
-.profile-changeAvatarButton,
-.profile-backToMenuButton{
-	-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
-	-fx-text-fill: #1a2b3d;
-	-fx-font-family: "Verdana";
-	-fx-font-size: 12px;
-	-fx-font-weight: bold;
-	-fx-letter-spacing: 1.2px;
-	-fx-padding: 10 24;
-	-fx-background-radius: 28;
-	-fx-border-radius: 28;
-	-fx-border-color: rgba(255,248,220,0.82);
+.game-scoreboard-panel {
+	-fx-pref-width: 340;
+	-fx-max-width: 340;
+	-fx-background-color: rgba(10, 18, 34, 0.64);
+	-fx-border-color: rgba(255, 255, 255, 0.28);
 	-fx-border-width: 1;
-	-fx-cursor: hand;
-	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.50), 20, 0.18, 0, 6);
+	-fx-border-radius: 18;
+	-fx-background-radius: 18;
+	-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.42), 28, 0.18, 0, 10);
 }
 
-.profile-deleteAccountButton {
-	-fx-background-color: linear-gradient(to bottom, rgba(232,86,86,0.96) 0%, rgba(177,36,36,0.96) 100%);
-	-fx-text-fill: rgba(232, 242, 252, 0.98);
-	-fx-font-family: "Verdana";
-	-fx-font-size: 12px;
-	-fx-font-weight: bold; 
-	-fx-letter-spacing: 1.2px;
-	-fx-padding: 10 24;
-	-fx-background-radius: 28;
-	-fx-border-radius: 28;
-	-fx-border-color: rgba(255,186,186,0.9);
+.game-board-panel {
+    -fx-background-color: rgba(14, 22, 38, 0.50);
+    -fx-border-color: rgba(255, 255, 255, 0.24);
+    -fx-border-width: 1;
+    -fx-border-radius: 18;
+    -fx-background-radius: 18;
+    -fx-padding: 18;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.42), 28, 0.16, 0, 10);
+}
+
+.game-panel-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.65), 6, 0.12, 0, 1);
+}
+
+.game-muted-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: rgba(236, 244, 255, 0.88);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 4, 0.1, 0, 1);
+}
+
+.game-hint-label {
+    -fx-font-size: 12px;
+}
+
+.game-piece-scroll,
+.game-piece-scroll .viewport,
+.game-piece-scroll .content {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-control-inner-background: transparent;
+}
+
+.game-piece-scroll > .viewport,
+.game-piece-scroll > .corner {
+    -fx-background-color: transparent;
+}
+
+.game-piece-palette {
+	-fx-padding: 10;
+    -fx-hgap: 12;
+    -fx-vgap: 12;
+}
+
+.game-piece-card {
+	-fx-background-color: rgba(0, 0, 0, 0.30);
+	-fx-background-radius: 8;
+    -fx-cursor: hand;
+	-fx-effect: innershadow(gaussian, rgba(0,0,0,0.34), 10, 0.12, 0, 1),
+				dropshadow(gaussian, rgba(0,0,0,0.18), 8, 0.06, 0, 2);
+}
+
+.game-piece-card:hover {
+	-fx-background-color: rgba(255, 255, 255, 0.16);
+}
+
+.game-board-host {
+    -fx-padding: 8;
+    -fx-alignment: center;
+}
+
+.game-board-grid {
+    -fx-background-color: rgba(6, 10, 18, 0.56);
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 4;
+}
+
+.game-board-cell {
+    -fx-background-color: rgba(255, 255, 255, 0.045);
+    -fx-border-color: rgba(255, 255, 255, 0.08);
+    -fx-border-width: 1;
+}
+
+.game-board-cell:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+}
+
+.game-board-piece-block {
+    -fx-stroke: rgba(255, 255, 255, 0.9);
+    -fx-stroke-width: 1;
+    -fx-arc-width: 6;
+    -fx-arc-height: 6;
+}
+
+.game-ghost-valid {
+    -fx-fill: rgba(46, 204, 113, 0.42);
+    -fx-stroke: rgba(94, 255, 164, 0.92);
+    -fx-stroke-width: 1;
+    -fx-arc-width: 6;
+    -fx-arc-height: 6;
+}
+
+.game-ghost-invalid {
+    -fx-fill: rgba(231, 76, 60, 0.42);
+    -fx-stroke: rgba(255, 129, 118, 0.95);
+    -fx-stroke-width: 1;
+    -fx-arc-width: 6;
+    -fx-arc-height: 6;
+}
+
+.game-leaderboard-list {
+	-fx-spacing: 0;
+}
+
+.game-leaderboard-panel {
+	-fx-background-color: rgba(8, 14, 28, 0.45);
+	-fx-border-color: rgba(255, 255, 255, 0.20);
 	-fx-border-width: 1;
-	-fx-cursor: hand;
-	-fx-effect: dropshadow(gaussian, rgba(178, 42, 42, 0.45), 22, 0.2, 0, 6);
-}
-
-.profile-saveChangesButton{
-	-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
-	-fx-text-fill: #1a2b3d;
-	-fx-font-family: "Verdana";
-	-fx-font-size: 11px;
-	-fx-font-weight: bold; 
-	-fx-padding: 8 12;
-	-fx-letter-spacing: 0.3px;
-	-fx-background-radius: 28;
-	-fx-border-radius: 28;
-	-fx-border-color: rgba(255,248,220,0.82);
-	-fx-border-width: 1;
-	-fx-cursor: hand;
-	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.50), 20, 0.18, 0, 6);
-}
-.profile-cancelButton {
-	-fx-background-color: linear-gradient(to bottom, rgba(245,252,255,0.28) 0%, rgba(194,218,239,0.22) 100%);
-	-fx-text-fill: rgba(232, 242, 252, 0.98);
-	-fx-font-family: "Verdana";
-	-fx-font-size: 11px;
-	-fx-font-weight: bold; 
-	-fx-padding: 8 12;
-	-fx-letter-spacing: 0.3px;
-	-fx-background-radius: 28;
-	-fx-border-radius: 28;
-	-fx-border-color: rgba(217,230,246,0.78);
-	-fx-border-width: 1;
-	-fx-cursor: hand;
-	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
-}
-.section-title {
-    -fx-font-family: "Verdana";
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #eaf6ff;
-	
-}
-
-
-.section-box {
-	-fx-padding: 0 0 8 0;
-	-fx-border-color: transparent transparent rgba(236, 248, 255, 0.68) transparent;
-	-fx-border-width: 0 0 1.4 0;
-	-fx-effect: dropshadow(gaussian, rgba(124, 185, 236, 0.35), 8, 0.22, 0, 1);
-	
-}
-
-.theme-card {
-	-fx-padding: 8 8 8 8;
-	-fx-background-color: linear-gradient(to bottom right, rgba(215,233,250,0.20), rgba(145,183,219,0.12));
-	-fx-background-radius: 14;
-	-fx-border-radius: 14;
-	-fx-border-color: rgba(213,230,248,0.42);
-	-fx-border-width: 1;
-	-fx-cursor: hand;
-}
-
-.theme-card-selected {
-	-fx-background-color: linear-gradient(to bottom right, rgba(253,240,200,0.36), rgba(239,204,121,0.24));
-	-fx-border-color: rgba(255,238,188,0.95);
-	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.36), 16, 0.22, 0, 4);
-}
-
-.theme-card-checkmark {
-	-fx-text-fill: #fdf2cb;
-	-fx-font-size: 14px;
-	-fx-font-weight: bold;
-	-fx-background-color: rgba(26, 43, 61, 0.72);
-	-fx-background-radius: 10;
-	-fx-padding: 1 6 1 6;
-	-fx-translate-x: -4;
-	-fx-translate-y: 4;
-}
-
-.settings-field{
-	-fx-pref-width: 92;
-	-fx-pref-height: 34;
-	-fx-background-color: rgba(7, 18, 32, 0.66);
-	-fx-background-radius: 12;
 	-fx-border-radius: 12;
-	-fx-border-color: rgba(224, 238, 252, 0.70);
-	-fx-border-width: 1;
-	-fx-text-fill: #f7fbff;
-	-fx-prompt-text-fill: rgba(224, 236, 250, 0.82);
-	-fx-font-size: 13px;
-	-fx-padding: 0 9;
-}
-.settingsText-label{
-	-fx-font-family: "Georgia";
-	-fx-font-size: 13px;
-	-fx-text-fill: rgba(241, 247, 255, 0.96);
-}
-.theme-card-label {
-	-fx-font-family: "Verdana";
-	-fx-font-size: 12px;
-	-fx-font-weight: bold;
-	-fx-text-fill: rgba(231, 241, 252, 0.96);
-	-fx-effect: dropshadow(gaussian, rgba(6, 16, 30, 0.45), 8, 0.08, 0, 3);
+	-fx-background-radius: 12;
+	-fx-padding: 15;
 }
 
+.game-score-row {
+	-fx-background-color: rgba(255, 255, 255, 0.06);
+	-fx-background-radius: 10;
+	-fx-border-width: 0;
+	-fx-padding: 12 14;
+}
+
+.game-score-row-host {
+	-fx-background-color: rgba(52, 157, 255, 0.26);
+}
+
+.game-player-blue {
+	-fx-background-color: linear-gradient(to right, rgba(52, 157, 255, 0.24), rgba(52, 157, 255, 0.10));
+}
+
+.game-player-yellow {
+	-fx-background-color: linear-gradient(to right, rgba(240, 208, 0, 0.22), rgba(240, 208, 0, 0.08));
+}
+
+.game-player-red {
+	-fx-background-color: linear-gradient(to right, rgba(232, 48, 74, 0.22), rgba(232, 48, 74, 0.08));
+}
+
+.game-player-green {
+	-fx-background-color: linear-gradient(to right, rgba(42, 232, 138, 0.22), rgba(42, 232, 138, 0.08));
+}
+
+.game-score-row-active {
+	-fx-border-color: rgba(255, 255, 255, 0.60);
+	-fx-border-width: 1;
+	-fx-effect: dropshadow(gaussian, rgba(255,255,255,0.55), 18, 0.22, 0, 0);
+}
+
+.game-score-name,
+.game-score-value {
+    -fx-text-fill: white;
+	-fx-font-size: 17px;
+	-fx-font-weight: 800;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 4, 0.1, 0, 1);
+}
+
+.game-turn-label {
+	-fx-text-fill: rgba(235, 246, 255, 0.96);
+	-fx-font-size: 18px;
+	-fx-font-weight: bold;
+	-fx-padding: 0 12 0 0;
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.62), 5, 0.12, 0, 1);
+}
+
+.game-back-btn {
+	-fx-background-color: rgba(8, 14, 28, 0.62);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+	-fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-width: 1;
+    -fx-padding: 10 14;
+    -fx-cursor: hand;
+}
+
+.game-back-btn:hover {
+	-fx-background-color: rgba(255, 255, 255, 0.20);
+}
+
+/* --- Final floating three-card layout overrides --- */
+.game-no-overlay {
+    -fx-background-color: transparent;
+}
+
+.game-main-layout {
+    -fx-spacing: 30;
+    -fx-alignment: center;
+}
+
+.game-card {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(24, 38, 62, 0.46), rgba(12, 22, 38, 0.40));
+    -fx-background-radius: 15;
+    -fx-border-radius: 15;
+    -fx-border-color: rgba(255, 255, 255, 0.30);
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.36), 16, 0.10, 0, 6);
+    -fx-padding: 18;
+    -fx-spacing: 12;
+}
+
+/* --- Final structured glass panels --- */
+.game-main-layout {
+    -fx-spacing: 40;
+    -fx-alignment: center;
+}
+
+.glass-panel {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(48, 74, 112, 0.28), rgba(20, 34, 56, 0.48)),
+        rgba(0, 0, 0, 0.42);
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 15, 14;
+    -fx-border-radius: 15;
+    -fx-border-color: rgba(255, 255, 255, 0.34);
+    -fx-border-width: 1;
+    -fx-padding: 30;
+    -fx-effect:
+        dropshadow(three-pass-box, rgba(0,0,0,0.42), 22, 0.14, 0, 8),
+        innershadow(gaussian, rgba(255,255,255,0.14), 14, 0.10, 0, 1);
+}
+
+/* Pieces should sit directly on the panel, no gray boxes */
+.game-piece-card {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-effect: none;
+}
+
+.game-piece-card:hover {
+    -fx-background-color: transparent;
+}
+
+/* Force full transparency for ScrollPane internals */
+.game-piece-scroll,
+.game-piece-scroll .viewport,
+.game-piece-scroll .content,
+.game-piece-scroll-clean,
+.game-piece-scroll-clean .viewport,
+.game-piece-scroll-clean .content {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+    -fx-control-inner-background: transparent;
+    -fx-padding: 0;
+}
+
+/* --- Precision fixes: transparent piece scroll + aligned board title --- */
+.game-piece-scroll,
+.game-piece-scroll .viewport,
+.game-piece-scroll .content,
+.game-piece-scroll-clean,
+.game-piece-scroll-clean .viewport,
+.game-piece-scroll-clean .content,
+.game-piece-scroll > .viewport,
+.game-piece-scroll > .corner {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+    -fx-control-inner-background: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.game-top-row {
+    -fx-padding: 0 8 0 8;
+}
