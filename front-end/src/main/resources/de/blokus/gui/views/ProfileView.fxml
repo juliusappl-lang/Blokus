@@ -34,7 +34,7 @@
                <children>
                   <VBox alignment="TOP_CENTER" prefWidth="760.0" spacing="14.0">
                      <children>
-                        <HBox alignment="CENTER" prefWidth="760.0" spacing="18.0">
+                        <HBox alignment="CENTER" prefWidth="760.0" spacing="18.0" styleClass="profile-sectionHeaders">
                            <padding>
                               <Insets top="10.0" />
                            </padding>

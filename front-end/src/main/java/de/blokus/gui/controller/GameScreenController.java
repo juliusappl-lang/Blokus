@@ -1,5 +1,14 @@
 package de.blokus.gui.controller;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
 import javafx.animation.Animation;
 import javafx.animation.ScaleTransition;
@@ -9,30 +18,24 @@ import javafx.geometry.Insets;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseButton;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
 
 public class GameScreenController {
 
@@ -42,6 +45,7 @@ public class GameScreenController {
     private static final int GRID_PADDING = 4;
     private static final int MIN_CELL_SIZE = 20;
     private static final int MAX_CELL_SIZE = 46;
+    private static final int ROTATION_STEPS = 4;
     private static final Color[] PLAYER_COLORS = {
             Color.web("#339dff"), // Blue
             Color.web("#f0d000"), // Yellow
@@ -68,6 +72,14 @@ public class GameScreenController {
     @FXML private HBox bot2ScoreRow;
     @FXML private HBox bot3ScoreRow;
     @FXML private Button backToLobbyButton;
+    @FXML private Button rotateButton;
+    @FXML private Button confirmButton;
+    @FXML private ScrollPane chatScrollPane;
+    @FXML private VBox chatMessagesBox;
+    @FXML private TextField chatInputField;
+    @FXML private Button chatSendButton;
+
+    
 
     private final boolean[][] occupied = new boolean[BOARD_SIZE][BOARD_SIZE];
     private final Map<String, PieceTemplate> templates = new LinkedHashMap<>();
@@ -84,6 +96,10 @@ public class GameScreenController {
     private final Random random = new Random();
     private ScaleTransition activeRowPulse;
     private HBox pulsingRow;
+    private String selectedPieceId;
+    private String pendingPieceId;
+    private int pendingAnchorRow = -1;
+    private int pendingAnchorCol = -1;
     private int playerScore;
     private int bot1Score;
     private int bot2Score;
@@ -95,9 +111,14 @@ public class GameScreenController {
         initBoard();
         initPiecePalette();
         initLeaderboard();
+        setupChat();
         installKeyboardControls();
         updateTurnLabel();
         updateScoreboardTurnHighlight();
+        UiAnimations.setupButtonHoverAnimation(backToLobbyButton);
+        UiAnimations.setupButtonHoverAnimation(rotateButton);
+        UiAnimations.setupButtonHoverAnimation(confirmButton);
+        UiAnimations.setupButtonHoverAnimation(chatSendButton);
     }
 
     private void bindBackground() {
@@ -131,6 +152,15 @@ public class GameScreenController {
             for (int col = 0; col < BOARD_SIZE; col++) {
                 StackPane cell = new StackPane();
                 cell.getStyleClass().add("game-board-cell");
+                if (row == 0 && col == 0) {
+                    cell.getStyleClass().add("game-board-corner-blue");
+                } else if (row == 0 && col == BOARD_SIZE - 1) {
+                    cell.getStyleClass().add("game-board-corner-green");
+                } else if (row == BOARD_SIZE - 1 && col == 0) {
+                    cell.getStyleClass().add("game-board-corner-red");
+                } else if (row == BOARD_SIZE - 1 && col == BOARD_SIZE - 1) {
+                    cell.getStyleClass().add("game-board-corner-yellow");
+                }
                 cell.setPrefSize(currentCellSize, currentCellSize);
                 final int targetRow = row;
                 final int targetCol = col;
@@ -153,12 +183,12 @@ public class GameScreenController {
                     Dragboard dragboard = event.getDragboard();
                     boolean success = false;
                     if (dragboard.hasString()) {
-                        success = placePiece(dragboard.getString(), targetRow, targetCol);
+                        success = stagePendingPlacement(dragboard.getString(), targetRow, targetCol);
                     }
                     if (!success) {
                         playInvalidMoveAnimation();
+                        clearGhostPreview();
                     }
-                    clearGhostPreview();
                     event.setDropCompleted(success);
                     event.consume();
                 });
@@ -166,6 +196,19 @@ public class GameScreenController {
                 cell.setOnDragExited(event -> {
                     if (!event.getDragboard().hasString()) {
                         clearGhostPreview();
+                    }
+                    event.consume();
+                });
+
+                cell.setOnMouseClicked(event -> {
+                    if (!hasPendingPlacement()) {
+                        return;
+                    }
+
+                    boolean moved = stagePendingPlacement(pendingPieceId, targetRow, targetCol);
+                    if (!moved) {
+                        showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
+                        turnLabel.setText("Cannot move piece there");
                     }
                     event.consume();
                 });
@@ -234,11 +277,8 @@ public class GameScreenController {
         card.getChildren().add(preview);
 
         card.setOnMouseClicked(event -> {
-            if (event.getButton() == MouseButton.SECONDARY) {
-                int nextRotation = (rotations.getOrDefault(template.id, 0) + 1) % 4;
-                rotations.put(template.id, nextRotation);
-                card.getChildren().setAll(createPiecePreview(template, nextRotation, PLAYER_COLORS[currentPlayerIndex], "game-piece-block"));
-            }
+            selectedPieceId = template.id;
+            event.consume();
         });
 
         card.setOnDragDetected(event -> {
@@ -250,6 +290,7 @@ public class GameScreenController {
             params.setFill(Color.TRANSPARENT);
             dragboard.setDragView(card.snapshot(params, null), event.getX(), event.getY());
             activeDragPieceId = template.id;
+            selectedPieceId = template.id;
             rootPane.requestFocus();
             turnLabel.setText("Dragging " + template.id + " (R to rotate)");
             event.consume();
@@ -259,6 +300,11 @@ public class GameScreenController {
             activeDragPieceId = null;
             hoverRow = -1;
             hoverCol = -1;
+            if (hasPendingPlacement()) {
+                showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
+                event.consume();
+                return;
+            }
             clearGhostPreview();
             if ("Move placed".equals(turnLabel.getText())) {
                 return;
@@ -270,8 +316,9 @@ public class GameScreenController {
         return card;
     }
 
-    private Pane createPiecePreview(PieceTemplate template, int rotation, Color color, String blockClass) {
-        boolean[][] shape = rotate(template.shape, rotation);
+    private Pane createPiecePreview(PieceTemplate template, int rotationStep, Color color, String blockClass) {
+        int quarterTurns = toQuarterTurns(rotationStep);
+        boolean[][] shape = rotate(template.shape, quarterTurns);
         Pane pane = new Pane();
 
         int rows = shape.length;
@@ -303,7 +350,7 @@ public class GameScreenController {
             return false;
         }
 
-        boolean[][] shape = rotate(template.shape, rotations.getOrDefault(pieceId, 0));
+        boolean[][] shape = rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0)));
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < shape[row].length; col++) {
                 if (!shape[row][col]) {
@@ -328,7 +375,7 @@ public class GameScreenController {
         }
 
         PieceTemplate template = templates.get(pieceId);
-        boolean[][] shape = rotate(template.shape, rotations.getOrDefault(pieceId, 0));
+        boolean[][] shape = rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0)));
 
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < shape[row].length; col++) {
@@ -349,10 +396,52 @@ public class GameScreenController {
         if (usedCard != null) {
             piecePalette.getChildren().remove(usedCard);
         }
+        if (pieceId.equals(selectedPieceId)) {
+            selectedPieceId = null;
+        }
         rotations.remove(pieceId);
         updateLeaderboard();
         advanceTurn();
         return true;
+    }
+
+    private boolean stagePendingPlacement(String pieceId, int anchorRow, int anchorCol) {
+        if (!canPlace(pieceId, anchorRow, anchorCol)) {
+            return false;
+        }
+
+        pendingPieceId = pieceId;
+        pendingAnchorRow = anchorRow;
+        pendingAnchorCol = anchorCol;
+        selectedPieceId = pieceId;
+        showGhostPreview(pieceId, anchorRow, anchorCol, true);
+        turnLabel.setText("Placement ready - press Confirm");
+        return true;
+    }
+
+    @FXML
+    private void onConfirmButtonClicked() {
+        if (!hasPendingPlacement()) {
+            turnLabel.setText("Select and place a piece first");
+            return;
+        }
+
+        boolean placed = placePiece(pendingPieceId, pendingAnchorRow, pendingAnchorCol);
+        clearPendingPlacement();
+        clearGhostPreview();
+        if (placed) {
+            turnLabel.setText("Move placed");
+        }
+    }
+
+    private boolean hasPendingPlacement() {
+        return pendingPieceId != null && pendingAnchorRow >= 0 && pendingAnchorCol >= 0;
+    }
+
+    private void clearPendingPlacement() {
+        pendingPieceId = null;
+        pendingAnchorRow = -1;
+        pendingAnchorCol = -1;
     }
 
     private void installKeyboardControls() {
@@ -368,26 +457,45 @@ public class GameScreenController {
     }
 
     private void handleKeyPressed(KeyEvent event) {
-        if (event.getCode() == KeyCode.R && activeDragPieceId != null && paletteNodes.containsKey(activeDragPieceId)) {
+        if (event.getCode() == KeyCode.R && hasPendingPlacement()) {
             rotateActiveDragPiece();
             event.consume();
         }
     }
 
     private void rotateActiveDragPiece() {
-        int nextRotation = (rotations.getOrDefault(activeDragPieceId, 0) + 1) % 4;
-        rotations.put(activeDragPieceId, nextRotation);
+        rotatePendingPieceLeft90();
+    }
 
-        StackPane card = paletteNodes.get(activeDragPieceId);
-        PieceTemplate template = templates.get(activeDragPieceId);
-        if (card != null && template != null) {
-            card.getChildren().setAll(createPiecePreview(template, nextRotation, PLAYER_COLORS[currentPlayerIndex], "game-piece-block"));
+    @FXML
+    private void onRotateButtonClicked() {
+        rotatePendingPieceLeft90();
+    }
+
+    private void rotatePendingPieceLeft90() {
+        if (!hasPendingPlacement()) {
+            turnLabel.setText("Place a piece first");
+            return;
         }
 
-        if (hoverRow >= 0 && hoverCol >= 0) {
-            boolean valid = canPlace(activeDragPieceId, hoverRow, hoverCol);
-            showGhostPreview(activeDragPieceId, hoverRow, hoverCol, valid);
+        int nextRotation = Math.floorMod(rotations.getOrDefault(pendingPieceId, 0) - 1, ROTATION_STEPS);
+        rotations.put(pendingPieceId, nextRotation);
+        refreshPendingPreviewAfterRotation(pendingPieceId);
+    }
+
+    private void refreshPendingPreviewAfterRotation(String pieceId) {
+        if (!hasPendingPlacement() || !pendingPieceId.equals(pieceId)) {
+            return;
         }
+
+        if (!canPlace(pendingPieceId, pendingAnchorRow, pendingAnchorCol)) {
+            clearPendingPlacement();
+            clearGhostPreview();
+            turnLabel.setText("Pending placement invalid after rotation");
+            return;
+        }
+
+        showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
     }
 
     private void showGhostPreview(String pieceId, int anchorRow, int anchorCol, boolean valid) {
@@ -398,7 +506,7 @@ public class GameScreenController {
             return;
         }
 
-        boolean[][] shape = rotate(template.shape, rotations.getOrDefault(pieceId, 0));
+        boolean[][] shape = rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0)));
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < shape[row].length; col++) {
                 if (!shape[row][col]) {
@@ -412,8 +520,17 @@ public class GameScreenController {
                 }
 
                 Rectangle ghost = new Rectangle(currentCellSize, currentCellSize);
-                ghost.getStyleClass().add(valid ? "game-ghost-valid" : "game-ghost-invalid");
-                ghost.setStroke(PLAYER_COLORS[currentPlayerIndex].deriveColor(0, 1, 1.2, 0.95));
+                Color pieceColor = PLAYER_COLORS[currentPlayerIndex];
+                ghost.setArcWidth(6);
+                ghost.setArcHeight(6);
+                ghost.setStrokeWidth(1);
+                if (valid) {
+                    ghost.setFill(pieceColor.deriveColor(0, 1, 1, 0.42));
+                    ghost.setStroke(pieceColor.deriveColor(0, 1, 1.2, 0.92));
+                } else {
+                    ghost.setFill(Color.web("#e74c3c", 0.42));
+                    ghost.setStroke(Color.web("#ff8176", 0.95));
+                }
                 ghost.setTranslateX(toBoardPixel(boardCol));
                 ghost.setTranslateY(toBoardPixel(boardRow));
                 ghostLayer.getChildren().add(ghost);
@@ -470,6 +587,10 @@ public class GameScreenController {
             int rotation = rotations.getOrDefault(pieceId, 0);
             entry.getValue().getChildren().setAll(createPiecePreview(template, rotation, PLAYER_COLORS[currentPlayerIndex], "game-piece-block"));
         }
+    }
+
+    private int toQuarterTurns(int rotationStep) {
+        return Math.floorMod(rotationStep, ROTATION_STEPS);
     }
 
     private void updateTurnLabel() {
@@ -531,6 +652,39 @@ public class GameScreenController {
         bot2Score = 4 + random.nextInt(6);
         bot3Score = 3 + random.nextInt(6);
         updateLeaderboard();
+    }
+
+    private void setupChat() {
+        if (chatMessagesBox != null && chatMessagesBox.getChildren().isEmpty()) {
+            Label sysMsg = new Label("System: Welcome to the lobby");
+            sysMsg.getStyleClass().add("chat-message");
+            chatMessagesBox.getChildren().add(sysMsg);
+        }
+    }
+
+    @FXML
+    private void onChatSendClicked() {
+        if (chatInputField == null || chatMessagesBox == null) {
+            return;
+        }
+
+        String text = chatInputField.getText().trim();
+        if (text.isEmpty()) {
+            return;
+        }
+
+        Label msg = new Label("You: " + text);
+        msg.getStyleClass().add("chat-message");
+        chatMessagesBox.getChildren().add(msg);
+        chatInputField.clear();
+
+        try {
+            if (chatScrollPane != null) {
+                chatScrollPane.layout();
+                chatScrollPane.setVvalue(1.0);
+            }
+            chatMessagesBox.layout();
+        } catch (Exception ignored) {}
     }
 
     private void updateLeaderboard() {
