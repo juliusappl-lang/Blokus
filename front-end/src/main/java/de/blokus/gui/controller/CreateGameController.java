@@ -1,0 +1,413 @@
+package de.blokus.gui.controller;
+
+import de.blokus.UiAnimations;
+import de.blokus.gui.SceneManager;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ParallelTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+import java.util.Random;
+
+public class CreateGameController {
+
+    @FXML private StackPane rootPane;
+    @FXML private ImageView backgroundImage;
+    @FXML private Pane vignetteLayer;
+    @FXML private Pane particleLayer;
+    @FXML private VBox mainContent;
+    @FXML private ImageView headerLogo;
+    @FXML private TextField gameNameField;
+    @FXML private ComboBox<String> modeCombo;
+    @FXML private ComboBox<String> botDifficultyCombo;
+    @FXML private Label playerCountLabel;
+    @FXML private Button backButton;
+    @FXML private Button createButton;
+    @FXML private VBox playersList;
+    @FXML private Label hostNameLabel;
+    @FXML private HBox botSlot1Row;
+    @FXML private Label bot1NameLabel;
+    @FXML private Label bot1MetaLabel;
+    @FXML private HBox botSlot2Row;
+    @FXML private Label bot2NameLabel;
+    @FXML private Label bot2MetaLabel;
+    @FXML private HBox botSlot3Row;
+    @FXML private Label bot3NameLabel;
+    @FXML private Label bot3MetaLabel;
+    @FXML private ScrollPane chatScrollPane;
+    @FXML private VBox chatMessagesBox;
+    @FXML private TextField chatInputField;
+    @FXML private Button chatSendButton;
+    @FXML private Button settingsButton;
+
+    private int maxPlayers = 4;
+    private int botCounter = 1;
+    private final Random random = new Random();
+
+    private static final Color BLUE = Color.web("#339dff");
+    private static final Color YELLOW = Color.web("#f0d000");
+    private static final Color RED = Color.web("#e8304a");
+    private static final Color GREEN = Color.web("#2ae88a");
+    private static final Color[] COLORS = {BLUE, YELLOW, RED, GREEN};
+
+    private static final int[][][] PIECE_SHAPES = {
+            {{0,0},{1,0},{2,0},{3,0}},
+            {{0,0},{1,0},{0,1},{1,1}},
+            {{0,0},{1,0},{2,0},{2,1}},
+            {{0,0},{1,0},{2,0},{1,1}},
+            {{0,0},{1,0},{1,1},{2,1}}
+    };
+
+    @FXML
+    public void initialize() {
+        setupBackground();
+        setupHeader();
+        setupComboBoxes();
+        setupPlayerSlots();
+        setupButtons();
+        setupChat();
+        startParticleAnimation();
+        animateContentEntry();
+    }
+
+    private void setupBackground() {
+        if (backgroundImage != null && rootPane != null) {
+            backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
+            backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
+            backgroundImage.setPreserveRatio(false);
+            backgroundImage.setEffect(new GaussianBlur(16));
+            backgroundImage.setOpacity(0.7);
+            backgroundImage.setPickOnBounds(false);
+        }
+
+        if (vignetteLayer != null && rootPane != null) {
+            vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
+            vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
+            if (!vignetteLayer.getStyleClass().contains("cg-vignette-layer")) {
+                vignetteLayer.getStyleClass().add("cg-vignette-layer");
+            }
+        }
+    }
+
+    private void setupHeader() {
+        if (headerLogo != null && headerLogo.getImage() == null) {
+            try {
+                headerLogo.setImage(new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
+            } catch (Exception e) {
+                System.out.println("Warning: Logo image not found.");
+            }
+        }
+    }
+
+    private void setupComboBoxes() {
+        if (modeCombo != null) {
+            modeCombo.getItems().addAll("Classic", "Blitz", "Team");
+            modeCombo.getSelectionModel().selectFirst();
+            modeCombo.setOnAction(e -> updateGameMode());
+        }
+
+        if (botDifficultyCombo != null) {
+            botDifficultyCombo.getItems().addAll("Easy", "Medium", "Hard");
+            botDifficultyCombo.getSelectionModel().selectFirst();
+        }
+    }
+
+    private void setupPlayerSlots() {
+        if (hostNameLabel != null) hostNameLabel.setText("You (Host)");
+        resetBotSlot(bot1NameLabel, bot1MetaLabel);
+        resetBotSlot(bot2NameLabel, bot2MetaLabel);
+        resetBotSlot(bot3NameLabel, bot3MetaLabel);
+        updateGameMode();
+    }
+
+    private void setupButtons() {
+        if (backButton != null) UiAnimations.setupButtonHoverAnimation(backButton);
+        if (createButton != null) UiAnimations.setupButtonHoverAnimation(createButton);
+        if (chatSendButton != null) UiAnimations.setupButtonHoverAnimation(chatSendButton);
+        if (settingsButton != null) UiAnimations.setupButtonHoverAnimation(settingsButton);
+    }
+
+    private void setupChat() {
+        if (chatMessagesBox != null) {
+            Label sysMsg = new Label("System: Welcome to the lobby");
+            sysMsg.getStyleClass().add("chat-message");
+            chatMessagesBox.getChildren().add(sysMsg);
+        }
+    }
+
+    private void animateContentEntry() {
+        if (mainContent != null) {
+            mainContent.setOpacity(0);
+            mainContent.setTranslateY(30);
+            new Timeline(
+                    new KeyFrame(Duration.ZERO,
+                            new KeyValue(mainContent.opacityProperty(), 0),
+                            new KeyValue(mainContent.translateYProperty(), 30)),
+                    new KeyFrame(Duration.millis(800),
+                            new KeyValue(mainContent.opacityProperty(), 1, Interpolator.EASE_OUT),
+                            new KeyValue(mainContent.translateYProperty(), 0, Interpolator.EASE_OUT))
+            ).play();
+        }
+    }
+
+    private void updateGameMode() {
+        if (modeCombo == null) return;
+        String mode = modeCombo.getSelectionModel().getSelectedItem();
+        if (mode == null) mode = "Classic";
+
+        switch (mode) {
+            case "Blitz":
+                maxPlayers = 2;
+                break;
+            case "Team":
+                maxPlayers = 4;
+                break;
+            default:
+                maxPlayers = 4;
+                break;
+        }
+
+        if (playerCountLabel != null) playerCountLabel.setText(maxPlayers + " Players");
+        updateSlotAvailability();
+    }
+
+    private void updateSlotAvailability() {
+        setSlotEnabled(botSlot1Row, bot1NameLabel, bot1MetaLabel, 2);
+        setSlotEnabled(botSlot2Row, bot2NameLabel, bot2MetaLabel, 3);
+        setSlotEnabled(botSlot3Row, bot3NameLabel, bot3MetaLabel, 4);
+    }
+
+    private void setSlotEnabled(HBox slotBox, Label nameLabel, Label statusLabel, int playerIndex) {
+        if (slotBox == null || nameLabel == null || statusLabel == null) return;
+
+        boolean enabled = playerIndex <= maxPlayers;
+        slotBox.setDisable(!enabled);
+        slotBox.setMouseTransparent(!enabled);
+
+        if (!enabled) {
+            if (!slotBox.getStyleClass().contains("disabled-slot")) {
+                slotBox.getStyleClass().add("disabled-slot");
+            }
+            nameLabel.setText("Unavailable");
+            statusLabel.setText("Not available");
+        } else {
+            slotBox.getStyleClass().remove("disabled-slot");
+            if (nameLabel.getText().equals("Unavailable")) {
+                resetBotSlot(nameLabel, statusLabel);
+            }
+        }
+    }
+
+    private void resetBotSlot(Label nameLabel, Label statusLabel) {
+        if (nameLabel != null) nameLabel.setText("Empty Slot");
+        if (statusLabel != null) statusLabel.setText("Click to add");
+    }
+
+    @FXML
+    private void onBotSlot1Clicked(MouseEvent event) {
+        toggleBotSlot(bot1NameLabel, bot1MetaLabel);
+    }
+
+    @FXML
+    private void onBotSlot2Clicked(MouseEvent event) {
+        toggleBotSlot(bot2NameLabel, bot2MetaLabel);
+    }
+
+    @FXML
+    private void onBotSlot3Clicked(MouseEvent event) {
+        toggleBotSlot(bot3NameLabel, bot3MetaLabel);
+    }
+
+    private void toggleBotSlot(Label nameLabel, Label statusLabel) {
+        if (nameLabel == null || statusLabel == null) return;
+
+        String current = nameLabel.getText();
+        String difficulty = "Easy";
+        if (botDifficultyCombo != null && botDifficultyCombo.getSelectionModel().getSelectedItem() != null) {
+            difficulty = botDifficultyCombo.getSelectionModel().getSelectedItem();
+        }
+
+        if (current.startsWith("Bot")) {
+            resetBotSlot(nameLabel, statusLabel);
+        } else if (current.equals("Empty Slot")) {
+            String botName = "Bot " + botCounter++;
+            nameLabel.setText(botName);
+            statusLabel.setText(difficulty);
+        }
+    }
+
+    @FXML
+    private void onBackClicked(ActionEvent event) {
+        animateExit(() -> {
+            try {
+                Stage stage = (Stage) rootPane.getScene().getWindow();
+                SceneManager.switchTo(stage, "HomeView.fxml");
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
+    }
+
+    @FXML
+    private void onCreateClicked(ActionEvent event) {
+        if (gameNameField == null) return;
+
+        String gameName = gameNameField.getText().trim();
+        if (gameName.isEmpty()) {
+            shakeNode(gameNameField);
+            return;
+        }
+
+        String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
+        String difficulty = botDifficultyCombo != null ? botDifficultyCombo.getSelectionModel().getSelectedItem() : "Easy";
+
+        System.out.println("Starting Game: " + gameName + " | Mode: " + mode + " | Difficulty: " + difficulty);
+        // Start game logic goes here
+    }
+
+    @FXML
+    private void onChatSendClicked(ActionEvent event) {
+        if (chatInputField == null || chatMessagesBox == null) return;
+
+        String text = chatInputField.getText().trim();
+        if (text.isEmpty()) return;
+
+        Label msg = new Label("You: " + text);
+        msg.getStyleClass().add("chat-message");
+        chatMessagesBox.getChildren().add(msg);
+        chatInputField.clear();
+
+        try {
+            if (chatScrollPane != null) chatScrollPane.layout();
+            chatMessagesBox.layout();
+        } catch (Exception ignored) {}
+    }
+
+    @FXML
+    private void onSettingsClicked(ActionEvent event) {
+        try {
+            de.blokus.gui.SettingsOverlay.getInstance().show(rootPane);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    private void shakeNode(javafx.scene.Node node) {
+        if (node == null) return;
+        TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
+        shake.setFromX(0);
+        shake.setByX(10);
+        shake.setCycleCount(6);
+        shake.setAutoReverse(true);
+        shake.setInterpolator(Interpolator.LINEAR);
+        shake.setOnFinished(e -> node.setTranslateX(0));
+        shake.play();
+    }
+
+    private void animateExit(Runnable onFinished) {
+        if (mainContent == null) {
+            onFinished.run();
+            return;
+        }
+
+        javafx.animation.ScaleTransition zoom = new javafx.animation.ScaleTransition(Duration.millis(350), mainContent);
+        zoom.setToX(0.92);
+        zoom.setToY(0.92);
+        zoom.setInterpolator(Interpolator.EASE_IN);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(350), mainContent);
+        fade.setToValue(0);
+        fade.setInterpolator(Interpolator.EASE_IN);
+
+        ParallelTransition exit = new ParallelTransition(zoom, fade);
+        exit.setOnFinished(e -> onFinished.run());
+        exit.play();
+    }
+
+    private void startParticleAnimation() {
+        if (particleLayer != null) {
+            Timeline spawner = new Timeline(
+                    new KeyFrame(Duration.millis(1400), e -> spawnFallingPiece())
+            );
+            spawner.setCycleCount(Timeline.INDEFINITE);
+            spawner.play();
+
+            for (int i = 0; i < 3; i++) {
+                spawnFallingPiece();
+            }
+        }
+    }
+
+    private void spawnFallingPiece() {
+        if (particleLayer == null || rootPane == null) return;
+
+        int[][] shape = PIECE_SHAPES[random.nextInt(PIECE_SHAPES.length)];
+        Color color = COLORS[random.nextInt(COLORS.length)];
+        double cellSize = 6 + random.nextDouble() * 12;
+
+        javafx.scene.Group piece = new javafx.scene.Group();
+        for (int[] cell : shape) {
+            Rectangle r = new Rectangle(cellSize - 1, cellSize - 1);
+            r.setArcWidth(2);
+            r.setArcHeight(2);
+            r.setFill(color.deriveColor(0, 0.6, 1, 0.10 + random.nextDouble() * 0.08));
+            r.setStroke(color.deriveColor(0, 0.5, 1, 0.06));
+            r.setStrokeWidth(0.5);
+            r.setX(cell[0] * cellSize);
+            r.setY(cell[1] * cellSize);
+            piece.getChildren().add(r);
+        }
+
+        double sceneWidth = Math.max(rootPane.getWidth(), 800);
+        piece.setLayoutX(random.nextDouble() * sceneWidth);
+        piece.setLayoutY(-cellSize * 6);
+        piece.setRotate(random.nextDouble() * 360);
+        piece.setOpacity(0.3 + random.nextDouble() * 0.3);
+
+        particleLayer.getChildren().add(piece);
+
+        double dur = 10000 + random.nextDouble() * 12000;
+        double drift = (random.nextDouble() - 0.5) * 200;
+
+        TranslateTransition fall = new TranslateTransition(Duration.millis(dur), piece);
+        fall.setFromY(0);
+        fall.setToY(900 + cellSize * 6);
+        fall.setFromX(0);
+        fall.setToX(drift);
+        fall.setInterpolator(Interpolator.LINEAR);
+
+        javafx.animation.RotateTransition tumble = new javafx.animation.RotateTransition(Duration.millis(dur), piece);
+        tumble.setByAngle(60 + random.nextDouble() * 120);
+        tumble.setInterpolator(Interpolator.LINEAR);
+
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(dur * 0.5), piece);
+        fadeOut.setFromValue(piece.getOpacity());
+        fadeOut.setToValue(0);
+        fadeOut.setDelay(Duration.millis(dur * 0.5));
+
+        ParallelTransition anim = new ParallelTransition(fall, tumble, fadeOut);
+        anim.setOnFinished(e -> particleLayer.getChildren().remove(piece));
+        anim.play();
+    }
+}

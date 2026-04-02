@@ -115,14 +115,22 @@ public class HomeController {
 	@FXML
          
 	private void onCreateGameClicked() {
-		// placeholder
-		System.out.println("Create Game clicked");
+		try {
+			Stage stage = (Stage) rootPane.getScene().getWindow();
+			SceneManager.switchTo(stage, "CreateGame.fxml");
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
 	}
 
 	@FXML
 	private void onJoinGameClicked() {
-		// placeholder
-		System.out.println("Join Game clicked");
+		Stage stage = (Stage) rootPane.getScene().getWindow();
+		try {
+			de.blokus.gui.SceneManager.switchTo(stage, "JoinGameView.fxml");
+		} catch (java.io.IOException e) {
+			e.printStackTrace();
+		}
 	}
 
 	@FXML
@@ -150,4 +158,3 @@ private void onProfileClicked(){
 		for (int i = 0; i < 3; i++) BackgroundAnimations.spawnFallingPiece(particleLayer, rootPane);
 	}
 }
-

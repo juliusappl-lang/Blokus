@@ -19,6 +19,7 @@ import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Group;
+import javafx.scene.CacheHint;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
@@ -78,14 +79,29 @@ public class WelcomeController {
         backgroundimage.fitWidthProperty().bind(rootpane.widthProperty());
         backgroundimage.fitHeightProperty().bind(rootpane.heightProperty());
         backgroundimage.setPreserveRatio(false);
-        backgroundimage.setEffect(new GaussianBlur(8));
+        // Use a lighter blur to reduce rendering cost
+        backgroundimage.setEffect(new GaussianBlur(4));
         vignetteLayer.prefWidthProperty().bind(rootpane.widthProperty());
         vignetteLayer.prefHeightProperty().bind(rootpane.heightProperty());
 
-        // Light Sweep vorbereiten
+        // Prepare light sweep
         lightSweepRect.setOpacity(0.0);
         lightSweepRect.setTranslateX(-rootpane.getPrefWidth() / 2 - 320); // Start ganz links
         lightSweepRect.setVisible(true);
+
+        // Enable caching on heavy nodes to improve animation smoothness
+        try {
+            titleLogo.setCache(true);
+            titleLogo.setCacheHint(CacheHint.SPEED);
+            contentCard.setCache(true);
+            contentCard.setCacheHint(CacheHint.SPEED);
+            introLabel.setCache(true);
+            introLabel.setCacheHint(CacheHint.SPEED);
+            particleLayer.setCache(true);
+            particleLayer.setCacheHint(CacheHint.SPEED);
+        } catch (Exception ex) {
+            // ignore if nodes not yet ready
+        }
 
        
         settingsStyle = settingsButton.getStyle();
@@ -107,9 +123,7 @@ public class WelcomeController {
         authChoiceBox.setVisible(false);
         authChoiceBox.setManaged(false);
         UiAnimations.setupButtonHoverAnimation(welcomeButton);
-                
-         
-       UiAnimations.setupButtonHoverAnimation (registerButton );
+        UiAnimations.setupButtonHoverAnimation(registerButton);
         playIntroTextSequence();
         settingsButton.setOpacity(0);
         FadeTransition settingsFade = new FadeTransition(Duration.millis(900), settingsButton);
@@ -173,74 +187,56 @@ public class WelcomeController {
     }
 
     private void playIntroTextSequence() {
+        // Simplified intro animation: avoid animating heavy shadow/color properties
         DropShadow introGlow = new DropShadow();
-        introGlow.setColor(Color.web("#edc785", 0.34));
+        introGlow.setColor(Color.web("#edc785", 0.28));
         introGlow.setRadius(8);
-        introGlow.setSpread(0.08);
-        introGlow.setOffsetX(-8);
-        introGlow.setOffsetY(1.5);
+        introGlow.setSpread(0.06);
+        introGlow.setOffsetX(-6);
+        introGlow.setOffsetY(1.0);
         introLabel.setEffect(introGlow);
 
         introLabel.setOpacity(0);
-        introLabel.setScaleX(0.88);
-        introLabel.setScaleY(0.88);
-        introLabel.setTranslateY(14);
+        introLabel.setScaleX(0.92);
+        introLabel.setScaleY(0.92);
+        introLabel.setTranslateY(10);
 
-        // Light Sweep starten
+        // Light sweep remains but is lightweight
         playLightSweep();
-
-        Timeline shimmer = new Timeline(
-                new KeyFrame(Duration.ZERO,
-                        new KeyValue(introGlow.radiusProperty(), 8),
-                        new KeyValue(introGlow.offsetXProperty(), -8),
-                        new KeyValue(introGlow.colorProperty(), Color.web("#edc785", 0.30))),
-                new KeyFrame(Duration.millis(520),
-                        new KeyValue(introGlow.radiusProperty(), 12, Interpolator.EASE_BOTH),
-                        new KeyValue(introGlow.offsetXProperty(), 0, Interpolator.EASE_BOTH),
-                        new KeyValue(introGlow.colorProperty(), Color.web("#f6e0ae", 0.44), Interpolator.EASE_BOTH)),
-                new KeyFrame(Duration.millis(1040),
-                        new KeyValue(introGlow.radiusProperty(), 8, Interpolator.EASE_BOTH),
-                        new KeyValue(introGlow.offsetXProperty(), 8, Interpolator.EASE_BOTH),
-                        new KeyValue(introGlow.colorProperty(), Color.web("#edc785", 0.30), Interpolator.EASE_BOTH))
-        );
-        shimmer.setCycleCount(3);
 
         Timeline introPop = new Timeline(
                 new KeyFrame(Duration.ZERO,
                         new KeyValue(introLabel.opacityProperty(), 0),
-                        new KeyValue(introLabel.scaleXProperty(), 0.88),
-                        new KeyValue(introLabel.scaleYProperty(), 0.88),
-                        new KeyValue(introLabel.translateYProperty(), 14)),
-                new KeyFrame(Duration.millis(620),
+                        new KeyValue(introLabel.scaleXProperty(), 0.92),
+                        new KeyValue(introLabel.scaleYProperty(), 0.92),
+                        new KeyValue(introLabel.translateYProperty(), 10)),
+                new KeyFrame(Duration.millis(800),
                         new KeyValue(introLabel.opacityProperty(), 1, Interpolator.EASE_OUT),
-                        new KeyValue(introLabel.scaleXProperty(), 1.03, Interpolator.EASE_OUT),
-                        new KeyValue(introLabel.scaleYProperty(), 1.03, Interpolator.EASE_OUT),
-                        new KeyValue(introLabel.translateYProperty(), 0, Interpolator.EASE_OUT)),
-                new KeyFrame(Duration.millis(900),
-                        new KeyValue(introLabel.scaleXProperty(), 1.0, Interpolator.EASE_BOTH),
-                        new KeyValue(introLabel.scaleYProperty(), 1.0, Interpolator.EASE_BOTH))
+                        new KeyValue(introLabel.scaleXProperty(), 1.0, Interpolator.EASE_OUT),
+                        new KeyValue(introLabel.scaleYProperty(), 1.0, Interpolator.EASE_OUT),
+                        new KeyValue(introLabel.translateYProperty(), 0, Interpolator.EASE_OUT))
         );
 
         Timeline introFadeOut = new Timeline(
                 new KeyFrame(Duration.ZERO,
                         new KeyValue(introLabel.opacityProperty(), 1),
                         new KeyValue(introLabel.translateYProperty(), 0)),
-                new KeyFrame(Duration.millis(760),
+                new KeyFrame(Duration.millis(500),
                         new KeyValue(introLabel.opacityProperty(), 0, Interpolator.EASE_IN),
-                        new KeyValue(introLabel.translateYProperty(), -12, Interpolator.EASE_IN))
+                        new KeyValue(introLabel.translateYProperty(), -8, Interpolator.EASE_IN))
         );
-        introFadeOut.setDelay(Duration.millis(2200));
+        introFadeOut.setDelay(Duration.millis(1200)); // Deutlich verkürzte Wartezeit
         introFadeOut.setOnFinished(e -> {
-            shimmer.stop();
             introLabel.setVisible(false);
             introLabel.setManaged(false);
             revealAuthChoices();
         });
 
         introPop.play();
-        shimmer.play();
         introFadeOut.play();
     }
+
+    // ═══════════════════════════════════════════════════════
 
     private void setupGearHover() {
         RotateTransition spin = new RotateTransition(Duration.millis(560), settingsButton);
@@ -248,11 +244,11 @@ public class WelcomeController {
         spin.setInterpolator(Interpolator.EASE_BOTH);
 
         settingsButton.setOnMouseEntered(e -> {
-            settingsButton.setStyle("-fx-background-color: transparent; -fx-text-fill: #ffffffcc; -fx-font-size: 32px; -fx-cursor: hand; -fx-padding: 8;");
+            settingsButton.getStyleClass().add("settings-button-hover");
             spin.playFromStart();
         });
 
-        settingsButton.setOnMouseExited(e -> settingsButton.setStyle(settingsStyle));
+        settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
 
     private void animateLogo() {
@@ -262,46 +258,48 @@ public class WelcomeController {
         }
 
         DropShadow logoGlow = new DropShadow();
-        logoGlow.setColor(Color.web("#ffffff", 0.48));
-        logoGlow.setRadius(32);
-        logoGlow.setSpread(0.18);
+        logoGlow.setColor(Color.web("#ffffff", 0.40));
+        logoGlow.setRadius(24);
+        logoGlow.setSpread(0.12);
         titleLogo.setEffect(logoGlow);
 
-        ScaleTransition breathe = new ScaleTransition(Duration.millis(3400), titleLogo);
+        ScaleTransition breathe = new ScaleTransition(Duration.millis(4000), titleLogo);
         breathe.setFromX(1.0);
         breathe.setFromY(1.0);
-        breathe.setToX(1.055);
-        breathe.setToY(1.055);
+        breathe.setToX(1.03); // Sehr sanfte Vergrößerung statt klobig
+        breathe.setToY(1.03);
         breathe.setAutoReverse(true);
         breathe.setCycleCount(Animation.INDEFINITE);
         breathe.setInterpolator(Interpolator.EASE_BOTH);
         breathe.play();
 
-        TranslateTransition floatUp = new TranslateTransition(Duration.millis(2800), titleLogo);
+        TranslateTransition floatUp = new TranslateTransition(Duration.millis(3500), titleLogo);
         floatUp.setFromY(0);
-        floatUp.setToY(-10);
+        floatUp.setToY(-8); // Sanftes schweben
         floatUp.setAutoReverse(true);
         floatUp.setCycleCount(Animation.INDEFINITE);
         floatUp.setInterpolator(Interpolator.EASE_BOTH);
         floatUp.play();
 
         Timeline glowPulse = new Timeline(
-            new KeyFrame(Duration.ZERO, new KeyValue(logoGlow.radiusProperty(), 26)),
-            new KeyFrame(Duration.millis(1700), new KeyValue(logoGlow.radiusProperty(), 44, Interpolator.EASE_BOTH)),
-            new KeyFrame(Duration.millis(3400), new KeyValue(logoGlow.radiusProperty(), 26, Interpolator.EASE_BOTH))
+            new KeyFrame(Duration.ZERO, new KeyValue(logoGlow.radiusProperty(), 20)),
+            new KeyFrame(Duration.millis(2000), new KeyValue(logoGlow.radiusProperty(), 34, Interpolator.EASE_BOTH)),
+            new KeyFrame(Duration.millis(4000), new KeyValue(logoGlow.radiusProperty(), 20, Interpolator.EASE_BOTH))
         );
         glowPulse.setCycleCount(Animation.INDEFINITE);
         glowPulse.play();
     }
 
     private void startFallingPieces() {
+        // Spawn less frequently to reduce rendering load
         Timeline spawner = new Timeline(
-                new KeyFrame(Duration.millis(1400), e -> spawnFallingPiece())
+                new KeyFrame(Duration.millis(2200), e -> spawnFallingPiece())
         );
         spawner.setCycleCount(Animation.INDEFINITE);
         spawner.play();
 
-        for (int i = 0; i < 4; i++) {
+        // Fewer initial pieces
+        for (int i = 0; i < 2; i++) {
             spawnFallingPiece();
         }
     }
@@ -311,7 +309,16 @@ public class WelcomeController {
         Color color = COLORS[random.nextInt(COLORS.length)];
 
         double cellSize = 6 + random.nextDouble() * 12;
+        // limit overall particle count to avoid overload
+        int maxParticles = 36;
+        if (particleLayer.getChildren().size() > maxParticles) {
+            // remove oldest to make room
+            particleLayer.getChildren().remove(0, particleLayer.getChildren().size() - maxParticles + 1);
+        }
+
         Group piece = new Group();
+        piece.setCache(true);
+        piece.setCacheHint(CacheHint.SPEED);
 
         for (int[] cell : shape) {
             Rectangle r = new Rectangle(cellSize - 1, cellSize - 1);
@@ -333,9 +340,10 @@ public class WelcomeController {
         piece.setRotate(random.nextDouble() * 360);
         piece.setOpacity(0.38 + random.nextDouble() * 0.22);
 
-        if (random.nextDouble() < 0.4) {
-            piece.setEffect(new GaussianBlur(2.4));
-            piece.setOpacity(0.12 + random.nextDouble() * 0.10);
+        // Reduce blur frequency and intensity
+        if (random.nextDouble() < 0.15) {
+            piece.setEffect(new GaussianBlur(1.2));
+            piece.setOpacity(0.12 + random.nextDouble() * 0.08);
         }
 
         particleLayer.getChildren().add(piece);
