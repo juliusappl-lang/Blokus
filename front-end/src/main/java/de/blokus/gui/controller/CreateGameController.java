@@ -283,7 +283,14 @@ public class CreateGameController {
         String difficulty = botDifficultyCombo != null ? botDifficultyCombo.getSelectionModel().getSelectedItem() : "Easy";
 
         System.out.println("Starting Game: " + gameName + " | Mode: " + mode + " | Difficulty: " + difficulty);
-        // Start game logic goes here
+        animateExit(() -> {
+            try {
+                Stage stage = (Stage) rootPane.getScene().getWindow();
+                SceneManager.switchTo(stage, "GameView.fxml");
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
     }
 
     @FXML

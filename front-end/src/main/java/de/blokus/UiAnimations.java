@@ -1,6 +1,6 @@
 package de.blokus;
 
-
+// @author lohuber
 
 import javafx.animation.Interpolator;
 import javafx.animation.ScaleTransition;

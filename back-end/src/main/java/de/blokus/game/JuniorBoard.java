@@ -1,0 +1,36 @@
+//@author sestreit
+package de.blokus.game;
+
+import de.blokus.exceptions.IllegalColorException;
+import de.blokus.modes.BlokusMode;
+
+public class JuniorBoard extends AbstractBoard {
+
+    public static final int NUMBER_OF_PIECES = 24; 
+
+    public static final int width = 14;
+    public static final int height = 14;
+
+    public JuniorBoard() {
+        super(width, height);
+    }
+    
+    @Override
+    public BlokusMode getMode() {
+        return BlokusMode.Junior;   
+    }
+
+    //@author sestreit
+    //This method returns the starting coordinates for each player (color)
+    @Override
+    protected int[] getStartCoordinate(PlayerColor color) {
+        switch (color) {
+            case BLUE:
+                return new int[] { 4, 4 };
+            case YELLOW:
+                return new int[] { 9, 9 };
+            default:
+                throw new IllegalColorException("Unsupported color in Junior mode: " + color);
+        }
+    }
+}

@@ -11,6 +11,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 
 <StackPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" styleClass="welcome-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.HomeController">
    <children>
@@ -55,12 +56,28 @@
                                           <Image url="@../../images/FirstPlace-logo.png" />
                                        </image>
                                     </ImageView>
-                                    <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../images/Ring-Avatar.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Label text="Louis" />
+                                    <StackPane prefHeight="55.0" prefWidth="52.0" alignment="CENTER" pickOnBounds="false">
+                                       <children>
+                                          <ImageView fitHeight="104.0" fitWidth="104.0" pickOnBounds="true" preserveRatio="true">
+                                             <clip>
+                                                <Circle centerX="52.0" centerY="52.0" radius="52.0" />
+                                             </clip>
+                                             <image>
+                                                <Image url="@../../images/1-Avatar.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../../images/Ring-Avatar.png" />
+                                             </image>
+                                          </ImageView>
+                                       </children>
+                                    </StackPane>
+                                    <Label text="Louis">
+                                       <HBox.margin>
+                                          <Insets left="-10.0" />
+                                       </HBox.margin>
+                                    </Label>
                                     <Label text="150PKT" />
                                  </children>
                               </HBox>
@@ -71,12 +88,28 @@
                                           <Image url="@../../images/SecondPlace-logo.png" />
                                        </image>
                                     </ImageView>
-                                    <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../images/Ring-Avatar.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Label text="Louis" />
+                                    <StackPane prefHeight="55.0" prefWidth="52.0" alignment="CENTER" pickOnBounds="false">
+                                       <children>
+                                          <ImageView fitHeight="104.0" fitWidth="104.0" pickOnBounds="true" preserveRatio="true">
+                                             <clip>
+                                                <Circle centerX="52.0" centerY="52.0" radius="52.0" />
+                                             </clip>
+                                             <image>
+                                                <Image url="@../../images/1-Avatar.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../../images/Ring-Avatar.png" />
+                                             </image>
+                                          </ImageView>
+                                       </children>
+                                    </StackPane>
+                                    <Label text="Louis">
+                                       <HBox.margin>
+                                          <Insets left="-10.0" />
+                                       </HBox.margin>
+                                    </Label>
                                     <Label text="150PKT" />
                                  </children>
                               </HBox>
@@ -87,12 +120,28 @@
                                           <Image url="@../../images/ThirdPlace-logo.png" />
                                        </image>
                                     </ImageView>
-                                    <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../../images/Ring-Avatar.png" />
-                                       </image>
-                                    </ImageView>
-                                    <Label text="Louis" />
+                                    <StackPane prefHeight="55.0" prefWidth="52.0" alignment="CENTER" pickOnBounds="false">
+                                       <children>
+                                          <ImageView fitHeight="104.0" fitWidth="104.0" pickOnBounds="true" preserveRatio="true">
+                                             <clip>
+                                                <Circle centerX="52.0" centerY="52.0" radius="52.0" />
+                                             </clip>
+                                             <image>
+                                                <Image url="@../../images/1-Avatar.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="55.0" fitWidth="52.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../../images/Ring-Avatar.png" />
+                                             </image>
+                                          </ImageView>
+                                       </children>
+                                    </StackPane>
+                                    <Label text="Louis">
+                                       <HBox.margin>
+                                          <Insets left="-10.0" />
+                                       </HBox.margin>
+                                    </Label>
                                     <Label text="150PKT" />
                                  </children>
                               </HBox>
@@ -111,16 +160,31 @@
             <Insets top="-86.0" />
          </StackPane.margin>
       </VBox>
-      <VBox fx:id="floatingProfileBox" alignment="BOTTOM_LEFT" pickOnBounds="false" spacing="1.0">
+      <VBox fx:id="floatingProfileBox" alignment="BOTTOM_LEFT" fillWidth="false" pickOnBounds="false" spacing="1.0" translateX="-55.0" StackPane.alignment="BOTTOM_LEFT">
+         <StackPane.margin>
+            <Insets right="0.0" bottom="2.0" left="-80.0" top="0.0" />
+         </StackPane.margin>
          <children>
-            <ImageView fx:id="profileAvatar" fitHeight="83.0" fitWidth="93.0" pickOnBounds="true" preserveRatio="true">
-               <image>
-                  <Image url="@../../images/Ring-Avatar.png" />
-               </image>
-            </ImageView>
-            <Button fx:id="profileButton" mnemonicParsing="false" styleClass="profile-button" text="Profile">
+            <StackPane prefHeight="83.0" prefWidth="93.0" alignment="CENTER" pickOnBounds="false" translateX="4.0" translateY="12.0">
+               <children>
+                  <ImageView fx:id="profileAvatarImage" fitHeight="168.0" fitWidth="168.0" pickOnBounds="true" preserveRatio="true">
+                     <clip>
+                        <Circle centerX="84.0" centerY="84.0" radius="84.0" />
+                     </clip>
+                     <image>
+                        <Image url="@../../images/1-Avatar.png" />
+                     </image>
+                  </ImageView>
+                  <ImageView fx:id="profileAvatarRing" fitHeight="83.0" fitWidth="93.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../images/Ring-Avatar.png" />
+                     </image>
+                  </ImageView>
+               </children>
+            </StackPane>
+            <Button fx:id="profileButton" mnemonicParsing="false" styleClass="profile-button" text="Profile" onAction="#onProfileClicked">
                <VBox.margin>
-                  <Insets bottom="10.0" left="2.0" />
+                  <Insets bottom="10.0" left="48.0" />
                </VBox.margin>
             </Button>
          </children>

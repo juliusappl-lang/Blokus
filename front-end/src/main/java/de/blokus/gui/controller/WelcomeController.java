@@ -252,7 +252,7 @@ public class WelcomeController {
     }
 
     private void animateLogo() {
-        // Ensure logo image is loaded (if not set by FXML)
+       
         if (titleLogo.getImage() == null) {
             titleLogo.setImage(new javafx.scene.image.Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
         }
@@ -416,7 +416,7 @@ public class WelcomeController {
     }
 
     @FXML
-    private void onSettingsClicked(ActionEvent event) {
+    private void onSettingsClicked() {
        
         de.blokus.gui.SettingsOverlay.getInstance().show(rootpane);
     }

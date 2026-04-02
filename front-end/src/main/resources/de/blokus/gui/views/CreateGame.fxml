@@ -36,7 +36,7 @@
 
         <HBox VBox.vgrow="ALWAYS" styleClass="cg-content-row">
             <!-- Left Column: Settings & Players -->
-            <VBox HBox.hgrow="ALWAYS" styleClass="cg-inner-panel, cg-left-column">
+            <VBox HBox.hgrow="ALWAYS" styleClass="cg-inner-panel cg-left-column">
 
                 <VBox styleClass="cg-input-container">
                     <Label text="Lobby Name" styleClass="cg-standard-label"/>
@@ -63,7 +63,7 @@
 
                     <VBox fx:id="playersList" styleClass="cg-players-list">
                         <!-- Host Slot -->
-                        <HBox styleClass="cg-player-row cg-host-row">
+                        <HBox styleClass="cg-player-row-host">
                             <ImageView fitWidth="28" fitHeight="28" preserveRatio="true">
                                 <image>
                                     <Image url="@../../images/Ring-Avatar.png" />
