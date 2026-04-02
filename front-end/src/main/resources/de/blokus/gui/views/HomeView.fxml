@@ -118,7 +118,7 @@
                   <Image url="@../../images/Ring-Avatar.png" />
                </image>
             </ImageView>
-            <Button fx:id="profileButton" mnemonicParsing="false" styleClass="profile-button" text="Profile">
+            <Button fx:id="profileButton" mnemonicParsing="false" styleClass="profile-button" text="Profile" onAction="#onProfileClicked">
                <VBox.margin>
                   <Insets bottom="10.0" left="2.0" />
                </VBox.margin>

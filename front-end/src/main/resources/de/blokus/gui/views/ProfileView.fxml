@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- @author: lohuber -->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootPane" prefHeight="400.0" prefWidth="600.0" styleClass="profile-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.ProfileController">
+   <children>
+      <ImageView fx:id="backgroundImage" fitHeight="400.0" fitWidth="600.0" preserveRatio="false">
+         <image>
+            <Image url="@../../images/BackGround.png" />
+         </image>
+      </ImageView>
+
+      <VBox fx:id="contentCard" alignment="CENTER" maxWidth="900.0" prefWidth="760.0" spacing="10.0" StackPane.alignment="CENTER">
+         <padding>
+            <Insets top="20.0" right="20.0" bottom="16.0" left="20.0" />
+         </padding>
+         <children>
+            <ImageView fx:id="logoImage" fitHeight="380.0" fitWidth="760.0" preserveRatio="true" styleClass="main-auth-logo">
+               <image>
+                  <Image url="@../../images/Logo.png" />
+               </image>
+            </ImageView>
+            <HBox prefHeight="740.0" prefWidth="760.0" spacing="10.0" alignment="CENTER" styleClass="welcome-card" translateY="-35.0">
+               <children>
+                  <VBox alignment="TOP_CENTER" prefWidth="760.0" spacing="14.0">
+                     <children>
+                        <HBox alignment="CENTER" prefWidth="760.0" spacing="18.0">
+                           <padding>
+                              <Insets top="10.0" />
+                           </padding>
+                           <children>
+                              <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <Label text="Avatar Settings" styleClass="section-title" />
+                                 </children>
+                              </StackPane>
+                              <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <Label fx:id="accountTitleLabel" text="Account Information" styleClass="section-title" />
+                                 </children>
+                              </StackPane>
+                              <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <Label text="Theme Selection" styleClass="section-title" />
+                                 </children>
+                              </StackPane>
+                           </children>
+                        </HBox>
+
+                        <HBox alignment="TOP_CENTER" prefWidth="760.0" spacing="18.0">
+                           <padding>
+                              <Insets top="50.0"/>
+                           </padding>
+                           <children>
+                              <VBox prefHeight="283.0" prefWidth="200.0" spacing="12.0" alignment="TOP_CENTER" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <VBox alignment="TOP_CENTER" spacing="6.0">
+                                       <children>
+                                          <ImageView fx:id="avatarImage" fitHeight="84.0" fitWidth="136.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../../images/Ring-Avatar.png" />
+                                             </image>
+                                          </ImageView>
+                                          <Button fx:id="changeAvatarButton" mnemonicParsing="false" text="Change Avatar" styleClass="profile-changeAvatarButton" />
+                                       </children>
+                                    </VBox>
+                                    <VBox spacing="15.0" alignment="BOTTOM_CENTER" translateY="60.0">
+                                       <children>
+                                          <Button fx:id="deleteAccountButton" mnemonicParsing="false" text="Delete Account" styleClass="profile-deleteAccountButton" />
+                                          <Button fx:id="backToMenuButton" mnemonicParsing="false" text="Back to Menu" styleClass="profile-backToMenuButton" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </VBox>
+
+                              <VBox alignment="TOP_CENTER" prefHeight="283.0" prefWidth="200.0" spacing="6.0" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <Label text="New Username:" styleClass="settingsText-label" />
+                                    <TextField fx:id="usernameField" styleClass="settings-field" />
+                                    <Label text="Current Password:" styleClass="settingsText-label" />
+                                    <TextField fx:id="currentPasswordField" styleClass="settings-field" />
+                                    <Label text="New Password:" styleClass="settingsText-label" />
+                                    <TextField fx:id="newPasswordField" styleClass="settings-field" />
+                                    <Label text="Confirm Password:" styleClass="settingsText-label" />
+                                    <TextField fx:id="confirmPasswordField" styleClass="settings-field" />
+                                    <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="12.0">
+                                       <children>
+                                          <Button fx:id="saveChangesButton" mnemonicParsing="false" text="Save Changes" styleClass="profile-saveChangesButton" />
+                                          <Button fx:id="cancelButton" mnemonicParsing="false" text="Cancel" styleClass="profile-cancelButton" />
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+
+                              <VBox alignment="TOP_CENTER" prefHeight="283.0" prefWidth="200.0" spacing="8.0" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <StackPane fx:id="themeClassicCard" onMouseClicked="#onThemeClassicClicked" styleClass="theme-card">
+                                       <children>
+                                          <VBox alignment="TOP_CENTER" spacing="6.0">
+                                             <children>
+                                                <ImageView fx:id="themeClassicImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../../images/BackGround.png" />
+                                                   </image>
+                                                </ImageView>
+                                                <Label fx:id="themeClassicLabel" text="Classic" styleClass="theme-card-label" />
+                                             </children>
+                                          </VBox>
+                                          <Label fx:id="themeClassicCheckmark" styleClass="theme-card-checkmark" text="✓" StackPane.alignment="TOP_RIGHT" />
+                                       </children>
+                                    </StackPane>
+                                    <StackPane fx:id="themeMagicCard" onMouseClicked="#onThemeMagicClicked" styleClass="theme-card">
+                                       <children>
+                                          <VBox alignment="TOP_CENTER" spacing="6.0">
+                                             <children>
+                                                <ImageView fx:id="themeMagicImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../../images/BackGround.png" />
+                                                   </image>
+                                                </ImageView>
+                                                <Label fx:id="themeMagicLabel" text="Magic" styleClass="theme-card-label" />
+                                             </children>
+                                          </VBox>
+                                          <Label fx:id="themeMagicCheckmark" managed="false" styleClass="theme-card-checkmark" text="✓" visible="false" StackPane.alignment="TOP_RIGHT" />
+                                       </children>
+                                    </StackPane>
+                                    <StackPane fx:id="themeNeonCard" onMouseClicked="#onThemeNeonClicked" styleClass="theme-card">
+                                       <children>
+                                          <VBox alignment="TOP_CENTER" spacing="6.0">
+                                             <children>
+                                                <ImageView fx:id="themeNeonImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../../images/BackGround.png" />
+                                                   </image>
+                                                </ImageView>
+                                                <Label fx:id="themeNeonLabel" text="Neon" styleClass="theme-card-label" />
+                                             </children>
+                                          </VBox>
+                                          <Label fx:id="themeNeonCheckmark" managed="false" styleClass="theme-card-checkmark" text="✓" visible="false" StackPane.alignment="TOP_RIGHT" />
+                                       </children>
+                                    </StackPane>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+         </children>
+         <StackPane.margin>
+            <Insets top="-86.0" />
+         </StackPane.margin>
+      </VBox>
+   </children>
+</StackPane>

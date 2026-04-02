@@ -352,3 +352,139 @@
 		linear-gradient(to bottom, rgba(42, 158, 87, 0.511) 0%, rgba(194,218,239,0.20) 100%);
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
 }
+
+/*Profile Screen author @lohuber */
+
+.profile-changeAvatarButton,
+.profile-backToMenuButton{
+	-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
+	-fx-text-fill: #1a2b3d;
+	-fx-font-family: "Verdana";
+	-fx-font-size: 12px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 10 24;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(255,248,220,0.82);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.50), 20, 0.18, 0, 6);
+}
+
+.profile-deleteAccountButton {
+	-fx-background-color: linear-gradient(to bottom, rgba(232,86,86,0.96) 0%, rgba(177,36,36,0.96) 100%);
+	-fx-text-fill: rgba(232, 242, 252, 0.98);
+	-fx-font-family: "Verdana";
+	-fx-font-size: 12px;
+	-fx-font-weight: bold; 
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 10 24;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(255,186,186,0.9);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(178, 42, 42, 0.45), 22, 0.2, 0, 6);
+}
+
+.profile-saveChangesButton{
+	-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
+	-fx-text-fill: #1a2b3d;
+	-fx-font-family: "Verdana";
+	-fx-font-size: 11px;
+	-fx-font-weight: bold; 
+	-fx-padding: 8 12;
+	-fx-letter-spacing: 0.3px;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(255,248,220,0.82);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.50), 20, 0.18, 0, 6);
+}
+.profile-cancelButton {
+	-fx-background-color: linear-gradient(to bottom, rgba(245,252,255,0.28) 0%, rgba(194,218,239,0.22) 100%);
+	-fx-text-fill: rgba(232, 242, 252, 0.98);
+	-fx-font-family: "Verdana";
+	-fx-font-size: 11px;
+	-fx-font-weight: bold; 
+	-fx-padding: 8 12;
+	-fx-letter-spacing: 0.3px;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+}
+.section-title {
+    -fx-font-family: "Verdana";
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #eaf6ff;
+	
+}
+
+
+.section-box {
+	-fx-padding: 0 0 8 0;
+	-fx-border-color: transparent transparent rgba(236, 248, 255, 0.68) transparent;
+	-fx-border-width: 0 0 1.4 0;
+	-fx-effect: dropshadow(gaussian, rgba(124, 185, 236, 0.35), 8, 0.22, 0, 1);
+	
+}
+
+.theme-card {
+	-fx-padding: 8 8 8 8;
+	-fx-background-color: linear-gradient(to bottom right, rgba(215,233,250,0.20), rgba(145,183,219,0.12));
+	-fx-background-radius: 14;
+	-fx-border-radius: 14;
+	-fx-border-color: rgba(213,230,248,0.42);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+}
+
+.theme-card-selected {
+	-fx-background-color: linear-gradient(to bottom right, rgba(253,240,200,0.36), rgba(239,204,121,0.24));
+	-fx-border-color: rgba(255,238,188,0.95);
+	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.36), 16, 0.22, 0, 4);
+}
+
+.theme-card-checkmark {
+	-fx-text-fill: #fdf2cb;
+	-fx-font-size: 14px;
+	-fx-font-weight: bold;
+	-fx-background-color: rgba(26, 43, 61, 0.72);
+	-fx-background-radius: 10;
+	-fx-padding: 1 6 1 6;
+	-fx-translate-x: -4;
+	-fx-translate-y: 4;
+}
+
+.settings-field{
+	-fx-pref-width: 92;
+	-fx-pref-height: 34;
+	-fx-background-color: rgba(7, 18, 32, 0.66);
+	-fx-background-radius: 12;
+	-fx-border-radius: 12;
+	-fx-border-color: rgba(224, 238, 252, 0.70);
+	-fx-border-width: 1;
+	-fx-text-fill: #f7fbff;
+	-fx-prompt-text-fill: rgba(224, 236, 250, 0.82);
+	-fx-font-size: 13px;
+	-fx-padding: 0 9;
+}
+.settingsText-label{
+	-fx-font-family: "Georgia";
+	-fx-font-size: 13px;
+	-fx-text-fill: rgba(241, 247, 255, 0.96);
+}
+.theme-card-label {
+	-fx-font-family: "Verdana";
+	-fx-font-size: 12px;
+	-fx-font-weight: bold;
+	-fx-text-fill: rgba(231, 241, 252, 0.96);
+	-fx-effect: dropshadow(gaussian, rgba(6, 16, 30, 0.45), 8, 0.08, 0, 3);
+}
+

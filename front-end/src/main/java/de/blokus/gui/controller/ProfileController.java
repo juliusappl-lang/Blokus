@@ -1,0 +1,163 @@
+// @author lohuber
+
+package de.blokus.gui.controller;
+
+
+import de.blokus.UiAnimations;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+
+public class ProfileController {
+
+    @FXML private StackPane rootPane;
+    @FXML private ImageView backgroundImage;
+    @FXML private Pane vignetteLayer;
+    @FXML private ImageView logoImage;
+    @FXML private Pane particleLayer;
+    @FXML private VBox contentCard;
+
+    @FXML private ImageView avatarImage;
+    @FXML private Button changeAvatarButton;
+    @FXML private Button deleteAccountButton;
+    @FXML private Button backToMenuButton;
+
+    @FXML private Label accountTitleLabel;
+    @FXML private TextField usernameField;
+    @FXML private TextField currentPasswordField;
+    @FXML private TextField newPasswordField;
+    @FXML private TextField confirmPasswordField;
+    @FXML private Button saveChangesButton;
+    @FXML private Button cancelButton;
+
+    @FXML private ImageView themeClassicImage;
+    @FXML private Label themeClassicLabel;
+    @FXML private ImageView themeMagicImage;
+    @FXML private Label themeMagicLabel;
+    @FXML private ImageView themeNeonImage;
+    @FXML private Label themeNeonLabel;
+
+	@FXML private StackPane themeClassicCard;
+	@FXML private StackPane themeMagicCard;
+	@FXML private StackPane themeNeonCard;
+
+	@FXML private Label themeClassicCheckmark;
+	@FXML private Label themeMagicCheckmark;
+	@FXML private Label themeNeonCheckmark;
+    
+ 
+
+    @FXML
+	private void initialize() {
+		// Responsive background
+		if (backgroundImage != null && rootPane != null) {
+			backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
+			backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
+			backgroundImage.setPreserveRatio(false);
+			backgroundImage.setEffect(new GaussianBlur(8));
+			// ensure the background image does not block clicks in transparent areas
+			backgroundImage.setPickOnBounds(false);
+		}
+
+	
+		if (vignetteLayer != null && rootPane != null) {
+			vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
+			vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
+		}
+
+		// Ensure logo is set
+  
+		if(logoImage.getImage() == null) {
+			logoImage.setImage(new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
+		}
+
+		// Entrance animation for card
+		if (contentCard != null) {
+			contentCard.setOpacity(0);
+			contentCard.setTranslateY(28);
+			new Timeline(
+					new KeyFrame(Duration.ZERO,
+							new KeyValue(contentCard.opacityProperty(), 0),
+							new KeyValue(contentCard.translateYProperty(), 28)),
+					new KeyFrame(Duration.millis(700),
+							new KeyValue(contentCard.opacityProperty(), 1, Interpolator.EASE_OUT),
+							new KeyValue(contentCard.translateYProperty(), 0, Interpolator.EASE_OUT))
+			).play();
+		}
+
+		// Button hover behaviours
+		 UiAnimations.setupButtonHoverAnimation(changeAvatarButton);
+		 UiAnimations.setupButtonHoverAnimation(deleteAccountButton);
+		 UiAnimations.setupButtonHoverAnimation(backToMenuButton);
+         UiAnimations.setupButtonHoverAnimation(cancelButton);
+         UiAnimations.setupButtonHoverAnimation(saveChangesButton);
+
+	if (particleLayer != null && rootPane != null) {
+    BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
+}
+
+		selectThemeCard("classic");
+    }
+
+	@FXML
+	private void onThemeClassicClicked() {
+		selectThemeCard("classic");
+	}
+
+	@FXML
+	private void onThemeMagicClicked() {
+		selectThemeCard("magic");
+	}
+
+	@FXML
+	private void onThemeNeonClicked() {
+		selectThemeCard("neon");
+	}
+
+	private void selectThemeCard(String themeKey) {
+		if (themeClassicCard == null || themeMagicCard == null || themeNeonCard == null) {
+			return;
+		}
+
+		themeClassicCard.getStyleClass().remove("theme-card-selected");
+		themeMagicCard.getStyleClass().remove("theme-card-selected");
+		themeNeonCard.getStyleClass().remove("theme-card-selected");
+
+		themeClassicCheckmark.setVisible(false);
+		themeClassicCheckmark.setManaged(false);
+		themeMagicCheckmark.setVisible(false);
+		themeMagicCheckmark.setManaged(false);
+		themeNeonCheckmark.setVisible(false);
+		themeNeonCheckmark.setManaged(false);
+
+		switch (themeKey) {
+			case "magic" -> {
+				themeMagicCard.getStyleClass().add("theme-card-selected");
+				themeMagicCheckmark.setVisible(true);
+				themeMagicCheckmark.setManaged(true);
+			}
+			case "neon" -> {
+				themeNeonCard.getStyleClass().add("theme-card-selected");
+				themeNeonCheckmark.setVisible(true);
+				themeNeonCheckmark.setManaged(true);
+			}
+			default -> {
+				themeClassicCard.getStyleClass().add("theme-card-selected");
+				themeClassicCheckmark.setVisible(true);
+				themeClassicCheckmark.setManaged(true);
+			}
+		}
+	}
+}
