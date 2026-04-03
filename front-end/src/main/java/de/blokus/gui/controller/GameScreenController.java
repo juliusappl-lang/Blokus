@@ -743,7 +743,7 @@ public class GameScreenController {
     private void onBackToLobbyClicked() {
         Stage stage = SceneManager.getStage(rootPane);
         try {
-            SceneManager.switchTo(stage, "CreateGame.fxml");
+            SceneManager.switchTo(stage, "LobbyView.fxml");
         } catch (IOException e) {
             e.printStackTrace();
         }

@@ -30,9 +30,13 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+
 import java.util.Random;
 
-public class CreateGameController {
+public class LobbyController {
+
+    private static final double REFERENCE_WIDTH = 1920.0;
+    private static final double REFERENCE_HEIGHT = 1080.0;
 
     @FXML private StackPane rootPane;
     @FXML private ImageView backgroundImage;
@@ -44,8 +48,12 @@ public class CreateGameController {
     @FXML private ComboBox<String> modeCombo;
     @FXML private ComboBox<String> botDifficultyCombo;
     @FXML private Label playerCountLabel;
+    @FXML private Label lobbySubtitleLabel;
+    @FXML private Label playersTitleLabel; // added
     @FXML private Button backButton;
     @FXML private Button createButton;
+    @FXML private Button privacyButton; // added
+    @FXML private ImageView privacyIcon; // added
     @FXML private VBox playersList;
     @FXML private Label hostNameLabel;
     @FXML private HBox botSlot1Row;
@@ -65,6 +73,7 @@ public class CreateGameController {
 
     private int maxPlayers = 4;
     private int botCounter = 1;
+    private boolean isPrivateLobby = false;
     private final Random random = new Random();
 
     private static final Color BLUE = Color.web("#339dff");
@@ -84,6 +93,7 @@ public class CreateGameController {
     @FXML
     public void initialize() {
         setupBackground();
+        setupResponsiveScale();
         setupHeader();
         setupComboBoxes();
         setupPlayerSlots();
@@ -106,10 +116,31 @@ public class CreateGameController {
         if (vignetteLayer != null && rootPane != null) {
             vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
             vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
-            if (!vignetteLayer.getStyleClass().contains("cg-vignette-layer")) {
-                vignetteLayer.getStyleClass().add("cg-vignette-layer");
-            }
         }
+    }
+
+    private void setupResponsiveScale() {
+        if (rootPane == null || mainContent == null) {
+            return;
+        }
+
+        rootPane.widthProperty().addListener((obs, oldVal, newVal) -> applyResponsiveScale());
+        rootPane.heightProperty().addListener((obs, oldVal, newVal) -> applyResponsiveScale());
+        applyResponsiveScale();
+    }
+
+    private void applyResponsiveScale() {
+        if (rootPane == null || mainContent == null) {
+            return;
+        }
+
+        double width = Math.max(rootPane.getWidth(), 800);
+        double height = Math.max(rootPane.getHeight(), 600);
+        double scale = Math.min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT);
+        double clampedScale = Math.max(0.5, Math.min(scale, 1.5));
+
+        mainContent.setScaleX(clampedScale);
+        mainContent.setScaleY(clampedScale);
     }
 
     private void setupHeader() {
@@ -140,6 +171,7 @@ public class CreateGameController {
         resetBotSlot(bot1NameLabel, bot1MetaLabel);
         resetBotSlot(bot2NameLabel, bot2MetaLabel);
         resetBotSlot(bot3NameLabel, bot3MetaLabel);
+        botCounter = 1;
         updateGameMode();
     }
 
@@ -148,6 +180,7 @@ public class CreateGameController {
         if (createButton != null) UiAnimations.setupButtonHoverAnimation(createButton);
         if (chatSendButton != null) UiAnimations.setupButtonHoverAnimation(chatSendButton);
         if (settingsButton != null) UiAnimations.setupButtonHoverAnimation(settingsButton);
+        if (privacyButton != null) UiAnimations.setupButtonHoverAnimation(privacyButton);
     }
 
     private void setupChat() {
@@ -190,8 +223,8 @@ public class CreateGameController {
                 break;
         }
 
-        if (playerCountLabel != null) playerCountLabel.setText(maxPlayers + " Players");
         updateSlotAvailability();
+        updatePlayerCount();
     }
 
     private void updateSlotAvailability() {
@@ -245,6 +278,8 @@ public class CreateGameController {
         if (nameLabel == null || statusLabel == null) return;
 
         String current = nameLabel.getText();
+        if (current.equals("Unavailable")) return;
+
         String difficulty = "Easy";
         if (botDifficultyCombo != null && botDifficultyCombo.getSelectionModel().getSelectedItem() != null) {
             difficulty = botDifficultyCombo.getSelectionModel().getSelectedItem();
@@ -254,8 +289,37 @@ public class CreateGameController {
             resetBotSlot(nameLabel, statusLabel);
         } else if (current.equals("Empty Slot")) {
             String botName = "Bot " + botCounter++;
-            nameLabel.setText(botName);
-            statusLabel.setText(difficulty);
+            nameLabel.setText(botName + " (" + difficulty + ")");
+            statusLabel.setText("");
+        }
+
+        updatePlayerCount();
+    }
+
+    private boolean isOccupied(Label nameLabel) {
+        return nameLabel != null && (nameLabel.getText().startsWith("Bot") || (!nameLabel.getText().equals("Empty Slot") && !nameLabel.getText().equals("Unavailable")));
+    }
+
+    private void updatePlayerCount() {
+        int count = 1; // Host
+        if (isOccupied(bot1NameLabel) && 2 <= maxPlayers) count++;
+        if (isOccupied(bot2NameLabel) && 3 <= maxPlayers) count++;
+        if (isOccupied(bot3NameLabel) && 4 <= maxPlayers) count++;
+
+        if (playersTitleLabel != null) {
+            playersTitleLabel.setText("Players (" + count + "/" + maxPlayers + ")");
+        }
+
+        if (playerCountLabel != null) {
+            playerCountLabel.setText(count + " Players");
+        }
+
+        if (lobbySubtitleLabel != null) {
+            if (count == maxPlayers) {
+                lobbySubtitleLabel.setText("Press Start Game to play");
+            } else {
+                lobbySubtitleLabel.setText("Waiting for players...");
+            }
         }
     }
 
@@ -310,7 +374,9 @@ public class CreateGameController {
         try {
             if (chatScrollPane != null) chatScrollPane.layout();
             chatMessagesBox.layout();
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            // Ignore transient layout exceptions while chat grows.
+        }
     }
 
     @FXML
@@ -319,6 +385,19 @@ public class CreateGameController {
             de.blokus.gui.SettingsOverlay.getInstance().show(rootPane);
         } catch (Exception ex) {
             ex.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onPrivacyClicked(ActionEvent event) {
+        isPrivateLobby = !isPrivateLobby;
+        String iconPath = isPrivateLobby ? "/de/blokus/images/closed-lock.png" : "/de/blokus/images/open-lock.png";
+        try {
+            if (privacyIcon != null) {
+                privacyIcon.setImage(new Image(getClass().getResource(iconPath).toExternalForm()));
+            }
+        } catch (Exception e) {
+            System.out.println("Warning: Lock icon not found.");
         }
     }
 
@@ -420,3 +499,4 @@ public class CreateGameController {
         anim.play();
     }
 }
+

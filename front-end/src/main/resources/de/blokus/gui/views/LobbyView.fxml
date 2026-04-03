@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootPane" styleClass="lobby-root-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.LobbyController">
+    <children>
+        <ImageView fx:id="backgroundImage" preserveRatio="false">
+            <image>
+                <Image url="@../../images/BackGround.png" />
+            </image>
+        </ImageView>
+        <Pane fx:id="particleLayer" />
+        <Pane fx:id="vignetteLayer" styleClass="lobby-vignette-layer" />
+
+        <VBox fx:id="mainContent" alignment="TOP_CENTER" maxWidth="2080.0" spacing="26.0" styleClass="lobby-main-wrap">
+            <padding>
+                <Insets bottom="28.0" left="34.0" right="34.0" top="30.0" />
+            </padding>
+
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="24.0" styleClass="lobby-top-bar">
+                    <padding>
+                        <Insets bottom="24.0" left="44.0" right="30.0" top="24.0" />
+                    </padding>
+                    <children>
+                        <ImageView fx:id="headerLogo" fitHeight="10.0" fitWidth="10.0" managed="false" opacity="0.0" preserveRatio="true" visible="false">
+                            <image>
+                                <Image url="@../../images/Logo.png" />
+                            </image>
+                        </ImageView>
+                        <VBox spacing="10.0">
+                            <children>
+                                <TextField fx:id="gameNameField" promptText="Enter Lobby Name" styleClass="lobby-name-input" />
+                                <Label fx:id="lobbySubtitleLabel" styleClass="lobby-subtitle-label" text="Waiting for players..." />
+                            </children>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="privacyButton" mnemonicParsing="false" onAction="#onPrivacyClicked" styleClass="lobby-settings-button">
+                            <graphic>
+                                <ImageView fx:id="privacyIcon" fitHeight="40.0" fitWidth="40.0" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../../images/open-lock.png" />
+                                    </image>
+                                </ImageView>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" styleClass="lobby-settings-button" text="⚙ Settings" />
+                        <Button fx:id="createButton" mnemonicParsing="false" onAction="#onCreateClicked" styleClass="lobby-start-button" text="Start Game" />
+                    </children>
+                </HBox>
+
+                <HBox spacing="26.0" VBox.vgrow="ALWAYS">
+                    <children>
+                        <VBox maxWidth="560.0" minWidth="560.0" prefWidth="560.0" spacing="22.0">
+                            <children>
+                                <VBox spacing="20.0" styleClass="lobby-settings-card" VBox.vgrow="NEVER">
+                                    <padding>
+                                        <Insets bottom="26.0" left="30.0" right="30.0" top="24.0" />
+                                    </padding>
+                                    <children>
+                                        <Label styleClass="lobby-card-title" text="⚙ Settings" />
+                                        <VBox spacing="12.0">
+                                            <children>
+                                                <Label styleClass="lobby-field-label" text="Game Mode" />
+                                                <ComboBox fx:id="modeCombo" maxWidth="Infinity" styleClass="lobby-glass-combo" />
+                                            </children>
+                                        </VBox>
+                                        <VBox spacing="12.0">
+                                            <children>
+                                                <Label styleClass="lobby-field-label" text="Bot Difficulty" />
+                                                <ComboBox fx:id="botDifficultyCombo" maxWidth="Infinity" styleClass="lobby-glass-combo" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+
+                                <VBox spacing="14.0" styleClass="lobby-players-card" VBox.vgrow="ALWAYS">
+                                    <padding>
+                                        <Insets bottom="20.0" left="24.0" right="24.0" top="18.0" />
+                                    </padding>
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT">
+                                            <children>
+                                    <ImageView fitHeight="78.0" fitWidth="51.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../images/Player-Icon.png" />
+                                       </image>
+                                    </ImageView>
+                                    <Region prefHeight="40.0" prefWidth="9.0" />
+                                                <Label fx:id="playersTitleLabel" styleClass="lobby-card-title" text="Players (1/4)" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="playerCountLabel" managed="false" styleClass="lobby-player-count" text="4 Players" visible="false" />
+                                            </children>
+                                        </HBox>
+
+                                        <VBox fx:id="playersList" spacing="12.0" styleClass="players-list" VBox.vgrow="ALWAYS">
+                                            <children>
+                                                <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="lobby-player-row">
+                                                    <children>
+                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
+                                                            <image>
+                                                                <Image url="@../../images/Ring-Avatar.png" />
+                                                            </image>
+                                                        </ImageView>
+                                                        <Label fx:id="hostNameLabel" styleClass="lobby-player-name" text="You" />
+                                          <ImageView fitHeight="50.0" fitWidth="33.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../../images/Host-Icon.png" />
+                                             </image>
+                                          </ImageView>
+                                                        <Region HBox.hgrow="ALWAYS" />
+                                                        <Label styleClass="cg-status-ready" text="Ready" />
+                                                    </children>
+                                                </HBox>
+
+                                                <HBox fx:id="botSlot1Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot1Clicked" spacing="16.0" styleClass="lobby-player-row">
+                                                    <children>
+                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
+                                                            <image>
+                                                                <Image url="@../../images/Ring-Avatar.png" />
+                                                            </image>
+                                                        </ImageView>
+                                                        <Label fx:id="bot1NameLabel" styleClass="lobby-player-name" text="Bot" />
+                                                        <Region HBox.hgrow="ALWAYS" />
+                                                        <Label fx:id="bot1MetaLabel" styleClass="player-meta" text="" />
+                                                    </children>
+                                                </HBox>
+
+                                                <HBox fx:id="botSlot2Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot2Clicked" spacing="16.0" styleClass="lobby-player-row">
+                                                    <children>
+                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
+                                                            <image>
+                                                                <Image url="@../../images/Ring-Avatar.png" />
+                                                            </image>
+                                                        </ImageView>
+                                                        <Label fx:id="bot2NameLabel" styleClass="lobby-player-name" text="Louis" />
+                                                        <Region HBox.hgrow="ALWAYS" />
+                                                        <Label fx:id="bot2MetaLabel" styleClass="player-meta" text="" />
+                                                    </children>
+                                                </HBox>
+
+                                                <HBox fx:id="botSlot3Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot3Clicked" spacing="16.0" styleClass="lobby-player-row">
+                                                    <children>
+                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
+                                                            <image>
+                                                                <Image url="@../../images/Ring-Avatar.png" />
+                                                            </image>
+                                                        </ImageView>
+                                                        <Label fx:id="bot3NameLabel" styleClass="lobby-player-name" text="Tim" />
+                                                        <Region HBox.hgrow="ALWAYS" />
+                                                        <Label fx:id="bot3MetaLabel" styleClass="player-meta" text="" />
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="16.0" styleClass="lobby-chat-large-card" HBox.hgrow="ALWAYS">
+                            <padding>
+                                <Insets bottom="22.0" left="30.0" right="30.0" top="20.0" />
+                            </padding>
+                            <children>
+                        <HBox prefHeight="100.0" prefWidth="200.0">
+                           <children>
+                              <ImageView fitHeight="81.0" fitWidth="69.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../../images/Chat-Icon.png" />
+                                 </image>
+                              </ImageView>
+                              <Region prefHeight="150.0" prefWidth="9.0" />
+                                      <Label styleClass="lobby-card-title" text="Chat" />
+                           </children>
+                        </HBox>
+                                <ScrollPane fx:id="chatScrollPane" fitToWidth="true" styleClass="chat-scroll lobby-chat-glass-area" VBox.vgrow="ALWAYS">
+                                    <content>
+                                        <VBox fx:id="chatMessagesBox" spacing="6.0" styleClass="lobby-section" />
+                                    </content>
+                                </ScrollPane>
+                                <HBox spacing="8.0">
+                                    <children>
+                                        <TextField fx:id="chatInputField" onAction="#onChatSendClicked" promptText="Type a message..." styleClass="cg-input-field" HBox.hgrow="ALWAYS" />
+                                        <Button fx:id="chatSendButton" onAction="#onChatSendClicked" styleClass="chat-send-button" text="Send" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+
+                <HBox alignment="CENTER" managed="false" opacity="0.0" visible="false">
+                    <children>
+                        <Button fx:id="backButton" onAction="#onBackClicked" styleClass="cg-btn-secondary" text="BACK" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</StackPane>

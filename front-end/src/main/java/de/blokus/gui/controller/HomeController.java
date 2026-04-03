@@ -117,7 +117,7 @@ public class HomeController {
 	private void onCreateGameClicked() {
 		try {
 			Stage stage = (Stage) rootPane.getScene().getWindow();
-			SceneManager.switchTo(stage, "CreateGame.fxml");
+			SceneManager.switchTo(stage, "LobbyView.fxml");
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}

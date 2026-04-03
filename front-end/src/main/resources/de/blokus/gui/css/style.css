@@ -605,8 +605,10 @@
 }
 
 .cg-main-panel {
-    -fx-background-color: rgba(255, 255, 255, 0.12);
-    -fx-border-color: rgba(255, 255, 255, 0.4);
+	-fx-background-color: linear-gradient(to bottom right, rgba(176,205,236,0.30), rgba(122,158,194,0.18));
+	-fx-border-color: rgba(233,243,252,0.48);
+	-fx-border-width: 1;
+	-fx-effect: dropshadow(three-pass-box, rgba(6,16,30,0.82), 56, 0.22, 0, 18);
     -fx-border-radius: 12;
     -fx-background-radius: 12;
     -fx-padding: 20;
@@ -1362,5 +1364,189 @@
 	-fx-effect: dropshadow(gaussian, rgba(15, 35, 60, 0.22), 24, 0.20, 0, 6);
 
 	-fx-padding: 14 28 14 28;
+}
+
+/* ---------- LobbyView (PNG reference) ---------- */
+.lobby-root-pane {
+	-fx-font-family: "Georgia";
+}
+
+.lobby-vignette-layer {
+	-fx-background-color:
+		radial-gradient(center 50% 48%, radius 92%, rgba(255,255,255,0.24), rgba(255,255,255,0.06) 45%, rgba(0,0,0,0.34) 100%),
+		linear-gradient(to bottom, rgba(255,255,255,0.06), rgba(0,0,0,0.24));
+}
+
+.lobby-main-wrap {
+	-fx-max-height: 1280;
+	-fx-spacing: 26;
+}
+
+.lobby-settings-card,
+.lobby-players-card,
+.lobby-chat-large-card {
+	-fx-background-color:
+		linear-gradient(to bottom right, rgba(255,255,255,0.58), rgba(245,247,251,0.40)),
+		rgba(255,255,255,0.26);
+	-fx-background-insets: 0, 1;
+	-fx-background-radius: 34, 33;
+	-fx-border-color: rgba(255,255,255,0.62);
+	-fx-border-width: 1;
+	-fx-border-radius: 34;
+	-fx-effect: dropshadow(gaussian, rgba(30, 45, 68, 0.18), 24, 0.16, 0, 7);
+}
+
+.lobby-top-bar {
+	-fx-background-color:
+		linear-gradient(to bottom, rgba(253, 240, 200, 0.65), rgba(239, 204, 121, 0.45)),
+		rgba(255, 236, 177, 0.20);
+	-fx-background-insets: 0, 1;
+	-fx-background-radius: 35, 34;
+	-fx-border-color: rgba(253, 240, 200, 0.85);
+	-fx-border-width: 1;
+	-fx-border-radius: 35;
+	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.25), 24, 0.16, 0, 7);
+}
+
+.lobby-settings-card,
+.lobby-players-card {
+	-fx-background-radius: 30, 29;
+	-fx-border-radius: 30;
+}
+
+.lobby-title-label {
+	-fx-font-size: 74px;
+	-fx-text-fill: #111111;
+	-fx-font-weight: 700;
+}
+
+.lobby-subtitle-label {
+	-fx-font-size: 32px;
+	-fx-text-fill: rgba(18, 26, 36, 0.62);
+}
+
+.lobby-name-input {
+	-fx-font-family: "Georgia";
+	-fx-font-size: 64px;
+	-fx-text-fill: #111111;
+	-fx-font-weight: 700;
+	-fx-background-color: transparent;
+	-fx-border-color: transparent transparent rgba(0,0,0,0.3) transparent;
+	-fx-border-width: 0 0 2 0;
+	-fx-padding: 0 0 5 0;
+}
+
+.lobby-name-input:focused {
+	-fx-border-color: transparent transparent #111111 transparent;
+}
+
+.lobby-card-title {
+	-fx-font-size: 62px;
+	-fx-text-fill: #111111;
+	-fx-font-weight: 700;
+}
+
+.lobby-field-label,
+.lobby-player-count {
+	-fx-font-size: 34px;
+	-fx-text-fill: rgba(20, 30, 42, 0.92);
+}
+
+.lobby-glass-combo {
+	-fx-background-color: rgba(255,255,255,0.28);
+	-fx-background-radius: 18;
+	-fx-border-radius: 18;
+	-fx-border-color: rgba(255,255,255,0.78);
+	-fx-border-width: 1;
+	-fx-pref-height: 64;
+	-fx-font-size: 24px;
+}
+
+.lobby-settings-button,
+.lobby-start-button {
+	-fx-font-family: "Trebuchet MS";
+	-fx-font-size: 44px;
+	-fx-font-weight: 700;
+	-fx-background-radius: 26;
+	-fx-border-radius: 26;
+	-fx-padding: 18 36;
+	-fx-cursor: hand;
+}
+
+.lobby-settings-button {
+	-fx-text-fill: #1d1d1d;
+	-fx-background-color:
+		linear-gradient(to bottom, rgba(255,255,255,0.58), rgba(232,236,241,0.52)),
+		rgba(248,250,253,0.46);
+	-fx-border-color: rgba(245,248,252,0.86);
+	-fx-border-width: 1;
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 16, 0.14, 0, 5);
+}
+
+.lobby-start-button {
+	-fx-text-fill: #041f1d;
+	-fx-background-color:
+		linear-gradient(to bottom, rgba(57,255,187,0.92), rgba(0,232,161,0.88)),
+		rgba(208,255,242,0.42);
+	-fx-border-color: rgba(199,255,239,0.94);
+	-fx-border-width: 2;
+	-fx-effect:
+		dropshadow(gaussian, rgba(0,255,184,0.48), 28, 0.18, 0, 0),
+		dropshadow(gaussian, rgba(10,36,30,0.22), 10, 0.12, 0, 4);
+}
+
+.lobby-player-row {
+	-fx-background-color: rgba(255,255,255,0.30);
+	-fx-background-radius: 22;
+	-fx-border-radius: 22;
+	-fx-border-color: rgba(255,255,255,0.58);
+	-fx-border-width: 1;
+	-fx-padding: 14 16;
+}
+
+.lobby-player-row-active {
+	-fx-background-color: linear-gradient(to right, rgba(165,205,255,0.46), rgba(210,230,255,0.20));
+}
+
+.lobby-player-row-warm {
+	-fx-background-color: linear-gradient(to right, rgba(255,214,174,0.36), rgba(255,234,202,0.16));
+}
+
+.lobby-player-name {
+	-fx-font-size: 44px;
+	-fx-font-weight: 600;
+	-fx-text-fill: #111111;
+}
+
+.lobby-crown-label {
+	-fx-font-size: 32px;
+	-fx-text-fill: #f1a72e;
+	-fx-font-family: "Trebuchet MS";
+}
+
+.lobby-chat-large-card .scroll-pane,
+.lobby-chat-large-card .viewport,
+.lobby-chat-large-card .content {
+	-fx-background-color: transparent;
+}
+
+.lobby-chat-large-card .chat-message {
+	-fx-text-fill: #111111;
+	-fx-effect: none;
+	-fx-font-weight: 600;
+}
+
+.lobby-chat-glass-area {
+	-fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.45));
+	-fx-background-radius: 22;
+	-fx-border-radius: 22;
+	-fx-border-color: rgba(255, 255, 255, 0.20);
+	-fx-border-width: 1;
+	-fx-padding: 16;
+	-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 12, 0.2, 0, 4);
+}
+
+.lobby-top-bar {
+	-fx-background-insets: 0, 1;
 }
 
