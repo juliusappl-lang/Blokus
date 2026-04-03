@@ -1,5 +1,7 @@
 package de.blokus.gui.controller;
 
+// @author juliappl
+
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
 import javafx.animation.FadeTransition;

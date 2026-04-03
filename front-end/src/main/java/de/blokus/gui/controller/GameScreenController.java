@@ -1,5 +1,7 @@
 package de.blokus.gui.controller;
 
+// @author juliappl
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,6 +12,7 @@ import java.util.Random;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
+import javafx.application.Platform;
 import javafx.animation.Animation;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
@@ -44,7 +47,7 @@ public class GameScreenController {
     private static final int GRID_GAP = 1;
     private static final int GRID_PADDING = 4;
     private static final int MIN_CELL_SIZE = 20;
-    private static final int MAX_CELL_SIZE = 46;
+    private static final int MAX_CELL_SIZE = 72;
     private static final int ROTATION_STEPS = 4;
     private static final Color[] PLAYER_COLORS = {
             Color.web("#339dff"), // Blue
@@ -58,6 +61,7 @@ public class GameScreenController {
     @FXML private ImageView backgroundImage;
     @FXML private Pane vignetteLayer;
     @FXML private FlowPane piecePalette;
+    @FXML private ScrollPane piecePaletteScrollPane;
     @FXML private GridPane boardGrid;
     @FXML private StackPane boardHost;
     @FXML private Pane ghostLayer;
@@ -72,6 +76,7 @@ public class GameScreenController {
     @FXML private HBox bot2ScoreRow;
     @FXML private HBox bot3ScoreRow;
     @FXML private Button backToLobbyButton;
+    @FXML private Button endGameButton;
     @FXML private Button rotateButton;
     @FXML private Button confirmButton;
     @FXML private ScrollPane chatScrollPane;
@@ -116,6 +121,7 @@ public class GameScreenController {
         updateTurnLabel();
         updateScoreboardTurnHighlight();
         UiAnimations.setupButtonHoverAnimation(backToLobbyButton);
+        UiAnimations.setupButtonHoverAnimation(endGameButton);
         UiAnimations.setupButtonHoverAnimation(rotateButton);
         UiAnimations.setupButtonHoverAnimation(confirmButton);
         UiAnimations.setupButtonHoverAnimation(chatSendButton);
@@ -143,6 +149,24 @@ public class GameScreenController {
 
         boardHost.widthProperty().addListener((obs, oldVal, newVal) -> updateBoardScale());
         boardHost.heightProperty().addListener((obs, oldVal, newVal) -> updateBoardScale());
+        rootPane.widthProperty().addListener((obs, oldVal, newVal) -> updateBoardScale());
+        rootPane.heightProperty().addListener((obs, oldVal, newVal) -> updateBoardScale());
+
+        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                return;
+            }
+            newScene.widthProperty().addListener((o, oldW, newW) -> updateBoardScale());
+            newScene.heightProperty().addListener((o, oldH, newH) -> updateBoardScale());
+            newScene.windowProperty().addListener((o, oldWindow, newWindow) -> {
+                if (newWindow instanceof Stage stage) {
+                    stage.fullScreenProperty().addListener((sObs, oldValue, newValue) -> Platform.runLater(this::updateBoardScale));
+                    stage.maximizedProperty().addListener((sObs, oldValue, newValue) -> Platform.runLater(this::updateBoardScale));
+                    Platform.runLater(this::updateBoardScale);
+                }
+            });
+            Platform.runLater(this::updateBoardScale);
+        });
     }
 
 
@@ -239,15 +263,15 @@ public class GameScreenController {
 
     private void updateBoardLayersSize() {
         double boardSizePx = boardPixelSize();
-        boardGrid.setMinSize(boardSizePx, boardSizePx);
+        boardGrid.setMinSize(0, 0);
         boardGrid.setPrefSize(boardSizePx, boardSizePx);
         boardGrid.setMaxSize(boardSizePx, boardSizePx);
 
-        placedPiecesLayer.setMinSize(boardSizePx, boardSizePx);
+        placedPiecesLayer.setMinSize(0, 0);
         placedPiecesLayer.setPrefSize(boardSizePx, boardSizePx);
         placedPiecesLayer.setMaxSize(boardSizePx, boardSizePx);
 
-        ghostLayer.setMinSize(boardSizePx, boardSizePx);
+        ghostLayer.setMinSize(0, 0);
         ghostLayer.setPrefSize(boardSizePx, boardSizePx);
         ghostLayer.setMaxSize(boardSizePx, boardSizePx);
     }
@@ -264,6 +288,11 @@ public class GameScreenController {
             piecePalette.getChildren().add(card);
             paletteNodes.put(template.id, card);
             rotations.put(template.id, 0);
+        }
+
+        if (piecePalette != null && piecePaletteScrollPane != null) {
+            // Keep palette wrapping responsive to available panel width.
+            piecePalette.prefWrapLengthProperty().bind(piecePaletteScrollPane.widthProperty().subtract(24));
         }
     }
 
@@ -697,6 +726,17 @@ public class GameScreenController {
         bot1ScoreLabel.setText(String.valueOf(bot1Score));
         bot2ScoreLabel.setText(String.valueOf(bot2Score));
         bot3ScoreLabel.setText(String.valueOf(bot3Score));
+    }
+
+    @FXML
+    private void onEndGameClicked() {
+        Stage stage = SceneManager.getStage(rootPane);
+        try {
+            EndGameController.setFinalScores(playerScore, bot1Score, bot2Score, bot3Score);
+            SceneManager.switchTo(stage, "EndGameView.fxml");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML

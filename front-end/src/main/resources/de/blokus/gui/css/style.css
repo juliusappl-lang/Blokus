@@ -1020,9 +1020,6 @@
 	-fx-padding: 12 14;
 }
 
-.game-score-row-host {
-	-fx-background-color: rgba(52, 157, 255, 0.26);
-}
 
 .game-player-blue {
 	-fx-background-color: linear-gradient(to right, rgba(52, 157, 255, 0.24), rgba(52, 157, 255, 0.10));
@@ -1170,3 +1167,200 @@
 	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.34), 20, 0.16, 0, 6);
 
 }
+
+/* ---------- EndGame / Leaderboard view ---------- */
+.endgame-root {
+	-fx-font-family: "Trebuchet MS";
+}
+
+.endgame-vignette {
+	-fx-background-color:
+		radial-gradient(center 50% 42%, radius 78%, rgba(255,255,255,0.08), rgba(0,0,0,0.54)),
+		linear-gradient(to bottom, rgba(7,15,27,0.20), rgba(6,12,22,0.64));
+}
+
+.endgame-card {
+	-fx-background-color:
+		linear-gradient(to bottom right, rgba(176,205,236,0.30), rgba(122,158,194,0.18));
+	-fx-background-radius: 34;
+	-fx-border-radius: 34;
+	-fx-border-color: rgba(233,243,252,0.48);
+	-fx-border-width: 1;
+	-fx-effect: dropshadow(three-pass-box, rgba(6,16,30,0.82), 56, 0.22, 0, 18);
+}
+
+.endgame-title {
+	-fx-font-family: "Georgia";
+	-fx-font-size: 52px;
+	-fx-font-style: italic;
+	-fx-font-weight: bold;
+	-fx-text-fill: rgba(255,245,220,0.95);
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 8, 0.12, 0, 1);
+}
+
+.endgame-list {
+	-fx-padding: 8 0 6 0;
+}
+
+.endgame-row {
+	-fx-background-color:
+			linear-gradient(to bottom right,
+			rgba(255,255,255,0.16),
+			rgba(255,255,255,0.05)
+			),
+			linear-gradient(to bottom,
+			rgba(170,210,255,0.06),
+			rgba(120,170,220,0.02)
+			),
+			rgba(14, 28, 46, 0.20);
+
+	-fx-background-insets: 0, 1, 2;
+	-fx-background-radius: 22, 21, 20;
+
+	-fx-border-color: rgba(255,255,255,0.22);
+	-fx-border-width: 1;
+	-fx-border-radius: 22;
+
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 18, 0.14, 0, 4);
+
+	-fx-padding: 14 18 14 18;
+}
+
+.endgame-row-you {
+	-fx-background-color:
+		linear-gradient(to bottom right, rgba(255,240,190,0.30), rgba(255,223,145,0.10)),
+		linear-gradient(to bottom, rgba(198,228,255,0.12), rgba(130,180,238,0.04)),
+		rgba(20,36,58,0.24);
+	-fx-border-color: rgba(255,238,184,0.72);
+	-fx-border-width: 1.4;
+	-fx-effect:
+		dropshadow(gaussian, rgba(255,224,130,0.40), 24, 0.18, 0, 0),
+		dropshadow(gaussian, rgba(0,0,0,0.22), 18, 0.12, 0, 4);
+}
+
+
+.endgame-rank-icon,
+.endgame-avatar-icon {
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.42), 8, 0.10, 0, 2);
+}
+
+.endgame-rank-gap {
+	-fx-opacity: 0.7;
+}
+
+.endgame-player-name {
+	-fx-font-family: "Verdana";
+	-fx-font-size: 22px;
+	-fx-font-weight: semibold;
+	-fx-text-fill: rgba(249,253,255,0.985);
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.44), 3.5, 0.10, 0, 1);
+}
+
+.endgame-player-score {
+	-fx-font-family: "Verdana";
+	-fx-font-size: 24px;
+	-fx-font-weight: bold;
+	-fx-text-fill: rgba(255,248,228,0.992);
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.42), 3.5, 0.10, 0, 1);
+}
+
+.button-share-glass {
+	-fx-background-color:
+			linear-gradient(to bottom,
+			rgba(255,255,255,0.42) 0%,
+			rgba(255,255,255,0.16) 42%,
+			rgba(255,255,255,0.06) 100%),
+			linear-gradient(to bottom right,
+			rgba(255,248,224,0.92) 0%,
+			rgba(241,201,103,0.91) 52%,
+			rgba(209,154,45,0.89) 100%),
+			rgba(30, 46, 66, 0.18);
+	-fx-background-insets: 0, 1, 2;
+	-fx-background-radius: 18, 17, 16;
+
+	-fx-border-color: rgba(255,248,220,0.74);
+	-fx-border-width: 1;
+	-fx-border-radius: 18;
+
+	-fx-text-fill: #4b3718;
+	-fx-font-size: 15px;
+	-fx-font-weight: 800;
+	-fx-padding: 12 26 12 26;
+
+	-fx-effect:
+		dropshadow(gaussian, rgba(214,168,67,0.30), 20, 0.18, 0, 4),
+		innershadow(gaussian, rgba(255,255,255,0.20), 8, 0.10, 0, 1);
+	-fx-cursor: hand;
+}
+
+.button-continue-glass {
+	-fx-background-color:
+			linear-gradient(to bottom,
+			rgba(255,255,255,0.30) 0%,
+			rgba(255,255,255,0.12) 48%,
+			rgba(255,255,255,0.04) 100%),
+			linear-gradient(to bottom,
+			rgba(236,72,90,0.95) 0%,
+			rgba(188,24,43,0.92) 100%),
+			rgba(28, 40, 58, 0.18);
+	-fx-background-insets: 0, 1, 2;
+	-fx-background-radius: 18, 17, 16;
+
+	-fx-border-color: rgba(255,228,232,0.53);
+	-fx-border-width: 1;
+	-fx-border-radius: 18;
+
+	-fx-text-fill: white;
+	-fx-font-size: 15px;
+	-fx-font-weight: 800;
+	-fx-padding: 12 30 12 30;
+
+	-fx-effect:
+		dropshadow(gaussian, rgba(188,24,43,0.34), 20, 0.18, 0, 5),
+		innershadow(gaussian, rgba(255,255,255,0.18), 8, 0.10, 0, 1);
+	-fx-cursor: hand;
+}
+
+.button-share-glass:hover,
+.button-continue-glass:hover {
+	-fx-border-color: rgba(255,255,255,0.82);
+	-fx-scale-x: 1.01;
+	-fx-scale-y: 1.01;
+}
+
+.button-share-glass:pressed,
+.button-continue-glass:pressed {
+	-fx-scale-x: 0.985;
+	-fx-scale-y: 0.985;
+}
+
+.endgame-title-box {
+	-fx-background-color:
+			linear-gradient(to bottom,
+			rgba(255,255,255,0.34) 0%,
+			rgba(255,255,255,0.16) 42%,
+			rgba(255,255,255,0.08) 100%
+			),
+			linear-gradient(to bottom right,
+			rgba(170, 210, 255, 0.18) 0%,
+			rgba(120, 170, 235, 0.10) 45%,
+			rgba(90, 130, 210, 0.08) 100%
+			),
+			rgba(185, 215, 255, 0.26);
+
+	-fx-background-insets: 0, 1, 2;
+	-fx-background-radius: 28, 27, 26;
+
+	-fx-border-color:
+			linear-gradient(to bottom,
+			rgba(255,255,255,0.70),
+			rgba(255,255,255,0.28)
+			);
+	-fx-border-width: 1.2;
+	-fx-border-radius: 28;
+
+	-fx-effect: dropshadow(gaussian, rgba(15, 35, 60, 0.22), 24, 0.20, 0, 6);
+
+	-fx-padding: 14 28 14 28;
+}
+
