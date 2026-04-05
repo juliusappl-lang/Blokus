@@ -13,7 +13,7 @@ import java.util.List;
 @Provider
 public class SecurityFilter implements ContainerRequestFilter {
 
-    private static final UserRepository repository = new UserRepository();
+    private final UserRepository repository = UserRepository.getDatabaseInstance();
 
     @Override
     public void filter(ContainerRequestContext requestContext) {
