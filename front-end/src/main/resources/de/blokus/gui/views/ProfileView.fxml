@@ -11,6 +11,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
 
 <StackPane fx:id="rootPane" prefHeight="400.0" prefWidth="600.0" styleClass="profile-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.ProfileController">
    <children>
@@ -62,22 +63,37 @@
                               <Insets top="50.0"/>
                            </padding>
                            <children>
-                              <VBox prefHeight="283.0" prefWidth="200.0" spacing="12.0" alignment="TOP_CENTER" HBox.hgrow="ALWAYS">
+                              <VBox prefHeight="283.0" prefWidth="200.0" spacing="5.0" alignment="TOP_CENTER" HBox.hgrow="ALWAYS">
                                  <children>
-                                    <VBox alignment="TOP_CENTER" spacing="6.0">
+                                    <VBox alignment="TOP_CENTER" spacing="1.0">
                                        <children>
-                                          <ImageView fx:id="avatarImage" fitHeight="84.0" fitWidth="136.0" pickOnBounds="true" preserveRatio="true">
-                                             <image>
-                                                <Image url="@../../images/Ring-Avatar.png" />
-                                             </image>
-                                          </ImageView>
-                                          <Button fx:id="changeAvatarButton" mnemonicParsing="false" text="Change Avatar" styleClass="profile-changeAvatarButton" />
+                                       <StackPane alignment="CENTER" minHeight="150.0" prefHeight="150.0" maxHeight="150.0" pickOnBounds="false" translateY="-10.0">
+                                          <VBox.margin>
+                                             <Insets top="0.0" />
+                                          </VBox.margin>
+                                             <children>
+                                                <ImageView fx:id="avatarImage" fitHeight="250.0" fitWidth="292.0" pickOnBounds="true" preserveRatio="true" translateY="4.0">
+                                                   <clip>
+                                                      <Circle centerX="146.0" centerY="146.0" radius="146.0" />
+                                                   </clip>
+                                                   <image>
+                                                      <Image url="@../../images/1-Avatar.png" />
+                                                   </image>
+                                                </ImageView>
+                                                <ImageView fitHeight="145.0" fitWidth="220.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../../images/Ring-Avatar.png" />
+                                                   </image>
+                                                </ImageView>
+                                             </children>
+                                          </StackPane>
+                                          <Button fx:id="changeAvatarButton" mnemonicParsing="false" text="Change Avatar" styleClass="profile-changeAvatarButton" translateY="-10.0"/>
                                        </children>
                                     </VBox>
-                                    <VBox spacing="15.0" alignment="BOTTOM_CENTER" translateY="60.0">
+                                    <VBox spacing="15.0" alignment="BOTTOM_CENTER" translateY="30.0">
                                        <children>
                                           <Button fx:id="deleteAccountButton" mnemonicParsing="false" text="Delete Account" styleClass="profile-deleteAccountButton" />
-                                          <Button fx:id="backToMenuButton" mnemonicParsing="false" text="Back to Menu" styleClass="profile-backToMenuButton" />
+                                          <Button fx:id="backToMenuButton" mnemonicParsing="false" text="Back to Menu" styleClass="profile-backToMenuButton"  onAction="#onBackToMenuClicked"/>
                                        </children>
                                     </VBox>
                                  </children>
@@ -85,14 +101,14 @@
 
                               <VBox alignment="TOP_CENTER" prefHeight="283.0" prefWidth="200.0" spacing="6.0" HBox.hgrow="ALWAYS">
                                  <children>
-                                    <Label text="New Username:" styleClass="settingsText-label" />
-                                    <TextField fx:id="usernameField" styleClass="settings-field" />
-                                    <Label text="Current Password:" styleClass="settingsText-label" />
-                                    <TextField fx:id="currentPasswordField" styleClass="settings-field" />
-                                    <Label text="New Password:" styleClass="settingsText-label" />
-                                    <TextField fx:id="newPasswordField" styleClass="settings-field" />
-                                    <Label text="Confirm Password:" styleClass="settingsText-label" />
-                                    <TextField fx:id="confirmPasswordField" styleClass="settings-field" />
+                                    <Label text="New Username:" styleClass="profile-settingsText-label" />
+                                    <TextField fx:id="usernameField" styleClass="profile-settings-field" />
+                                    <Label text="Current Password:" styleClass="profile-settingsText-label" />
+                                    <TextField fx:id="currentPasswordField" styleClass="profile-settings-field" />
+                                    <Label text="New Password:" styleClass="profile-settingsText-label" />
+                                    <TextField fx:id="newPasswordField" styleClass="profile-settings-field" />
+                                    <Label text="Confirm Password:" styleClass="profile-settingsText-label" />
+                                    <TextField fx:id="confirmPasswordField" styleClass="profile-settings-field" />
                                     <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="12.0">
                                        <children>
                                           <Button fx:id="saveChangesButton" mnemonicParsing="false" text="Save Changes" styleClass="profile-saveChangesButton" />

@@ -30,7 +30,7 @@
             </padding>
 
             <children>
-                <HBox alignment="CENTER_LEFT" spacing="24.0" styleClass="lobby-top-bar">
+                <HBox alignment="CENTER_LEFT" spacing="24.0" styleClass="endgame-card">
                     <padding>
                         <Insets bottom="24.0" left="44.0" right="30.0" top="24.0" />
                     </padding>
@@ -65,7 +65,7 @@
                     <children>
                         <VBox maxWidth="560.0" minWidth="560.0" prefWidth="560.0" spacing="22.0">
                             <children>
-                                <VBox spacing="20.0" styleClass="lobby-settings-card" VBox.vgrow="NEVER">
+                                <VBox spacing="20.0" styleClass="endgame-card" VBox.vgrow="NEVER">
                                     <padding>
                                         <Insets bottom="26.0" left="30.0" right="30.0" top="24.0" />
                                     </padding>
@@ -86,7 +86,7 @@
                                     </children>
                                 </VBox>
 
-                                <VBox spacing="14.0" styleClass="lobby-players-card" VBox.vgrow="ALWAYS">
+                                <VBox spacing="14.0" styleClass="endgame-card" VBox.vgrow="ALWAYS">
                                     <padding>
                                         <Insets bottom="20.0" left="24.0" right="24.0" top="18.0" />
                                     </padding>
@@ -107,7 +107,7 @@
 
                                         <VBox fx:id="playersList" spacing="12.0" styleClass="players-list" VBox.vgrow="ALWAYS">
                                             <children>
-                                                <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="lobby-player-row">
+                                                <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
                                                             <image>
@@ -125,7 +125,7 @@
                                                     </children>
                                                 </HBox>
 
-                                                <HBox fx:id="botSlot1Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot1Clicked" spacing="16.0" styleClass="lobby-player-row">
+                                                <HBox fx:id="botSlot1Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot1Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
                                                             <image>
@@ -138,7 +138,7 @@
                                                     </children>
                                                 </HBox>
 
-                                                <HBox fx:id="botSlot2Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot2Clicked" spacing="16.0" styleClass="lobby-player-row">
+                                                <HBox fx:id="botSlot2Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot2Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
                                                             <image>
@@ -151,7 +151,7 @@
                                                     </children>
                                                 </HBox>
 
-                                                <HBox fx:id="botSlot3Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot3Clicked" spacing="16.0" styleClass="lobby-player-row">
+                                                <HBox fx:id="botSlot3Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot3Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
                                                             <image>
@@ -170,12 +170,12 @@
                             </children>
                         </VBox>
 
-                        <VBox spacing="16.0" styleClass="lobby-chat-large-card" HBox.hgrow="ALWAYS">
+                        <VBox spacing="16.0" styleClass="endgame-card" HBox.hgrow="ALWAYS">
                             <padding>
                                 <Insets bottom="22.0" left="30.0" right="30.0" top="20.0" />
                             </padding>
                             <children>
-                        <HBox prefHeight="100.0" prefWidth="200.0">
+                        <HBox prefHeight="70.0" prefWidth="1085.0">
                            <children>
                               <ImageView fitHeight="81.0" fitWidth="69.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
@@ -186,9 +186,9 @@
                                       <Label styleClass="lobby-card-title" text="Chat" />
                            </children>
                         </HBox>
-                                <ScrollPane fx:id="chatScrollPane" fitToWidth="true" styleClass="chat-scroll lobby-chat-glass-area" VBox.vgrow="ALWAYS">
+                                <ScrollPane fx:id="chatScrollPane" fitToWidth="true" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
                                     <content>
-                                        <VBox fx:id="chatMessagesBox" spacing="6.0" styleClass="lobby-section" />
+                                        <VBox fx:id="chatMessagesBox" prefHeight="0.0" prefWidth="1072.0" spacing="6.0" />
                                     </content>
                                 </ScrollPane>
                                 <HBox spacing="8.0">
@@ -199,12 +199,6 @@
                                 </HBox>
                             </children>
                         </VBox>
-                    </children>
-                </HBox>
-
-                <HBox alignment="CENTER" managed="false" opacity="0.0" visible="false">
-                    <children>
-                        <Button fx:id="backButton" onAction="#onBackClicked" styleClass="cg-btn-secondary" text="BACK" />
                     </children>
                 </HBox>
             </children>

@@ -3,7 +3,10 @@
 package de.blokus.gui.controller;
 
 
+import java.io.IOException;
+
 import de.blokus.UiAnimations;
+import de.blokus.gui.SceneManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -18,6 +21,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class ProfileController {
@@ -158,6 +162,15 @@ public class ProfileController {
 				themeClassicCheckmark.setVisible(true);
 				themeClassicCheckmark.setManaged(true);
 			}
+		}
+	}
+	@FXML
+	private void onBackToMenuClicked() {
+		try {
+			Stage stage = SceneManager.getStage(rootPane);
+			SceneManager.switchTo(stage, "HomeView.fxml");
+		} catch (IOException e) {
+			e.printStackTrace();
 		}
 	}
 }

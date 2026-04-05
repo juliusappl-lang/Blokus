@@ -1386,11 +1386,11 @@
 .lobby-players-card,
 .lobby-chat-large-card {
 	-fx-background-color:
-		linear-gradient(to bottom right, rgba(255,255,255,0.58), rgba(245,247,251,0.40)),
-		rgba(255,255,255,0.26);
+		linear-gradient(to bottom right, rgba(255,255,255,0.38), rgba(245,247,251,0.20)),
+		rgba(255,255,255,0.16);
 	-fx-background-insets: 0, 1;
 	-fx-background-radius: 34, 33;
-	-fx-border-color: rgba(255,255,255,0.62);
+	-fx-border-color: rgba(255,255,255,0.42);
 	-fx-border-width: 1;
 	-fx-border-radius: 34;
 	-fx-effect: dropshadow(gaussian, rgba(30, 45, 68, 0.18), 24, 0.16, 0, 7);
@@ -1524,10 +1524,11 @@
 	-fx-font-family: "Trebuchet MS";
 }
 
-.lobby-chat-large-card .scroll-pane,
-.lobby-chat-large-card .viewport,
-.lobby-chat-large-card .content {
-	-fx-background-color: transparent;
+.lobby-chat-glass-area > .viewport,
+.lobby-chat-glass-area > .viewport > .content {
+	-fx-background-color: transparent !important;
+	-fx-background: transparent !important;
+	-fx-background-insets: 0 !important;
 }
 
 .lobby-chat-large-card .chat-message {
@@ -1537,7 +1538,7 @@
 }
 
 .lobby-chat-glass-area {
-	-fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.45));
+	-fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.40), rgba(255, 255, 255, 0.20));
 	-fx-background-radius: 22;
 	-fx-border-radius: 22;
 	-fx-border-color: rgba(255, 255, 255, 0.20);
@@ -1549,4 +1550,167 @@
 .lobby-top-bar {
 	-fx-background-insets: 0, 1;
 }
+
+/* ---------- ProfileView @ author: lohuber ---------- */
+.profile-sectionHeaders{
+	-fx-padding: 0 0 10 0;
+}
+
+.section-box {
+	-fx-padding: 0 0 8 0;
+	-fx-border-style: solid;
+	-fx-border-width: 0 0 2 0;
+	-fx-border-color: transparent transparent rgba(3, 11, 49, 0.92) transparent;
+	-fx-effect: dropshadow(gaussian, rgba(255, 210, 120, 0.26), 10, 0.18, 0, 1);
+}
+.section-title{
+	-fx-font-family: "Georgia";
+	-fx-font-size: 20px;
+	-fx-font-weight: 700;
+	-fx-text-fill: rgba(3, 11, 49, 0.92);
+}
+.profile-changeAvatarButton,
+.profile-backToMenuButton{
+	-fx-background-color:
+		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
+		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
+	-fx-text-fill: #041f1d;
+	-fx-font-family: "Verdana";
+	-fx-font-size: 13px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 10 22;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+}
+.profile-deleteAccountButton{
+	-fx-background-color: linear-gradient(to bottom, rgba(252, 35, 35, 0.72), rgba(188, 24, 24, 0.82));
+	-fx-text-fill: #041f1d;
+	-fx-font-family: "Verdana";
+	-fx-font-size: 13px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(255, 230, 230, 0.68);
+	-fx-border-width: 1;
+	-fx-padding: 10 22;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(188, 24, 24, 0.34), 20, 0.16, 0, 6);
+}
+.profile-settingsText-label{
+	-fx-font-family: "Verdana";
+	-fx-font-size: 14px;
+	-fx-font-weight: bold;
+	-fx-text-fill: rgba(3, 11, 49, 0.92);
+}
+.profile-settings-field{
+	-fx-pref-width: 280;
+	-fx-pref-height: 44;
+	-fx-background-color: rgba(7, 18, 32, 0.66);
+	-fx-background-radius: 12;
+	-fx-border-radius: 12;
+	-fx-border-color: rgba(224, 238, 252, 0.70);
+	-fx-border-width: 1;
+	-fx-text-fill:  rgba(224, 236, 250, 0.82);
+	-fx-prompt-text-fill: rgba(224, 236, 250, 0.82);
+	-fx-font-size: 15px;
+	-fx-padding: 0 12;
+}
+
+.theme-card {
+	-fx-background-color: rgba(179, 189, 204, 0.267);
+	-fx-background-radius: 14;
+	-fx-border-radius: 14;
+	-fx-border-color: rgba(206, 220, 240, 0.30);
+	-fx-border-width: 1;
+	-fx-padding: 8 10;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(8, 14, 26, 0.55), 14, 0.12, 0, 4);
+}
+
+.theme-card:hover {
+	-fx-background-color:
+		linear-gradient(to bottom right, rgba(214, 255, 217, 0.426), rgba(118, 240, 120, 0.335));
+	-fx-border-color: rgba(229, 239, 253, 0.56);
+}
+
+.theme-card-selected {
+	-fx-background-color:
+		linear-gradient(to bottom right, rgba(214, 255, 217, 0.426), rgba(118, 240, 120, 0.335));
+	-fx-border-color: rgba(255, 243, 204, 0.98);
+	-fx-border-width: 1.6;
+	-fx-effect:
+		dropshadow(gaussian, rgba(238, 189, 88, 0.48), 22, 0.18, 0, 0),
+		dropshadow(gaussian, rgba(8, 14, 26, 0.40), 10, 0.10, 0, 3);
+}
+
+.theme-card-label {
+	-fx-font-family: "Verdana";
+	-fx-font-size: 13px;
+	-fx-font-weight: 700;
+	-fx-text-fill: rgba(236, 244, 255, 0.95);
+	-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 4, 0.12, 0, 1);
+}
+
+.theme-card-selected .theme-card-label {
+	-fx-text-fill: rgba(36, 25, 8, 0.98);
+	-fx-effect: none;
+}
+
+.theme-card-checkmark {
+	-fx-text-fill: rgba(244, 252, 255, 0.95);
+	-fx-font-size: 16px;
+	-fx-font-weight: 800;
+	-fx-padding: 4 7;
+	-fx-background-color: rgba(16, 28, 46, 0.56);
+	-fx-background-radius: 12;
+	-fx-border-radius: 12;
+	-fx-border-color: rgba(214, 229, 248, 0.44);
+	-fx-border-width: 1;
+}
+
+.theme-card-selected .theme-card-checkmark {
+	-fx-text-fill: rgba(18, 50, 22, 0.98);
+	-fx-background-color: rgba(220, 255, 230, 0.95);
+	-fx-border-color: rgba(107, 192, 132, 0.78);
+	-fx-effect: dropshadow(gaussian, rgba(110, 205, 138, 0.34), 10, 0.16, 0, 1);
+}
+.profile-saveChangesButton{
+	-fx-text-fill: #041f1d;
+	-fx-background-color:
+		linear-gradient(to bottom, rgba(57,255,187,0.92), rgba(0,232,161,0.88)),
+		rgba(208,255,242,0.42);
+	-fx-font-family: "Verdana";
+	-fx-font-size: 10px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 8 18;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+}
+.profile-cancelButton{
+	-fx-background-color: linear-gradient(to bottom, rgba(252, 35, 35, 0.72), rgba(188, 24, 24, 0.82));
+	-fx-text-fill: #041f1d;
+	-fx-font-family: "Verdana";
+	-fx-font-size: 10px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(255, 230, 230, 0.68);
+	-fx-border-width: 1;
+	-fx-padding: 8 18;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(188, 24, 24, 0.34), 20, 0.16, 0, 6);
+}
+
 
