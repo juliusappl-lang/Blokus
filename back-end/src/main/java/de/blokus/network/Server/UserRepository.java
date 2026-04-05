@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UserRepository {
+    private static UserRepository database;
     private final String FILE_PATH = "users.json";
 
     //Java objects to json conversion
@@ -17,8 +18,15 @@ public class UserRepository {
     //copy of all registered users
     private List<User> userList;
 
-    public UserRepository() {
+    private UserRepository() {
         this.userList = loadUsersFromFile();
+    }
+
+    public static synchronized UserRepository getDatabaseInstance(){
+        if (database == null){
+            database = new UserRepository();
+        }
+        return database;
     }
 
     private List<User> loadUsersFromFile() {
