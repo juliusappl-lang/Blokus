@@ -13,7 +13,7 @@ import javax.ws.rs.core.Response;
 public class UserResource {
 
     //only one database manager for web requests
-    private static final UserRepository repository = new UserRepository();
+    private final UserRepository repository = UserRepository.getDatabaseInstance();
 
    //Register new account
    
