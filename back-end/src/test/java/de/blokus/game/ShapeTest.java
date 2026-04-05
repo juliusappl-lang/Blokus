@@ -1,0 +1,72 @@
+//@author sestreit
+package de.blokus.game;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+class ShapeTest {
+
+    @Test
+    void createOnePieceSquareHasCorrectValueAndPoint() {
+        Shape shape = Shape.createOnePieceSquare();
+
+        assertEquals(1, shape.getValue());
+        assertEquals(1, shape.getPointList().size());
+        assertEquals(0, shape.getPointList().get(0).getX());
+        assertEquals(0, shape.getPointList().get(0).getY());
+    }
+
+    @Test
+    void rotate90DegreesKeepsPointCountAndValue() {
+        Shape original = Shape.createTwoPieceLine();
+        Shape rotated = original.rotate90Degrees();
+
+        assertNotNull(rotated);
+        assertEquals(original.getPointList().size(), rotated.getPointList().size());
+        assertEquals(original.getValue(), rotated.getValue());
+    }
+
+    @Test
+    void mirrorVertikalKeepsPointCountAndValue() {
+        Shape original = Shape.createThreePieceL();
+        Shape mirrored = original.mirrorVertikal();
+
+        assertNotNull(mirrored);
+        assertEquals(original.getPointList().size(), mirrored.getPointList().size());
+        assertEquals(original.getValue(), mirrored.getValue());
+    }
+
+    @Test
+    void rotateNormalizesBackToOrigin() {
+        Shape shape = Shape.createFourPieceLine();
+        Shape rotated = shape.rotate90Degrees().rotate90Degrees();
+
+        List<Point> points = rotated.getPointList();
+        int minX = Integer.MAX_VALUE;
+        int minY = Integer.MAX_VALUE;
+
+        for (Point p : points) {
+            if (p.getX() < minX) {
+                minX = p.getX();
+            }
+            if (p.getY() < minY) {
+                minY = p.getY();
+            }
+        }
+
+        assertEquals(0, minX);
+        assertEquals(0, minY);
+    }
+
+    @Test
+    void shapeFactoriesExposeExpectedIds() {
+        assertEquals(1, Shape.createOnePieceSquare().getIdNumber());
+        assertEquals(2, Shape.createTwoPieceLine().getIdNumber());
+        assertEquals(8, Shape.createFourPieceSquare().getIdNumber());
+        assertEquals(21, Shape.createX().getIdNumber());
+    }
+}
