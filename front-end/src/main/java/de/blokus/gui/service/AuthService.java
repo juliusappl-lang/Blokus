@@ -12,7 +12,7 @@ import java.util.Base64;
 
 //@author sagarip
 public class AuthService {
-    private static final String BASE_URL = "http://localhost:8080/api/users";
+    private static final String BASE_URL = "http://127.0.0.1:8080/api/users";
     private final HttpClient httpClient;
 
     public AuthService() {
