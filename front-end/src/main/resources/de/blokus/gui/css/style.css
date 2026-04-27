@@ -1,6 +1,7 @@
 .root {
 	-fx-font-family: "Trebuchet MS";
 }
+/* ----------- Welcome-Screen ----------- */
 
 .welcome-root {
 	-fx-background-color: linear-gradient(to bottom, #12263a 0%, #0b1826 100%);
@@ -20,15 +21,6 @@
 	-fx-border-width: 1;
 	-fx-border-radius: 40;
 	-fx-effect: dropshadow(three-pass-box, rgba(5, 14, 26, 0.88), 68, 0.24, 0, 28);
-}
-
-.auth-choice-box {
-	-fx-background-color:
-		linear-gradient(to bottom right, rgba(178,206,236,0.22), rgba(130,166,204,0.09));
-	-fx-background-radius: 34;
-	-fx-border-radius: 34;
-	-fx-border-color: rgba(214,230,248,0.40);
-	-fx-effect: dropshadow(three-pass-box, rgba(6, 16, 30, 0.86), 56, 0.22, 0, 20);
 }
 
 .welcome-logo-title {
@@ -80,6 +72,28 @@
 	-fx-scale-x: 0.98;
 	-fx-scale-y: 0.98;
 }
+/* ----------- Login/Register  ----------- */
+
+.dev-skip-button {
+	-fx-background-color: transparent;
+	-fx-text-fill: #ffffff66;
+	-fx-font-size: 11px;
+	-fx-cursor: hand;
+	-fx-padding: 4 12;
+	-fx-background-radius: 6;
+	-fx-border-radius: 6;
+	-fx-border-color: #ffffff24;
+	-fx-border-width: 1;
+}
+
+.auth-choice-box {
+	-fx-background-color:
+			linear-gradient(to bottom right, rgba(178,206,236,0.22), rgba(130,166,204,0.09));
+	-fx-background-radius: 34;
+	-fx-border-radius: 34;
+	-fx-border-color: rgba(214,230,248,0.40);
+	-fx-effect: dropshadow(three-pass-box, rgba(6, 16, 30, 0.86), 56, 0.22, 0, 20);
+}
 
 .register-button {
 	-fx-background-color:
@@ -101,21 +115,6 @@
 .register-button:pressed {
 	-fx-scale-x: 0.98;
 	-fx-scale-y: 0.98;
-}
-
-.settings-button {
-	-fx-background-color: transparent;
-	-fx-text-fill: rgba(255,255,255,0.78);
-	-fx-font-size: 30px;
-	-fx-font-family: "Trebuchet MS";
-	-fx-cursor: hand;
-	-fx-padding: 8;
-}
-
-.settings-button:hover,
-.settings-button-hover {
-	-fx-text-fill: rgba(255,255,255,1);
-    -fx-font-size: 32px;
 }
 
 .main-auth-card {
@@ -140,7 +139,7 @@
 .main-auth-logo {
 	-fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.66), 50, 0.28, 0, 12);
 	-fx-padding: 0 0 0 0;
-}/* Auth tab buttons (Login / Register) */
+}
 .auth-tab-login {
 	-fx-background-color: #2f89de66;
 	-fx-text-fill: #f5fbff;
@@ -216,25 +215,6 @@
 	-fx-cursor: hand;
 }
 
-.disabled-slot {
-	-fx-opacity: 0.32;
-}/* small utility to keep spacing consistent for lobby content */
-.lobby-section {
-	-fx-spacing: 6;
-}/* Chat messages box styling (each message will be a Label added by controller) */
-.chat-scroll .viewport,
-.chat-scroll .content {
-	-fx-background-color: transparent;
-}/* Compact send button */
-.chat-send-button {
-	-fx-background-color: linear-gradient(to bottom, rgba(253,240,200,0.95), rgba(239,204,121,0.95));
-	-fx-text-fill: #102030;
-	-fx-font-size: 13px;
-	-fx-padding: 6 12;
-	-fx-background-radius: 12;
-	-fx-border-radius: 12;
-}
-
 .auth-slider-label {
 	-fx-font-family: "Georgia";
 	-fx-font-size: 16px;
@@ -246,6 +226,48 @@
 	-fx-font-size: 14px;
 	-fx-font-weight: bold;
 	-fx-text-fill: rgba(255, 236, 177, 0.98);
+}
+
+
+/* ----------- Settings  ----------- */
+
+.settings-button {
+	-fx-background-color: transparent;
+	-fx-text-fill: rgba(255,255,255,0.78);
+	-fx-font-size: 30px;
+	-fx-font-family: "Trebuchet MS";
+	-fx-cursor: hand;
+	-fx-padding: 8;
+}
+
+.settings-button:hover,
+.settings-button-hover {
+	-fx-text-fill: rgba(255,255,255,1);
+	-fx-font-size: 32px;
+}
+
+/* ----------- Home-View  ----------- */
+
+.disabled-slot {
+	-fx-opacity: 0.32;
+}
+
+.lobby-section {
+	-fx-spacing: 6;
+}
+
+.chat-scroll .viewport,
+.chat-scroll .content {
+	-fx-background-color: transparent;
+}
+
+.chat-send-button {
+	-fx-background-color: linear-gradient(to bottom, rgba(253,240,200,0.95), rgba(239,204,121,0.95));
+	-fx-text-fill: #102030;
+	-fx-font-size: 13px;
+	-fx-padding: 6 12;
+	-fx-background-radius: 12;
+	-fx-border-radius: 12;
 }
 
 .light-sweep-rect {
@@ -265,12 +287,14 @@
     -fx-opacity: 0.0;
     -fx-smooth: true;
     -fx-stroke-width: 0;
-}/* Highscore list styles for HomeView */
+}
+
 .highscore-scroll {
 	-fx-background-color: transparent;
 	-fx-background-insets: 0;
 	-fx-padding: 8 6 8 6;
-}/* Ensure the ScrollPane viewport and inner content are transparent (some skins draw a white viewport) */
+}
+
 .highscore-scroll .viewport,
 .highscore-scroll .content {
 	-fx-background-color: transparent;
@@ -396,17 +420,7 @@
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
 }
 
-.dev-skip-button {
-	-fx-background-color: transparent;
-	-fx-text-fill: #ffffff66;
-	-fx-font-size: 11px;
-	-fx-cursor: hand;
-	-fx-padding: 4 12;
-	-fx-background-radius: 6;
-	-fx-border-radius: 6;
-	-fx-border-color: #ffffff24;
-	-fx-border-width: 1;
-}
+/* ----------- Lobby-View  ----------- */
 
 .players-list {
 	-fx-background-color: transparent;
@@ -462,7 +476,10 @@
 
 .cg-combo-box .list-cell:filled:hover {
     -fx-background-color: rgba(255, 255, 255, 0.2);
-}/* -------- Game Screen Modern Refresh -------- */
+}
+
+/* ----------- Game-View  ----------- */
+
 .game-root-pane {
     -fx-font-family: "Segoe UI", "Roboto", "Arial", sans-serif;
 }
@@ -625,7 +642,8 @@
 	-fx-background-radius: 40;
 	-fx-padding: 15;
 	-fx-effect: dropshadow(three-pass-box, rgba(5, 14, 26, 0.88), 68, 0.24, 0, 28);
-}/* Keep ingame chat area transparent inside the right game panel */
+}
+
 .game-right-box .lobby-chat-card {
 	-fx-background-color: transparent;
 	-fx-border-color: rgba(255,255,255,0.16);
@@ -700,7 +718,8 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.36), 16, 0.10, 0, 6);
     -fx-padding: 18;
     -fx-spacing: 12;
-}/* --- Final structured glass panels --- */
+}
+
 .game-main-layout {
     -fx-spacing: 40;
     -fx-alignment: center;
@@ -719,8 +738,8 @@
     -fx-effect:
         dropshadow(three-pass-box, rgba(0,0,0,0.42), 22, 0.14, 0, 8),
         innershadow(gaussian, rgba(255,255,255,0.14), 14, 0.10, 0, 1);
-}/* Pieces should sit directly on the panel,
-no gray boxes */
+}
+
 .game-piece-card {
     -fx-background-color: transparent;
     -fx-background-radius: 0;
@@ -799,7 +818,10 @@ no gray boxes */
 	-fx-padding: 10 16;
     -fx-cursor: hand;
 	-fx-effect: dropshadow(gaussian, rgba(188, 24, 24, 0.34), 20, 0.16, 0, 6);
-}/* ---------- EndGame / Leaderboard view ---------- */
+}
+
+/* ---------- Endgame-View ---------- */
+
 .endgame-root {
 	-fx-font-family: "Trebuchet MS";
 }
@@ -992,7 +1014,11 @@ no gray boxes */
 	-fx-effect: dropshadow(gaussian, rgba(15, 35, 60, 0.22), 24, 0.20, 0, 6);
 
 	-fx-padding: 14 28 14 28;
-}/* ---------- LobbyView (PNG reference) ---------- */
+}
+
+/* ---------- Home-View ---------- */
+
+
 .lobby-root-pane {
 	-fx-font-family: "Georgia";
 }
@@ -1103,7 +1129,11 @@ no gray boxes */
 	-fx-text-fill: #111111;
 	-fx-effect: none;
 	-fx-font-weight: 600;
-}/* ---------- ProfileView @ author: lohuber ---------- */
+}
+
+/* ---------- Profile-View ---------- */
+
+
 .profile-sectionHeaders {
 	-fx-padding: 0 0 10 0;
 }
@@ -1270,7 +1300,9 @@ no gray boxes */
 	-fx-padding: 8 18;
 	-fx-cursor: hand;
 	-fx-effect: dropshadow(gaussian, rgba(188, 24, 24, 0.34), 20, 0.16, 0, 6);
-}/* ---------- JoinGameView @ author: lohuber ---------- */
+}
+
+/* ---------- JoinGame-View ---------- */
 
 .join-root {
 	-fx-font-family: "Georgia";
