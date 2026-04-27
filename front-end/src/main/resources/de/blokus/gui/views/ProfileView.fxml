@@ -41,19 +41,19 @@
                            </padding>
                            <children>
                               <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <Label text="Avatar Settings" styleClass="section-title" />
-                                 </children>
-                              </StackPane>
-                              <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <Label fx:id="accountTitleLabel" text="Account Information" styleClass="section-title" />
-                                 </children>
-                              </StackPane>
-                              <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
-                                 <children>
-                                    <Label text="Theme Selection" styleClass="section-title" />
-                                 </children>
+                                  <children>
+                                     <Label text="Avatar Settings" styleClass="profile-section-title" />
+                                  </children>
+                               </StackPane>
+                               <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
+                                  <children>
+                                     <Label fx:id="accountTitleLabel" text="Account Information" styleClass="profile-section-title" />
+                                  </children>
+                               </StackPane>
+                               <StackPane prefWidth="200.0" styleClass="section-box" HBox.hgrow="ALWAYS">
+                                  <children>
+                                     <Label text="Theme Selection" styleClass="profile-section-title" />
+                                  </children>
                               </StackPane>
                            </children>
                         </HBox>
