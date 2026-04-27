@@ -12,7 +12,7 @@ import java.net.http.HttpResponse;
 
 //@author sagarip
 public class AuthService {
-    private static final String BASE_URL = "http://134.155.254.185:8080/api/users";
+    private static final String BASE_URL = "http://172.20.10.10:8080/api/users";
     private final HttpClient httpClient;
 
     public AuthService() {
