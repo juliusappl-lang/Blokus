@@ -3,6 +3,8 @@
 package de.blokus.gui.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
@@ -16,12 +18,15 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -39,32 +44,28 @@ public class HomeController {
 	@FXML private Button logoutButton;
 	@FXML private Button profileButton;
 	@FXML private VBox floatingProfileBox;
+	@FXML private VBox highscoreVBox;
 	
 
 	@FXML
 	private void initialize() {
-		// Responsive background
 		if (backgroundImage != null && rootPane != null) {
 			backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
 			backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
 			backgroundImage.setPreserveRatio(false);
 			backgroundImage.setEffect(new GaussianBlur(8));
-			// ensure the background image does not block clicks in transparent areas
 			backgroundImage.setPickOnBounds(false);
 		}
 
-	
 		if (vignetteLayer != null && rootPane != null) {
 			vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
 			vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
 		}
 
-		// Ensure logo is set
 		if (homeLogo.getImage() == null) {
 			homeLogo.setImage(new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
 		}
 
-		// Entrance animation for card
 		if (contentCard != null) {
 			contentCard.setOpacity(0);
 			contentCard.setTranslateY(28);
@@ -78,42 +79,39 @@ public class HomeController {
 			).play();
 		}
 
-		// Button hover behaviours
-		 UiAnimations.setupButtonHoverAnimation(createGameButton);
-		 UiAnimations.setupButtonHoverAnimation(joinGameButton);
-		 UiAnimations.setupButtonHoverAnimation(logoutButton);
+		UiAnimations.setupButtonHoverAnimation(createGameButton);
+		UiAnimations.setupButtonHoverAnimation(joinGameButton);
+		UiAnimations.setupButtonHoverAnimation(logoutButton);
 
-		// Settings gear fade-in + hover
 		if (settingsButton != null) {
 			settingsButton.setOpacity(0);
 			FadeTransition gearFade = new FadeTransition(Duration.millis(900), settingsButton);
 			gearFade.setToValue(1);
 			gearFade.setDelay(Duration.millis(600));
 			gearFade.play();
-			
 		}
 
-        if (profileButton != null) {
-     UiAnimations.setupButtonHoverAnimation(profileButton);
-   }
-		// Ensure floating profile box is anchored bottom-left
+		if (profileButton != null) {
+			UiAnimations.setupButtonHoverAnimation(profileButton);
+		}
+
 		if (floatingProfileBox != null) {
 			StackPane.setAlignment(floatingProfileBox, Pos.BOTTOM_LEFT);
 			StackPane.setMargin(floatingProfileBox, new Insets(22, 0, 22, 22));
-			// avoid the box intercepting clicks in transparent areas
 			floatingProfileBox.setPickOnBounds(false);
 		}
-		// Ambient particles
+
 		if (particleLayer != null) BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
 	}
 
+	// Open settings overlay
 	@FXML
 	private void onSettingsClicked() {
 		de.blokus.gui.SettingsOverlay.getInstance().show(rootPane);
 	}
 
+	// Navigate to lobby view
 	@FXML
-         
 	private void onCreateGameClicked() {
 		try {
 			Stage stage = (Stage) rootPane.getScene().getWindow();
@@ -123,6 +121,7 @@ public class HomeController {
 		}
 	}
 
+	// Navigate to join game view
 	@FXML
 	private void onJoinGameClicked() {
 		Stage stage = (Stage) rootPane.getScene().getWindow();
@@ -133,22 +132,24 @@ public class HomeController {
 		}
 	}
 
+	// Handle logout button click
 	@FXML
-	private void onLogoutClicked( ) {
+	private void onLogoutClicked() {
 		System.out.println("Logout clicked");
 	}
-@FXML
-private void onProfileClicked(){
-	 try {
-        Stage stage = SceneManager.getStage(profileButton);
-        SceneManager.switchTo(stage, "ProfileView.fxml");
-    } catch (IOException e) {
-        e.printStackTrace();
-    }
-}
 
+	// Navigate to profile view
+	@FXML
+	private void onProfileClicked() {
+		try {
+			Stage stage = SceneManager.getStage(profileButton);
+			SceneManager.switchTo(stage, "ProfileView.fxml");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
 
-	
+	// Start falling background pieces animation
 	public void startFallingPieces() {
 		Timeline spawner = new Timeline(
 				new KeyFrame(Duration.millis(1400), e -> BackgroundAnimations.spawnFallingPiece(particleLayer, rootPane))
@@ -156,5 +157,147 @@ private void onProfileClicked(){
 		spawner.setCycleCount(Animation.INDEFINITE);
 		spawner.play();
 		for (int i = 0; i < 3; i++) BackgroundAnimations.spawnFallingPiece(particleLayer, rootPane);
+	}
+
+	// Create a single highscore row for a player
+	public void addHighscorePlayer(int place, String name, int points, String avatarFile) {
+		HBox hbox = new HBox();
+		hbox.setAlignment(Pos.CENTER_LEFT);
+		hbox.setPrefHeight(69.0);
+		hbox.setPrefWidth(610.0);
+		hbox.setSpacing(0);
+		hbox.getStyleClass().add("highscore-item");
+
+		if (place <= 3) {
+			ImageView placeImageView = new ImageView();
+			placeImageView.setFitHeight(62.0);
+			placeImageView.setFitWidth(96.0);
+			placeImageView.setPickOnBounds(true);
+			placeImageView.setPreserveRatio(true);
+
+			String placeImagePath = switch (place) {
+				case 1 -> "/de/blokus/images/FirstPlace-logo.png";
+				case 2 -> "/de/blokus/images/SecondPlace-logo.png";
+				case 3 -> "/de/blokus/images/ThirdPlace-logo.png";
+				default -> "";
+			};
+
+			try {
+				placeImageView.setImage(new Image(getClass().getResource(placeImagePath).toExternalForm()));
+			} catch (Exception e) {
+				System.err.println("Error loading place image: " + placeImagePath);
+			}
+
+			hbox.getChildren().add(placeImageView);
+		} else {
+			Label placeLabel = new Label(String.valueOf(place));
+			placeLabel.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: rgba(231, 241, 252, 0.96); -fx-padding: 0; -fx-alignment: center;");
+			placeLabel.setPrefWidth(96.0);
+			placeLabel.setPrefHeight(62.0);
+			placeLabel.setMinWidth(96.0);
+			placeLabel.setMaxWidth(96.0);
+			placeLabel.setMinHeight(62.0);
+			placeLabel.setMaxHeight(62.0);
+			placeLabel.setAlignment(Pos.CENTER);
+			placeLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+			placeLabel.setWrapText(false);
+			HBox.setMargin(placeLabel, new Insets(0, 0, 0, -25.0));
+			hbox.getChildren().add(placeLabel);
+		}
+
+		StackPane avatarStackPane = new StackPane();
+		avatarStackPane.setPrefHeight(62.0);
+		avatarStackPane.setPrefWidth(52.0);
+		avatarStackPane.setAlignment(Pos.CENTER);
+		avatarStackPane.setPickOnBounds(false);
+
+		ImageView avatarImageView = new ImageView();
+		avatarImageView.setFitHeight(104.0);
+		avatarImageView.setFitWidth(104.0);
+		avatarImageView.setPickOnBounds(true);
+		avatarImageView.setPreserveRatio(true);
+
+		Circle avatarClip = new Circle(52.0);
+		avatarClip.setCenterX(52.0);
+		avatarClip.setCenterY(52.0);
+		avatarImageView.setClip(avatarClip);
+
+		try {
+			avatarImageView.setImage(new Image(new java.io.File(avatarFile).toURI().toURL().toExternalForm()));
+		} catch (Exception e) {
+			System.err.println("Error loading avatar image: " + avatarFile);
+		}
+
+		ImageView ringImageView = new ImageView();
+		ringImageView.setFitHeight(55.0);
+		ringImageView.setFitWidth(52.0);
+		ringImageView.setPickOnBounds(true);
+		ringImageView.setPreserveRatio(true);
+
+		try {
+			ringImageView.setImage(new Image(getClass().getResource("/de/blokus/images/Ring-Avatar.png").toExternalForm()));
+		} catch (Exception e) {
+			System.err.println("Error loading ring image");
+		}
+
+		avatarStackPane.getChildren().addAll(avatarImageView, ringImageView);
+
+		Label nameLabel = new Label(name);
+		HBox.setMargin(nameLabel, new Insets(0, 0, 0, -10.0));
+
+		Label pointsLabel = new Label(points + "PKT");
+
+		hbox.getChildren().addAll(avatarStackPane, nameLabel, pointsLabel);
+
+		highscoreVBox.getChildren().add(hbox);
+	}
+
+	// Populate highscore list with players sorted by points
+	@SuppressWarnings("unchecked")
+	public void updateHighscoreList(List<?> playerDataList) {
+		highscoreVBox.getChildren().clear();
+
+		if (playerDataList == null || playerDataList.isEmpty()) {
+			return;
+		}
+
+		List<Object[]> playerDataArrays = new ArrayList<>();
+
+		for (Object item : playerDataList) {
+			Object[] data = null;
+
+			if (item instanceof Object[]) {
+				data = (Object[]) item;
+			} else {
+				try {
+					String name = (String) item.getClass().getMethod("getName").invoke(item);
+					Integer score = (Integer) item.getClass().getMethod("getScore").invoke(item);
+					String avatarFile = "src/main/resources/de/blokus/images/1-Avatar.png";
+					data = new Object[]{name, score, avatarFile};
+				} catch (Exception e) {
+					System.err.println("Error processing player object: " + e.getMessage());
+					continue;
+				}
+			}
+
+			if (data != null && data.length >= 2) {
+				playerDataArrays.add(data);
+			}
+		}
+
+		playerDataArrays.sort((a, b) -> {
+			Integer pointsA = ((Number) a[1]).intValue();
+			Integer pointsB = ((Number) b[1]).intValue();
+			return Integer.compare(pointsB, pointsA);
+		});
+
+		for (int i = 0; i < playerDataArrays.size(); i++) {
+			Object[] data = playerDataArrays.get(i);
+			String name = (String) data[0];
+			int points = ((Number) data[1]).intValue();
+			String avatarFile = data.length > 2 ? (String) data[2] : "src/main/resources/de/blokus/images/1-Avatar.png";
+
+			addHighscorePlayer(i + 1, name, points, avatarFile);
+		}
 	}
 }
