@@ -155,7 +155,7 @@ public class LobbyController {
 
     private void setupComboBoxes() {
         if (modeCombo != null) {
-            modeCombo.getItems().addAll("Classic", "Blitz", "Team");
+            modeCombo.getItems().addAll("Classic","Junior", "Duo", "Trigon");
             modeCombo.getSelectionModel().selectFirst();
             modeCombo.setOnAction(e -> updateGameMode());
         }
@@ -212,10 +212,16 @@ public class LobbyController {
         if (mode == null) mode = "Classic";
 
         switch (mode) {
-            case "Blitz":
+            case "Junior":
                 maxPlayers = 2;
                 break;
-            case "Team":
+            case "Duo":
+                maxPlayers = 2;
+                break;
+            case "Trigon":
+                maxPlayers = 4;
+                break;
+            case "Classic":
                 maxPlayers = 4;
                 break;
             default:
@@ -315,7 +321,7 @@ public class LobbyController {
         }
 
         if (lobbySubtitleLabel != null) {
-            if (count == maxPlayers) {
+            if (count >= 2) {
                 lobbySubtitleLabel.setText("Press Start Game to play");
             } else {
                 lobbySubtitleLabel.setText("Waiting for players...");

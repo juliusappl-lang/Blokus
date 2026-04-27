@@ -13,6 +13,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
 <StackPane fx:id="rootPane" styleClass="lobby-root-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.LobbyController">
     <children>
@@ -47,17 +48,17 @@
                             </children>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="privacyButton" mnemonicParsing="false" onAction="#onPrivacyClicked" styleClass="lobby-settings-button">
+                        <Button fx:id="backButton" mnemonicParsing="false" onAction="#onBackClicked" prefHeight="125.0" prefWidth="127.0" styleClass="lobby-back-button">
                             <graphic>
-                                <ImageView fx:id="privacyIcon" fitHeight="40.0" fitWidth="40.0" preserveRatio="true">
+                                <ImageView fitHeight="67.0" fitWidth="70.0" preserveRatio="true">
                                     <image>
-                                        <Image url="@../../images/open-lock.png" />
+                                        <Image url="@../../images/ReturnBackLobby.png" />
                                     </image>
                                 </ImageView>
                             </graphic>
                         </Button>
-                        <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" styleClass="lobby-settings-button" text="⚙" />
-                        <Button fx:id="createButton" mnemonicParsing="false" onAction="#onCreateClicked" styleClass="lobby-start-button" text="Start" />
+                        <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="126.0" prefWidth="127.0" styleClass="lobby-settings-button" text="⚙" />
+                        <Button fx:id="createButton" mnemonicParsing="false" onAction="#onCreateClicked" prefHeight="126.0" prefWidth="258.0" styleClass="lobby-start-button" text="Start" />
                     </children>
                 </HBox>
 
@@ -191,10 +192,13 @@
                                         <VBox fx:id="chatMessagesBox" prefHeight="0.0" prefWidth="1072.0" spacing="6.0" />
                                     </content>
                                 </ScrollPane>
-                                <HBox spacing="8.0">
+                                <HBox prefHeight="98.0" prefWidth="1086.0" spacing="8.0">
                                     <children>
-                                        <TextField fx:id="chatInputField" onAction="#onChatSendClicked" promptText="Type a message..." styleClass="cg-input-field" HBox.hgrow="ALWAYS" />
-                                        <Button fx:id="chatSendButton" onAction="#onChatSendClicked" styleClass="chat-send-button" text="Send" />
+                                        <TextField fx:id="chatInputField" onAction="#onChatSendClicked" prefHeight="92.0" prefWidth="1025.0" promptText="Type a message..." styleClass="cg-input-field" HBox.hgrow="ALWAYS">
+                                 <font>
+                                    <Font size="27.0" />
+                                 </font></TextField>
+                                        <Button fx:id="chatSendButton" onAction="#onChatSendClicked" prefHeight="81.0" prefWidth="347.0" styleClass="lobby-chat-send-button" text="Send" />
                                     </children>
                                 </HBox>
                             </children>
