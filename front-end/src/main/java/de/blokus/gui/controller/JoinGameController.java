@@ -116,7 +116,7 @@ public class JoinGameController {
     private void onBackToMainMenuClicked() {
         try {
             Stage stage = SceneManager.getStage(rootpane);
-            SceneManager.switchTo(stage, "WelcomeView.fxml");
+            SceneManager.switchTo(stage, "HomeView.fxml");
         } catch (IOException e) {
             e.printStackTrace();
         }
