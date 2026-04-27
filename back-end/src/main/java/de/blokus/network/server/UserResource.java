@@ -22,7 +22,10 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON) //server gets json data from client
     @Produces(MediaType.APPLICATION_JSON)
     public Response register(User inputUser) {
+        System.out.println("Register endpoint reached for user: " + inputUser.getUsername());
+
         //check if user already exists, conflict 409 error else
+
         if (repository.findByUsername(inputUser.getUsername()) != null) {
             return Response.status(Response.Status.CONFLICT)
                            .entity("{\"error\": \"User already exists\"}")
