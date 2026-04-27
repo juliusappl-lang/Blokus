@@ -2,6 +2,7 @@
 package de.blokus.network.server;
 
 import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.servlet.ServletContextHandler;
 import org.eclipse.jetty.servlet.ServletHolder;
 import org.glassfish.jersey.servlet.ServletContainer;
@@ -14,8 +15,12 @@ public class ServerLauncher {
     public static void main(String[] args){
 
         //Create a server instance on port 8080
-        Server server = new Server(8080);
-
+        Server server = new Server();
+        ServerConnector connector = new ServerConnector(server);
+        connector.setPort(8080);
+        connector.setHost("0.0.0.0");
+        server.addConnector(connector);
+        
         //Webservice
         ServletContextHandler sch = new ServletContextHandler(ServletContextHandler.SESSIONS);
         sch.setContextPath("/");
