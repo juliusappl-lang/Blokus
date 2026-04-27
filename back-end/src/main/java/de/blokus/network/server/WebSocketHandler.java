@@ -1,5 +1,4 @@
 //@author sdyulger
-
 package de.blokus.network.server;
 
 import javax.websocket.*;
