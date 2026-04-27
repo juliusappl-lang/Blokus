@@ -5,6 +5,6 @@ import de.blokus.game.AbstractBoard;
 import de.blokus.game.Player;
 
 public interface BlokusBot {
-    //This method returns the move or null if no move is possible
+    //This method returns the move the bot is going to make or null if no move is possible
     Move findNextMove(Player player, AbstractBoard board);
 }
