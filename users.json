@@ -10,4 +10,13 @@
 }, {
   "username" : "KarluvMost",
   "passwordHash" : "107342de28f39250cb1883ac347bfd80248d044a6ec8458c7aec3da0412302d2"
+}, {
+  "username" : "irgendwas",
+  "passwordHash" : "32d25f6dfa524270406ecc9412c5f8499f04649aabd7f391bf73b5eb54fbde94"
+}, {
+  "username" : "maxMustermann",
+  "passwordHash" : "a72cfc2a5dbe9c5b8fc9f8ad4980f0c5d08cd8108878f7389ce3c76c0394e97b"
+}, {
+  "username" : "MannheimUser",
+  "passwordHash" : "0ecf0285c52337d198723ffcb06c19313d1790be40acb6c6887e1810e5ada879"
 } ]
