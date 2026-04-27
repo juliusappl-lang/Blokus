@@ -145,7 +145,7 @@ public abstract class AbstractBoard implements Board {
 
 	//@author sestreit
 	//This method creates all 8 orientations (4 rotations + mirrored variants) without duplicates
-	protected List<Shape> getAllOrientations(Shape shape) {
+	public List<Shape> getAllOrientations(Shape shape) {
 		List<Shape> orientations = new ArrayList<>();
 
 		Shape rotated = shape;
