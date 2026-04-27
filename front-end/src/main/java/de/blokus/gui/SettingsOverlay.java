@@ -45,7 +45,6 @@ public class SettingsOverlay {
     private boolean muted = false;
     private String resolution = "1024 × 768";
     private boolean fullscreen = false;
-    private boolean darkMode = true;
 
     private SettingsOverlay() {}
 
@@ -58,28 +57,23 @@ public class SettingsOverlay {
     //  SHOW
     // ═══════════════════════════════════════════════════════
 
-    /**
-     * Build and display the settings overlay on top of the given root StackPane.
-     */
     public void show(StackPane root) {
         // If already showing, ignore
         if (root.lookup("#settingsBackdrop") != null) return;
 
-        // ── Backdrop ──
+
         Pane backdrop = new Pane();
         backdrop.setId("settingsBackdrop");
-        backdrop.setStyle("-fx-background-color: rgba(239, 246, 248, 0.22)");
+        backdrop.setStyle("-fx-background-color: rgba(0, 0, 10, 0.6)");
         backdrop.prefWidthProperty().bind(root.widthProperty());
         backdrop.prefHeightProperty().bind(root.heightProperty());
         backdrop.setOnMouseClicked(e -> dismiss(root, backdrop));
 
-        // ── Card ──
         VBox card = buildCard(root, backdrop);
-        card.setMaxWidth(420);
-        card.setMaxHeight(Region.USE_PREF_SIZE);
+        card.setMaxWidth(620);
+        card.setMaxHeight(600);
         StackPane.setAlignment(card, Pos.CENTER);
 
-        // ── Animate in ──
         backdrop.setOpacity(0);
         card.setOpacity(0);
         card.setScaleX(0.92);
@@ -104,9 +98,6 @@ public class SettingsOverlay {
         cardIn.play();
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  DISMISS
-    // ═══════════════════════════════════════════════════════
 
     private void dismiss(StackPane root, Pane backdrop) {
         // Card is the node after backdrop
@@ -143,45 +134,38 @@ public class SettingsOverlay {
         }
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  BUILD CARD
-    // ═══════════════════════════════════════════════════════
 
     private VBox buildCard(StackPane root, Pane backdrop) {
-        VBox card = new VBox(18);
+        VBox card = new VBox(28);
         card.setId("settingsCard");
         card.setAlignment(Pos.TOP_CENTER);
-        card.setPadding(new Insets(36, 44, 36, 44));
+        card.setPadding(new Insets(48, 56, 48, 56));
         card.setStyle(
-                "-fx-background-color:  rgba(15, 25, 62, 0.93); -fx-background-radius: 24; " +
-                "-fx-border-color: #ffffff18; -fx-border-radius: 24; -fx-border-width: 1;");
-        card.setEffect(new DropShadow(30, Color.web("#000000", 0.5)));
+                "-fx-background-color: rgba(10, 10, 20, 0.55); " +
+                        "-fx-background-radius: 24; " +
+                        "-fx-border-color: rgba(255,255,255,0.12); " +
+                        "-fx-border-radius: 24; " +
+                        "-fx-border-width: 1;"
+        );
+        card.setEffect(new DropShadow(50, Color.web("#000000", 0.75)));
 
-        // Consume clicks so they don't dismiss via backdrop
         card.setOnMouseClicked(e -> e.consume());
 
-        // ── Title ──
         Label title = new Label("Settings");
-        title.setStyle("-fx-text-fill: #ffffffcc; -fx-font-size: 28px; -fx-font-weight: bold;");
+        title.setStyle("-fx-text-fill: #ffffffcc; -fx-font-size: 32px; -fx-font-weight: bold;");
 
-        // ── Separator ──
         HBox sep = buildSeparator();
 
-        // ── Sound Section ──
         VBox soundSection = buildSoundSection();
 
-        // ── Resolution Section ──
         VBox resolutionSection = buildResolutionSection(root);
 
-        // ── Theme Section ──
-        VBox themeSection = buildThemeSection();
 
-        // ── Back Button ──
         Button backBtn = new Button("← Back");
         backBtn.setPrefWidth(200);
         backBtn.setPrefHeight(44);
         backBtn.setStyle(
-                "-fx-background-color: #1a1a3a; -fx-text-fill: #ffffffaa; -fx-font-size: 15px; " +
+                "-fx-background-color: #1a1a3a; -fx-text-fill: #ffffffaa; -fx-font-size: 17px; " +
                 "-fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; " +
                 "-fx-border-color: #ffffff22; -fx-border-width: 1; -fx-cursor: hand;");
         String backNormal = backBtn.getStyle();
@@ -191,54 +175,100 @@ public class SettingsOverlay {
         setupBtnHover(backBtn, backNormal, backHover);
         backBtn.setOnAction(e -> dismiss(root, backdrop));
 
-        card.getChildren().addAll(title, sep, soundSection, resolutionSection, themeSection, backBtn);
+        card.getChildren().addAll(title, sep, soundSection, buildSectionDivider(), resolutionSection, buildSectionDivider(), backBtn);
         return card;
     }
 
-    // ═════════════════════════════════════════════════════���═
-    //  SOUND
-    // ═══════════════════════════════════════════════════════
 
     private VBox buildSoundSection() {
         Label header = sectionLabel("Sound");
 
-        HBox row = new HBox(12);
-        row.setAlignment(Pos.CENTER_LEFT);
+        HBox masterRow = new HBox(12);
+        masterRow.setAlignment(Pos.CENTER_LEFT);
 
         Button muteBtn = new Button(muted ? "🔇" : "🔊");
         muteBtn.setStyle(
                 "-fx-background-color: transparent; -fx-text-fill: #ffffffaa; " +
-                "-fx-font-size: 22px; -fx-cursor: hand; -fx-padding: 4;");
+                        "-fx-font-size: 24px; -fx-cursor: hand; -fx-padding: 4;");
 
-        Slider volumeSlider = new Slider(0, 100, volume);
-        volumeSlider.setPrefWidth(220);
-        volumeSlider.setDisable(muted);
-        HBox.setHgrow(volumeSlider, Priority.ALWAYS);
+        Label masterTitle = new Label("Master");
+        masterTitle.setStyle("-fx-text-fill: #ffffffcc; -fx-font-size: 14px; -fx-font-weight: bold; -fx-min-width: 58;");
 
-        Label volumeLabel = new Label(muted ? "Muted" : ((int) volume) + "%");
-        volumeLabel.setStyle("-fx-text-fill: #ffffff66; -fx-font-size: 13px; -fx-min-width: 48;");
+        Slider masterSlider = new Slider(0, 100, volume);
+        masterSlider.setMinWidth(0);
+        masterSlider.setPrefWidth(200);
+        HBox.setHgrow(masterSlider, Priority.ALWAYS);
 
-        volumeSlider.valueProperty().addListener((obs, o, n) -> {
+        Label masterLabel = new Label(muted ? "Muted" : ((int) volume) + "%");
+        masterLabel.setStyle("-fx-text-fill: #ffffff88; -fx-font-size: 14px");
+        masterLabel.setMinWidth(50);
+        masterLabel.setAlignment(Pos.CENTER_RIGHT);
+
+        masterSlider.valueProperty().addListener((obs, o, n) -> {
             volume = n.doubleValue();
-            volumeLabel.setText(((int) volume) + "%");
+            masterLabel.setText(((int) volume) + "%");
         });
 
         muteBtn.setOnAction(e -> {
             muted = !muted;
             muteBtn.setText(muted ? "🔇" : "🔊");
-            volumeSlider.setDisable(muted);
-            volumeLabel.setText(muted ? "Muted" : ((int) volume) + "%");
+            masterSlider.setDisable(muted);
+            masterLabel.setText(muted ? "Muted" : ((int) volume) + "%");
         });
 
-        row.getChildren().addAll(muteBtn, volumeSlider, volumeLabel);
 
-        VBox section = new VBox(8, header, row);
+        masterRow.getChildren().addAll(muteBtn, masterTitle, masterSlider, masterLabel);
+
+        HBox musicRow   = buildSubSlider("🎵", "Music",   75);
+        HBox effectsRow = buildSubSlider("💥", "Effects", 60);
+
+        HBox innerDiv = new HBox();
+        innerDiv.setPrefHeight(1);
+        innerDiv.setMaxWidth(Double.MAX_VALUE);
+        innerDiv.setStyle("-fx-background-color: rgba(255,255,255,0.06);");
+        HBox.setHgrow(innerDiv, Priority.ALWAYS);
+
+        VBox section = new VBox(10, header, masterRow, innerDiv, musicRow, effectsRow);
+        section.setPadding(new Insets(16, 0, 16, 0));
         return section;
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  RESOLUTION
-    // ═══════════════════════════════════════════════════════
+    private HBox buildSubSlider(String icon, String labelText, double defaultValue) {
+        HBox row = new HBox(12);
+        row.setAlignment(Pos.CENTER_LEFT);
+
+        Label iconLabel = new Label(icon);
+        iconLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #ffffffaa;");
+        iconLabel.setMinWidth(24);
+        iconLabel.setMaxWidth(24);
+
+        Label title = new Label(labelText);
+        title.setStyle("-fx-text-fill: #ffffff77; -fx-font-size: 13px;");
+        title.setMinWidth(58);
+        title.setMaxWidth(58);
+
+        Slider slider = new Slider(0, 100, defaultValue);
+        slider.setMinWidth(200);
+        HBox.setHgrow(slider, Priority.ALWAYS);  // Slider wächst
+
+        Label valueLabel = new Label(((int) defaultValue) + "%");
+        valueLabel.setStyle("-fx-text-fill: #ffffff55; -fx-font-size: 13px;");
+        valueLabel.setMinWidth(42);
+        valueLabel.setMaxWidth(42);
+
+        slider.valueProperty().addListener((obs, o, n) ->
+                valueLabel.setText(((int) n.doubleValue()) + "%")
+        );
+
+        row.setPadding(new Insets(0, 0, 0, 36));
+
+
+        row.getChildren().addAll(iconLabel, title, slider, valueLabel);
+        return row;
+    }
+
+
+
 
     private VBox buildResolutionSection(StackPane root) {
         Label header = sectionLabel("Display");
@@ -248,7 +278,7 @@ public class SettingsOverlay {
         resRow.setAlignment(Pos.CENTER_LEFT);
 
         Label resLabel = new Label("Resolution");
-        resLabel.setStyle("-fx-text-fill: #ffffff88; -fx-font-size: 13px;");
+        resLabel.setStyle("-fx-text-fill: #ffffff88; -fx-font-size: 15px;");
 
         ComboBox<String> resCombo = new ComboBox<>();
         resCombo.getItems().addAll("800 × 600", "1024 × 768", "1280 × 720", "1440 × 900",
@@ -266,12 +296,11 @@ public class SettingsOverlay {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         resRow.getChildren().addAll(resLabel, spacer, resCombo);
 
-        // Fullscreen toggle
         HBox fsRow = new HBox(12);
         fsRow.setAlignment(Pos.CENTER_LEFT);
 
         Label fsLabel = new Label("Display Mode");
-        fsLabel.setStyle("-fx-text-fill: #ffffff88; -fx-font-size: 13px;");
+        fsLabel.setStyle("-fx-text-fill: #ffffff88; -fx-font-size: 15px;");
 
         Button windowBtn = new Button("Windowed");
         Button fullBtn = new Button("Fullscreen");
@@ -294,7 +323,8 @@ public class SettingsOverlay {
         HBox.setHgrow(spacer2, Priority.ALWAYS);
         fsRow.getChildren().addAll(fsLabel, spacer2, windowBtn, fullBtn);
 
-        VBox section = new VBox(10, header, resRow, fsRow);
+        VBox section = new VBox(14, header, resRow, fsRow);
+        section.setPadding(new Insets(16, 0, 16, 0));
         return section;
     }
 
@@ -310,30 +340,7 @@ public class SettingsOverlay {
         }
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  THEME
-    // ═══════════════════════════════════════════════════════
 
-    private VBox buildThemeSection() {
-        Label header = sectionLabel("Theme");
-
-        HBox row = new HBox(12);
-        row.setAlignment(Pos.CENTER);
-
-      VBox theme1Box = createThemeOption("BackGround.png", "Theme 1");
-        VBox theme2Box = createThemeOption("BackGround.png", "Theme 2");
-       VBox theme3Box = createThemeOption("BackGround.png", "Theme 3");
-
-        row.getChildren().addAll(theme1Box, theme2Box, theme3Box);
-       
-        VBox section = new VBox(8, header, row);
-        return section;
-    }
-  
-
-    // ═══════════════════════════════════════════════════════
-    //  HELPERS
-    // ═══════════════════════════════════════════════════════
 
     private final ToggleGroup themeGroup = new ToggleGroup();
 
@@ -366,7 +373,7 @@ public class SettingsOverlay {
 
     private Label sectionLabel(String text) {
         Label l = new Label(text);
-        l.setStyle("-fx-text-fill: #ffffff99; -fx-font-size: 14px; -fx-font-weight: bold;");
+        l.setStyle("-fx-text-fill: #ffffff99; -fx-font-size: 16px; -fx-font-weight: bold;");
         return l;
     }
 
@@ -422,6 +429,16 @@ public class SettingsOverlay {
 
         btn.setOnMouseEntered(e -> { scaleUp.playFromStart(); btn.setStyle(hoverStyle); });
         btn.setOnMouseExited(e -> { scaleDown.playFromStart(); btn.setStyle(normalStyle); });
+    }
+
+    private HBox buildSectionDivider() {
+        HBox div = new HBox();
+        div.setPrefHeight(1);
+        div.setStyle("-fx-background-color: rgba(255,255,255,0.08);");
+        div.prefWidthProperty();
+        HBox.setHgrow(div, Priority.ALWAYS);
+        div.setMaxWidth(Double.MAX_VALUE);
+        return div;
     }
 }
 
