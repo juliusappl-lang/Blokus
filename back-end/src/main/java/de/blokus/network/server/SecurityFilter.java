@@ -19,7 +19,7 @@ public class SecurityFilter implements ContainerRequestFilter {
     public void filter(ContainerRequestContext requestContext) {
        //bypass creating an account to create an account
         String path = requestContext.getUriInfo().getPath();
-        if (path.equals("users/register")) {
+        if (path.equals("users/register")|| path.equals("users/login")) {
             return; 
         }
 
