@@ -200,7 +200,7 @@
 }
 
 .auth-tab-register {
-	-fx-background-color: rgba(12,28,46,0.50);
+	-fx-background-color: rgba(228, 215, 27, 0.35);
 	-fx-text-fill: #dce9f8;
 	-fx-font-size: 14px;
 	-fx-font-weight: bold;
@@ -212,7 +212,8 @@
 }
 
 .auth-tab-active {
-	-fx-background-color: linear-gradient(to bottom, #2f89de66, #1f6bc1aa);
+	-fx-border-color: linear-gradient(to bottom, #0bd815 0%, #158a01);
+	-fx-border-width: 3;
 	-fx-text-fill: #ffffff;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 8, 0.2, 0, 0);
 }
