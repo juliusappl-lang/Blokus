@@ -285,12 +285,56 @@ public class SettingsOverlay {
                 "1600 × 900", "1920 × 1080");
         resCombo.setValue(resolution);
         resCombo.setStyle(
-                "-fx-background-color: #ffffff; -fx-text-fill: #ffffffdd; -fx-font-size: 13px; " +
-                "-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #ffffff15; -fx-border-width: 1;");
+                "-fx-background-color: rgba(20,20,40,0.9);"
+                        + "-fx-background-radius: 10;"
+                        + "-fx-border-radius: 10;"
+                        + "-fx-border-color: rgba(255,255,255,0.12);"
+                        + "-fx-border-width: 1;"
+                        + "-fx-padding: 4 10 4 10;"
+                        + "-fx-font-size: 13px;");
         resCombo.valueProperty().addListener((obs, o, n) -> {
             resolution = n;
             applyResolution(root);
         });
+
+        resCombo.setCellFactory(cb -> new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(item);
+                    setStyle(
+                            "-fx-background-color: rgba(15,15,30,0.98);"
+                                    + "-fx-text-fill: #ffffffcc;"
+                                    + "-fx-font-size: 13px;"
+                                    + "-fx-padding: 4 14 4 14;"
+                    );
+                }
+            }
+        });
+
+// ButtonCell (ausgewählter Wert im geschlossenen Zustand)
+        resCombo.setButtonCell(new javafx.scene.control.ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                }
+                setStyle(
+                        "-fx-background-color: transparent;"
+                                + "-fx-text-fill: #ffffffdd;"
+                                + "-fx-font-size: 13px;"
+                );
+            }
+        });
+
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -340,36 +384,6 @@ public class SettingsOverlay {
         }
     }
 
-
-
-    private final ToggleGroup themeGroup = new ToggleGroup();
-
-    private VBox createThemeOption(String imagePath, String buttonText) {
-    java.io.InputStream is = getClass().getResourceAsStream("/de/blokus/images/" + imagePath);
-    ImageView preview;
-    if (is != null) {
-        preview = new ImageView(new Image(is));
-    } else {
-        System.err.println("Missing image resource: /de/blokus/images/" + imagePath);
-        preview = new ImageView();
-    }
-    preview.setFitWidth(90);
-    preview.setFitHeight(60);
-    preview.setPreserveRatio(false);
-
-    ToggleButton  selectBtn = new ToggleButton (buttonText);
-    selectBtn.setToggleGroup(themeGroup);
-    selectBtn.getStyleClass().add("theme-select-btn");
-    UiAnimations.setupButtonHoverAnimation(selectBtn);
-    selectBtn.setOnAction(e -> {
-        System.out.println(buttonText + " ausgewählt");
-    });
-
-    VBox box = new VBox(8, preview, selectBtn);
-    box.setAlignment(Pos.CENTER);
-
-    return box;
-}
 
     private Label sectionLabel(String text) {
         Label l = new Label(text);
