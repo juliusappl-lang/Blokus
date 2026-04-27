@@ -5,6 +5,7 @@ public class ClientTest {
     public static void main(String[] args) {
         AuthService auth = new AuthService();
         try {
+            //input username and passto test functionality of authservice
             System.out.println("Attempting to register 'Mannheimermorgen'...");
             auth.register("Mannheimermorgen", "securePass123");
             System.out.println("Registration Successful! Check users.json.");
