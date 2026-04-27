@@ -47,8 +47,35 @@ public class AuthService {
     }
 
     throw new IOException("Unexpected server response during login: " + response.statusCode());
-}
+    }
 
+    //@author sagarip
+    //Helps to sucessfully register a new player 
+    //HttpReponse/Request as communication tool between Front and Backend
+    public void register(String username, String password)
+            throws IOException, InterruptedException, AuthenticationException {
+
+        String json = buildAuthJson(username, password);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + "/register"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() == 201) {
+            return;
+        }
+
+        if (response.statusCode() == 409) {
+            throw new AuthenticationException("User name already exists.");
+        }
+
+        throw new IOException("Unexpected server response during registration : " + response.statusCode());
+    }
     //@author sagarip
     //Builds json 
     private String buildAuthJson(String username, String password) {
