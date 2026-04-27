@@ -1,6 +1,57 @@
 .root {
 	-fx-font-family: "Trebuchet MS";
 }
+
+/* ----------- Font-System ----------- */
+
+/* Serif headlines and decorative text */
+.cinematic-intro-text,
+.welcome-subtitle,
+.auth-slider-label,
+.endgame-title,
+.lobby-root-pane,
+.lobby-name-input,
+.profile-section-title,
+.join-root,
+.join-title,
+.join-list-title,
+.join-header-label {
+	-fx-font-family: "Georgia";
+}
+
+/* UI controls and action labels */
+.welcome-button,
+.register-button,
+.auth-submit-login,
+.auth-submit-register,
+.auth-slider-value,
+.profile-button,
+.Logout-button,
+.createGame-button,
+.JoinGame-button,
+.theme-select-btn,
+.game-Confirm-Button,
+.game-Rotate-Button,
+.game-end-button,
+.game-back-btn,
+.endgame-player-name,
+.endgame-player-score,
+.lobby-settings-button,
+.lobby-start-button,
+.profile-changeAvatarButton,
+.profile-backToMenuButton,
+.profile-deleteAccountButton,
+.profile-settingsText-label,
+.theme-card-label,
+.profile-saveChangesButton,
+.profile-cancelButton,
+.join-ip-field,
+.join-primary-button,
+.join-row-button,
+.join-refresh-button,
+.join-backToMenu-button {
+	-fx-font-family: "Verdana";
+}
 /* ----------- Welcome-Screen ----------- */
 
 .welcome-root {
@@ -29,7 +80,6 @@
 }
 
 .cinematic-intro-text {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 40px;
 	-fx-font-style: italic;
 	-fx-font-weight: 700;
@@ -39,7 +89,6 @@
 }
 
 .welcome-subtitle {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 24px;
 	-fx-font-weight: 600;
 	-fx-text-fill: rgba(230, 241, 252, 0.88);
@@ -55,7 +104,6 @@
 		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
 		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
 	-fx-text-fill: #1a2b3d;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 21px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 2.2px;
@@ -99,9 +147,8 @@
 	-fx-background-color:
 		linear-gradient(to bottom, rgba(245,252,255,0.26) 0%, rgba(194,218,239,0.20) 100%);
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 18px;
-	-fx-font-weight: bold; 
+	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
 	-fx-padding: 10 28;
 	-fx-background-radius: 28;
@@ -192,7 +239,6 @@
 .auth-submit-login {
 	-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
 	-fx-text-fill: #1a2b3d;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 17px;
 	-fx-font-weight: bold;
 	-fx-background-radius: 14;
@@ -205,7 +251,6 @@
 .auth-submit-register {
 	-fx-background-color: linear-gradient(to bottom, rgba(245,252,255,0.28) 0%, rgba(194,218,239,0.22) 100%);
 	-fx-text-fill: rgba(232, 242, 252, 0.98);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 17px;
 	-fx-font-weight: bold;
 	-fx-background-radius: 14;
@@ -216,13 +261,11 @@
 }
 
 .auth-slider-label {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 16px;
 	-fx-text-fill: rgba(241, 247, 255, 0.96);
 }
 
 .auth-slider-value {
-	-fx-font-family: "Verdana";
 	-fx-font-size: 14px;
 	-fx-font-weight: bold;
 	-fx-text-fill: rgba(255, 236, 177, 0.98);
@@ -235,7 +278,6 @@
 	-fx-background-color: transparent;
 	-fx-text-fill: rgba(255,255,255,0.78);
 	-fx-font-size: 30px;
-	-fx-font-family: "Trebuchet MS";
 	-fx-cursor: hand;
 	-fx-padding: 8;
 }
@@ -332,7 +374,6 @@
 .profile-button {
 	-fx-background-color: #f6af08e2;
 	-fx-text-fill: rgba(231, 241, 252, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 10px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -348,9 +389,8 @@
 .Logout-button {
 		-fx-background-color: #fc232382;
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 18px;
-	-fx-font-weight: bold; 
+	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
 	-fx-padding: 10 28;
 	-fx-background-radius: 28;
@@ -366,7 +406,6 @@
 		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
 		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 18px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -383,7 +422,6 @@
 		-fx-background-color:
 		linear-gradient(to bottom, rgba(245,252,255,0.26) 0%, rgba(194,218,239,0.20) 100%);
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 18px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -401,9 +439,8 @@
 	-fx-background-color:
 		linear-gradient(to bottom, rgba(245,252,255,0.26) 0%, rgba(194,218,239,0.20) 100%);
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 10px;
-	-fx-font-weight: bold; 
+	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
 	-fx-padding: 8 15;
 	-fx-background-radius: 28;
@@ -753,7 +790,6 @@
 .game-Confirm-Button {
 	-fx-background-color: linear-gradient(to bottom, #31c56b 0%, #24a557 50%, #1c8444 100%);
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 17px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.1px;
@@ -772,7 +808,6 @@
 		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
 		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 17px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -791,7 +826,6 @@
 		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
 		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 12px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.0px;
@@ -807,7 +841,6 @@
 .game-back-btn {
 	-fx-background-color: linear-gradient(to bottom, rgba(252, 35, 35, 0.72), rgba(188, 24, 24, 0.82));
     -fx-text-fill: white;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 12px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.0px;
@@ -823,7 +856,6 @@
 /* ---------- Endgame-View ---------- */
 
 .endgame-root {
-	-fx-font-family: "Trebuchet MS";
 }
 
 .endgame-vignette {
@@ -843,7 +875,6 @@
 }
 
 .endgame-title {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 52px;
 	-fx-font-style: italic;
 	-fx-font-weight: bold;
@@ -901,7 +932,6 @@
 }
 
 .endgame-player-name {
-	-fx-font-family: "Verdana";
 	-fx-font-size: 22px;
 	-fx-font-weight: 600;
 	-fx-text-fill: rgba(249,253,255,0.985);
@@ -909,7 +939,6 @@
 }
 
 .endgame-player-score {
-	-fx-font-family: "Verdana";
 	-fx-font-size: 24px;
 	-fx-font-weight: bold;
 	-fx-text-fill: rgba(255,248,228,0.992);
@@ -1020,7 +1049,6 @@
 
 
 .lobby-root-pane {
-	-fx-font-family: "Georgia";
 }
 
 .lobby-vignette-layer {
@@ -1040,7 +1068,6 @@
 }
 
 .lobby-name-input {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 64px;
 	-fx-text-fill: #111111;
 	-fx-font-weight: 700;
@@ -1078,7 +1105,6 @@
 
 .lobby-settings-button {
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 18px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -1096,7 +1122,6 @@
 
 .lobby-start-button {
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 18px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -1147,7 +1172,6 @@
 }
 
 .profile-section-title {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 20px;
 	-fx-font-weight: 700;
 	-fx-text-fill: rgba(3, 11, 49, 0.92);
@@ -1159,7 +1183,6 @@
 		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
 		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
 	-fx-text-fill: #041f1d;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 13px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -1175,7 +1198,6 @@
 .profile-deleteAccountButton {
 	-fx-background-color: linear-gradient(to bottom, rgba(252, 35, 35, 0.72), rgba(188, 24, 24, 0.82));
 	-fx-text-fill: #041f1d;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 13px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -1189,7 +1211,6 @@
 }
 
 .profile-settingsText-label {
-	-fx-font-family: "Verdana";
 	-fx-font-size: 14px;
 	-fx-font-weight: bold;
 	-fx-text-fill: rgba(3, 11, 49, 0.92);
@@ -1237,7 +1258,6 @@
 }
 
 .theme-card-label {
-	-fx-font-family: "Verdana";
 	-fx-font-size: 13px;
 	-fx-font-weight: 700;
 	-fx-text-fill: rgba(236, 244, 255, 0.95);
@@ -1273,7 +1293,6 @@
 	-fx-background-color:
 		linear-gradient(to bottom, rgba(57,255,187,0.92), rgba(0,232,161,0.88)),
 		rgba(208,255,242,0.42);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 10px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -1289,7 +1308,6 @@
 .profile-cancelButton {
 	-fx-background-color: linear-gradient(to bottom, rgba(252, 35, 35, 0.72), rgba(188, 24, 24, 0.82));
 	-fx-text-fill: #041f1d;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 10px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -1305,7 +1323,6 @@
 /* ---------- JoinGame-View ---------- */
 
 .join-root {
-	-fx-font-family: "Georgia";
 }
 
 .join-vignette-layer {
@@ -1339,7 +1356,6 @@
 	-fx-border-width: 1;
 	-fx-text-fill: #f7fbff;
 	-fx-prompt-text-fill: rgba(224, 236, 250, 0.82);
-	-fx-font-family: "Verdana";
 	-fx-font-size: 15px;
 	-fx-padding: 0 14;
 	-fx-effect: dropshadow(gaussian, rgba(30, 45, 68, 0.14), 12, 0.12, 0, 4);
@@ -1357,7 +1373,6 @@
 		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
 		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
 	-fx-text-fill: #1a2b3d;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 18px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.8px;
@@ -1371,7 +1386,6 @@
 }
 
 .join-title {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 48px;
 	-fx-font-style: italic;
 	-fx-font-weight: bold;
@@ -1380,7 +1394,6 @@
 }
 
 .join-list-title {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 22px;
 	-fx-font-weight: 600;
 	-fx-text-fill: rgba(3, 11, 49, 0.92);
@@ -1388,7 +1401,6 @@
 }
 
 .join-header-label {
-	-fx-font-family: "Georgia";
 	-fx-font-size: 15px;
 	-fx-font-weight: 500;
 	-fx-text-fill: rgba(3, 11, 49, 0.92);
@@ -1419,7 +1431,6 @@
 	-fx-background-color:
 		linear-gradient(to bottom, rgba(100, 210, 119, 0.88), rgba(46, 139, 87, 0.92));
 	-fx-text-fill: #ffffff;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 13px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
@@ -1436,7 +1447,6 @@
 	-fx-background-color:
 		linear-gradient(to bottom, rgba(100, 210, 119, 0.88), rgba(46, 139, 87, 0.92));
 	-fx-text-fill: #ffffff;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 12px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.1px;
@@ -1453,7 +1463,6 @@
 	-fx-background-color:
 		linear-gradient(to bottom, rgba(220, 80, 80, 0.88), rgba(160, 40, 40, 0.94));
 	-fx-text-fill: #ffffff;
-	-fx-font-family: "Verdana";
 	-fx-font-size: 12px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.1px;
