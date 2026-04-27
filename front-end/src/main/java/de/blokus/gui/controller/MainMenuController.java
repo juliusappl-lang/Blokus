@@ -35,6 +35,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import de.blokus.gui.exception.AuthenticationException;
+import de.blokus.gui.service.AuthService;
+import java.io.IOException;
 
 /**
  * Controller for the Main Menu / Auth screen.
@@ -64,6 +67,10 @@ public class MainMenuController {
 
     @FXML private Button settingsButton;
     @FXML private Button devSkipButton;
+
+    
+    private final AuthService authService = new AuthService();
+
 
     // ── Static: which tab to show on entry ──
     private static boolean startOnRegister = false;
@@ -218,41 +225,61 @@ public class MainMenuController {
     //  FORM ACTIONS
     // ═══════════════════════════════════════════════════════
 
-    @FXML
+    //@auhtor sagarip
+   @FXML
     private void onLoginSubmit(ActionEvent event) {
         String user = loginUsername.getText().trim();
         String pass = loginPassword.getText().trim();
+
         if (user.isEmpty() || pass.isEmpty()) {
             shakeNode(user.isEmpty() ? loginUsername : loginPassword);
             return;
         }
-        System.out.println("Login: user=" + user);
-        // TODO: actual authentication
+
+        try {
+            authService.login(user, pass);
+            Stage stage = SceneManager.getStage(contentCard);
+            SceneManager.switchTo(stage, "HomeView.fxml");
+        } catch (AuthenticationException e) {
+            System.out.println(e.getMessage());
+            shakeNode(loginPassword);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.out.println("Server nicht erreichbar oder Antwort ungueltig.");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Login wurde unterbrochen.");
+        }
     }
 
+    //@auhtor sagarip
     @FXML
     private void onRegisterSubmit(ActionEvent event) {
         String user = registerUsername.getText().trim();
         String pass = registerPassword.getText().trim();
         int exp = (int) experienceSlider.getValue();
+
         if (user.isEmpty() || pass.isEmpty()) {
             shakeNode(user.isEmpty() ? registerUsername : registerPassword);
             return;
         }
-        System.out.println("Register: user=" + user + ", experience=" + EXP_LABELS[exp]);
-        // TODO: actual registration
+
+        try {
+            authService.register(user, pass);
+            System.out.println("Registrierung erfolgreich: " + user + ", Erfahrung: " + EXP_LABELS[exp]);
+            onTabLoginClicked(null);
+        } catch (AuthenticationException e) {
+            System.out.println(e.getMessage());
+            shakeNode(registerUsername);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.out.println("Server nicht erreichbar oder Antwort ungueltig.");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Registrierung wurde unterbrochen.");
+        }
     }
 
-    private void shakeNode(javafx.scene.Node node) {
-        TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
-        shake.setFromX(0);
-        shake.setByX(10);
-        shake.setCycleCount(6);
-        shake.setAutoReverse(true);
-        shake.setInterpolator(Interpolator.LINEAR);
-        shake.setOnFinished(e -> node.setTranslateX(0));
-        shake.play();
-    }
 
     @FXML
     private void onSettingsClicked(ActionEvent event) {
@@ -403,5 +430,16 @@ public class MainMenuController {
             spin.playFromStart();
         });
         settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
+    }
+    // to give optical feedback. Moves left and right if wrong password
+    private void shakeNode(javafx.scene.Node node) {
+        TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
+        shake.setFromX(0);
+        shake.setByX(10);
+        shake.setCycleCount(6);
+        shake.setAutoReverse(true);
+        shake.setInterpolator(Interpolator.LINEAR);
+        shake.setOnFinished(e -> node.setTranslateX(0));
+        shake.play();
     }
 }
