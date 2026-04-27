@@ -16,6 +16,7 @@ import javafx.animation.RotateTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Group;
@@ -228,57 +229,85 @@ public class MainMenuController {
     //@auhtor sagarip
    @FXML
     private void onLoginSubmit(ActionEvent event) {
-        String user = loginUsername.getText().trim();
-        String pass = loginPassword.getText().trim();
+        String username = loginUsername.getText().trim();
+        String password = loginPassword.getText().trim();
 
-        if (user.isEmpty() || pass.isEmpty()) {
-            shakeNode(user.isEmpty() ? loginUsername : loginPassword);
+        if (username.isEmpty() || password.isEmpty()) {
+            shakeNode(username.isEmpty() ? loginUsername : loginPassword);
             return;
         }
 
-        try {
-            authService.login(user, pass);
-            Stage stage = SceneManager.getStage(contentCard);
-            SceneManager.switchTo(stage, "HomeView.fxml");
-        } catch (AuthenticationException e) {
-            System.out.println(e.getMessage());
-            shakeNode(loginPassword);
-        } catch (IOException e) {
-            e.printStackTrace();
-            System.out.println("Server nicht erreichbar oder Antwort ungueltig.");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            System.out.println("Login wurde unterbrochen.");
-        }
+        new Thread(() -> {
+            try {
+                authService.login(username, password);
+
+                Platform.runLater(() -> {
+                    try {
+                        Stage stage = SceneManager.getStage(contentCard);
+                        SceneManager.switchTo(stage, "HomeView.fxml");
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        System.out.println("Failed to open the home screen.");
+                    }
+                });
+
+            } catch (AuthenticationException e) {
+                Platform.runLater(() -> {
+                    System.out.println(e.getMessage());
+                    shakeNode(loginPassword);
+                });
+            } catch (IOException e) {
+                Platform.runLater(() -> {
+                    e.printStackTrace();
+                    System.out.println("Server is unreachable or returned an invalid response.");
+                });
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                Platform.runLater(() ->
+                        System.out.println("Login request was interrupted."));
+            }
+        }).start();
     }
 
-    //@auhtor sagarip
     @FXML
     private void onRegisterSubmit(ActionEvent event) {
-        String user = registerUsername.getText().trim();
-        String pass = registerPassword.getText().trim();
-        int exp = (int) experienceSlider.getValue();
+        String username = registerUsername.getText().trim();
+        String password = registerPassword.getText().trim();
+        int experienceIndex = (int) experienceSlider.getValue();
 
-        if (user.isEmpty() || pass.isEmpty()) {
-            shakeNode(user.isEmpty() ? registerUsername : registerPassword);
+        if (username.isEmpty() || password.isEmpty()) {
+            shakeNode(username.isEmpty() ? registerUsername : registerPassword);
             return;
         }
 
-        try {
-            authService.register(user, pass);
-            System.out.println("Registrierung erfolgreich: " + user + ", Erfahrung: " + EXP_LABELS[exp]);
-            onTabLoginClicked(null);
-        } catch (AuthenticationException e) {
-            System.out.println(e.getMessage());
-            shakeNode(registerUsername);
-        } catch (IOException e) {
-            e.printStackTrace();
-            System.out.println("Server nicht erreichbar oder Antwort ungueltig.");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            System.out.println("Registrierung wurde unterbrochen.");
-        }
+        new Thread(() -> {
+            try {
+                authService.register(username, password);
+
+                Platform.runLater(() -> {
+                    System.out.println("Registration successful: " + username
+                            + ", experience: " + EXP_LABELS[experienceIndex]);
+                    onTabLoginClicked(null);
+                });
+
+            } catch (AuthenticationException e) {
+                Platform.runLater(() -> {
+                    System.out.println(e.getMessage());
+                    shakeNode(registerUsername);
+                });
+            } catch (IOException e) {
+                Platform.runLater(() -> {
+                    e.printStackTrace();
+                    System.out.println("Server is unreachable or returned an invalid response.");
+                });
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                Platform.runLater(() ->
+                        System.out.println("Registration request was interrupted."));
+            }
+        }).start();
     }
+
 
 
     @FXML
@@ -431,6 +460,7 @@ public class MainMenuController {
         });
         settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
+    //@auhtor sagarip
     // to give optical feedback. Moves left and right if wrong password
     private void shakeNode(javafx.scene.Node node) {
         TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
