@@ -33,9 +33,11 @@ public class AuthService {
 
     HttpResponse<String> response =
             httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
+    //just for testing
     System.out.println("Login response status: " + response.statusCode());
     System.out.println("Login response body: " + response.body());
+
+
 
     if (response.statusCode() == 200) {
         SessionStore.setCurrentUsername(username);
@@ -65,6 +67,9 @@ public class AuthService {
 
         HttpResponse<String> response =
                 httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        //just for testing
+        System.out.println("Register response status: " + response.statusCode());
+        System.out.println("Register response body: " + response.body());
 
         if (response.statusCode() == 201) {
             return;

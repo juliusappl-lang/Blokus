@@ -236,6 +236,8 @@ public class MainMenuController {
             shakeNode(username.isEmpty() ? loginUsername : loginPassword);
             return;
         }
+        System.out.println("Login button clicked");
+        System.out.println("Register button clicked");
 
         new Thread(() -> {
             try {
@@ -279,6 +281,8 @@ public class MainMenuController {
             shakeNode(username.isEmpty() ? registerUsername : registerPassword);
             return;
         }
+        System.out.println("Login button clicked");
+        System.out.println("Register button clicked");
 
         new Thread(() -> {
             try {
