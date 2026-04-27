@@ -3,6 +3,7 @@ package de.blokus.game;
 // whole class is by sagarip implemented. 
 // Only setter und getter plus one contructor
 
+import de.blokus.ai.BlokusBot;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -14,6 +15,7 @@ public class Player implements Comparable<Player> {
     private boolean firstMove;
     private int remainingPieces;
     private Piece lastPiecePlaced; 
+    private BlokusBot botStrategy;
     private List <Piece> playerPieceList = new ArrayList<Piece>();   
 
     public Player(String name, PlayerColor color, boolean isBot){
@@ -98,7 +100,15 @@ public class Player implements Comparable<Player> {
         return Integer.compare(this.score, o.score);
     }
 
-    
+    //@author sestreit
+    public void setBotStrategy(BlokusBot strategy) {
+        this.botStrategy = strategy;
+    }
+
+    //@author sestreit
+    public BlokusBot getBotStrategy(){
+        return this.botStrategy;
+    }
 }
 
 

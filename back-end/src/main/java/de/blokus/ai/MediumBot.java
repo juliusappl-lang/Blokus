@@ -3,10 +3,12 @@ package de.blokus.ai;
 
 import de.blokus.game.AbstractBoard;
 import de.blokus.game.Player;
+import java.util.ArrayList;
 import java.util.List;
 
 /*This Bot represents a medium difficulty by using the Greedy Algorithm.
-It eveluates all possible moves and selects the one with the highest value.*/
+It eveluates all possible moves and selects the one with the highest value.
+If there are multiple moves with the same value, it selects one at random.*/
 public class MediumBot implements BlokusBot{
 
     @Override
@@ -16,12 +18,18 @@ public class MediumBot implements BlokusBot{
             return null;
         }
 
-        Move bestMove = allMoves.get(0);
+        int bestValue = allMoves.get(0).getShape().getValue();
+        List<Move> bestMoves = new ArrayList<>();
         for(Move move : allMoves){
-            if(move.getShape().getValue() > bestMove.getShape().getValue()){
-                bestMove = move;
+            int moveValue = move.getShape().getValue();
+            if(moveValue > bestValue){
+                bestValue = moveValue;
+                bestMoves.clear();
+                bestMoves.add(move);
+            } else if(moveValue == bestValue){
+                bestMoves.add(move);
             }
         }
-        return bestMove;
+        return bestMoves.get((int) (Math.random() * bestMoves.size()));
     }
 }

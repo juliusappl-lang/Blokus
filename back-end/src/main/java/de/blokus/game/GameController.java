@@ -1,5 +1,6 @@
 package de.blokus.game;
 
+import de.blokus.ai.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -194,4 +195,34 @@ public class GameController {
         return leaderboard;
     }
     
+    public void executeBotTurn(){
+        Player player = getCurrentPlayer();
+        if(!player.isBot() || isGameOver()){
+            return;
+        }
+
+        BlokusBot strategy = player.getBotStrategy();
+        if(strategy == null){
+            return;
+        }
+
+        Move decision = strategy.findNextMove(player, (AbstractBoard) board);
+
+        if(decision != null){
+            decision.getPiece().setShape(decision.getShape());
+            ((AbstractBoard) board).move(decision.getPiece(), decision.getX(), decision.getY(), player);
+            player.setLastPiecePlaced(decision.getPiece());
+            updateScores();
+            checkGameOver();    
+
+            if(finished){
+                finalScore();
+            } else {
+                nextPlayer();
+            }
+        }
+        else{
+            skipPlayer();
+        }
+    }
 }

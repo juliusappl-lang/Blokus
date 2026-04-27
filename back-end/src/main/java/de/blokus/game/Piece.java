@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-//@author sagarip --> whole class 
+//@author sagarip
 public class Piece {
     private PlayerColor color; 
     private boolean isPlaced; 
@@ -25,6 +25,11 @@ public class Piece {
     
     public Shape getShape() {
         return this.shape; 
+    }
+
+    //@author sestreit
+    public void setShape(Shape shape) {
+    this.shape = shape;
     }
 
     public boolean isPlaced() {
