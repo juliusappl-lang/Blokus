@@ -1,3 +1,4 @@
+// @author sdyulger, sagarip
 package de.blokus.gui.service;
 
 import de.blokus.gui.exception.AuthenticationException;
@@ -7,6 +8,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Base64;
 
 //@author sagarip
 public class AuthService {
@@ -21,12 +23,14 @@ public class AuthService {
     public void login(String username, String password) 
     throws IOException, InterruptedException, AuthenticationException {
 
-        String json = buildAuthJson(username, password);
+        String auth = username + ":" + password;
+        String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + "/login"))
+                .header("Authorization", "Basic " + encodedAuth)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .POST(HttpRequest.BodyPublishers.ofString("{}"))
                 .build();
 
         HttpResponse<String> response =
