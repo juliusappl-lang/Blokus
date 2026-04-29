@@ -24,7 +24,7 @@ public class JuniorMode {
         this.players[1] = new Player(namePlayer2, PlayerColor.YELLOW,player2Bot);  
 
         Map<Integer,Shape> shapeMap = Piece.createShapeMap(); 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 2; i++) {
             this.players[i].setNumberOfRemainingPieces(JuniorBoard.NUMBER_OF_PIECES); 
             for(int j = 1; j<= JuniorBoard.NUMBER_OF_PIECES; j++) {
                 Piece piece = new Piece(shapeMap.get(j), this.players[i].getColor()); 

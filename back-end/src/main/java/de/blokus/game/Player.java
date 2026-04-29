@@ -1,11 +1,10 @@
-package de.blokus.game;
 //@author sagarip
-// whole class is by sagarip implemented. 
-// Only setter und getter plus one contructor
+package de.blokus.game;
 
 import de.blokus.ai.BlokusBot;
 import java.util.List;
 import java.util.ArrayList;
+import de.blokus.exceptions.IllegalIdExeption;
 
 public class Player implements Comparable<Player> {
     private String name;
@@ -16,8 +15,13 @@ public class Player implements Comparable<Player> {
     private int remainingPieces;
     private Piece lastPiecePlaced; 
     private BlokusBot botStrategy;
-    private List <Piece> playerPieceList = new ArrayList<Piece>();   
+    private List <Piece> playerPieceList = new ArrayList<Piece>();  
+    private int avatarIndex; 
+    private int themeIndex;
+    private int wins;
+    private Integer playerId;
 
+    //@author sestreit and @author sagarip
     public Player(String name, PlayerColor color, boolean isBot){
         this.name = name; 
         this.color = color; 
@@ -25,7 +29,10 @@ public class Player implements Comparable<Player> {
         this.isBot = isBot; 
         this.firstMove = true;
         this.remainingPieces = 0; 
-
+        this.avatarIndex = 1;
+        this.themeIndex = 1;  
+        this.wins = 0;
+        this.playerId = null;
     }
     
     public String getName() {
@@ -51,6 +58,11 @@ public class Player implements Comparable<Player> {
     public Piece getLastPiecePlaced() {
         return lastPiecePlaced;
     }
+
+    //@author sestreit
+    public BlokusBot getBotStrategy(){
+        return this.botStrategy;
+    }
     
     public List<Piece> getUnplacedPlayerPieceList() {
         List <Piece> unplacedPieceList = new ArrayList<Piece>();   
@@ -62,8 +74,27 @@ public class Player implements Comparable<Player> {
         return unplacedPieceList;
         
     }
+    //@author sestreit
+    public int getAvatarIndex() {
+        return avatarIndex;
+    }
 
-     public boolean isBot() {
+    //@author sestreit
+    public int getThemeIndex() {
+        return themeIndex;
+    }
+
+    //@author sestreit
+    public int getWins() {
+        return wins;
+    }
+
+    //@author sestreit
+    public Integer getPlayerId() {
+        return playerId;
+    }
+
+    public boolean isBot() {
         return isBot;
     }
     
@@ -106,9 +137,30 @@ public class Player implements Comparable<Player> {
     }
 
     //@author sestreit
-    public BlokusBot getBotStrategy(){
-        return this.botStrategy;
+    public void setAvatarIndex(int avatarIndex) {
+        this.avatarIndex = avatarIndex;
+    }
+
+    //@author sestreit
+    public void setThemeIndex(int themeIndex) {
+        this.themeIndex = themeIndex;
+    }
+
+    //@author sestreit
+    public void setWins(int wins) {
+        this.wins = wins;
+    }
+
+    //@author sestreit
+    public void setPlayerId(Integer playerId) {
+        if(this.playerId != null) {
+            throw new IllegalIdExeption("PlayerId wurde bereits vergeben!");
+        }
+        this.playerId = playerId;
+    }
+
+    //@author sestreit
+    public void addWin(int win) {
+        this.wins += win;
     }
 }
-
-
