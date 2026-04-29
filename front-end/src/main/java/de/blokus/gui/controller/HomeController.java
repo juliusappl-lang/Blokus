@@ -135,8 +135,14 @@ public class HomeController {
 	// Handle logout button click
 	@FXML
 	private void onLogoutClicked() {
-		System.out.println("Logout clicked");
+		try {
+			Stage stage = SceneManager.getStage(profileButton);
+			SceneManager.switchTo(stage, "WelcomeView.fxml");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
+
 
 	// Navigate to profile view
 	@FXML
