@@ -14,7 +14,7 @@ public class ServerLauncher {
 
     public static void main(String[] args){
 
-        //Create a server instance on port 8080
+        //Create a server instance on port 80
         Server server = new Server();
         ServerConnector connector = new ServerConnector(server);
         connector.setPort(80);
