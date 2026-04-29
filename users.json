@@ -19,4 +19,25 @@
 }, {
   "username" : "MannheimUser",
   "passwordHash" : "0ecf0285c52337d198723ffcb06c19313d1790be40acb6c6887e1810e5ada879"
+}, {
+  "username" : "Mannheimermorgen",
+  "passwordHash" : "0ecf0285c52337d198723ffcb06c19313d1790be40acb6c6887e1810e5ada879"
+}, {
+  "username" : "mmmmm",
+  "passwordHash" : "c129db8be8904b40ac21c9cf5d9f5c0e24ef455d1d7a7bbfd7049fc6dc9d2429"
+}, {
+  "username" : "jona bonbona",
+  "passwordHash" : "b9a72da10e754375073ec6c8c16f2077eade48971792d6dcac19e1da7fb7021b"
+}, {
+  "username" : "jonasbonbona",
+  "passwordHash" : "b9a72da10e754375073ec6c8c16f2077eade48971792d6dcac19e1da7fb7021b"
+}, {
+  "username" : "julius123",
+  "passwordHash" : "4d0a2cc96d513415a3b34ae942a009fe623214e248649417f823c8b105a73799"
+}, {
+  "username" : "iamthedude",
+  "passwordHash" : "230ab398d402ffd848c0f1ca7b6064326587922c05aa6d08766615d1f0348ebb"
+}, {
+  "username" : "louis123",
+  "passwordHash" : "5697e342a513af4730fa36707b67a35706259e649f733040fe3c7ed96da7429c"
 } ]
