@@ -8,67 +8,92 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
 
-<StackPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" styleClass="welcome-root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.HomeController">
+<StackPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" styleClass="lobby-root-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.HomeController">
    <children>
       <ImageView fx:id="backgroundImage" fitHeight="768.0" fitWidth="1024.0" preserveRatio="false">
          <image>
             <Image url="@../../images/BackGround.png" />
          </image>
       </ImageView>
-      <VBox fx:id="contentCard" alignment="CENTER" maxWidth="900.0" prefWidth="820.0" spacing="5.0"  StackPane.alignment="CENTER">
-       <padding>
-        <Insets top="25.0" right="45.0" bottom="25.0" left="45.0"/>
-    </padding>
+      <Pane fx:id="particleLayer" />
+      <Pane fx:id="vignetteLayer" styleClass="lobby-vignette-layer" />
+
+      <StackPane fx:id="uiScalePane" alignment="CENTER" maxHeight="768.0" maxWidth="1024.0" prefHeight="768.0" prefWidth="1024.0">
          <children>
-            <VBox fx:id="logoBox" alignment="TOP_CENTER">
+            <VBox fx:id="contentCard" alignment="TOP_CENTER" spacing="26.0" styleClass="lobby-main-wrap" StackPane.alignment="CENTER">
+               <padding>
+                  <Insets bottom="28.0" left="34.0" right="34.0" top="30.0" />
+               </padding>
                <children>
-                  <ImageView fx:id="homeLogo" fitHeight="322.0" fitWidth="660.0" preserveRatio="true" styleClass="main-auth-logo">
+                  <HBox alignment="CENTER_LEFT" prefHeight="166.0" prefWidth="956.0" spacing="24.0" styleClass="endgame-card">
+                     <padding>
+                        <Insets bottom="20.0" left="34.0" right="28.0" top="20.0" />
+                     </padding>
+                     <children>
+                        <Region prefHeight="0.0" prefWidth="354.0" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <VBox prefHeight="46.0" prefWidth="107.0" />
+                     </children>
+                  </HBox>
+
+                  <HBox spacing="26.0" VBox.vgrow="ALWAYS">
+                     <children>
+                        <VBox alignment="TOP_LEFT" prefWidth="360.0" spacing="14.0" styleClass="endgame-card">
+                           <padding>
+                              <Insets bottom="22.0" left="26.0" right="26.0" top="22.0" />
+                           </padding>
+                        </VBox>
+
+                        <VBox alignment="TOP_LEFT" spacing="14.0" styleClass="endgame-card" HBox.hgrow="ALWAYS">
+                           <padding>
+                              <Insets bottom="22.0" left="26.0" right="26.0" top="22.0" />
+                           </padding>
+                           <children>
+                              <ScrollPane fx:id="highscoreScroll" fitToWidth="true" pannable="true" styleClass="highscore-scroll" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                                 <content>
+                                    <VBox fx:id="highscoreVBox" alignment="TOP_CENTER" prefWidth="520.0" spacing="8.0" styleClass="highscore-list" />
+                                 </content>
+                              </ScrollPane>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+            <VBox fx:id="floatingProfileBox" alignment="BOTTOM_LEFT" fillWidth="false" pickOnBounds="false" spacing="1.0" translateX="-55.0" StackPane.alignment="BOTTOM_LEFT">
+               <StackPane.margin>
+                  <Insets bottom="2.0" left="-80.0" right="0.0" top="0.0" />
+               </StackPane.margin>
+               <children>
+                  <StackPane alignment="CENTER" pickOnBounds="false" prefHeight="83.0" prefWidth="93.0" translateX="4.0" translateY="12.0" />
+               </children>
+            </VBox>
+            <AnchorPane prefHeight="200.0" prefWidth="200.0">
+               <children>
+                  <Button fx:id="joinGameButton" layoutX="60.0" layoutY="331.0" onAction="#onJoinGameClicked" prefHeight="64.0" prefWidth="298.0" styleClass="home-secondary-button" text="Join Game" />
+                  <Button fx:id="createGameButton" layoutX="60.0" layoutY="245.0" onAction="#onCreateGameClicked" prefHeight="72.0" prefWidth="298.0" styleClass="home-primary-button" text="Create Game" />
+                  <Label layoutX="604.0" layoutY="233.0" styleClass="home-card-title" text="Highscores" />
+                  <Button fx:id="logoutButton" layoutX="134.0" layoutY="650.0" onAction="#onLogoutClicked" prefHeight="72.0" prefWidth="234.0" styleClass="home-danger-button" text="Logout" />
+                  <ImageView fx:id="homeLogo" fitHeight="312.0" fitWidth="469.0" layoutX="273.0" layoutY="-37.0" preserveRatio="true" styleClass="main-auth-logo">
                      <image>
                         <Image url="@../../images/Logo.png" />
                      </image>
                   </ImageView>
-               </children>
-               <padding>
-                  <Insets top="8.0" />
-               </padding>
-            </VBox >
-            <VBox fx:id="controlsBox" alignment="CENTER" spacing="20.0" styleClass="welcome-card" prefWidth="530.0" prefHeight="520.0">
-               <children>
-                    <HBox fx:id="actionButtonsBox" alignment="CENTER" spacing="16.0">
-                       <children>
-                          <Button fx:id="createGameButton" onAction="#onCreateGameClicked" styleClass="createGame-button" text="Create Game" />
-                          <Button fx:id="joinGameButton" onAction="#onJoinGameClicked" styleClass="JoinGame-button" text="Join Game" />
-                       </children>
-                    </HBox>
-                  <ScrollPane fx:id="highscoreScroll" fitToWidth="true" maxHeight="320.0" pannable="true" prefHeight="300.0" prefWidth="480.0" styleClass="highscore-scroll" vbarPolicy="ALWAYS">
-                     <content>
-                        <VBox fx:id="highscoreVBox" alignment="TOP_CENTER" prefWidth="460.0" spacing="8.0" styleClass="highscore-list" />
-                     </content>
-                  </ScrollPane>
-                  <Button fx:id="logoutButton" onAction="#onLogoutClicked" styleClass="Logout-button" text="Logout" />
-               </children>
-            </VBox>
-         </children>
-         <padding>
-            <Insets bottom="34.0" left="44.0" right="44.0" top="12.0" />
-         </padding>
-         <StackPane.margin>
-            <Insets top="-86.0" />
-         </StackPane.margin>
-      </VBox>
-      <VBox fx:id="floatingProfileBox" alignment="BOTTOM_LEFT" fillWidth="false" pickOnBounds="false" spacing="1.0" translateX="-55.0" StackPane.alignment="BOTTOM_LEFT">
-         <StackPane.margin>
-            <Insets right="0.0" bottom="2.0" left="-80.0" top="0.0" />
-         </StackPane.margin>
-         <children>
-            <StackPane prefHeight="83.0" prefWidth="93.0" alignment="CENTER" pickOnBounds="false" translateX="4.0" translateY="12.0">
-               <children>
-                  <ImageView fx:id="profileAvatarImage" fitHeight="168.0" fitWidth="168.0" pickOnBounds="true" preserveRatio="true">
+                  <Button fx:id="settingsButton" layoutX="52.0" layoutY="651.0" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="69.0" prefWidth="71.0" styleClass="home-gear-button" text="⚙" />
+                  <ImageView fx:id="profileAvatarRing" fitHeight="133.0" fitWidth="133.0" layoutX="143.0" layoutY="432.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../images/Ring-Avatar.png" />
+                     </image>
+                  </ImageView>
+                  <ImageView fx:id="profileAvatarImage" fitHeight="178.0" fitWidth="262.0" layoutX="78.0" layoutY="412.0" pickOnBounds="true" preserveRatio="true">
                      <clip>
                         <Circle centerX="84.0" centerY="84.0" radius="84.0" />
                      </clip>
@@ -76,28 +101,11 @@
                         <Image url="@../../images/1-Avatar.png" />
                      </image>
                   </ImageView>
-                  <ImageView fx:id="profileAvatarRing" fitHeight="83.0" fitWidth="93.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@../../images/Ring-Avatar.png" />
-                     </image>
-                  </ImageView>
+                  <Button fx:id="profileButton" layoutX="54.0" layoutY="568.0" mnemonicParsing="false" onAction="#onProfileClicked" prefHeight="72.0" prefWidth="310.0" styleClass="home-acc-button" text="Manage Account" />
                </children>
-            </StackPane>
-            <Button fx:id="profileButton" mnemonicParsing="false" styleClass="profile-button" text="Profile" onAction="#onProfileClicked">
-               <VBox.margin>
-                  <Insets bottom="10.0" left="48.0" />
-               </VBox.margin>
-            </Button>
+            </AnchorPane>
          </children>
-      </VBox>
+      </StackPane>
 
-      <HBox fx:id="settingsBox" pickOnBounds="false" spacing="6.0" StackPane.alignment="TOP_RIGHT">
-         <children>
-            <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" styleClass="settings-button" text="⚙" />
-         </children>
-         <StackPane.margin>
-            <Insets right="22.0" top="22.0" />
-         </StackPane.margin>
-      </HBox>
    </children>
 </StackPane>
