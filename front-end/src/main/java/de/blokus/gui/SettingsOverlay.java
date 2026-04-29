@@ -40,7 +40,6 @@ public class SettingsOverlay {
 
     private static SettingsOverlay instance;
 
-    // ── Persisted state across overlay open/close ──
     private double volume = 70;
     private boolean muted = false;
     private String resolution = "1024 × 768";
@@ -53,12 +52,8 @@ public class SettingsOverlay {
         return instance;
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  SHOW
-    // ═══════════════════════════════════════════════════════
-
+    /** Displays settings overlay popup. */
     public void show(StackPane root) {
-        // If already showing, ignore
         if (root.lookup("#settingsBackdrop") != null) return;
 
 
@@ -99,8 +94,8 @@ public class SettingsOverlay {
     }
 
 
+    /** Closes overlay with fade-out animation. */
     private void dismiss(StackPane root, Pane backdrop) {
-        // Card is the node after backdrop
         javafx.scene.Node card = null;
         for (javafx.scene.Node n : root.getChildren()) {
             if ("settingsCard".equals(n.getId())) { card = n; break; }
@@ -135,6 +130,7 @@ public class SettingsOverlay {
     }
 
 
+    /** Builds card UI with all settings sections. */
     private VBox buildCard(StackPane root, Pane backdrop) {
         VBox card = new VBox(28);
         card.setId("settingsCard");
@@ -180,6 +176,7 @@ public class SettingsOverlay {
     }
 
 
+    /** Creates sound settings section with master and sub-sliders. */
     private VBox buildSoundSection() {
         Label header = sectionLabel("Sound");
 
@@ -233,6 +230,7 @@ public class SettingsOverlay {
         return section;
     }
 
+    /** Creates sub-slider control. */
     private HBox buildSubSlider(String icon, String labelText, double defaultValue) {
         HBox row = new HBox(12);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -249,7 +247,7 @@ public class SettingsOverlay {
 
         Slider slider = new Slider(0, 100, defaultValue);
         slider.setMinWidth(200);
-        HBox.setHgrow(slider, Priority.ALWAYS);  // Slider wächst
+        HBox.setHgrow(slider, Priority.ALWAYS);
 
         Label valueLabel = new Label(((int) defaultValue) + "%");
         valueLabel.setStyle("-fx-text-fill: #ffffff55; -fx-font-size: 13px;");
@@ -270,10 +268,10 @@ public class SettingsOverlay {
 
 
 
+    /** Creates resolution and display mode section. */
     private VBox buildResolutionSection(StackPane root) {
         Label header = sectionLabel("Display");
 
-        // Resolution combo
         HBox resRow = new HBox(12);
         resRow.setAlignment(Pos.CENTER_LEFT);
 
@@ -317,7 +315,6 @@ public class SettingsOverlay {
             }
         });
 
-// ButtonCell (ausgewählter Wert im geschlossenen Zustand)
         resCombo.setButtonCell(new javafx.scene.control.ListCell<String>() {
             @Override
             protected void updateItem(String item, boolean empty) {
@@ -372,6 +369,7 @@ public class SettingsOverlay {
         return section;
     }
 
+    /** Applies selected resolution to window. */
     private void applyResolution(StackPane root) {
         Stage stage = (Stage) root.getScene().getWindow();
         String[] parts = resolution.split(" × ");
@@ -385,12 +383,14 @@ public class SettingsOverlay {
     }
 
 
+    /** Creates styled section header label. */
     private Label sectionLabel(String text) {
         Label l = new Label(text);
         l.setStyle("-fx-text-fill: #ffffff99; -fx-font-size: 16px; -fx-font-weight: bold;");
         return l;
     }
 
+    /** Creates decorative separator bar. */
     private HBox buildSeparator() {
         HBox sep = new HBox(0);
         sep.setAlignment(Pos.CENTER);
@@ -408,6 +408,7 @@ public class SettingsOverlay {
         return sep;
     }
 
+    /** Creates colored rectangle. */
     private Rectangle colorBar(double width, double height, String color) {
         Rectangle r = new Rectangle(width, height);
         r.setFill(Color.web(color));
@@ -417,6 +418,7 @@ public class SettingsOverlay {
         return r;
     }
 
+    /** Styles two toggle buttons. */
     private void styleTogglePair(Button left, Button right, boolean leftActive) {
         String active =
                 "-fx-background-color: #339dff33; -fx-text-fill: #339dff; -fx-font-size: 12px; " +
@@ -430,6 +432,7 @@ public class SettingsOverlay {
         right.setStyle(leftActive ? inactive : active);
     }
 
+    /** Adds hover animation to button. */
     private void setupBtnHover(Button btn, String normalStyle, String hoverStyle) {
         ScaleTransition scaleUp = new ScaleTransition(Duration.millis(150), btn);
         scaleUp.setToX(1.03);
@@ -445,6 +448,7 @@ public class SettingsOverlay {
         btn.setOnMouseExited(e -> { scaleDown.playFromStart(); btn.setStyle(normalStyle); });
     }
 
+    /** Creates section divider line. */
     private HBox buildSectionDivider() {
         HBox div = new HBox();
         div.setPrefHeight(1);

@@ -6,6 +6,7 @@ package de.blokus.gui.controller;
 import java.io.IOException;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -103,6 +104,7 @@ public class ProfileController {
 
 		// Button hover behaviours
 		 UiAnimations.setupButtonHoverAnimation(changeAvatarButton);
+		 changeAvatarButton.setOnAction(e -> onChangeAvatarClicked());
 		 UiAnimations.setupButtonHoverAnimation(deleteAccountButton);
 		 UiAnimations.setupButtonHoverAnimation(backToMenuButton);
          UiAnimations.setupButtonHoverAnimation(cancelButton);
@@ -113,6 +115,10 @@ public class ProfileController {
 }
 
 		selectThemeCard("classic");
+
+		// Load saved avatar when profile initializes
+		int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+		updateAvatarImage(savedAvatarIndex);
     }
 
 	@FXML
@@ -164,6 +170,32 @@ public class ProfileController {
 			}
 		}
 	}
+	
+	/**
+	 * Handle change avatar button click.
+	 */
+	private void onChangeAvatarClicked() {
+		AvatarSelectOverlay.getInstance().show(
+				rootPane,
+				AvatarSelectOverlay.getCurrentSelectedAvatarIndex(),
+				avatarIndex -> updateAvatarImage(avatarIndex)
+		);
+	}
+
+	/**
+	 * Update avatar image display.
+	 */
+	private void updateAvatarImage(int avatarIndex) {
+		try {
+			String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
+			Image image = new Image(getClass().getResource("/de/blokus/images/" + avatarFile).toExternalForm());
+			avatarImage.setImage(image);
+			AvatarSelectOverlay.setCurrentSelectedAvatarIndex(avatarIndex);
+		} catch (Exception e) {
+			System.err.println("Error loading avatar with index: " + avatarIndex);
+		}
+	}
+
 	@FXML
 	private void onBackToMenuClicked() {
 		try {

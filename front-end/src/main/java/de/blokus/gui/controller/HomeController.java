@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
@@ -43,6 +44,7 @@ public class HomeController {
 	@FXML private Button joinGameButton;
 	@FXML private Button logoutButton;
 	@FXML private Button profileButton;
+	@FXML private ImageView profileAvatarImage;
 	@FXML private VBox floatingProfileBox;
 	@FXML private VBox highscoreVBox;
 	
@@ -101,6 +103,10 @@ public class HomeController {
 			floatingProfileBox.setPickOnBounds(false);
 		}
 
+		// Load saved avatar when home initializes
+		int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+		updateProfileAvatarImage(savedAvatarIndex);
+
 		if (particleLayer != null) BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
 	}
 
@@ -146,6 +152,21 @@ public class HomeController {
 			SceneManager.switchTo(stage, "ProfileView.fxml");
 		} catch (IOException e) {
 			e.printStackTrace();
+		}
+	}
+
+	/**
+	 * Update profile avatar image display.
+	 */
+	private void updateProfileAvatarImage(int avatarIndex) {
+		try {
+			if (profileAvatarImage != null) {
+				String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
+				Image image = new Image(getClass().getResource("/de/blokus/images/" + avatarFile).toExternalForm());
+				profileAvatarImage.setImage(image);
+			}
+		} catch (Exception e) {
+			System.err.println("Error loading avatar with index: " + avatarIndex);
 		}
 	}
 
