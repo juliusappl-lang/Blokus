@@ -125,6 +125,9 @@ public class HomeController {
 		updateProfileAvatarImage(savedAvatarIndex);
 
 		if (particleLayer != null) BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
+		
+		// Populate test highscores
+		populateTestHighscores();
 	}
 
 	// Open settings overlay
@@ -203,11 +206,21 @@ public class HomeController {
 		for (int i = 0; i < 3; i++) BackgroundAnimations.spawnFallingPiece(particleLayer, rootPane);
 	}
 
+	/** Populates highscore list with test data for demonstration. */
+	private void populateTestHighscores() {
+		// Add test players with avatar indices (will be sorted by points)
+		addHighscorePlayer(1, "Louis", 9850, 1);
+		addHighscorePlayer(2, "Julia", 8720, 2);
+		addHighscorePlayer(3, "Sam", 7650, 3);
+		addHighscorePlayer(4, "Alex", 6200, 4);
+		addHighscorePlayer(5, "Max", 5180, 5);
+	}
+
 	// Create a single highscore row for a player
-	public void addHighscorePlayer(int place, String name, int points, String avatarFile) {
+	public void addHighscorePlayer(int place, String name, int points, int avatarIndex) {
 		HBox hbox = new HBox();
 		hbox.setAlignment(Pos.CENTER_LEFT);
-		hbox.setPrefHeight(69.0);
+		hbox.setPrefHeight(30.0);
 		hbox.setPrefWidth(610.0);
 		hbox.setSpacing(0);
 		hbox.getStyleClass().add("highscore-item");
@@ -267,9 +280,11 @@ public class HomeController {
 		avatarImageView.setClip(avatarClip);
 
 		try {
-			avatarImageView.setImage(new Image(new java.io.File(avatarFile).toURI().toURL().toExternalForm()));
+			String avatarFilename = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
+			String avatarPath = getClass().getResource("/de/blokus/images/" + avatarFilename).toExternalForm();
+			avatarImageView.setImage(new Image(avatarPath));
 		} catch (Exception e) {
-			System.err.println("Error loading avatar image: " + avatarFile);
+			System.err.println("Error loading avatar image for index: " + avatarIndex);
 		}
 
 		ImageView ringImageView = new ImageView();
@@ -316,8 +331,8 @@ public class HomeController {
 				try {
 					String name = (String) item.getClass().getMethod("getName").invoke(item);
 					Integer score = (Integer) item.getClass().getMethod("getScore").invoke(item);
-					String avatarFile = "src/main/resources/de/blokus/images/1-Avatar.png";
-					data = new Object[]{name, score, avatarFile};
+					int avatarIndex = 1; // Default avatar index
+					data = new Object[]{name, score, avatarIndex};
 				} catch (Exception e) {
 					System.err.println("Error processing player object: " + e.getMessage());
 					continue;
@@ -339,9 +354,9 @@ public class HomeController {
 			Object[] data = playerDataArrays.get(i);
 			String name = (String) data[0];
 			int points = ((Number) data[1]).intValue();
-			String avatarFile = data.length > 2 ? (String) data[2] : "src/main/resources/de/blokus/images/1-Avatar.png";
+			int avatarIndex = data.length > 2 ? ((Number) data[2]).intValue() : 1;
 
-			addHighscorePlayer(i + 1, name, points, avatarFile);
+			addHighscorePlayer(i + 1, name, points, avatarIndex);
 		}
 	}
 }

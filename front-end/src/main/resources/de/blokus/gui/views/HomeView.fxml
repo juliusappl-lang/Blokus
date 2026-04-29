@@ -51,19 +51,6 @@
                               <Insets bottom="22.0" left="26.0" right="26.0" top="22.0" />
                            </padding>
                         </VBox>
-
-                        <VBox alignment="TOP_LEFT" spacing="14.0" styleClass="endgame-card" HBox.hgrow="ALWAYS">
-                           <padding>
-                              <Insets bottom="22.0" left="26.0" right="26.0" top="22.0" />
-                           </padding>
-                           <children>
-                              <ScrollPane fx:id="highscoreScroll" fitToWidth="true" pannable="true" styleClass="highscore-scroll" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
-                                 <content>
-                                    <VBox fx:id="highscoreVBox" alignment="TOP_CENTER" prefWidth="520.0" spacing="8.0" styleClass="highscore-list" />
-                                 </content>
-                              </ScrollPane>
-                           </children>
-                        </VBox>
                      </children>
                   </HBox>
                </children>
@@ -80,7 +67,6 @@
                <children>
                   <Button fx:id="joinGameButton" layoutX="60.0" layoutY="331.0" onAction="#onJoinGameClicked" prefHeight="64.0" prefWidth="298.0" styleClass="home-secondary-button" text="Join Game" />
                   <Button fx:id="createGameButton" layoutX="60.0" layoutY="245.0" onAction="#onCreateGameClicked" prefHeight="72.0" prefWidth="298.0" styleClass="home-primary-button" text="Create Game" />
-                  <Label layoutX="604.0" layoutY="233.0" styleClass="home-card-title" text="Highscores" />
                   <Button fx:id="logoutButton" layoutX="134.0" layoutY="650.0" onAction="#onLogoutClicked" prefHeight="72.0" prefWidth="234.0" styleClass="home-danger-button" text="Logout" />
                   <ImageView fx:id="homeLogo" fitHeight="312.0" fitWidth="469.0" layoutX="273.0" layoutY="-37.0" preserveRatio="true" styleClass="main-auth-logo">
                      <image>
@@ -102,6 +88,21 @@
                      </image>
                   </ImageView>
                   <Button fx:id="profileButton" layoutX="54.0" layoutY="568.0" mnemonicParsing="false" onAction="#onProfileClicked" prefHeight="72.0" prefWidth="310.0" styleClass="home-acc-button" text="Manage Account" />
+
+                  <VBox alignment="TOP_LEFT" layoutX="408.0" layoutY="221.0" prefHeight="525.0" prefWidth="586.0" spacing="14.0" styleClass="endgame-card">
+                     <padding>
+                        <Insets bottom="22.0" left="26.0" right="26.0" top="22.0" />
+                     </padding>
+                     <children>
+                        <Region prefHeight="37.0" prefWidth="532.0" />
+                        <ScrollPane fx:id="highscoreScroll" fitToWidth="true" pannable="true" prefHeight="444.0" prefWidth="532.0" styleClass="highscore-scroll" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                           <content>
+                              <VBox fx:id="highscoreVBox" alignment="TOP_CENTER" prefWidth="520.0" spacing="8.0" styleClass="highscore-list" />
+                           </content>
+                        </ScrollPane>
+                     </children>
+                  </VBox>
+                  <Label layoutX="604.0" layoutY="233.0" styleClass="home-card-title" text="Highscores" />
                </children>
             </AnchorPane>
          </children>
