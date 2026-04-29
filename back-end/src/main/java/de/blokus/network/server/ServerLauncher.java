@@ -11,6 +11,8 @@ import javax.websocket.server.ServerContainer;
 
 public class ServerLauncher {
 
+    private static Server server;
+
     // For manual testing
     public static void main(String[] args) {
         try {
@@ -22,7 +24,7 @@ public class ServerLauncher {
 
    //To start the server from NetworkManager
     public static void startServer(String host, int port) throws Exception {
-        Server server = new Server();
+        server = new Server();
         ServerConnector connector = new ServerConnector(server);
         connector.setPort(port);
         connector.setHost(host);
@@ -37,15 +39,13 @@ public class ServerLauncher {
         servlet.setInitOrder(0);
         servlet.setInitParameter("jersey.config.server.provider.packages", "de.blokus.network.server");
 
-        // WebSockets setup
-        ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
-        // TO DO - register specific WebSocket classes:
-        // wsContainer.addEndpoint(GameWebSocket.class);
-
-        System.out.println("Initializing server on " + host + ":" + port);
-        server.start();
-        System.out.println("Server is live at http://" + host + ":" + port + "/api");
-        
-        server.join(); 
+        try{
+            ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
+            // wsContainer.addEndpoint(GameWebSocket.class);
+              System.out.println("Initializing server on " + host + ":" + port);
+            server.start();
+        } catch(Exception e){
+            throw new Exception("Sever start failed: "  +e.getMessage());
+        }
     }
 }

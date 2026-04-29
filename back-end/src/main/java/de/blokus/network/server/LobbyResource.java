@@ -21,7 +21,8 @@ import javax.ws.rs.core.Response;
 public class LobbyResource {
 
     private final GameSessionManager manager = GameSessionManager.getAdmin();
-
+    //@author sagarip
+    //Creates Lobby with information from the request
     @POST
     public Response createLobby(CreateLobbyRequest request) {
         Lobby lobby = manager.createLobby(
@@ -34,7 +35,8 @@ public class LobbyResource {
                 .entity(toResponse(lobby))
                 .build();
     }
-
+    //@author sagarip
+    //to join lobby using the request information
     @POST
     @Path("/join")
     public Response joinLobby(JoinLobbyRequest request) {
@@ -48,7 +50,8 @@ public class LobbyResource {
 
         return Response.ok(toResponse(lobby)).build();
     }
-
+    //@author sagarip
+    //feedback of status of the lobby ( succecsfully build or not)
     @GET
     @Path("/{lobbyId}")
     public Response getLobby(@PathParam("lobbyId") String lobbyId) {
@@ -62,7 +65,9 @@ public class LobbyResource {
 
         return Response.ok(toResponse(lobby)).build();
     }
-
+    //@author sagarip
+    //method wich collects all the information of the lobby 
+    //used for response
     private LobbyResponse toResponse(Lobby lobby) {
         LobbyResponse lobbyR = new LobbyResponse();
         lobbyR.setLobbyId(lobby.getLobbyId());
