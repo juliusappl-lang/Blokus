@@ -32,8 +32,11 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class HomeController {
+	private static final double BASE_WIDTH = 1024.0;
+	private static final double BASE_HEIGHT = 768.0;
 
 	@FXML private StackPane rootPane;
+	@FXML private StackPane uiScalePane;
 	@FXML private ImageView backgroundImage;
 	@FXML private Pane vignetteLayer;
 	@FXML private Pane particleLayer;
@@ -59,6 +62,22 @@ public class HomeController {
 			backgroundImage.setPickOnBounds(false);
 		}
 
+		if (rootPane != null && uiScalePane != null) {
+			Runnable updateScale = () -> {
+				double width = rootPane.getWidth();
+				double height = rootPane.getHeight();
+				if (width <= 0 || height <= 0) {
+					return;
+				}
+				double scale = Math.min(width / BASE_WIDTH, height / BASE_HEIGHT);
+				uiScalePane.setScaleX(scale);
+				uiScalePane.setScaleY(scale);
+			};
+			rootPane.widthProperty().addListener((obs, oldVal, newVal) -> updateScale.run());
+			rootPane.heightProperty().addListener((obs, oldVal, newVal) -> updateScale.run());
+			updateScale.run();
+		}
+
 		if (vignetteLayer != null && rootPane != null) {
 			vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
 			vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
@@ -81,17 +100,15 @@ public class HomeController {
 			).play();
 		}
 
+		UiAnimations.setupButtonHoverAnimation(settingsButton);
 		UiAnimations.setupButtonHoverAnimation(createGameButton);
 		UiAnimations.setupButtonHoverAnimation(joinGameButton);
-		UiAnimations.setupButtonHoverAnimation(logoutButton);
 
-		if (settingsButton != null) {
-			settingsButton.setOpacity(0);
-			FadeTransition gearFade = new FadeTransition(Duration.millis(900), settingsButton);
-			gearFade.setToValue(1);
-			gearFade.setDelay(Duration.millis(600));
-			gearFade.play();
+		if (logoutButton != null) {
+			UiAnimations.setupButtonHoverAnimation(logoutButton);
 		}
+
+
 
 		if (profileButton != null) {
 			UiAnimations.setupButtonHoverAnimation(profileButton);

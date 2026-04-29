@@ -15,6 +15,7 @@
 .join-root,
 .join-title,
 .join-list-title,
+.home-card-title,
 .join-header-label {
 	-fx-font-family: "Georgia";
 }
@@ -49,6 +50,10 @@
 .join-primary-button,
 .join-row-button,
 .join-refresh-button,
+.home-acc-button,
+.home-danger-button,
+.home-primary-button,
+.home-secondary-button,
 .join-backToMenu-button {
 	-fx-font-family: "Verdana";
 }
@@ -239,7 +244,7 @@
 
 .auth-submit-login {
 	-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
-	-fx-text-fill: #1a2b3d;
+	-fx-text-fill: #ffffff;
 	-fx-font-size: 17px;
 	-fx-font-weight: bold;
 	-fx-background-radius: 14;
@@ -291,6 +296,90 @@
 
 /* ----------- Home-View  ----------- */
 
+.home-card-title {
+	-fx-font-size: 34px;
+	-fx-text-fill: #ffffff;
+	-fx-font-weight: 700;
+}
+
+.home-primary-button {
+	-fx-text-fill: rgba(255, 255, 255, 0.96);
+	-fx-font-size: 24px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 12 24;
+	-fx-background-radius: 24;
+	-fx-border-radius: 24;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+	-fx-background-color:
+		linear-gradient(to bottom, #39ffa7 0%, #00e8a1 46%, #00b87d 100%),
+		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
+}
+
+.home-secondary-button {
+	-fx-text-fill: rgba(255, 255, 255, 0.96);
+	-fx-font-size: 22px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 12 24;
+	-fx-background-radius: 24;
+	-fx-border-radius: 24;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+	-fx-background-color:
+		linear-gradient(to bottom, #4a90e2 0%, #357abd 46%, #2c5aa0 100%),
+		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
+}
+
+.home-danger-button {
+	-fx-text-fill: rgba(255, 255, 255, 0.96);
+	-fx-font-size: 22px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 12 24;
+	-fx-background-radius: 24;
+	-fx-border-radius: 24;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+	-fx-background-color:
+		linear-gradient(to bottom, rgba(234, 108, 108, 0.98) 0%, rgba(214, 78, 105, 0.92) 46%, rgba(184, 63, 98, 0.92) 100%),
+		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
+}
+
+.home-gear-button {
+	-fx-text-fill: rgba(255, 255, 255, 0.96);
+	-fx-font-size: 60px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.1px;
+	-fx-padding: 0;
+	-fx-background-radius: 28;
+	-fx-border-radius: 28;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 20, 0.16, 0, 6);
+	-fx-background-color:
+			linear-gradient(to bottom, #4a90e2 0%, #357abd 46%, #2c5aa0 100%),
+			linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
+	}
+.home-acc-button {
+		-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
+		-fx-text-fill: #ffffff;
+		-fx-font-size: 17px;
+		-fx-font-weight: bold;
+		-fx-background-radius: 28;
+		-fx-border-radius: 28;
+		-fx-border-color: rgba(255,248,220,0.82);
+		-fx-border-width: 1;
+		-fx-cursor: hand;
+}
 .disabled-slot {
 	-fx-opacity: 0.32;
 }
