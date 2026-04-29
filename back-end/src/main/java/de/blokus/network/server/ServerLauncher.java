@@ -9,47 +9,43 @@ import org.glassfish.jersey.servlet.ServletContainer;
 import org.eclipse.jetty.websocket.jsr356.server.deploy.WebSocketServerContainerInitializer;
 import javax.websocket.server.ServerContainer;
 
-
 public class ServerLauncher {
 
-    public static void main(String[] args){
+    // For manual testing
+    public static void main(String[] args) {
+        try {
+            startServer("0.0.0.0", 80);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
-        //Create a server instance on port 80
+   //To start the server from NetworkManager
+    public static void startServer(String host, int port) throws Exception {
         Server server = new Server();
         ServerConnector connector = new ServerConnector(server);
-        connector.setPort(80);
-        connector.setHost("0.0.0.0");
+        connector.setPort(port);
+        connector.setHost(host);
         server.addConnector(connector);
         
-        //Webservice
         ServletContextHandler sch = new ServletContextHandler(ServletContextHandler.SESSIONS);
         sch.setContextPath("/");
         server.setHandler(sch);
 
-        //REST API setup
+        // REST API setup
         ServletHolder servlet = sch.addServlet(ServletContainer.class, "/api/*");
         servlet.setInitOrder(0);
         servlet.setInitParameter("jersey.config.server.provider.packages", "de.blokus.network.server");
 
-        try{
-            //WebSockets setup
-            //This initializes the container required for @ServerEndpoint classes
-            //deprecated method, see if replacement needed
-            ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
+        // WebSockets setup
+        ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
+        // TO DO - register specific WebSocket classes:
+        // wsContainer.addEndpoint(GameWebSocket.class);
 
-            //TO DO - register specific WebSocket classes:
-            //ws.Container.addEndpoint(GameWebSocket.class);
-
-            //Server start
-            System.out.println("Initializing new server on port 80");
-            server.start();
-            System.out.println("Server is live at http://localhost:80/api");
-            server.join();
-
-        } catch (Exception e){
-            System.out.println("Server start failed, due to: " + e.getMessage());
-            e.printStackTrace();
-        }
-
+        System.out.println("Initializing server on " + host + ":" + port);
+        server.start();
+        System.out.println("Server is live at http://" + host + ":" + port + "/api");
+        
+        server.join(); 
     }
 }
