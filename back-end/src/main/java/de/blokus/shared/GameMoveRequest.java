@@ -1,6 +1,5 @@
 package de.blokus.shared;
-//@author sagarip
-//Request for moving ppieces
+
 public class GameMoveRequest {
     private String pieceId;
     private int row;
@@ -14,28 +13,28 @@ public class GameMoveRequest {
         return pieceId;
     }
 
-    public void setPieceId(String pieceId) {
-        this.pieceId = pieceId;
-    }
-
     public int getRow() {
         return row;
-    }
-
-    public void setRow(int row) {
-        this.row = row;
     }
 
     public int getCol() {
         return col;
     }
 
-    public void setCol(int col) {
-        this.col = col;
-    }
-
     public int getRotation() {
         return rotation;
+    }
+
+    public void setPieceId(String pieceId) {
+        this.pieceId = pieceId;
+    }
+
+    public void setRow(int row) {
+        this.row = row;
+    }
+
+    public void setCol(int col) {
+        this.col = col;
     }
 
     public void setRotation(int rotation) {
