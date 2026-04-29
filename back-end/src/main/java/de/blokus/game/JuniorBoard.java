@@ -33,4 +33,13 @@ public class JuniorBoard extends AbstractBoard {
                 throw new IllegalColorException("Unsupported color in Junior mode: " + color);
         }
     }
+    public AbstractBoard cloneBoard() {
+        JuniorBoard clonedBoard = new JuniorBoard();
+        for(int i = 0;i < sizeX;i++){
+            for(int j = 0;j < sizeY;j++){
+                clonedBoard.board[i][j] = this.board[i][j];
+            }
+        }
+        return clonedBoard;
+    }
 }

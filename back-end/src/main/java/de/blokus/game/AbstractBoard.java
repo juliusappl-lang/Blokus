@@ -50,6 +50,7 @@ public abstract class AbstractBoard implements Board {
 	public void reset() {
 		initialize();
 	}
+
 	//@author sestreit
 	//This method checks if the move is valid and it places the piece 
 	public void move(Piece piece, int x, int y, Player player){
@@ -233,5 +234,11 @@ public abstract class AbstractBoard implements Board {
 		return false;
 	}
 
+	//@author sestreit
+	//This method returns the starting coordinates for each player (color)	
 	protected abstract int[] getStartCoordinate(PlayerColor color);
+
+	//@author sestreit
+	//This method clones the current board
+	public abstract AbstractBoard cloneBoard();
 }

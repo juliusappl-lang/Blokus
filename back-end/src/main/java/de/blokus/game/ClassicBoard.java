@@ -37,4 +37,15 @@ public class ClassicBoard extends AbstractBoard {
                 throw new IllegalColorException("Unsupported color in Classic mode: " + color);
         }
     }
+
+    @Override
+    public AbstractBoard cloneBoard() {
+        ClassicBoard clonedBoard = new ClassicBoard();
+        for(int i = 0;i < sizeX;i++){
+            for(int j = 0;j < sizeY;j++){
+                clonedBoard.board[i][j] = this.board[i][j];
+            }
+        }
+        return clonedBoard;
+    }
 }

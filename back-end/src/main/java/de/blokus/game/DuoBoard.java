@@ -31,4 +31,13 @@ public class DuoBoard extends AbstractBoard {
         }
     }
     
+    public AbstractBoard cloneBoard() {
+        DuoBoard clonedBoard = new DuoBoard();
+        for(int i = 0;i < sizeX;i++){
+            for(int j = 0;j < sizeY;j++){
+                clonedBoard.board[i][j] = this.board[i][j];
+            }
+        }
+        return clonedBoard;
+    }
 }
