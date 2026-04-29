@@ -17,7 +17,7 @@ public class ClassicBoard extends AbstractBoard {
 
     @Override
     public BlokusMode getMode() {
-        return BlokusMode.Classic;
+        return BlokusMode.CLASSIC;
     }
     
     //@author sestreit
