@@ -9,17 +9,14 @@ import java.util.List;
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
-import javafx.animation.Animation;
-import javafx.animation.FadeTransition;
-import javafx.animation.Interpolator;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
+import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -27,6 +24,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -50,6 +48,7 @@ public class HomeController {
 	@FXML private ImageView profileAvatarImage;
 	@FXML private VBox floatingProfileBox;
 	@FXML private VBox highscoreVBox;
+	@FXML private ImageView profileAvatarRing;
 	
 
 	@FXML
@@ -103,6 +102,22 @@ public class HomeController {
 		UiAnimations.setupButtonHoverAnimation(settingsButton);
 		UiAnimations.setupButtonHoverAnimation(createGameButton);
 		UiAnimations.setupButtonHoverAnimation(joinGameButton);
+
+		UiAnimations.animateFromBottom(createGameButton);
+		UiAnimations.animateFromBottom(joinGameButton);
+		UiAnimations.animateFromBottom(settingsButton);
+		UiAnimations.animateFromBottom(logoutButton);
+		UiAnimations.animateFromBottom(profileButton);
+		UiAnimations.animateFromBottom(floatingProfileBox);
+		UiAnimations.animateFromBottom(highscoreVBox);
+		UiAnimations.animateFromBottom(homeLogo);
+		UiAnimations.animateFromBottom(contentCard);
+		UiAnimations.animateFromBottom(profileAvatarImage);
+		UiAnimations.animateFromBottom(profileAvatarRing);
+		UiAnimations.animateFromBottom(uiScalePane);
+
+		animateLogo();
+
 
 		if (logoutButton != null) {
 			UiAnimations.setupButtonHoverAnimation(logoutButton);
@@ -358,5 +373,43 @@ public class HomeController {
 
 			addHighscorePlayer(i + 1, name, points, avatarIndex);
 		}
+	}
+	private void animateLogo() {
+
+		if (homeLogo.getImage() == null) {
+			homeLogo.setImage(new javafx.scene.image.Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
+		}
+
+		DropShadow logoGlow = new DropShadow();
+		logoGlow.setColor(Color.web("#ffffff", 0.40));
+		logoGlow.setRadius(24);
+		logoGlow.setSpread(0.12);
+		homeLogo.setEffect(logoGlow);
+
+		ScaleTransition breathe = new ScaleTransition(Duration.millis(4000), homeLogo);
+		breathe.setFromX(1.0);
+		breathe.setFromY(1.0);
+		breathe.setToX(1.03); // Sehr sanfte Vergrößerung statt klobig
+		breathe.setToY(1.03);
+		breathe.setAutoReverse(true);
+		breathe.setCycleCount(Animation.INDEFINITE);
+		breathe.setInterpolator(Interpolator.EASE_BOTH);
+		breathe.play();
+
+		TranslateTransition floatUp = new TranslateTransition(Duration.millis(3500), homeLogo);
+		floatUp.setFromY(0);
+		floatUp.setToY(-8); // Sanftes schweben
+		floatUp.setAutoReverse(true);
+		floatUp.setCycleCount(Animation.INDEFINITE);
+		floatUp.setInterpolator(Interpolator.EASE_BOTH);
+		floatUp.play();
+
+		Timeline glowPulse = new Timeline(
+				new KeyFrame(Duration.ZERO, new KeyValue(logoGlow.radiusProperty(), 20)),
+				new KeyFrame(Duration.millis(2000), new KeyValue(logoGlow.radiusProperty(), 34, Interpolator.EASE_BOTH)),
+				new KeyFrame(Duration.millis(4000), new KeyValue(logoGlow.radiusProperty(), 20, Interpolator.EASE_BOTH))
+		);
+		glowPulse.setCycleCount(Animation.INDEFINITE);
+		glowPulse.play();
 	}
 }
