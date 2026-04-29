@@ -1,5 +1,6 @@
 package de.blokus.gui;
 
+import de.blokus.network.server.NetworkManager;
 //@author: juliappl
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -14,6 +15,9 @@ public class BlokusApplication extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
+
+        NetworkManager.startLocalServer(); 
+
         Parent root = FXMLLoader.load(
                 getClass().getResource("views/WelcomeView.fxml"));
 
@@ -26,6 +30,11 @@ public class BlokusApplication extends Application {
         primaryStage.setMinWidth(800);
         primaryStage.setMinHeight(600);
         primaryStage.show();
+    }
+
+    public void stop(){
+        System.out.println("Application is closing");
+        System.exit(0);
     }
 
     public static void main(String[] args) {
