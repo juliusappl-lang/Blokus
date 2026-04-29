@@ -23,39 +23,38 @@ public class AuthService {
     public void login(String username, String password)
         throws IOException, InterruptedException, AuthenticationException {
 
-    String json = buildAuthJson(username, password);
+        String json = buildAuthJson(username, password);
 
-    HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(BASE_URL + "/login"))
-            .header("Content-Type", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(json))
-            .build();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + "/login"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
 
-    HttpResponse<String> response =
-            httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-    //just for testing
-    System.out.println("Login response status: " + response.statusCode());
-    System.out.println("Login response body: " + response.body());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
+        System.out.println("Login response status: " + response.statusCode());
+        System.out.println("Login response body: " + response.body());
 
+        if (response.statusCode() == 200) {
+            SessionStore.setCurrentUsername(username);
+            return;
+        }
 
-    if (response.statusCode() == 200) {
-        SessionStore.setCurrentUsername(username);
-        return;
+        if (response.statusCode() == 401) {
+            throw new AuthenticationException("User name or password is wrong.");
+        }
+
+        throw new IOException("Unexpected server response during login: " + response.statusCode());
     }
 
-    if (response.statusCode() == 401) {
-        throw new AuthenticationException("User name or password is wrong.");
-    }
-
-    throw new IOException("Unexpected server response during login: " + response.statusCode());
-    }
 
     //@author sagarip
     //Helps to sucessfully register a new player 
     //HttpReponse/Request as communication tool between Front and Backend
     public void register(String username, String password)
-            throws IOException, InterruptedException, AuthenticationException {
+        throws IOException, InterruptedException, AuthenticationException {
 
         String json = buildAuthJson(username, password);
 
@@ -67,7 +66,7 @@ public class AuthService {
 
         HttpResponse<String> response =
                 httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        //just for testing
+
         System.out.println("Register response status: " + response.statusCode());
         System.out.println("Register response body: " + response.body());
 
@@ -79,8 +78,10 @@ public class AuthService {
             throw new AuthenticationException("User name already exists.");
         }
 
-        throw new IOException("Unexpected server response during registration : " + response.statusCode());
+        throw new IOException("Unexpected server response during registration: " + response.statusCode());
     }
+
+
     //@author sagarip
     //Builds json 
     private String buildAuthJson(String username, String password) {

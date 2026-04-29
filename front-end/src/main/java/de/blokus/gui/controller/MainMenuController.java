@@ -227,8 +227,10 @@ public class MainMenuController {
     // ═══════════════════════════════════════════════════════
 
     //@auhtor sagarip
-   @FXML
+    @FXML
     private void onLoginSubmit(ActionEvent event) {
+        System.out.println("Login button clicked");
+
         String username = loginUsername.getText().trim();
         String password = loginPassword.getText().trim();
 
@@ -236,8 +238,8 @@ public class MainMenuController {
             shakeNode(username.isEmpty() ? loginUsername : loginPassword);
             return;
         }
-        System.out.println("Login button clicked");
-        System.out.println("Register button clicked");
+
+        System.out.println("Sending login request for: " + username);
 
         new Thread(() -> {
             try {
@@ -273,6 +275,8 @@ public class MainMenuController {
 
     @FXML
     private void onRegisterSubmit(ActionEvent event) {
+        System.out.println("Register button clicked");
+
         String username = registerUsername.getText().trim();
         String password = registerPassword.getText().trim();
         int experienceIndex = (int) experienceSlider.getValue();
@@ -281,8 +285,8 @@ public class MainMenuController {
             shakeNode(username.isEmpty() ? registerUsername : registerPassword);
             return;
         }
-        System.out.println("Login button clicked");
-        System.out.println("Register button clicked");
+
+        System.out.println("Sending register request for: " + username);
 
         new Thread(() -> {
             try {
@@ -311,6 +315,7 @@ public class MainMenuController {
             }
         }).start();
     }
+
 
 
 
