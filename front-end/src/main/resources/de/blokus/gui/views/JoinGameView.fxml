@@ -64,7 +64,7 @@
                      </children>
                   </HBox>
 
-                  <VBox maxHeight="410.0" maxWidth="930.0" minHeight="410.0" minWidth="930.0" prefHeight="410.0" prefWidth="930.0" spacing="12.0" styleClass="join-list-card">
+                  <VBox maxHeight="410.0" maxWidth="930.0" minHeight="410.0" minWidth="930.0" prefHeight="410.0" prefWidth="930.0" spacing="12.0" styleClass="join-list-card" VBox.vgrow="ALWAYS">
                      <padding>
                         <Insets bottom="20.0" left="24.0" right="24.0" top="18.0" />
                      </padding>
@@ -90,7 +90,7 @@
 
                         <Separator styleClass="join-header-separator" />
 
-                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="190.0" maxWidth="900.0" minHeight="190.0" minWidth="900.0" pannable="true" prefHeight="190.0" prefWidth="900.0" styleClass="join-list-scroll" vbarPolicy="ALWAYS">
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="190.0" maxWidth="900.0" minHeight="190.0" minWidth="900.0" pannable="true" prefHeight="190.0" prefWidth="900.0" styleClass="join-list-scroll" vbarPolicy="ALWAYS" VBox.vgrow="ALWAYS">
                           <content>
                             <VBox fx:id="lobbyListVBox" fillWidth="true" prefWidth="0.0" spacing="12.0" styleClass="join-list-content">
                               <padding>
