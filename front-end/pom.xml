@@ -15,13 +15,11 @@
     <name>blokus-frontend</name>
 
     <dependencies>
-        <!-- Back-End dependency (uncomment when backend compiles)
-        <dependency>
-            <groupId>de.blokus</groupId>
-            <artifactId>blokus-backend</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        -->
+
+     <dependency>
+        <groupId>de.blokus</groupId> 
+        <artifactId>blokus-backend</artifactId> <version>1.0-SNAPSHOT</version>
+    </dependency>
 
         <!-- JavaFX -->
         <dependency>
@@ -66,3 +64,4 @@
     </build>
 </project>
 
+ 
