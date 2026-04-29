@@ -1,0 +1,26 @@
+package de.blokus.shared;
+//@author sagarip
+//Join request class , all information have to be manually setted  
+public class JoinLobbyRequest {
+    private String username;
+    private String lobbyId;
+
+    public JoinLobbyRequest() {
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getLobbyId() {
+        return lobbyId;
+    }
+
+    public void setLobbyId(String lobbyId) {
+        this.lobbyId = lobbyId;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+}

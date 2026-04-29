@@ -82,7 +82,7 @@ public class AuthService {
             throw new AuthenticationException("User name already exists.");
         }
 
-        throw new IOException("Unexpected server response during registration : " + response.statusCode());
+        throw new IOException("Unexpected server response during registration: " + response.statusCode());
     }
 
     // @author sagarip

@@ -17,7 +17,7 @@ public class JuniorBoard extends AbstractBoard {
     
     @Override
     public BlokusMode getMode() {
-        return BlokusMode.Junior;   
+        return BlokusMode.JUNIOR;   
     }
 
     //@author sestreit
