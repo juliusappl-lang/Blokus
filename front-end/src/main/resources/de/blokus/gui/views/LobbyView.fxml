@@ -23,9 +23,8 @@
             </image>
         </ImageView>
         <Pane fx:id="particleLayer" />
-        <Pane fx:id="vignetteLayer" styleClass="lobby-vignette-layer" />
 
-        <VBox fx:id="mainContent" alignment="TOP_CENTER" maxWidth="2080.0" spacing="26.0" styleClass="lobby-main-wrap">
+        <VBox fx:id="mainContent" alignment="TOP_CENTER" maxWidth="2080.0" spacing="26.0">
             <padding>
                 <Insets bottom="28.0" left="34.0" right="34.0" top="30.0" />
             </padding>

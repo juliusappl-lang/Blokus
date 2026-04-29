@@ -3,20 +3,25 @@ package de.blokus.gui.controller;
 import java.io.IOException;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -33,6 +38,7 @@ public class JoinGameController {
     @FXML private Button joinButton;
     @FXML private Button backToMainMenuButton;
     @FXML private Button refreshButton;
+    @FXML private VBox lobbyListVBox;
 
     @FXML
     private void initialize() {
@@ -41,6 +47,7 @@ public class JoinGameController {
         setupContentEntry();
         setupButtons();
         startFallingPieces();
+        populateTestLobbies();
     }
 
     private void setupBackground() {
@@ -130,6 +137,124 @@ public class JoinGameController {
     private void startFallingPieces() {
         if (particleLayer != null && rootpane != null) {
             BackgroundAnimations.startFallingPieces(particleLayer, rootpane);
+        }
+    }
+
+    /** Adds a lobby entry to the lobby list with avatar display. */
+    public void addLobbyEntry(String lobbyName, String mode, String hostName, String status, String players, int avatarIndex) {
+        if (lobbyListVBox == null) return;
+
+        HBox lobbyRow = new HBox();
+        lobbyRow.setAlignment(Pos.CENTER_LEFT);
+        lobbyRow.setPrefWidth(870.0);
+        lobbyRow.setSpacing(0);
+        lobbyRow.setStyle("-fx-background-color: rgba(70,130,180,0.12); -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: rgba(150,180,220,0.25); -fx-border-width: 1; -fx-cursor: hand;");
+
+        Label nameLabel = new Label(lobbyName);
+        nameLabel.setPrefWidth(140.0);
+        nameLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.88); -fx-font-size: 14px; -fx-padding: 0 14;");
+
+        Label modeLabel = new Label(mode);
+        modeLabel.setPrefWidth(80.0);
+        modeLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
+
+        HBox hostBox = createHostBox(hostName, avatarIndex);
+        hostBox.setPrefWidth(250.0);
+
+        Label statusLabel = new Label(status);
+        statusLabel.setPrefWidth(120.0);
+        statusLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
+
+        Label playersLabel = new Label(players);
+        playersLabel.setPrefWidth(80.0);
+        playersLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
+
+        boolean isFull = isLobbyFull(players);
+        HBox actionBox = new HBox();
+        actionBox.setAlignment(Pos.CENTER);
+        actionBox.setPrefWidth(200.0);
+
+        if (isFull) {
+            Label fullLabel = new Label("Full");
+            fullLabel.setStyle("-fx-text-fill: rgba(255, 0, 0, 0.88); -fx-font-size: 20px; -fx-font-weight: bold;");
+            actionBox.getChildren().add(fullLabel);
+        } else {
+            Button joinButton = new Button("Join");
+            joinButton.getStyleClass().add("join-row-button");
+            actionBox.getChildren().add(joinButton);
+        }
+
+        lobbyRow.getChildren().addAll(nameLabel, modeLabel, hostBox, statusLabel, playersLabel, actionBox);
+        lobbyListVBox.getChildren().add(lobbyRow);
+    }
+
+    /** Checks if lobby is full by parsing players string (e.g., "2/4"). */
+    private boolean isLobbyFull(String players) {
+        if (players == null || !players.contains("/")) return false;
+        try {
+            String[] parts = players.split("/");
+            int current = Integer.parseInt(parts[0].trim());
+            int max = Integer.parseInt(parts[1].trim());
+            return current >= max;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Creates host box with avatar ring. */
+    private HBox createHostBox(String hostName, int avatarIndex) {
+        HBox hostBox = new HBox();
+        hostBox.setAlignment(Pos.CENTER_LEFT);
+        hostBox.setSpacing(-15.0);
+        hostBox.setStyle("-fx-padding: 0;");
+
+        StackPane stackPane = new StackPane();
+        stackPane.setAlignment(Pos.CENTER);
+        stackPane.setPrefHeight(70.0);
+        stackPane.setPrefWidth(70.0);
+        stackPane.setPickOnBounds(false);
+
+        ImageView ringView = new ImageView();
+        ringView.setFitHeight(55.0);
+        ringView.setFitWidth(55.0);
+        ringView.setPreserveRatio(true);
+        ringView.setStyle("-fx-image: url('de/blokus/images/Ring-Avatar.png');");
+
+        ImageView avatarView = new ImageView();
+        avatarView.setFitHeight(110.0);
+        avatarView.setFitWidth(110.0);
+        avatarView.setPreserveRatio(true);
+
+        String avatarFilename = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
+        if (avatarFilename != null) {
+            avatarView.setImage(new Image(getClass().getResourceAsStream("/de/blokus/images/" + avatarFilename)));
+        }
+
+        Circle clip = new Circle(55.0);
+        clip.setCenterX(55.0);
+        clip.setCenterY(58.0);
+        avatarView.setClip(clip);
+
+        stackPane.getChildren().addAll(ringView, avatarView);
+
+        Label hostLabel = new Label(hostName);
+        hostLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
+
+        hostBox.getChildren().addAll(stackPane, hostLabel);
+        return hostBox;
+    }
+
+    /** Adds test lobby entries for demonstration. */
+    private void populateTestLobbies() {
+        addLobbyEntry("LouisGame", "Classic", "Louis", "In Lobby", "2/4", 1);
+        addLobbyEntry("TeamBattle", "Duo", "Julia", "Open", "1/2", 2);
+        addLobbyEntry("Trigon Fun", "Trigon", "Sam", "In Lobby", "4/4", 3);
+    }
+
+    /** Clears all lobby entries. */
+    public void clearLobbyList() {
+        if (lobbyListVBox != null) {
+            lobbyListVBox.getChildren().clear();
         }
     }
 }

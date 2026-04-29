@@ -108,8 +108,6 @@ public class LobbyController {
             backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
             backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
             backgroundImage.setPreserveRatio(false);
-            backgroundImage.setEffect(new GaussianBlur(16));
-            backgroundImage.setOpacity(0.7);
             backgroundImage.setPickOnBounds(false);
         }
 

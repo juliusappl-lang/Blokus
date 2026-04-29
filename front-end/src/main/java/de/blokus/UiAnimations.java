@@ -2,8 +2,8 @@ package de.blokus;
 
 // @author lohuber
 
-import javafx.animation.Interpolator;
-import javafx.animation.ScaleTransition;
+import javafx.animation.*;
+import javafx.scene.Node;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.paint.Color;
@@ -40,4 +40,23 @@ public final class UiAnimations {
             btn.setEffect(null);
         });
     }
+
+    public static void animateFromBottom(Node node) {
+        node.setOpacity(0);
+        node.setTranslateY(80); // weiter unten starten
+
+        Timeline tl = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(node.opacityProperty(), 0),
+                        new KeyValue(node.translateYProperty(), 80)
+                ),
+                new KeyFrame(Duration.millis(700),
+                        new KeyValue(node.opacityProperty(), 1, Interpolator.EASE_OUT),
+                        new KeyValue(node.translateYProperty(), 0, Interpolator.EASE_OUT)
+                )
+        );
+        tl.play();
+    }
+
+
 }
