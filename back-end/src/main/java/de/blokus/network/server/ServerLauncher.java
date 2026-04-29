@@ -17,7 +17,7 @@ public class ServerLauncher {
         //Create a server instance on port 8080
         Server server = new Server();
         ServerConnector connector = new ServerConnector(server);
-        connector.setPort(8080);
+        connector.setPort(80);
         connector.setHost("0.0.0.0");
         server.addConnector(connector);
         
@@ -41,9 +41,9 @@ public class ServerLauncher {
             //ws.Container.addEndpoint(GameWebSocket.class);
 
             //Server start
-            System.out.println("Initializing new server on port 8080");
+            System.out.println("Initializing new server on port 80");
             server.start();
-            System.out.println("Server is live at http://localhost:8080/api");
+            System.out.println("Server is live at http://localhost:80/api");
             server.join();
 
         } catch (Exception e){
