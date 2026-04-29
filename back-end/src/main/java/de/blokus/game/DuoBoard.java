@@ -1,7 +1,5 @@
 package de.blokus.game;
 
-
-
 import de.blokus.exceptions.IllegalColorException;
 import de.blokus.modes.BlokusMode;
 
@@ -14,34 +12,11 @@ public class DuoBoard extends AbstractBoard {
     public DuoBoard() {
         super(14,14);
     }
-    
-    //@author sagarip
-    //checks if the move is valid and places the piece
-    public void move(Piece piece, int x, int y, Player player) {
-        if(isValidMove(piece, x, y, player)) {
-            placePiece(piece, x, y, player); 
-            player.setNumberOfRemainingPieces(player.getNumberOfRemainingPieces() - 1);
-        }
-    }
-
-
-    //author @sagarip
-    //places piece and marks it as places, it also tells that it's no longer the first move
-    @Override
-    public void placePiece(Piece piece, int x, int y, Player player) {
-       for (Point point : piece.getShape().getPointList()) {
-            int px = x + point.getX();
-            int py = y + point.getY();
-            board[px][py] = player.getColor();
-        }
-        piece.setPlaced(true);
-        player.setFirstMove(false);
-    }
 
     //@author sagarip
     @Override
     public BlokusMode getMode() {
-       return BlokusMode.Duo; 
+       return BlokusMode.DUO; 
     }
     //author @sagarip
     @Override
