@@ -13,7 +13,7 @@ import java.util.Base64;
 
 //@author sagarip
 public class AuthService {
-    // private static final String BASE_URL = "http://134.155.254.242:80/api/users";
+    
     private final HttpClient httpClient;
 
     public AuthService() {
@@ -60,18 +60,19 @@ public class AuthService {
     public void register(String username, String password)
             throws IOException, InterruptedException, AuthenticationException {
 
+        String url = NetworkManager.getBaseUrl() + "/users/register";
         String json = buildAuthJson(username, password);
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(BASE_URL + "/register"))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
+            .uri(URI.create(url))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(json))
+            .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         // just for testing
+        System.out.println("Register at: " + url);
         System.out.println("Register response status: " + response.statusCode());
-        System.out.println("Register response body: " + response.body());
 
         if (response.statusCode() == 201) {
             return;
