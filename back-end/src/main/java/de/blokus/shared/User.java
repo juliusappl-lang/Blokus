@@ -14,7 +14,7 @@ public class User {
     public User() {}
 
     //new user with a hashed password
-    public User(String username, String passwordHash, int avatarIndex, int themeIndex, int allTimeWins, int playerID) {
+    public User(int playerID, String username, String passwordHash, int avatarIndex, int themeIndex, int allTimeWins) {
         this.username = username;
         this.passwordHash = passwordHash;
         this.avatarIndex = avatarIndex;
