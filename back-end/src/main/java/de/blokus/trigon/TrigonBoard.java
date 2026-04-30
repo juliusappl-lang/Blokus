@@ -1,0 +1,103 @@
+//@author sestreit
+package de.blokus.trigon;
+
+import de.blokus.exceptions.IllegalColorException;
+import de.blokus.game.AbstractBoard;
+import de.blokus.game.Piece;
+import de.blokus.game.PlayerColor;
+import de.blokus.modes.BlokusMode;
+import de.blokus.game.Point;
+
+//This class represents the board for the Trigon mode
+public class TrigonBoard extends AbstractBoard {
+    private static final int [] fieldsInRows = {19, 21, 23, 25, 27, 29, 31, 33, 35,
+                                                35, 33, 31, 29, 27, 25, 23, 21, 19};
+    private static final int width = 35;
+    private static final int height = 18;
+
+    private static final int[][] START_POINTS = {
+        {17, 3},  {9, 6}, 
+        {25, 6},   {9, 11},  
+        {25, 11},  {17, 14}  
+    };
+
+    public TrigonBoard() {
+        super(width, height);
+    }
+
+    public int[] getFieldsInRows() {
+        return fieldsInRows;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+    
+    public int [][] getStartPoints() {
+        return START_POINTS;
+    }
+
+    //@author sestreit
+    //This method initializes the board with the correct dimensions for the Trigon mode
+    @Override
+    public void initialize(){
+        for(int i = 0;i < height;i++){
+            for(int j = 0;j < width;j++){
+                board[i][j] = PlayerColor.OUT_OF_BOUNDS;
+            }
+        }
+
+        for(int i = 0;i < height;i++){
+            int a = (width - fieldsInRows[i]) / 2; 
+            for(int j = a;j < a + fieldsInRows[i];j++){
+                board[i][j] = null;
+            }
+        }  
+    }
+
+    @Override
+    public BlokusMode getMode() {
+        return BlokusMode.TRIGON;
+    }
+
+    //@author sestreit
+    //This method checks if the piece covers a starting coordinate 
+    @Override
+    protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
+        int[][] START_POINTS = {
+        {17, 3},  {9, 6}, 
+        {25, 6},   {9, 11},  
+        {25, 11},  {17, 14}  
+        };
+        for(Point point : piece.getShape().getPointList()){
+            int px = x + point.getX();
+            int py = y + point.getY();
+            for(int[] startPoint : START_POINTS){
+                 if(px == startPoint[0] && py == startPoint[1]){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    protected int[] getStartCoordinate(PlayerColor color) {
+        return null;
+    }
+
+    @Override
+    public AbstractBoard cloneBoard() {
+        TrigonBoard cloned = new TrigonBoard();
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                cloned.board[i][j] = this.board[i][j];
+            }
+        }
+        return cloned;
+    }
+}
