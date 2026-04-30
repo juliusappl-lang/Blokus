@@ -1,23 +1,28 @@
 //@author sdyulger
 package de.blokus.shared;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class User {
+    private int playerID;
     private String username;
     private String passwordHash;
+    private int avatarIndex;
+    private int themeIndex;
+    private int allTimeWins;
 
      
     public User() {}
 
     //new user with a hashed password
-    public User(String username, String passwordHash) {
+    public User(String username, String passwordHash, int avatarIndex, int themeIndex, int allTimeWins, int playerID) {
         this.username = username;
         this.passwordHash = passwordHash;
+        this.avatarIndex = avatarIndex;
+        this.themeIndex = themeIndex;
+        this.allTimeWins = allTimeWins;
+        this.playerID = playerID;
     }
 
-   //getters und setters for the json keys username and passwordHash
     public String getUsername() {
         return username;
     }
@@ -32,5 +37,37 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public int getAvatarIndex() {
+        return avatarIndex;
+    }
+
+    public void setAvatarIndex(int avatarIndex) {
+        this.avatarIndex = avatarIndex;
+    }
+
+    public int getThemeIndex() {
+        return themeIndex;
+    }
+
+    public void setThemeIndex(int themeIndex) {
+        this.themeIndex = themeIndex;
+    }
+
+    public int getAllTimeWins() {
+        return allTimeWins;
+    }
+
+    public void setAllTimeWins(int allTimeWins) {
+        this.allTimeWins = allTimeWins;
+    }
+
+    public int getPlayerID() {
+        return playerID;
+    }
+
+    public void setPlayerID(int playerID) {
+        this.playerID = playerID;
     }
 }
