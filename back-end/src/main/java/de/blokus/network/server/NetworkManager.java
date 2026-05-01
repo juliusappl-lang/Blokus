@@ -4,7 +4,7 @@ import java.net.InetAddress;
 
 public class NetworkManager {
     private static String activeServerIp = "localhost"; 
-    private static final int PORT = 80; // Or 8080 if 80 gives you Admin trouble
+    private static final int PORT = 8080; // Or 8080 if 80 gives you Admin trouble
     private static boolean serverRunning = false;
 
 
