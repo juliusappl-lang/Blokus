@@ -1,5 +1,7 @@
 package de.blokus.shared;
 
+//@author sagarip
+//sagarip is auhtor of the whole class
 public class GameMoveRequest {
     private String pieceId;
     private int row;
