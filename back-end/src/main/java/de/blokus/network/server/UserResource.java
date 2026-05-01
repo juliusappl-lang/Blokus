@@ -49,15 +49,23 @@ public class UserResource {
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response login(User credentials) throws Exception {
+    public Response login(User credentials) throws Exception{
+        //Fetch user from the SQL database
         User existingUser = repository.findByUsername(credentials.getUsername());
-        //compare password with existing hash
+
+        //Check if user exists and verify the hashed password
         if (existingUser != null && SecurityUtils.verifyPassword(credentials.getPasswordHash(), existingUser.getPasswordHash())) {
-            return Response.ok("{\"status\": \"Login successful\"}").build();
+            
+            //null passwordhash before sending the user data for security
+            existingUser.setPasswordHash(null);
+
+            //return the whole user object
+            return Response.ok(existingUser).build();
         }
-        //if login fails, we get http 401 (wrong pass or username)
+
+        //401 - username or pass dont match
         return Response.status(Response.Status.UNAUTHORIZED)
-                       .entity("{\"error\": \"Invalid credentials\"}")
-                       .build();
+                    .entity("{\"error\": \"Invalid credentials\"}")
+                    .build();
     }
 }
