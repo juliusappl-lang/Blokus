@@ -23,6 +23,16 @@ public class User {
         this.playerID = playerID;
     }
 
+    // Keep your existing one, but add this one too:
+    public User(String username, String passwordHash) {
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.avatarIndex = 1; // Default
+        this.themeIndex = 1;  // Default
+        this.allTimeWins = 0; // Default
+        this.playerID = -1;   // Temporary placeholder
+    }
+
     public String getUsername() {
         return username;
     }
