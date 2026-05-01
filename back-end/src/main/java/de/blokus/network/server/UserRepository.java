@@ -1,66 +1,65 @@
 //@author sdyulger
 package de.blokus.network.server;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.blokus.shared.User;
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.*;
+import de.blokus.network.server.DatabaseManager;
+
 
 public class UserRepository {
-    private static UserRepository database;
-    private final String FILE_PATH = "users.json";
+    private static UserRepository instance;
 
-    //Java objects to json conversion
-    private final ObjectMapper mapper = new ObjectMapper();
-    //copy of all registered users
-    private List<User> userList;
-
-    private UserRepository() {
-        this.userList = loadUsersFromFile();
+    public static UserRepository getDatabaseInstance() {
+        if (instance == null) {
+            instance = new UserRepository();
+        }
+        return instance;
     }
 
-    public static synchronized UserRepository getDatabaseInstance(){
-        if (database == null){
-            database = new UserRepository();
+    // Saves a user to the SQL table
+    public boolean addUser(User user) throws Exception {
+        String sql = "INSERT INTO users(username, passwordHash, avatarIndex, themeIndex, allTimeWins) VALUES(?,?,?,?,?)";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, user.getUsername());
+            pstmt.setString(2, user.getPasswordHash());
+            pstmt.setInt(3, user.getAvatarIndex());
+            pstmt.setInt(4, user.getThemeIndex());
+            pstmt.setInt(5, user.getAllTimeWins());
+            
+            pstmt.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Database Error: " + e.getMessage());
+            return false; 
         }
-        return database;
     }
 
-    private List<User> loadUsersFromFile() {
-        File file = new File(FILE_PATH);
-        if (!file.exists()) {
-            return new ArrayList<>(); //return empty list if no file exists 
-        }
-        try {
-            // parse json into a java list of users, checked on object type preference
-            return mapper.readValue(file, new TypeReference<List<User>>() {});
-        } catch (IOException e) {
+    // Fetches a user and all their stats from SQL
+    public User findByUsername(String username) throws Exception{
+        String sql = "SELECT * FROM users WHERE username = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, username);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                return new User(
+                    rs.getInt("playerID"),
+                    rs.getString("username"),
+                    rs.getString("passwordHash"),
+                    rs.getInt("avatarIndex"),
+                    rs.getInt("themeIndex"),
+                    rs.getInt("allTimeWins")
+                );
+            }
+        } catch (SQLException e) {
             e.printStackTrace();
-            return new ArrayList<>();
         }
-    }
-    //prevents collision of two people register at same time 
-    public synchronized void addUser(User user) {
-        userList.add(user);
-        saveUsersToFile();
-    }
-
-    public synchronized User findByUsername(String username) {
-        return userList.stream()
-                .filter(u -> u.getUsername().equalsIgnoreCase(username))
-                .findFirst()
-                .orElse(null);
-    }
-
-    private void saveUsersToFile() {
-        try {
-            //json formatting when saving users
-            mapper.writerWithDefaultPrettyPrinter().writeValue(new File(FILE_PATH), userList);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        return null;
     }
 }
