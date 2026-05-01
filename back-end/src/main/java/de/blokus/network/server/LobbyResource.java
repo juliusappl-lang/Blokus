@@ -1,9 +1,9 @@
 package de.blokus.network.server;
 
 import de.blokus.shared.CreateLobbyRequest;
+import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.JoinLobbyRequest;
 import de.blokus.shared.LobbyResponse;
-
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -13,7 +13,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
-//@author sagarip
+
 
 @Path("/lobbies")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -92,5 +92,39 @@ public class LobbyResource {
 
         return Response.ok(responseList).build();
     }
+
+    //@author sagarip 
+    @POST
+    @Path("/{lobbyId}/start")
+    public Response startGame(@PathParam("lobbyId") String lobbyId) {
+        GameSession gameSession = manager.startGame(lobbyId);
+
+        if (gameSession == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"Lobby not found\"}")
+                    .build();
+        }
+
+        return Response.ok(toGameStateResponse(gameSession)).build();
+    }
+
+    //@author sagarip 
+    private GameStateResponse toGameStateResponse(GameSession gameSession) {
+        GameStateResponse response = new GameStateResponse();
+
+        response.setGameId(gameSession.getGameId());
+        response.setLobbyId(gameSession.getLobbyId());
+        response.setStatus(gameSession.getStatus());
+        response.setGameMode(gameSession.getGameMode().toString());
+        response.setPlayers(gameSession.getPlayers());
+        response.setCurrentPlayerIndex(gameSession.getCurrentPlayerIndex());
+        response.setCurrentPlayer(gameSession.getCurrentPlayer());
+        response.setMoveAccepted(false);
+        response.setGameOver(false);
+        response.setMessage("Game started");
+
+        return response;
+    }
+
 }
 
