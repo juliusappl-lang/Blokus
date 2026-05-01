@@ -1,10 +1,12 @@
 package de.blokus.gui.controller;
 
 import java.io.IOException;
+import java.util.List;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.service.AuthService;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -108,8 +110,10 @@ public class JoinGameController {
     private void onJoinClicked() {
         String ip = ipField != null ? ipField.getText() : null;
         if (ip == null || ip.trim().isEmpty()) {
+            System.out.println("No IP address entered.");
             return;
         }
+        de.blokus.network.server.NetworkManager.setRemoteHost(ip.trim());
 
         try {
             Stage stage = SceneManager.getStage(rootpane);
@@ -131,7 +135,36 @@ public class JoinGameController {
 
     @FXML
     private void onRefreshClicked() {
-        ipField.clear();
+        String ip = ipField.getText();
+
+        if (ip == null || ip.trim().isEmpty()) {
+            System.out.println("Please enter an IP to refresh.");
+        return;
+        }
+
+        de.blokus.network.server.NetworkManager.setRemoteHost(ip.trim());
+
+        clearLobbyList(); 
+        try {
+            AuthService authService = new AuthService(); 
+            
+            List<String[]> lobbies = authService.getLobbyList(); 
+
+            for (String[] lobby : lobbies) {
+                addLobbyEntry(
+                    lobby[0], // Lobby Name
+                    lobby[1], // Mode
+                    lobby[2], // Host Name
+                    lobby[3], // Status
+                    lobby[4], // Players 
+                    Integer.parseInt(lobby[5]) // Avatar Index
+                );
+            }
+            System.out.println("Refresh successful!");
+
+        } catch (Exception e) {
+            System.err.println("Failed to fetch lobbies: " + e.getMessage());
+        }
     }
 
     private void startFallingPieces() {
@@ -181,6 +214,9 @@ public class JoinGameController {
         } else {
             Button joinButton = new Button("Join");
             joinButton.getStyleClass().add("join-row-button");
+            joinButton.setOnAction(e -> {
+                onJoinClicked();
+            });
             actionBox.getChildren().add(joinButton);
         }
 
