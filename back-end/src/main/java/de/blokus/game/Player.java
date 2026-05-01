@@ -1,4 +1,3 @@
-//@author sagarip
 package de.blokus.game;
 
 import de.blokus.ai.BlokusBot;
@@ -35,26 +34,32 @@ public class Player implements Comparable<Player> {
         this.playerId = null;
     }
     
+    //@author sagarip
     public String getName() {
         return name;
     }
 
+    //@author sagarip
     public int getScore() {
         return score;
     }
 
+    //@author sagarip
     public PlayerColor getColor() {
         return color;
     }
 
+    //@author sagarip
     public List<Piece> getPlayerPieceList() {
         return playerPieceList;
     }
 
+    //@author sagarip
     public int getNumberOfRemainingPieces() {
         return remainingPieces;
     }
-
+    
+    //@author sagarip
     public Piece getLastPiecePlaced() {
         return lastPiecePlaced;
     }
@@ -63,7 +68,8 @@ public class Player implements Comparable<Player> {
     public BlokusBot getBotStrategy(){
         return this.botStrategy;
     }
-    
+
+    //@author sagarip
     public List<Piece> getUnplacedPlayerPieceList() {
         List <Piece> unplacedPieceList = new ArrayList<Piece>();   
         for(int i = 0; i<playerPieceList.size(); i++){
@@ -94,39 +100,48 @@ public class Player implements Comparable<Player> {
         return playerId;
     }
 
+    //@author sagarip
     public boolean isBot() {
         return isBot;
     }
     
+    //@author sagarip
     public boolean isFirstMove() {
         return firstMove;
     }
 
+    //@author sagarip
     public void setNumberOfRemainingPieces(int number){
         this.remainingPieces = number; 
     }
 
+    //@author sagarip
     public void addPieces(Piece piece) {
         playerPieceList.add(piece); 
     }
 
-     public void setScore(int score) {
+    //@author sagarip
+    public void setScore(int score) {
         this.score = score;
     }
 
+    //@author sagarip
     public void addScore(int points) {
         this.score += points;
     }
 
+    //@author sagarip
     public void setFirstMove(boolean firstMove) {
         this.firstMove = firstMove;
     }
 
+    //@author sagarip
     public void setLastPiecePlaced(Piece lastPiecePlaced) {
         this.lastPiecePlaced = lastPiecePlaced;
     }
 
     @Override
+    //@author sagarip
     public int compareTo(Player o) {
         return Integer.compare(this.score, o.score);
     }
