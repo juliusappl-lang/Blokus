@@ -3,6 +3,8 @@ package de.blokus.network.server;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import de.blokus.modes.BlokusMode;
+import java.util.List;
+import java.util.ArrayList;
 
 //@author sagarip
 
@@ -17,6 +19,9 @@ public class GameSessionManager {
 
     public static GameSessionManager getAdmin() {
         return ADMIN;
+    }
+    public List<Lobby> getAllLobbies() {
+        return new ArrayList<>(lobbies.values());
     }
 
     public Lobby createLobby(String hostUsername, String lobbyName, BlokusMode gameMode) {
