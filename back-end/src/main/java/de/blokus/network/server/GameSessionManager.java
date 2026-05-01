@@ -1,31 +1,33 @@
 package de.blokus.network.server;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import de.blokus.modes.BlokusMode;
-import java.util.List;
-import java.util.ArrayList;
 
-//@author sagarip
+import de.blokus.modes.BlokusMode;
 
 public class GameSessionManager {
     private static final GameSessionManager ADMIN = new GameSessionManager();
 
     private final Map<String, Lobby> lobbies;
+    private final Map<String, GameSession> gameSessions;
 
     private GameSessionManager() {
         this.lobbies = new ConcurrentHashMap<>();
+        this.gameSessions = new ConcurrentHashMap<>();
     }
 
     public static GameSessionManager getAdmin() {
         return ADMIN;
     }
+
     public List<Lobby> getAllLobbies() {
         return new ArrayList<>(lobbies.values());
     }
 
     public Lobby createLobby(String hostUsername, String lobbyName, BlokusMode gameMode) {
-        Lobby lobby = new Lobby(lobbyName,hostUsername,gameMode);
+        Lobby lobby = new Lobby(lobbyName, hostUsername, gameMode);
         lobbies.put(lobby.getLobbyId(), lobby);
         return lobby;
     }
@@ -46,5 +48,46 @@ public class GameSessionManager {
         }
 
         return lobby;
+    }
+
+    public GameSession startGame(String lobbyId) {
+        Lobby lobby = lobbies.get(lobbyId);
+
+        if (lobby == null) {
+            return null;
+        }
+
+        if (!"WAITING".equals(lobby.getStatus())) {
+            return getGameSessionByLobbyId(lobbyId);
+        }
+
+        GameSession gameSession = new GameSession(
+                lobby.getLobbyId(),
+                lobby.getGameMode(),
+                lobby.getPlayers()
+        );
+
+        lobby.setStatus("RUNNING");
+        gameSessions.put(gameSession.getGameId(), gameSession);
+
+        return gameSession;
+    }
+
+    public GameSession getGameSession(String gameId) {
+        return gameSessions.get(gameId);
+    }
+
+    public GameSession getGameSessionByLobbyId(String lobbyId) {
+        for (GameSession session : gameSessions.values()) {
+            if (session.getLobbyId().equals(lobbyId)) {
+                return session;
+            }
+        }
+
+        return null;
+    }
+
+    public List<GameSession> getAllGameSessions() {
+        return new ArrayList<>(gameSessions.values());
     }
 }
