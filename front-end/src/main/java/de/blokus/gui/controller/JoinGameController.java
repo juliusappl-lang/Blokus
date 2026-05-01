@@ -152,12 +152,13 @@ public class JoinGameController {
 
             for (String[] lobby : lobbies) {
                 addLobbyEntry(
-                    lobby[0], // Lobby Name
-                    lobby[1], // Mode
-                    lobby[2], // Host Name
-                    lobby[3], // Status
-                    lobby[4], // Players 
-                    Integer.parseInt(lobby[5]) // Avatar Index
+                    lobby[0], // Lobby ID
+                    lobby[1], // Lobby Name
+                    lobby[2], // Mode
+                    lobby[3], // Host Name
+                    lobby[4], // Status
+                    lobby[5], // Players
+                    Integer.parseInt(lobby[6])  // Avatar Index
                 );
             }
             System.out.println("Refresh successful!");
@@ -174,7 +175,7 @@ public class JoinGameController {
     }
 
     /** Adds a lobby entry to the lobby list with avatar display. */
-    public void addLobbyEntry(String lobbyName, String mode, String hostName, String status, String players, int avatarIndex) {
+    public void addLobbyEntry(String lobbyId, String lobbyName, String mode, String hostName, String status, String players, int avatarIndex) {
         if (lobbyListVBox == null) return;
 
         HBox lobbyRow = new HBox();
@@ -218,6 +219,7 @@ public class JoinGameController {
                 onJoinClicked();
             });
             actionBox.getChildren().add(joinButton);
+
         }
 
         lobbyRow.getChildren().addAll(nameLabel, modeLabel, hostBox, statusLabel, playersLabel, actionBox);
@@ -282,9 +284,9 @@ public class JoinGameController {
 
     /** Adds test lobby entries for demonstration. */
     private void populateTestLobbies() {
-        addLobbyEntry("LouisGame", "Classic", "Louis", "In Lobby", "2/4", 1);
-        addLobbyEntry("TeamBattle", "Duo", "Julia", "Open", "1/2", 2);
-        addLobbyEntry("Trigon Fun", "Trigon", "Sam", "In Lobby", "4/4", 3);
+        addLobbyEntry("test-lobby-1","LouisGame", "Classic", "Louis", "In Lobby", "2/4", 1);
+        addLobbyEntry("test-lobby-2","TeamBattle", "Duo", "Julia", "Open", "1/2", 2);
+        addLobbyEntry("test-lobby-3","Trigon Fun", "Trigon", "Sam", "In Lobby", "4/4", 3);
     }
 
     /** Clears all lobby entries. */
@@ -293,4 +295,17 @@ public class JoinGameController {
             lobbyListVBox.getChildren().clear();
         }
     }
+
+    private void joinLobbyById(String lobbyId) {
+        try {
+            AuthService authService = new AuthService();
+            authService.joinLobby(lobbyId);
+
+            Stage stage = SceneManager.getStage(rootpane);
+            SceneManager.switchTo(stage, "LobbyView.fxml");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
 }
