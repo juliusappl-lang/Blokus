@@ -2,7 +2,6 @@
 package de.blokus.gui.service;
 
 import de.blokus.gui.exception.AuthenticationException;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,10 +13,11 @@ import java.util.Base64;
 import java.util.List;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
+import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.LobbyResponse;
 
 
-//@author sagarip
+
 public class AuthService {
     
     private final HttpClient httpClient;
@@ -26,30 +26,28 @@ public class AuthService {
         this.httpClient = HttpClient.newHttpClient();
     }
 
-    // @author sagarip
-    // Helps to sucessfully login a player
+    //@sdyguler 
+    //login method 
     public void login(String username, String password)
-            throws IOException, InterruptedException, AuthenticationException {
+        throws IOException, InterruptedException, AuthenticationException {
 
         String dynamicUrl = NetworkManager.getBaseUrl() + "/users/login";
-
-        String auth = username + ":" + password;
-        String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+        String json = buildAuthJson(username, password);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(dynamicUrl))
                 .header("Content-Type", "application/json")
-                .header("Authorization", "Basic " + encodedAuth) // The "ID Badge"
-                .POST(HttpRequest.BodyPublishers.ofString("{}")) // Body can be empty if using Basic Auth
+                .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        // just for testing
+
         System.out.println("Login response status: " + response.statusCode());
         System.out.println("Login response body: " + response.body());
 
         if (response.statusCode() == 200) {
             SessionStore.setCurrentUsername(username);
+            SessionStore.setCurrentPassword(password);
             return;
         }
 
@@ -59,6 +57,8 @@ public class AuthService {
 
         throw new IOException("Unexpected server response during login: " + response.statusCode());
     }
+
+
 
     // @author sagarip
     // Helps to sucessfully register a new player
@@ -108,6 +108,24 @@ public class AuthService {
                 .replace("\"", "\\\"");
     }
 
+    //@author sagarip
+    //Authorization for creating the lobby
+    private String getAuthorizationHeader() throws IOException {
+        String username = SessionStore.getCurrentUsername();
+        String password = SessionStore.getCurrentPassword();
+
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new IOException("No login credentials found. Please login first.");
+        }
+
+        String auth = username + ":" + password;
+        String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+
+        return "Basic " + encodedAuth;
+    }
+
+    
+    //@author sdyulger
     private List<String[]> parseLobbyJson(String json) {
         ObjectMapper mapper = new ObjectMapper();
         List<String[]> lobbyDisplayList = new ArrayList<>();
@@ -118,6 +136,7 @@ public class AuthService {
                 String playersFormatted = (lobby.getPlayers() != null ? lobby.getPlayers().size() : 0) + "/4";
                 
                 lobbyDisplayList.add(new String[]{
+                    lobby.getLobbyId(),
                     lobby.getLobbyName(),
                     lobby.getGameMode() != null ? lobby.getGameMode().toString() : "Classic",
                     lobby.getHostUsername(),
@@ -135,22 +154,106 @@ public class AuthService {
     }
 
     public List<String[]> getLobbyList() throws IOException, InterruptedException {
-    // Get url from NetworkManager
-    String url = NetworkManager.getBaseUrl() + "/lobby/list";
+        String url = NetworkManager.getBaseUrl() + "/lobbies";
 
-    HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(url))
-            .GET() 
-            .build();
 
-    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Authorization", getAuthorizationHeader())
+                .GET() 
+                .build();
 
-    if (response.statusCode() == 200) {
-        // For now, let's assume the server returns a simple comma-separated string 
-        // or JSON. You'll eventually use Jackson to parse this into a List.
-        System.out.println("Lobbies found: " + response.body());
-        return parseLobbyJson(response.body()); 
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() == 200) {
+            System.out.println("Lobbies found: " + response.body());
+            return parseLobbyJson(response.body()); 
+        }
+        return new ArrayList<>();
     }
-    return new ArrayList<>();
-}
+
+    //@author sagarip 
+    //method to join a lobby using specified lobbyID
+    public void joinLobby(String lobbyId) throws IOException, InterruptedException {
+        String username = SessionStore.getCurrentUsername();
+
+        if (username == null || username.isBlank()) {
+            throw new IOException("No user logged in. Cannot join lobby.");
+        }
+
+
+        String json = "{"
+                + "\"username\":\"" + escapeJson(username) + "\","
+                + "\"lobbyId\":\"" + escapeJson(lobbyId) + "\""
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/join"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not join lobby: " + response.statusCode());
+        }
+        SessionStore.setCurrentLobbyId(lobbyId);
+    }
+
+    //@author sagarip
+    //creating the lobby 
+    public LobbyResponse createLobby(String lobbyName, String mode) throws IOException, InterruptedException {
+        String username = SessionStore.getCurrentUsername();
+
+        if (username == null || username.isBlank()) {
+            throw new IOException("No user logged in. Cannot create lobby.");
+        }
+
+        
+        String json = "{"
+                + "\"hostUsername\":\"" + escapeJson(username) + "\","
+                + "\"lobbyName\":\"" + escapeJson(lobbyName) + "\","
+                + "\"gameMode\":\"" + escapeJson(mode.toUpperCase()) + "\""
+                + "}";
+
+
+        HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies"))
+                        .header("Content-Type", "application/json")
+                        .header("Authorization", getAuthorizationHeader())
+                        .POST(HttpRequest.BodyPublishers.ofString(json))
+                        .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 201) {
+            throw new IOException("Could not create lobby: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), LobbyResponse.class);
+    }
+    //@author sagarip
+    //starting the game 
+    public GameStateResponse startGame(String lobbyId) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/start"))
+                        .header("Content-Type", "application/json")
+                        .header("Authorization", getAuthorizationHeader())
+                        .POST(HttpRequest.BodyPublishers.ofString("{}"))
+                        .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not start game: " + response.statusCode());
+        }
+    
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), GameStateResponse.class);
+    }
+    
+
 }
