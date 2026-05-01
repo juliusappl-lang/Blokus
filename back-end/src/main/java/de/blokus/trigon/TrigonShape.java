@@ -1,6 +1,305 @@
 //@author sestreit
 package de.blokus.trigon;
 
-public class TrigonShape {
+import de.blokus.game.Shape;
+import de.blokus.game.Point;
+import java.util.List;
+import java.util.ArrayList;
 
+public class TrigonShape extends Shape {
+    private int value;
+    private List<Point> pointList;
+    private int idNumber;
+    
+    public TrigonShape(int value, List<Point> pointList, int idNumber) {
+        super(value, pointList, idNumber);
+    }
+
+    public int getValue() {
+        return value;
+    }
+
+    public List<Point> getPointList() {
+        return pointList;
+    }
+
+    public int getIdNumber() {
+        return idNumber;
+    }
+
+    // ----- 1 Triangle -----
+
+    //@author sestreit
+    //One piece triangle, with 1 score point
+    public static TrigonShape createShape1(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        return new TrigonShape(1, pointList, 101);
+    }
+
+    // ----- 2 Triangles -----
+
+    //@author sestreit
+    //Two piece line, with 2 score points
+    public static TrigonShape createShape2(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        return new TrigonShape(2, pointList, 102);
+    }
+
+    // ----- 3 Triangles ------
+
+    //@author sestreit
+    //Three piece line, with 3 score points
+    public static TrigonShape createShape3(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        return new TrigonShape(3, pointList, 103);  
+    }
+
+    // ----- 4 Triangles -----
+
+    //@author sestreit
+    //Four piece line, with 4 score points
+    public static TrigonShape createShape4(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(3,0));
+        return new TrigonShape(4, pointList, 104);  
+    }
+
+    //@author sestreit
+    /*Four piece triangle, with 4 score points
+        * * *
+          *
+    */
+    public static TrigonShape createShape5(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));
+        return new TrigonShape(4, pointList, 105);  
+    }
+
+    //@author sestreit
+    /*Four piece, with 4 score points
+        * * *
+            *
+    */
+    public static TrigonShape createShape6(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        return new TrigonShape(4, pointList, 106);
+    }
+
+    // ----- 5 Triangles -----
+
+    //@author sestreit
+    //Five piece line, with 5 score points
+    public static TrigonShape createShape7(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(3,0));
+        pointList.add(new Point(4,0));
+        return new TrigonShape(5, pointList, 107);  
+    }
+
+     //@author sestreit
+    /*Five piece, with 5 score points
+        * * * *
+          *
+    */
+    public static TrigonShape createShape8(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));          
+        pointList.add(new Point(3,0));
+        return new TrigonShape(5, pointList, 108);
+    }
+
+    //@author sestreit
+    /*Five piece, with 5 score points
+        * * * 
+        *   *
+    */
+    public static TrigonShape createShape9(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        return new TrigonShape(5, pointList, 109);
+    }
+
+    //@author sestreit
+    /*Five piece, with 5 score points
+        * * * *
+              *
+    */
+    public static TrigonShape createShape10(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(3,0));          
+        pointList.add(new Point(3,1));
+        return new TrigonShape(5, pointList, 110);
+    }
+
+    // ----- 6 Triangles -----
+
+    //@author sestreit
+    //Six piece line, with 6 score points
+    public static TrigonShape createShape11(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(3,0));
+        pointList.add(new Point(4,0));
+        pointList.add(new Point(5,0));
+        return new TrigonShape(6, pointList, 111);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * * * *
+          *
+    */
+    public static TrigonShape createShape12(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));        
+        pointList.add(new Point(3,0));      
+        pointList.add(new Point(4,0));
+        return new TrigonShape(6, pointList, 112);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * *
+        * * *
+    */
+    public static TrigonShape createShape13(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        return new TrigonShape(6, pointList, 113);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * * * *
+                *
+    */
+    public static TrigonShape createShape14(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(3,0));
+        pointList.add(new Point(4,0));
+        pointList.add(new Point(4,1));
+        return new TrigonShape(6, pointList, 114);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * * * *
+            *
+    */
+    public static TrigonShape createShape15(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        pointList.add(new Point(3,0));
+        pointList.add(new Point(4,0));
+        return new TrigonShape(6, pointList, 115);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * * *
+        * *
+    */
+    public static TrigonShape createShape16(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(3,0));
+        return new TrigonShape(6, pointList, 116);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * * *
+            * *
+    */
+    public static TrigonShape createShape17(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        pointList.add(new Point(3,0));
+        pointList.add(new Point(3,1));
+        return new TrigonShape(6, pointList, 117);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * * *
+          * *  
+    */
+    public static TrigonShape createShape18(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        pointList.add(new Point(3,0));
+        return new TrigonShape(6, pointList, 118);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points    
+        * * *
+        * * *
+    */
+    public static TrigonShape createShape19(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        return new TrigonShape(6, pointList, 119);
+    }
 }

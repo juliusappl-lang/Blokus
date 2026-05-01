@@ -188,16 +188,15 @@ public class Shape {
                     *
                     *
                     * *
-                    * 
+                      * 
      */
-
     public static Shape createFivePieceN() {
         List<Point> pointList = new ArrayList<>(); 
         pointList.add(new Point(0,0));
         pointList.add(new Point(0,1));
         pointList.add(new Point(0,2)); 
-        pointList.add(new Point(0,3));
         pointList.add(new Point(1,2)); 
+        pointList.add(new Point(1,3));       
         return new Shape(5, pointList,12);
     }
 
