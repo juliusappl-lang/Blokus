@@ -44,26 +44,59 @@ public class UserResource {
                        .build();
     }
 
-    //login check
+        //login check
     @POST
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response login(User credentials) throws Exception{
+        //Log the attempt
+        System.out.println("\n[LOGIN DEBUG] Attempting login for: " + credentials.getUsername());
+
         //Fetch user from the SQL database
         User existingUser = repository.findByUsername(credentials.getUsername());
 
-        //Check if user exists and verify the hashed password
-        if (existingUser != null && SecurityUtils.verifyPassword(credentials.getPasswordHash(), existingUser.getPasswordHash())) {
+        // CHECK: Did the repository find a user?
+        if (existingUser == null) {
+            System.out.println("[LOGIN DEBUG] FAILURE: Username '" + credentials.getUsername() + "' not found in database.");
+            return Response.status(Response.Status.UNAUTHORIZED)
+                        .entity("{\"error\": \"User not found\"}")
+                        .build();
+        }
+
+        // CHECK: Did the repository pull the hash from SQL?
+        String storedHash = existingUser.getPasswordHash();
+        String inputPlainPassword = credentials.getPasswordHash(); // Assuming this is plain text from GUI
+
+        System.out.println("[LOGIN DEBUG] User found: " + existingUser.getUsername());
+        System.out.println("[LOGIN DEBUG] Stored Hash from DB: " + (storedHash != null ? storedHash : "NULL!"));
+        System.out.println("[LOGIN DEBUG] Input Password from GUI: " + inputPlainPassword);
+
+        //Verify the password
+        boolean isMatch = false;
+        try {
+            if (storedHash != null) {
+                isMatch = SecurityUtils.verifyPassword(inputPlainPassword, storedHash);
+            }
+        } catch (Exception e) {
+            System.err.println("[LOGIN DEBUG] EXCEPTION during verification: " + e.getMessage());
+        }
+
+        System.out.println("[LOGIN DEBUG] Password Match Result: " + isMatch);
+
+        //Evaluate result
+        if (isMatch) {
+            System.out.println("[LOGIN DEBUG] SUCCESS: User '" + existingUser.getUsername() + "' logged in.");
             
-            //null passwordhash before sending the user data for security
+            // Null the passwordhash before sending the user data 
             existingUser.setPasswordHash(null);
 
-            //return the whole user object
+            // Return the whole user object
             return Response.ok(existingUser).build();
         }
 
-        //401 - username or pass dont match
+        //Final Fallback for 401
+        System.out.println("[LOGIN DEBUG] FAILURE: Password mismatch for user: " + credentials.getUsername());
         return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"Invalid credentials\"}")
                     .build();
