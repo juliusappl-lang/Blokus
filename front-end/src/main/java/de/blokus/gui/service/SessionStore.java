@@ -7,14 +7,41 @@ package de.blokus.gui.service;
 public final class SessionStore {
     private static String currentUsername;
     private static String sessionToken;
+    private static String currentLobbyId;
+    private static String currentGameId;
+    private static String currentPassword;
+    
+    public static String getCurrentLobbyId() {
+        return currentLobbyId;
+    }
+
+    public static void setCurrentLobbyId(String lobbyId) {
+        currentLobbyId = lobbyId;
+    }
+
+    public static String getCurrentGameId() {
+        return currentGameId;
+    }
+
+    public static void setCurrentGameId(String gameId) {
+        currentGameId = gameId;
+    }
 
     private SessionStore() {
     }
 
+
     public static String getCurrentUsername() {
         return currentUsername;
     }
+    public static String getCurrentPassword() {
+        
+        return currentPassword;
+    }
 
+    public static void setCurrentPassword(String password) {
+        currentPassword = password;
+    }
     public static void setCurrentUsername(String username) {
         currentUsername = username;
         System.out.println("Logged in as : " + username);
@@ -27,9 +54,13 @@ public final class SessionStore {
         return sessionToken;
     }
 
+    //@author sagarip
     public static void clear() {
         currentUsername = null;
         sessionToken = null;
+        currentLobbyId = null;
+        currentGameId = null;
+        currentPassword = null; 
     }
     public static boolean isLoggedIn() {
         return currentUsername != null;
