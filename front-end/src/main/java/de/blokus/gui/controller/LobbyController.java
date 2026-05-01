@@ -4,6 +4,10 @@ package de.blokus.gui.controller;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.service.AuthService;
+import de.blokus.gui.service.SessionStore;
+import de.blokus.shared.GameStateResponse;
+import de.blokus.shared.LobbyResponse;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -18,7 +22,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
-import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -30,7 +33,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-
 import java.util.Random;
 
 public class LobbyController {
@@ -341,27 +343,58 @@ public class LobbyController {
 
     @FXML
     private void onCreateClicked(ActionEvent event) {
-        if (gameNameField == null) return;
+        try {
+            AuthService authService = new AuthService();
 
-        String gameName = gameNameField.getText().trim();
-        if (gameName.isEmpty()) {
-            shakeNode(gameNameField);
-            return;
-        }
+            if (SessionStore.getCurrentLobbyId() == null) {
+                if (gameNameField == null) return;
 
-        String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
-        String difficulty = botDifficultyCombo != null ? botDifficultyCombo.getSelectionModel().getSelectedItem() : "Easy";
+                String gameName = gameNameField.getText().trim();
+                if (gameName.isEmpty()) {
+                    shakeNode(gameNameField);
+                    return;
+                }
 
-        System.out.println("Starting Game: " + gameName + " | Mode: " + mode + " | Difficulty: " + difficulty);
-        animateExit(() -> {
-            try {
-                Stage stage = (Stage) rootPane.getScene().getWindow();
-                SceneManager.switchTo(stage, "GameView.fxml");
-            } catch (Exception ex) {
-                ex.printStackTrace();
+                String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
+
+                LobbyResponse lobby = authService.createLobby(gameName, mode);
+                SessionStore.setCurrentLobbyId(lobby.getLobbyId());
+
+                if (lobbySubtitleLabel != null) {
+                    lobbySubtitleLabel.setText("Lobby created. Press Start again to begin.");
+                }
+
+                if (createButton != null) {
+                    createButton.setText("Start Game");
+                }
+
+                System.out.println("Lobby created with id: " + lobby.getLobbyId());
+                return;
             }
-        });
+
+            GameStateResponse gameState = authService.startGame(SessionStore.getCurrentLobbyId());
+            SessionStore.setCurrentGameId(gameState.getGameId());
+
+            System.out.println("Game started with id: " + gameState.getGameId());
+
+            animateExit(() -> {
+                try {
+                    Stage stage = (Stage) rootPane.getScene().getWindow();
+                    SceneManager.switchTo(stage, "GameView.fxml");
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            });
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+
+            if (lobbySubtitleLabel != null) {
+                lobbySubtitleLabel.setText("Could not start lobby/game.");
+            }
+        }
     }
+
 
     @FXML
     private void onChatSendClicked(ActionEvent event) {

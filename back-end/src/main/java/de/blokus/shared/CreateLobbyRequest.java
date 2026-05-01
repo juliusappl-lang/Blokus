@@ -3,6 +3,7 @@ package de.blokus.shared;
 import de.blokus.modes.BlokusMode;
 
 //@author sagarip
+//sagarip is author of the whole class
 //Creating loby request / manually setting the variabels 
 public class CreateLobbyRequest {
     private String hostUsername;
