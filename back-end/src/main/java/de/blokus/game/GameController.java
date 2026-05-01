@@ -63,7 +63,7 @@ public class GameController {
         finished = true;
     }
     
-
+    //@author sagarip
     public void resetGame() {
         board.reset();
         currentPlayer = 0;
