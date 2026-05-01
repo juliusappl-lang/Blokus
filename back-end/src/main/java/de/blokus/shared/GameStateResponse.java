@@ -8,30 +8,57 @@ public class GameStateResponse {
     private boolean gameOver;
     private int currentPlayerIndex;
     private String currentPlayerColor;
-    //private List<> occupiedCells = new ArrayList<>();
-    //private List<> players = new ArrayList<>();
     private String message;
+    private String gameId;
+    private String lobbyId;
+    private String status;
+    private String gameMode;
+    private String currentPlayer;
+    private List<String> players = new ArrayList<>();
 
     public boolean isMoveAccepted() {
         return moveAccepted;
-    }
-
-    public String getCurrentPlayerColor() {
-        return currentPlayerColor;
-    }
-
-    public int getCurrentPlayerIndex() {
-        return currentPlayerIndex;
     }
 
     public boolean isGameOver() {
         return gameOver;
     }
 
+    public int getCurrentPlayerIndex() {
+        return currentPlayerIndex;
+    }
+
+    public String getCurrentPlayerColor() {
+        return currentPlayerColor;
+    }
+
     public String getMessage() {
         return message;
     }
 
+    public String getGameId() {
+        return gameId;
+    }
+
+    public String getLobbyId() {
+        return lobbyId;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public String getGameMode() {
+        return gameMode;
+    }
+
+    public String getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public List<String> getPlayers() {
+        return players;
+    }
 
     public void setMoveAccepted(boolean moveAccepted) {
         this.moveAccepted = moveAccepted;
@@ -44,7 +71,7 @@ public class GameStateResponse {
     public void setCurrentPlayerIndex(int currentPlayerIndex) {
         this.currentPlayerIndex = currentPlayerIndex;
     }
-    
+
     public void setCurrentPlayerColor(String currentPlayerColor) {
         this.currentPlayerColor = currentPlayerColor;
     }
@@ -52,5 +79,28 @@ public class GameStateResponse {
     public void setMessage(String message) {
         this.message = message;
     }
-   
+
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
+    }
+
+    public void setLobbyId(String lobbyId) {
+        this.lobbyId = lobbyId;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setGameMode(String gameMode) {
+        this.gameMode = gameMode;
+    }
+
+    public void setCurrentPlayer(String currentPlayer) {
+        this.currentPlayer = currentPlayer;
+    }
+
+    public void setPlayers(List<String> players) {
+        this.players = players;
+    }
 }
