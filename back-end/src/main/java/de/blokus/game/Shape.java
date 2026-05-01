@@ -2,12 +2,13 @@ package de.blokus.game;
 
 import java.util.ArrayList;
 import java.util.List;
-//@author sagarip
+
 public class Shape {
     private int value;  // one square equals one point for the Score
     private List<Point> pointList;
     private int idNumber; 
 
+    //@author sagarip
     public Shape(int value, List<Point> pointList, int idNumber) {
         this.value = value; 
         this.pointList = pointList;
@@ -15,15 +16,18 @@ public class Shape {
 
     }
 
-     public int getValue() {
+    //@author sagarip
+    public int getValue() {
         return  value;
     }
 
+    //@author sagarip
     public List<Point> getPointList() {
         return pointList;
     }
 
-     public int getIdNumber() {
+    //@author sagarip
+    public int getIdNumber() {
         return idNumber;
     }
     //@author sestreit

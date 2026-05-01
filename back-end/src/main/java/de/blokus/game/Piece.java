@@ -19,10 +19,12 @@ public class Piece {
          
     }
 
+    //@author sagarip
     public PlayerColor getPlayerColor() {
         return color; 
     }
     
+    //@author sagarip
     public Shape getShape() {
         return this.shape; 
     }
@@ -32,14 +34,16 @@ public class Piece {
     this.shape = shape;
     }
 
+    //@author sagarip
     public boolean isPlaced() {
         return isPlaced;
     }
 
+    //@author sagarip
     public void setPlaced(boolean isPlaced) {
         this.isPlaced = isPlaced;
     }
-
+    //@author sagarip
     //Gives back a HashMap with all different shapes and takes their ID as their key. 
     //We are using this to give the player those shapes he need for the different modes 
     public static Map<Integer,Shape> createShapeMap() {
