@@ -79,5 +79,18 @@ public class LobbyResource {
         
         return lobbyR; 
     }
+    //@author sdyulger
+    // Returns a list of all active lobbies on this server
+    @GET
+    public Response getLobbyList() {
+        java.util.List<Lobby> allLobbies = manager.getAllLobbies();
+        
+        // Convert the internal Lobby objects into a list of DTOs (LobbyResponse)
+        java.util.List<LobbyResponse> responseList = allLobbies.stream()
+                .map(this::toResponse)
+                .collect(java.util.stream.Collectors.toList());
+
+        return Response.ok(responseList).build();
+    }
 }
 
