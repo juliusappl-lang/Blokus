@@ -22,8 +22,9 @@ public class ServerLauncher {
         }
     }
 
-   //To start the server from NetworkManager
+   //To start the server from NetworkManager, creates the Database if it doesn't already exist
     public static void startServer(String host, int port) throws Exception {
+        DatabaseManager.initialize();
         server = new Server();
         ServerConnector connector = new ServerConnector(server);
         connector.setPort(port);
