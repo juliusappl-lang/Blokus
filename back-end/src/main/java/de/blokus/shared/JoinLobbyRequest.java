@@ -1,5 +1,6 @@
 package de.blokus.shared;
 //@author sagarip
+//sagarip author of the whole class
 //Join request class , all information have to be manually setted  
 public class JoinLobbyRequest {
     private String username;
