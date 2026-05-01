@@ -9,7 +9,13 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import de.blokus.network.server.NetworkManager;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import de.blokus.shared.LobbyResponse;
+
 
 //@author sagarip
 public class AuthService {
@@ -101,4 +107,50 @@ public class AuthService {
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"");
     }
+
+    private List<String[]> parseLobbyJson(String json) {
+        ObjectMapper mapper = new ObjectMapper();
+        List<String[]> lobbyDisplayList = new ArrayList<>();
+
+        try {
+            List<LobbyResponse> responses = mapper.readValue(json, new TypeReference<List<LobbyResponse>>() {});
+            for (LobbyResponse lobby : responses) {
+                String playersFormatted = (lobby.getPlayers() != null ? lobby.getPlayers().size() : 0) + "/4";
+                
+                lobbyDisplayList.add(new String[]{
+                    lobby.getLobbyName(),
+                    lobby.getGameMode() != null ? lobby.getGameMode().toString() : "Classic",
+                    lobby.getHostUsername(),
+                    lobby.getStatus(),
+                    playersFormatted,
+                    "1" // Placeholder for avatar
+                });
+            }
+        } catch (Exception e) {
+            System.err.println("Error parsing Lobby JSON: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+            return lobbyDisplayList;
+    }
+
+    public List<String[]> getLobbyList() throws IOException, InterruptedException {
+    // Get url from NetworkManager
+    String url = NetworkManager.getBaseUrl() + "/lobby/list";
+
+    HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(url))
+            .GET() 
+            .build();
+
+    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+    if (response.statusCode() == 200) {
+        // For now, let's assume the server returns a simple comma-separated string 
+        // or JSON. You'll eventually use Jackson to parse this into a List.
+        System.out.println("Lobbies found: " + response.body());
+        return parseLobbyJson(response.body()); 
+    }
+    return new ArrayList<>();
+}
 }
