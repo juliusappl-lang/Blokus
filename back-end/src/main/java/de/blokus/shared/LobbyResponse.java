@@ -4,7 +4,9 @@ import de.blokus.modes.BlokusMode;
 import java.util.ArrayList;
 import java.util.List;
 
-//@author sagarip
+
+//@author sagarip 
+//sagarip is author of the whole class
 //Contains all the information needed for the frontend (players, status, name, gamemode etc).
 public class LobbyResponse {
     private String lobbyId;
@@ -65,4 +67,6 @@ public class LobbyResponse {
     public void setLobbyName(String lobbyName) {
         this.lobbyName = lobbyName;
     }
+
+    
 }
