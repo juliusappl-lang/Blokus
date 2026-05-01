@@ -21,7 +21,7 @@ public class UserResource {
     @Path("/register") //define url for register - /api/users/register
     @Consumes(MediaType.APPLICATION_JSON) //server gets json data from client
     @Produces(MediaType.APPLICATION_JSON)
-    public Response register(User inputUser) {
+    public Response register(User inputUser) throws Exception {
         System.out.println("Register endpoint reached for user: " + inputUser.getUsername());
 
         //check if user already exists, conflict 409 error else
@@ -49,7 +49,7 @@ public class UserResource {
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response login(User credentials) {
+    public Response login(User credentials) throws Exception {
         User existingUser = repository.findByUsername(credentials.getUsername());
         //compare password with existing hash
         if (existingUser != null && SecurityUtils.verifyPassword(credentials.getPasswordHash(), existingUser.getPasswordHash())) {
