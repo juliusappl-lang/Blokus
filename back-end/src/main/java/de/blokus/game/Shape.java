@@ -32,7 +32,7 @@ public class Shape {
     }
     //@author sestreit
     //This method rotates the shape 90 degrees clockwise.    
-    public Shape rotate90Degrees(){
+    public Shape rotate(){
         List<Point> rotatedPoints = new ArrayList<>();
         for (Point point : pointList) {
             int newX = point.getY();
@@ -45,7 +45,7 @@ public class Shape {
     //@author sestreit
     //This method mirrors the shape vertically.
     //This is done by changing the x coordinate to the negative x coordinate. 
-    public Shape mirrorVertikal(){
+    public Shape mirror(){
         List<Point> mirroredPoints = new ArrayList<>();
         for (Point point : pointList) {
             int newX = -point.getX();
@@ -57,8 +57,8 @@ public class Shape {
     //@author sestreit
     //Idea: This method normalizes the shape back to the origin
     private Shape normalizeBackToOrigin(List<Point> pointList) {
-        int minX = 5;
-        int minY = 5;
+        int minX = Integer.MAX_VALUE;
+        int minY = Integer.MAX_VALUE;
         for (Point point : pointList) {
             if (point.getX() < minX) {
                 minX = point.getX();

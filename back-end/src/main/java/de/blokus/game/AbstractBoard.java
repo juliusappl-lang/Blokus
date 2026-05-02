@@ -152,8 +152,8 @@ public abstract class AbstractBoard implements Board {
 		Shape rotated = shape;
 		for (int i = 0; i < 4; i++) {
 			addIfNotPresent(rotated, orientations);
-			addIfNotPresent(rotated.mirrorVertikal(), orientations);
-			rotated = rotated.rotate90Degrees();
+			addIfNotPresent(rotated.mirror(), orientations);
+			rotated = rotated.rotate();
 		}
 
 		return orientations;
@@ -177,16 +177,34 @@ public abstract class AbstractBoard implements Board {
 	}
 
 	//author sestreit
-	//This method converts a shape to a String by adding the coordinates to a Stringbuffer
+	//This method converts a shape to a String 
 	private String shapeToString(Shape shape){
-		StringBuffer sb = new StringBuffer();
-		for(Point point : shape.getPointList()){
-			int px = point.getX();
-			int py = point.getY();
-			sb.append(px+", ");
-			sb.append(py+", ");
+		if (shape == null){
+			return "";
 		}
-		return sb.toString();
+    
+    	List<Point> points = shape.getPointList();
+    	int maxX = 0, maxY = 0;
+    	for (Point p : points) {
+        	maxX = Math.max(maxX, p.getX());
+        	maxY = Math.max(maxY, p.getY());
+    	}
+
+    	StringBuilder sb = new StringBuilder();
+    	for (int y = 0; y <= maxY; y++) {
+        	for (int x = 0; x <= maxX; x++) {
+            	boolean isPoint = false;
+            	for (Point p : points) {
+                	if (p.getX() == x && p.getY() == y) {
+                    	isPoint = true;
+                    	break;
+                	}
+            	}
+            	sb.append(isPoint ? "X" : ".");
+        	}
+        	sb.append("|"); 
+    	}
+    	return sb.toString();
 	}
 
     //@author sestreit

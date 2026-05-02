@@ -27,6 +27,59 @@ public class TrigonShape extends Shape {
         return idNumber;
     }
 
+    //@author sestreit
+    //This method rotates the shape 60 degrees
+    @Override
+    public Shape rotate() {
+        List<Point> rotatedPoints = new ArrayList<>();
+        for (Point p : getPointList()) {
+            int x = p.getX();
+            int y = p.getY();
+            int newX = x - y;
+            int newY = x; 
+            rotatedPoints.add(new Point(newX, newY));
+        }
+        return normalizeBackToOrigin(rotatedPoints);
+    }
+    
+    //@author sestreit
+    //This method mirrors the shape horizontally
+    @Override
+    public Shape mirror() {
+        List<Point> mirroredPoints = new ArrayList<>();
+        for (Point p : getPointList()) {
+            int newX = -p.getX();
+            int newY = p.getY();
+            mirroredPoints.add(new Point(newX, newY));
+        }
+        return normalizeBackToOrigin(mirroredPoints);
+    }
+
+    //@author sestreit  
+    //This method normalizes the shape back to origin
+    private TrigonShape normalizeBackToOrigin(List<Point> pointList) {
+        int minX = Integer.MAX_VALUE;
+        int minY = Integer.MAX_VALUE;
+    
+        for (Point point : pointList) {
+            if (point.getX() < minX) {
+                minX = point.getX();
+            }
+            if (point.getY() < minY) {
+                minY = point.getY();
+            }
+        }
+    
+        List<Point> normalizedPoints = new ArrayList<>();
+        for (Point point : pointList) {
+            int newX = point.getX() - minX;
+            int newY = point.getY() - minY;
+            normalizedPoints.add(new Point(newX, newY));
+        }
+
+        return new TrigonShape(getValue(), normalizedPoints, getIdNumber());
+    }
+
     // ----- 1 Triangle -----
 
     //@author sestreit
@@ -301,5 +354,53 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,0));
         pointList.add(new Point(2,1));
         return new TrigonShape(6, pointList, 119);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * *
+            * * *
+    */
+    public static TrigonShape createShape20(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(2, 0));
+        pointList.add(new Point(2, 1));
+        pointList.add(new Point(3, 0));
+        pointList.add(new Point(4, 0));
+        return new TrigonShape(6, pointList, 120);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points    
+        * * * *
+              * *
+    */
+    public static TrigonShape createShape21(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,0));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(3,0));
+        pointList.add(new Point(3,1));
+        pointList.add(new Point(4,1));
+        return new TrigonShape(6, pointList, 121);
+    }
+
+    //@author sestreit
+    /*Six piece, with 6 score points
+        * * * 
+          * * *
+    */
+    public static TrigonShape createShape22(){
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(1,0));
+        pointList.add(new Point(1,1));
+        pointList.add(new Point(2,0));
+        pointList.add(new Point(2,1));
+        pointList.add(new Point(3,0));
+        return new TrigonShape(6, pointList, 122);
     }
 }
