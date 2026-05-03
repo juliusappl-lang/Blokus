@@ -17,7 +17,8 @@ public class JuniorMode {
 
     //@author sestreit
     //This constructor initializes the board and the players and gives the players their pieces
-    public JuniorMode(String namePlayer1, boolean player1Bot, String namePlayer2, boolean player2Bot) {
+    public JuniorMode(String namePlayer1, boolean player1Bot, 
+                      String namePlayer2, boolean player2Bot) {
         this.board = new JuniorBoard(); 
         this.players = new Player[2];
         this.players[0] = new Player(namePlayer1, PlayerColor.BLUE,player1Bot);

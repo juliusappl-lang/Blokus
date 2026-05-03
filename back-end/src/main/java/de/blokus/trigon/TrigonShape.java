@@ -6,13 +6,16 @@ import de.blokus.game.Point;
 import java.util.List;
 import java.util.ArrayList;
 
+//This class creates all Trigon shapes and contains the rotation and mirroring methods
 public class TrigonShape extends Shape {
     private int value;
     private List<Point> pointList;
     private int idNumber;
+    private final boolean tipUpAtOrigin;
     
-    public TrigonShape(int value, List<Point> pointList, int idNumber) {
+    public TrigonShape(int value, List<Point> pointList, int idNumber, boolean tipUpAtOrigin) {
         super(value, pointList, idNumber);
+        this.tipUpAtOrigin = tipUpAtOrigin;
     }
 
     public int getValue() {
@@ -27,6 +30,10 @@ public class TrigonShape extends Shape {
         return idNumber;
     }
 
+    public boolean isTipUpAtOrigin() {
+        return tipUpAtOrigin;
+    }
+
     //@author sestreit
     //This method rotates the shape 60 degrees
     @Override
@@ -39,7 +46,7 @@ public class TrigonShape extends Shape {
             int newY = x; 
             rotatedPoints.add(new Point(newX, newY));
         }
-        return normalizeBackToOrigin(rotatedPoints);
+        return normalizeBackToOrigin(rotatedPoints, !tipUpAtOrigin);
     }
     
     //@author sestreit
@@ -52,12 +59,12 @@ public class TrigonShape extends Shape {
             int newY = p.getY();
             mirroredPoints.add(new Point(newX, newY));
         }
-        return normalizeBackToOrigin(mirroredPoints);
+        return normalizeBackToOrigin(mirroredPoints, !tipUpAtOrigin);
     }
 
     //@author sestreit  
     //This method normalizes the shape back to origin
-    private TrigonShape normalizeBackToOrigin(List<Point> pointList) {
+    private TrigonShape normalizeBackToOrigin(List<Point> pointList, boolean newTipUpAtOrigin) {
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;
     
@@ -77,7 +84,7 @@ public class TrigonShape extends Shape {
             normalizedPoints.add(new Point(newX, newY));
         }
 
-        return new TrigonShape(getValue(), normalizedPoints, getIdNumber());
+        return new TrigonShape(getValue(), normalizedPoints, getIdNumber(), newTipUpAtOrigin);
     }
 
     // ----- 1 Triangle -----
@@ -87,7 +94,7 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape1(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        return new TrigonShape(1, pointList, 101);
+        return new TrigonShape(1, pointList, 101, false);
     }
 
     // ----- 2 Triangles -----
@@ -98,7 +105,7 @@ public class TrigonShape extends Shape {
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
         pointList.add(new Point(1,0));
-        return new TrigonShape(2, pointList, 102);
+        return new TrigonShape(2, pointList, 102, false);
     }
 
     // ----- 3 Triangles ------
@@ -110,7 +117,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(0,0));
         pointList.add(new Point(1,0));
         pointList.add(new Point(2,0));
-        return new TrigonShape(3, pointList, 103);  
+        return new TrigonShape(3, pointList, 103, false);  
     }
 
     // ----- 4 Triangles -----
@@ -123,7 +130,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,0));
         pointList.add(new Point(2,0));
         pointList.add(new Point(3,0));
-        return new TrigonShape(4, pointList, 104);  
+        return new TrigonShape(4, pointList, 104, false);  
     }
 
     //@author sestreit
@@ -137,7 +144,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,0));
         pointList.add(new Point(1,1));
         pointList.add(new Point(2,0));
-        return new TrigonShape(4, pointList, 105);  
+        return new TrigonShape(4, pointList, 105, false);  
     }
 
     //@author sestreit
@@ -151,7 +158,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,0));
         pointList.add(new Point(2,0));
         pointList.add(new Point(2,1));
-        return new TrigonShape(4, pointList, 106);
+        return new TrigonShape(4, pointList, 106, true);
     }
 
     // ----- 5 Triangles -----
@@ -165,7 +172,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,0));
         pointList.add(new Point(3,0));
         pointList.add(new Point(4,0));
-        return new TrigonShape(5, pointList, 107);  
+        return new TrigonShape(5, pointList, 107, false);  
     }
 
      //@author sestreit
@@ -180,7 +187,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,1));
         pointList.add(new Point(2,0));          
         pointList.add(new Point(3,0));
-        return new TrigonShape(5, pointList, 108);
+        return new TrigonShape(5, pointList, 108, false);
     }
 
     //@author sestreit
@@ -195,7 +202,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,0));
         pointList.add(new Point(2,0));
         pointList.add(new Point(2,1));
-        return new TrigonShape(5, pointList, 109);
+        return new TrigonShape(5, pointList, 109, true);
     }
 
     //@author sestreit
@@ -210,7 +217,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,0));
         pointList.add(new Point(3,0));          
         pointList.add(new Point(3,1));
-        return new TrigonShape(5, pointList, 110);
+        return new TrigonShape(5, pointList, 110, false);
     }
 
     // ----- 6 Triangles -----
@@ -225,7 +232,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(3,0));
         pointList.add(new Point(4,0));
         pointList.add(new Point(5,0));
-        return new TrigonShape(6, pointList, 111);
+        return new TrigonShape(6, pointList, 111, false);
     }
 
     //@author sestreit
@@ -241,7 +248,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,0));        
         pointList.add(new Point(3,0));      
         pointList.add(new Point(4,0));
-        return new TrigonShape(6, pointList, 112);
+        return new TrigonShape(6, pointList, 112, false);
     }
 
     //@author sestreit
@@ -257,7 +264,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,1));
         pointList.add(new Point(2,0));
         pointList.add(new Point(2,1));
-        return new TrigonShape(6, pointList, 113);
+        return new TrigonShape(6, pointList, 113, true);
     }
 
     //@author sestreit
@@ -273,7 +280,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(3,0));
         pointList.add(new Point(4,0));
         pointList.add(new Point(4,1));
-        return new TrigonShape(6, pointList, 114);
+        return new TrigonShape(6, pointList, 114, true);
     }
 
     //@author sestreit
@@ -289,7 +296,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,1));
         pointList.add(new Point(3,0));
         pointList.add(new Point(4,0));
-        return new TrigonShape(6, pointList, 115);
+        return new TrigonShape(6, pointList, 115, true);
     }
 
     //@author sestreit
@@ -305,7 +312,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,1));
         pointList.add(new Point(2,0));
         pointList.add(new Point(3,0));
-        return new TrigonShape(6, pointList, 116);
+        return new TrigonShape(6, pointList, 116, false);
     }
 
     //@author sestreit
@@ -321,7 +328,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,1));
         pointList.add(new Point(3,0));
         pointList.add(new Point(3,1));
-        return new TrigonShape(6, pointList, 117);
+        return new TrigonShape(6, pointList, 117, false);
     }
 
     //@author sestreit
@@ -337,7 +344,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,0));
         pointList.add(new Point(2,1));
         pointList.add(new Point(3,0));
-        return new TrigonShape(6, pointList, 118);
+        return new TrigonShape(6, pointList, 118, true);
     }
 
     //@author sestreit
@@ -353,7 +360,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(1,1));
         pointList.add(new Point(2,0));
         pointList.add(new Point(2,1));
-        return new TrigonShape(6, pointList, 119);
+        return new TrigonShape(6, pointList, 119, false);
     }
 
     //@author sestreit
@@ -369,7 +376,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2, 1));
         pointList.add(new Point(3, 0));
         pointList.add(new Point(4, 0));
-        return new TrigonShape(6, pointList, 120);
+        return new TrigonShape(6, pointList, 120, true);
     }
 
     //@author sestreit
@@ -385,7 +392,7 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(3,0));
         pointList.add(new Point(3,1));
         pointList.add(new Point(4,1));
-        return new TrigonShape(6, pointList, 121);
+        return new TrigonShape(6, pointList, 121, false);
     }
 
     //@author sestreit
@@ -401,6 +408,6 @@ public class TrigonShape extends Shape {
         pointList.add(new Point(2,0));
         pointList.add(new Point(2,1));
         pointList.add(new Point(3,0));
-        return new TrigonShape(6, pointList, 122);
+        return new TrigonShape(6, pointList, 122, true);
     }
 }

@@ -15,7 +15,8 @@ public class DuoMode {
     private GameController duoController;  
 
     //creates two players (name, color) and distributes all the 21 pieces 
-    public DuoMode(String namePlayer1,boolean player1Bot, String namePlayer2,boolean player2Bot) {
+    public DuoMode(String namePlayer1,boolean player1Bot, 
+                   String namePlayer2,boolean player2Bot) {
         this.board = new DuoBoard(); 
         this.players = new Player[2];
         this.players[0] = new Player(namePlayer1, PlayerColor.BLUE,player1Bot);

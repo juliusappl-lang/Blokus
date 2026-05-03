@@ -17,7 +17,10 @@ public class ClassicMode {
 
     //@author sestreit
     //This constructor initializes the board and the players and gives the players their pieces
-    public ClassicMode(String namePlayer1, boolean player1Bot, String namePlayer2, boolean player2Bot, String namePlayer3, boolean player3Bot, String namePlayer4, boolean player4Bot) {
+    public ClassicMode(String namePlayer1, boolean player1Bot, 
+                       String namePlayer2, boolean player2Bot, 
+                       String namePlayer3, boolean player3Bot, 
+                       String namePlayer4, boolean player4Bot) {
         this.board = new ClassicBoard(); 
         this.players = new Player[4];
         this.players[0] = new Player(namePlayer1, PlayerColor.BLUE,player1Bot);

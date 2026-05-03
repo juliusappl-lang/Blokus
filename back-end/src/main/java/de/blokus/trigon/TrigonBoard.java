@@ -59,6 +59,42 @@ public class TrigonBoard extends AbstractBoard {
         }  
     }
 
+    //@author sestreit
+    //This method checks if the move would touch the edge of the same color 
+    @Override
+    protected boolean touchesOwnEdge(int x, int y, PlayerColor color) {
+        int[][] directions;
+        if ((x + y) % 2 == 0) {
+            directions = new int[][]{ {1, 0}, {-1, 0}, {0, 1} };
+        } else {
+            directions = new int[][]{ {1, 0}, {-1, 0}, {0, -1} };
+        }
+        for (int[] dir : directions) {
+            int nx = x + dir[0];
+            int ny = y + dir[1];
+            if (isInsideBounds(nx, ny) && board[nx][ny] == color) return true;
+        }
+        return false;
+    }
+
+    //@author sestreit
+    //This method checks if the move would touch a corner of the same color 
+    @Override
+    protected boolean touchesOwnCorner(int x, int y, PlayerColor color) {
+        int[][] directions;
+        if ((x + y) % 2 == 0) {
+            directions = new int[][]{ {0, -1}, {1, 1}, {-1, 1} };
+        } else {
+            directions = new int[][]{ {0, 1}, {1, -1}, {-1, -1} };
+        }
+        for (int[] dir : directions) {
+            int nx = x + dir[0];
+            int ny = y + dir[1];
+            if (isInsideBounds(nx, ny) && board[nx][ny] == color) return true;
+        }
+        return false;
+    }
+
     @Override
     public BlokusMode getMode() {
         return BlokusMode.TRIGON;
@@ -68,11 +104,6 @@ public class TrigonBoard extends AbstractBoard {
     //This method checks if the piece covers a starting coordinate 
     @Override
     protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
-        int[][] START_POINTS = {
-        {17, 3},  {9, 6}, 
-        {25, 6},   {9, 11},  
-        {25, 11},  {17, 14}  
-        };
         for(Point point : piece.getShape().getPointList()){
             int px = x + point.getX();
             int py = y + point.getY();
