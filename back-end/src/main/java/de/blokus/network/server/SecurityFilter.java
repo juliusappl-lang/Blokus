@@ -8,7 +8,6 @@ import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
 import java.util.Base64;
-import java.util.List;
 
 @Provider
 public class SecurityFilter implements ContainerRequestFilter {
@@ -17,40 +16,38 @@ public class SecurityFilter implements ContainerRequestFilter {
 
     @Override
     public void filter(ContainerRequestContext requestContext) {
-       //bypass creating an account to create an account
+       //bypass registration
         String path = requestContext.getUriInfo().getPath();
-        if (path.equals("users/register")|| path.equals("users/login")) {
+        if (path.endsWith("users/register")) {
             return; 
         }
 
         //Authorization header in http req
-        List<String> authHeader = requestContext.getHeaders().get("Authorization");
+        String authHeader = requestContext.getHeaderString("Authorization");
 
-        if (authHeader == null || authHeader.isEmpty()) {
+        if (authHeader == null || !authHeader.startsWith("Basic ")) {
             abortWithUnauthorized(requestContext);
             return;
         }
-
-        //decode basic Auth (Format: "Basic [base64(user:pass)]")
-        String header = authHeader.get(0);
-        if (!header.startsWith("Basic ")) {
-            abortWithUnauthorized(requestContext);
-            return;
-        }
-
+        
         try {
-            String base64Credentials = header.substring("Basic ".length()).trim(); //remove word basic from base64 string to get encoded data
+            String base64Credentials = authHeader.substring("Basic ".length()).trim(); //remove word basic from base64 string to get encoded data
             byte[] credDecoded = Base64.getDecoder().decode(base64Credentials); //make the base64 string into plaintext
             String credentials = new String(credDecoded);
             
             // separate username from pass
             String[] values = credentials.split(":", 2);
+            if (values.length != 2){
+                abortWithUnauthorized(requestContext);
+                return;
+            }
+
             String username = values[0];
             String password = values[1];
-
             User user = repository.findByUsername(username);
             if (user == null || !SecurityUtils.verifyPassword(password, user.getPasswordHash())) {
                 abortWithUnauthorized(requestContext);
+                return;
             }
         } catch (Exception e) {
             abortWithUnauthorized(requestContext);
