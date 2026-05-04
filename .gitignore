@@ -49,10 +49,6 @@ Desktop.ini
 # Backend Spring Boot
 **/src/main/resources/application-local*.properties
 
-# Database files
-*.db
-*.sqlite
-*.sqlite3
 **/src/main/resources/application-dev*.properties
 application-local*.properties
 
