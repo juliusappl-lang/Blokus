@@ -3,7 +3,6 @@ package de.blokus.network.server;
 import de.blokus.modes.BlokusMode;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 //@author sagarip
 public class Lobby {
@@ -15,13 +14,24 @@ public class Lobby {
     private final List<String> players;
 
     public Lobby(String lobbyName, String hostUsername, BlokusMode gameMode) {
-        this.lobbyId = UUID.randomUUID().toString();
+        this.lobbyId = generateRandomLobbyId();
         this.lobbyName = lobbyName;
         this.hostUsername = hostUsername;
         this.gameMode = gameMode;
         this.status = "WAITING";
         this.players = new ArrayList<>();
         this.players.add(hostUsername);
+    }
+
+    // Generate a random 4-letter uppercase Lobby ID using Math.random()
+    private static String generateRandomLobbyId() {
+        String letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        StringBuilder id = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            int index = (int) (Math.random() * letters.length());
+            id.append(letters.charAt(index));
+        }
+        return id.toString();
     }
 
     public String getLobbyId() {
