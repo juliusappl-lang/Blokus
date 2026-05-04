@@ -4,6 +4,8 @@ package de.blokus.network.server;
 import de.blokus.shared.User;
 import java.sql.*;
 import de.blokus.network.server.DatabaseManager;
+import java.util.List;
+import java.util.ArrayList;
 
 
 public class UserRepository {
@@ -62,4 +64,30 @@ public class UserRepository {
         }
         return null;
     }
+
+    //get highscores from the DB
+    public List<User> getHighScores(int ranking) throws Exception{
+        String sql = "SELECT * FROM users ORDER BY allTimeWins DESC LIMIT ?";
+        List<User> highscores = new ArrayList<>();
+        try (Connection con = DatabaseManager.getConnection();
+            PreparedStatement pstmt = con.prepareStatement(sql)){
+                pstmt.setInt(1, ranking);
+                ResultSet rs = pstmt.executeQuery();
+                while(rs.next()){
+                    highscores.add(new User(
+                        rs.getInt("playerID"),
+                        rs.getString("username"),
+                        rs.getString("passwordHash"),
+                        rs.getInt("avatarIndex"),
+                        rs.getInt("themeIndex"),
+                        rs.getInt("allTimeWins")
+                    ));
+                }
+            } catch (SQLException e){
+                e.printStackTrace();
+            }
+            return highscores;
+
+        }
+    
 }
