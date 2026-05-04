@@ -32,10 +32,11 @@ public class UserRepository {
             pstmt.setInt(4, user.getThemeIndex());
             pstmt.setInt(5, user.getAllTimeWins());
             
-            pstmt.executeUpdate();
+            pstmt.execute();
             return true;
         } catch (SQLException e) {
             System.err.println("Database Error: " + e.getMessage());
+            e.printStackTrace();
             return false; 
         }
     }

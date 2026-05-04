@@ -310,16 +310,23 @@ public class JoinGameController {
         }
     }
 
+
     private void joinLobbyById(String lobbyId) {
+        if (lobbyId == null || lobbyId.isBlank()) {
+            System.out.println("No lobby id found.");
+            return;
+        }
+
         try {
             AuthService authService = new AuthService();
             authService.joinLobby(lobbyId);
 
             Stage stage = SceneManager.getStage(rootpane);
             SceneManager.switchTo(stage, "LobbyView.fxml");
+
         } catch (Exception e) {
             e.printStackTrace();
+            System.out.println("Could not join lobby: " + e.getMessage());
         }
     }
-
 }

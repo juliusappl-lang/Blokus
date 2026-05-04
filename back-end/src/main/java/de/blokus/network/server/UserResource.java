@@ -28,6 +28,7 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON) //server gets json data from client
     @Produces(MediaType.APPLICATION_JSON)
     public Response register(User inputUser) throws Exception {
+        System.out.println("/users/register called for: " + inputUser.getUsername());
         System.out.println("Register endpoint reached for user: " + inputUser.getUsername());
 
         //check if user already exists, conflict 409 error else
@@ -42,7 +43,12 @@ public class UserResource {
         
         //Create User object
         User newUser = new User(inputUser.getUsername(), secureHash);
-        repository.addUser(newUser);
+        boolean success = repository.addUser(newUser);
+        if(!success){
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                           .entity("{\"error\": \"Failed to register user\"}")
+                           .build();
+        }
 
         //if registrations successful, we get http 201
         return Response.status(Response.Status.CREATED)

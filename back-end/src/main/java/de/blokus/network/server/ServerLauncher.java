@@ -16,7 +16,7 @@ public class ServerLauncher {
     // For manual testing
     public static void main(String[] args) {
         try {
-            startServer("0.0.0.0", 80);
+            startServer("0.0.0.0", 8080);
         } catch (Exception e) {
             e.printStackTrace();
         }
