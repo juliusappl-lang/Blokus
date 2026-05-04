@@ -18,7 +18,7 @@ public class SecurityFilter implements ContainerRequestFilter {
     public void filter(ContainerRequestContext requestContext) {
        //bypass registration
         String path = requestContext.getUriInfo().getPath();
-        if (path.endsWith("users/register")) {
+        if (path.endsWith("users/register") || path.endsWith("users/login")) {
             return; 
         }
 
