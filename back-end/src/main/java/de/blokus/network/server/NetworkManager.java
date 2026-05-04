@@ -41,7 +41,7 @@ public class NetworkManager {
         try {
             return InetAddress.getLocalHost().getHostAddress();
         } catch (Exception e) {
-            return "127.0.0.1";
+            return "";
         }
     }
 }
