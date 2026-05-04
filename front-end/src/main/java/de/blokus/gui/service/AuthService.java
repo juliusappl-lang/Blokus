@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.LobbyResponse;
+import de.blokus.shared.PlacedCell;
 import de.blokus.gui.AvatarSelectOverlay;
 
 
