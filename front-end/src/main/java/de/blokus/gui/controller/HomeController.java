@@ -3,19 +3,32 @@
 package de.blokus.gui.controller;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
-import javafx.animation.*;
+import de.blokus.gui.service.SessionStore;
+import de.blokus.network.server.NetworkManager;
+import javafx.animation.Animation;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
@@ -118,12 +131,9 @@ public class HomeController {
 
 		animateLogo();
 
-
 		if (logoutButton != null) {
 			UiAnimations.setupButtonHoverAnimation(logoutButton);
 		}
-
-
 
 		if (profileButton != null) {
 			UiAnimations.setupButtonHoverAnimation(profileButton);
@@ -135,9 +145,49 @@ public class HomeController {
 			floatingProfileBox.setPickOnBounds(false);
 		}
 
-		// Load saved avatar when home initializes
-		int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
-		updateProfileAvatarImage(savedAvatarIndex);
+		if (SessionStore.isLoggedIn()) {
+			int currentAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+			updateProfileAvatarImage(currentAvatarIndex);
+
+			new Thread(() -> {
+				try {
+					Integer userId = SessionStore.getCurrentUserId();
+					if (userId == null) return;
+
+					HttpClient client = HttpClient.newHttpClient();
+					String url = NetworkManager.getBaseUrl() + "/users/preferences/" + userId;
+
+					HttpRequest req = HttpRequest.newBuilder()
+						.uri(URI.create(url))
+						.GET()
+						.build();
+
+					HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+					if (resp.statusCode() == 200) {
+						ObjectMapper mapper = new ObjectMapper();
+						try {
+							de.blokus.shared.User user = mapper.readValue(resp.body(), de.blokus.shared.User.class);
+							int avatarIndex = user.getAvatarIndex();
+							int themeIndex = user.getThemeIndex();
+
+							javafx.application.Platform.runLater(() -> {
+								AvatarSelectOverlay.setCurrentSelectedAvatarIndex(avatarIndex);
+								updateProfileAvatarImage(avatarIndex);
+								System.out.println("✓ Loaded from database: avatarIndex=" + avatarIndex + ", themeIndex=" + themeIndex);
+							});
+						} catch (Exception e) {
+							System.err.println("Failed to parse preferences JSON: " + e.getMessage());
+						}
+					}
+				} catch (Exception e) {
+					System.err.println("Error fetching user preferences: " + e.getMessage());
+				}
+			}).start();
+		} else {
+			int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+			updateProfileAvatarImage(savedAvatarIndex);
+		}
+	
 
 		if (particleLayer != null) BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
 		

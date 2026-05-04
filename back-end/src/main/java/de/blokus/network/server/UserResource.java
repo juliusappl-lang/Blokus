@@ -2,11 +2,17 @@
 
 package de.blokus.network.server;
 
-import de.blokus.shared.User;
-import de.blokus.network.utils.SecurityUtils;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+
+import de.blokus.network.utils.SecurityUtils;
+import de.blokus.shared.User;
 
 
 @Path("/users") 
@@ -100,5 +106,59 @@ public class UserResource {
         return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"Invalid credentials\"}")
                     .build();
+    }
+
+    // Get user preferences (avatar and theme only) by userId
+    // author:lohuber
+    @GET
+    @Path("/preferences/{userId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getUserPreferences(@PathParam("userId") int userId) throws Exception {
+        System.out.println("Preferences endpoint reached for userId: " + userId);
+
+        User preferences = repository.getUserPreferencesById(userId);
+        if (preferences != null) {
+            return Response.ok(preferences).build();
+        }
+        
+        return Response.status(Response.Status.NOT_FOUND)
+                       .entity("{\"error\": \"User not found\"}")
+                       .build();
+    }
+
+    // Update avatar index for a user
+    // author:lohuber
+    @POST
+    @Path("/update-avatar/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateAvatar(@PathParam("userId") int userId, User userUpdate) throws Exception {
+        boolean updated = repository.updateAvatarIndex(userId, userUpdate.getAvatarIndex());
+        if (updated) {
+            return Response.ok("{\"message\": \"Avatar updated successfully\"}").build();
+        }
+        
+        return Response.status(Response.Status.BAD_REQUEST)
+                       .entity("{\"error\": \"Failed to update avatar\"}")
+                       .build();
+    }
+
+    // Update theme index for a user
+    // author:lohuber
+    @POST
+    @Path("/update-theme/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateTheme(@PathParam("userId") int userId, User userUpdate) throws Exception {
+        System.out.println("Update theme endpoint reached for userId: " + userId);
+
+        boolean updated = repository.updateThemeIndex(userId, userUpdate.getThemeIndex());
+        if (updated) {
+            return Response.ok("{\"message\": \"Theme updated successfully\"}").build();
+        }
+        
+        return Response.status(Response.Status.BAD_REQUEST)
+                       .entity("{\"error\": \"Failed to update theme\"}")
+                       .build();
     }
 }

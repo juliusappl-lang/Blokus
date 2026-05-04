@@ -4,10 +4,19 @@ package de.blokus.gui.controller;
 
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.Base64;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.service.SessionStore;
+import de.blokus.network.server.NetworkManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -188,7 +197,7 @@ public class ProfileController {
 	}
 
 	
-	 // Update avatar image display.
+	 // Update avatar image display and save to database.
 	 
 	private void updateAvatarImage(int avatarIndex) {
 		try {
@@ -196,8 +205,54 @@ public class ProfileController {
 			Image image = new Image(getClass().getResource("/de/blokus/images/" + avatarFile).toExternalForm());
 			avatarImage.setImage(image);
 			AvatarSelectOverlay.setCurrentSelectedAvatarIndex(avatarIndex);
+        
+			// Save to database
+			saveAvatarToDatabase(avatarIndex);
 		} catch (Exception e) {
 			System.err.println("Error loading avatar with index: " + avatarIndex);
+		}
+	}
+
+	// Save avatar index to database (synchronous)
+	private void saveAvatarToDatabase(int avatarIndex) {
+		Integer userId = SessionStore.getCurrentUserId();
+		if (userId == null) {
+			System.err.println("User ID not available");
+			return;
+		}
+
+		try {
+			HttpClient client = HttpClient.newHttpClient();
+			String url = NetworkManager.getBaseUrl() + "/users/update-avatar/" + userId;
+
+			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+			userUpdate.setAvatarIndex(avatarIndex);
+
+			ObjectMapper mapper = new ObjectMapper();
+			String json = mapper.writeValueAsString(userUpdate);
+
+			String username = SessionStore.getCurrentUsername();
+			String password = SessionStore.getCurrentPassword();
+			String auth = username + ":" + password;
+			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+			String authHeader = "Basic " + encodedAuth;
+
+			HttpRequest req = HttpRequest.newBuilder()
+				.uri(URI.create(url))
+				.header("Content-Type", "application/json")
+				.header("Authorization", authHeader)
+				.POST(HttpRequest.BodyPublishers.ofString(json))
+				.build();
+
+			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+			if (resp.statusCode() == 200) {
+				System.out.println("✓ Avatar saved to database: avatarIndex=" + avatarIndex);
+			} else {
+				System.err.println("Failed to save avatar: " + resp.statusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error saving avatar to database: " + e.getMessage());
+			e.printStackTrace();
 		}
 	}
 
@@ -205,6 +260,10 @@ public class ProfileController {
 	@FXML
 	private void onBackToMenuClicked() {
 		try {
+			// Ensure the latest avatar change is saved to the database before navigating back
+			int currentAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+			saveAvatarToDatabase(currentAvatarIndex);
+			
 			Stage stage = SceneManager.getStage(rootPane);
 			SceneManager.switchTo(stage, "HomeView.fxml");
 		} catch (IOException e) {

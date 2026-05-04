@@ -52,4 +52,12 @@ public class Lobby {
     public List<String> getPlayers() {
         return players;
     }
+
+    public int getPlayerSize() {
+        return players.size();
+    }
+
+    public List<String> CopyOfPlayersList() {
+        return new ArrayList<>(players);
+    }
 }

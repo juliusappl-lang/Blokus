@@ -1,11 +1,12 @@
 //@author sdyulger
 package de.blokus.network.server;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import de.blokus.shared.User;
-import java.sql.*;
-import de.blokus.network.server.DatabaseManager;
-import java.util.List;
-import java.util.ArrayList;
 
 
 public class UserRepository {
@@ -65,29 +66,66 @@ public class UserRepository {
         return null;
     }
 
-    //get highscores from the DB
-    public List<User> getHighScores(int ranking) throws Exception{
-        String sql = "SELECT * FROM users ORDER BY allTimeWins DESC LIMIT ?";
-        List<User> highscores = new ArrayList<>();
-        try (Connection con = DatabaseManager.getConnection();
-            PreparedStatement pstmt = con.prepareStatement(sql)){
-                pstmt.setInt(1, ranking);
-                ResultSet rs = pstmt.executeQuery();
-                while(rs.next()){
-                    highscores.add(new User(
-                        rs.getInt("playerID"),
-                        rs.getString("username"),
-                        rs.getString("passwordHash"),
-                        rs.getInt("avatarIndex"),
-                        rs.getInt("themeIndex"),
-                        rs.getInt("allTimeWins")
-                    ));
-                }
-            } catch (SQLException e){
-                e.printStackTrace();
-            }
-            return highscores;
+    // Fetches only avatar and theme preferences for a user by userId
+    // author: lohuber
+    public User getUserPreferencesById(int userId) throws Exception{
+        String sql = "SELECT playerID, username, avatarIndex, themeIndex FROM users WHERE playerID = ?";
 
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                User user = new User();
+                user.setPlayerID(rs.getInt("playerID"));
+                user.setUsername(rs.getString("username"));
+                user.setAvatarIndex(rs.getInt("avatarIndex"));
+                user.setThemeIndex(rs.getInt("themeIndex"));
+                return user;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
-    
+        return null;
+    }
+
+    // Updates avatar index for a user
+    // author: lohuber
+    public boolean updateAvatarIndex(int userId, int avatarIndex) throws Exception {
+        String sql = "UPDATE users SET avatarIndex = ? WHERE playerID = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, avatarIndex);
+            pstmt.setInt(2, userId);
+            
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.err.println("Database Error updating avatar: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Updates theme index for a user
+    // author: lohuber
+    public boolean updateThemeIndex(int userId, int themeIndex) throws Exception {
+        String sql = "UPDATE users SET themeIndex = ? WHERE playerID = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, themeIndex);
+            pstmt.setInt(2, userId);
+            
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            System.err.println("Database Error updating theme: " + e.getMessage());
+            return false;
+        }
+    }
 }

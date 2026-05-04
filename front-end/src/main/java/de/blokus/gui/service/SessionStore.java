@@ -6,10 +6,12 @@ package de.blokus.gui.service;
 // All the methods function as their name states
 public final class SessionStore {
     private static String currentUsername;
+    private static Integer currentUserId;
     private static String sessionToken;
     private static String currentLobbyId;
     private static String currentGameId;
     private static String currentPassword;
+    private static Integer currentThemeIndex;
     
     public static String getCurrentLobbyId() {
         return currentLobbyId;
@@ -34,6 +36,11 @@ public final class SessionStore {
     public static String getCurrentUsername() {
         return currentUsername;
     }
+
+    public static Integer getCurrentUserId() {
+        return currentUserId;
+    }
+
     public static String getCurrentPassword() {
         
         return currentPassword;
@@ -42,10 +49,23 @@ public final class SessionStore {
     public static void setCurrentPassword(String password) {
         currentPassword = password;
     }
+    public static void setCurrentUserId(Integer userId) {
+        currentUserId = userId;
+    }
+
     public static void setCurrentUsername(String username) {
         currentUsername = username;
         System.out.println("Logged in as : " + username);
     }
+
+    public static void setCurrentThemeIndex(Integer themeIndex) {
+        currentThemeIndex = themeIndex;
+    }
+
+    public static Integer getCurrentThemeIndex() {
+        return currentThemeIndex;
+    }
+
     public static void setSessionToken(String token) {
         sessionToken = token;
     }
@@ -57,6 +77,7 @@ public final class SessionStore {
     //@author sagarip
     public static void clear() {
         currentUsername = null;
+        currentUserId = null;
         sessionToken = null;
         currentLobbyId = null;
         currentGameId = null;
