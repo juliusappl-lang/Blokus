@@ -17,7 +17,7 @@
 
 <StackPane fx:id="rootPane" styleClass="lobby-root-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.LobbyController">
     <children>
-        <ImageView fx:id="backgroundImage" preserveRatio="false">
+        <ImageView fx:id="backgroundImage" fitHeight="1138.0" fitWidth="2083.0" preserveRatio="false">
             <image>
                 <Image url="@../../images/BackGround.png" />
             </image>
@@ -40,13 +40,18 @@
                                 <Image url="@../../images/Logo.png" />
                             </image>
                         </ImageView>
-                        <VBox spacing="10.0">
+                        <VBox prefHeight="128.0" prefWidth="741.0" spacing="10.0">
                             <children>
                                 <TextField fx:id="gameNameField" promptText="Enter Lobby Name" styleClass="lobby-name-input" />
                                 <Label fx:id="lobbySubtitleLabel" styleClass="lobby-subtitle-label" text="Waiting for players..." />
                             </children>
                         </VBox>
-                        <Region HBox.hgrow="ALWAYS" />
+                  <VBox prefHeight="128.0" prefWidth="408.0">
+                     <children>
+                        <Label prefHeight="82.0" prefWidth="307.0" styleClass="lobby-name-input" text="#TGAJ%" />
+                     </children>
+                  </VBox>
+                        <Region prefHeight="128.0" prefWidth="39.0" HBox.hgrow="ALWAYS" />
                         <Button fx:id="backButton" mnemonicParsing="false" onAction="#onBackClicked" prefHeight="125.0" prefWidth="127.0" styleClass="lobby-back-button">
                             <graphic>
                                 <ImageView fitHeight="67.0" fitWidth="70.0" preserveRatio="true">
