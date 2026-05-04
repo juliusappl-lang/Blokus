@@ -23,7 +23,7 @@ class ShapeTest {
     @Test
     void rotate90DegreesKeepsPointCountAndValue() {
         Shape original = Shape.createTwoPieceLine();
-        Shape rotated = original.rotate90Degrees();
+        Shape rotated = original.rotate();
 
         assertNotNull(rotated);
         assertEquals(original.getPointList().size(), rotated.getPointList().size());
@@ -33,7 +33,7 @@ class ShapeTest {
     @Test
     void mirrorVertikalKeepsPointCountAndValue() {
         Shape original = Shape.createThreePieceL();
-        Shape mirrored = original.mirrorVertikal();
+        Shape mirrored = original.mirror();
 
         assertNotNull(mirrored);
         assertEquals(original.getPointList().size(), mirrored.getPointList().size());
@@ -43,7 +43,7 @@ class ShapeTest {
     @Test
     void rotateNormalizesBackToOrigin() {
         Shape shape = Shape.createFourPieceLine();
-        Shape rotated = shape.rotate90Degrees().rotate90Degrees();
+        Shape rotated = shape.rotate().rotate();
 
         List<Point> points = rotated.getPointList();
         int minX = Integer.MAX_VALUE;
