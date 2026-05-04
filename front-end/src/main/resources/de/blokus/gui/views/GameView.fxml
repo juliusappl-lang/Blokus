@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <!-- @author juliappl -->
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -15,10 +17,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane fx:id="rootPane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="de.blokus.gui.controller.GameScreenController"
-           stylesheets="@../css/style.css"
-           styleClass="game-root-pane">
+<StackPane fx:id="rootPane" styleClass="game-root-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.GameScreenController">
 
     <children>
         <ImageView fx:id="backgroundImage" preserveRatio="false">
@@ -28,23 +27,23 @@
         </ImageView>
         <Pane fx:id="vignetteLayer" styleClass="game-no-overlay" />
 
-        <HBox fx:id="gameLayout" alignment="CENTER" fillHeight="true" styleClass="game-main-layout" spacing="24.0">
+        <HBox fx:id="gameLayout" alignment="CENTER" fillHeight="true" spacing="24.0" styleClass="game-main-layout">
             <children>
-                <VBox styleClass="game-card glass-panel game-piece-card-panel" minWidth="220.0" prefWidth="260.0" HBox.hgrow="NEVER" VBox.vgrow="ALWAYS">
+                <VBox minWidth="220.0" prefWidth="260.0" styleClass="game-card glass-panel game-piece-card-panel" HBox.hgrow="NEVER" VBox.vgrow="ALWAYS">
                     <children>
-                        <VBox styleClass="game-piece-scroll-pane" alignment="TOP_CENTER" maxWidth="Infinity" spacing="8.0" VBox.vgrow="ALWAYS">
+                        <VBox alignment="TOP_CENTER" spacing="8.0" styleClass="game-piece-scroll-pane" VBox.vgrow="ALWAYS">
                             <children>
-                                <Label text="Your Pieces" styleClass="game-panel-title" />
-                                <ScrollPane fx:id="piecePaletteScrollPane" fitToWidth="true" maxWidth="Infinity" pannable="true" VBox.vgrow="ALWAYS" styleClass="game-piece-scroll">
+                                <Label styleClass="game-panel-title" text="Your Pieces" />
+                                <ScrollPane fx:id="piecePaletteScrollPane" fitToWidth="true" maxWidth="Infinity" pannable="true" prefHeight="709.0" prefWidth="208.0" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
                                     <content>
-                                        <FlowPane fx:id="piecePalette" hgap="10.0" maxWidth="Infinity" prefWrapLength="210.0" vgap="10.0" styleClass="game-piece-palette" />
+                                        <FlowPane fx:id="piecePalette" hgap="10.0" maxWidth="Infinity" prefWrapLength="210.0" styleClass="game-piece-palette" vgap="10.0" />
                                     </content>
                                 </ScrollPane>
-                                <VBox alignment="CENTER" fillWidth="true" spacing="10.0">
+                                <VBox alignment="CENTER" fillWidth="true" prefHeight="214.0" prefWidth="258.0" spacing="10.0">
                                     <children>
-                                        <Button fx:id="confirmButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onConfirmButtonClicked" prefWidth="235.0" styleClass="game-Confirm-Button" text="Confirm" />
-                                        <Button fx:id="rotateButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRotateButtonClicked" prefWidth="235.0" styleClass="game-Rotate-Button" text="Rotate" />
-                                        <Button fx:id="mirrorButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onMirrorButtonClicked" prefWidth="235.0" styleClass="game-Rotate-Button" text="Mirror" />
+                                        <Button fx:id="confirmButton" mnemonicParsing="false" onAction="#onConfirmButtonClicked" prefHeight="60.0" prefWidth="240.0" styleClass="game-Confirm-Button" text="Confirm" />
+                                        <Button fx:id="rotateButton" mnemonicParsing="false" onAction="#onRotateButtonClicked" prefHeight="58.0" prefWidth="240.0" styleClass="game-Rotate-Button" text="Rotate" />
+                                        <Button fx:id="mirrorButton" mnemonicParsing="false" onAction="#onMirrorButtonClicked" prefHeight="59.0" prefWidth="240.0" styleClass="game-Mirror-Button" text="Mirror" />
                                     </children>
                                 </VBox>
                             </children>
@@ -52,80 +51,80 @@
                     </children>
                 </VBox>
 
-                <VBox styleClass="game-card glass-panel game-board-panel" minWidth="0.0" minHeight="0.0" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
+                <VBox minHeight="0.0" minWidth="0.0" styleClass="game-card glass-panel game-board-panel" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
                     <children>
-                        <StackPane fx:id="boardHost" minWidth="0.0" minHeight="0.0" styleClass="game-board-host" VBox.vgrow="ALWAYS">
+                        <StackPane fx:id="boardHost" minHeight="0.0" minWidth="0.0" styleClass="game-board-host" VBox.vgrow="ALWAYS">
                             <children>
                                 <GridPane fx:id="boardGrid" styleClass="game-board-grid" />
-                                <Pane fx:id="ghostLayer" pickOnBounds="false" mouseTransparent="true" />
-                                <Pane fx:id="placedPiecesLayer" pickOnBounds="false" mouseTransparent="false" />
+                                <Pane fx:id="ghostLayer" mouseTransparent="true" pickOnBounds="false" />
+                                <Pane fx:id="placedPiecesLayer" mouseTransparent="false" pickOnBounds="false" />
                             </children>
                         </StackPane>
                     </children>
                 </VBox>
 
-                <VBox styleClass="game-card glass-panel game-leaderboard-card" minWidth="260.0" prefWidth="320.0" HBox.hgrow="NEVER" VBox.vgrow="ALWAYS">
+                <VBox minWidth="260.0" prefWidth="320.0" styleClass="game-card glass-panel game-leaderboard-card" HBox.hgrow="NEVER" VBox.vgrow="ALWAYS">
                     <children>
-                        <VBox styleClass="game-right-box" minWidth="280.0" prefWidth="320.0" maxWidth="360.0" spacing="20.0" VBox.vgrow="ALWAYS">
+                        <VBox maxWidth="360.0" minWidth="280.0" prefWidth="320.0" spacing="20.0" styleClass="game-right-box" VBox.vgrow="ALWAYS">
                             <children>
-                                <VBox alignment="TOP_CENTER" styleClass="game-scoreboard" spacing="10.0" VBox.vgrow="NEVER">
+                                <VBox alignment="TOP_CENTER" spacing="10.0" styleClass="game-scoreboard" VBox.vgrow="NEVER">
                                     <children>
-                                      <Label text="Live Leaderboard" styleClass="game-panel-title" />
+                                      <Label styleClass="game-panel-title" text="Live Leaderboard" />
                                         <HBox fx:id="youScoreRow" styleClass="game-score-row game-player-blue">
                                             <children>
-                                                <Label text="You" styleClass="game-score-name" />
+                                                <Label styleClass="game-score-name" text="You" />
                                                 <Region HBox.hgrow="ALWAYS" />
-                                                <Label fx:id="youScoreLabel" text="0" styleClass="game-score-value" />
+                                                <Label fx:id="youScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>
                                         </HBox>
                                         <HBox fx:id="bot1ScoreRow" styleClass="game-score-row game-player-yellow">
                                             <children>
-                                                <Label text="Bot 1" styleClass="game-score-name" />
+                                                <Label styleClass="game-score-name" text="Bot 1" />
                                                 <Region HBox.hgrow="ALWAYS" />
-                                                <Label fx:id="bot1ScoreLabel" text="0" styleClass="game-score-value" />
+                                                <Label fx:id="bot1ScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>
                                         </HBox>
                                         <HBox fx:id="bot2ScoreRow" styleClass="game-score-row game-player-red">
                                             <children>
-                                                <Label text="Bot 2" styleClass="game-score-name" />
+                                                <Label styleClass="game-score-name" text="Bot 2" />
                                                 <Region HBox.hgrow="ALWAYS" />
-                                                <Label fx:id="bot2ScoreLabel" text="0" styleClass="game-score-value" />
+                                                <Label fx:id="bot2ScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>
                                         </HBox>
                                         <HBox fx:id="bot3ScoreRow" styleClass="game-score-row game-player-green">
                                             <children>
-                                                <Label text="Bot 3" styleClass="game-score-name" />
+                                                <Label styleClass="game-score-name" text="Bot 3" />
                                                 <Region HBox.hgrow="ALWAYS" />
-                                                <Label fx:id="bot3ScoreLabel" text="0" styleClass="game-score-value" />
+                                                <Label fx:id="bot3ScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>
                                         </HBox>
                                     </children>
                                 </VBox>
-                                <VBox styleClass="game-scoreboard" spacing="10.0" VBox.vgrow="ALWAYS">
+                                <VBox spacing="10.0" styleClass="game-scoreboard" VBox.vgrow="ALWAYS">
                                     <children>
-                                        <ScrollPane fx:id="chatScrollPane" fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="game-piece-scroll">
+                                        <ScrollPane fx:id="chatScrollPane" fitToWidth="true" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
                                             <content>
                                                 <VBox fx:id="chatMessagesBox" spacing="6.0" styleClass="lobby-section" />
                                             </content>
                                         </ScrollPane>
                                         <HBox spacing="8.0">
                                             <children>
-                                                <TextField fx:id="chatInputField" HBox.hgrow="ALWAYS" promptText="Type a message..." onAction="#onChatSendClicked" styleClass="cg-input-field" />
-                                                <Button fx:id="chatSendButton" text="Send" onAction="#onChatSendClicked" styleClass="chat-send-button" />
+                                                <TextField fx:id="chatInputField" onAction="#onChatSendClicked" promptText="Type a message..." styleClass="cg-input-field" HBox.hgrow="ALWAYS" />
+                                                <Button fx:id="chatSendButton" onAction="#onChatSendClicked" styleClass="chat-send-button" text="Send" />
                                             </children>
                                         </HBox>
                                     </children>
                                 </VBox>
-                                <HBox alignment="CENTER" styleClass ="game-scoreboard">
+                                <HBox alignment="CENTER" styleClass="game-scoreboard">
                                     <children>
-                                           <Label fx:id="turnLabel" maxWidth="Infinity" text="Your Turn" textAlignment="CENTER" wrapText="true" styleClass="game-turn-label" />
+                                           <Label fx:id="turnLabel" maxWidth="Infinity" styleClass="game-turn-label" text="Your Turn" textAlignment="CENTER" wrapText="true" />
                                     </children>
                                 </HBox>
                                 <Region VBox.vgrow="ALWAYS" />
-                                <HBox spacing="10.0" alignment="CENTER">
+                                <HBox alignment="CENTER" spacing="10.0">
                                     <children>
-                                        <Button fx:id="endGameButton" text="END GAME" onAction="#onEndGameClicked" styleClass="game-end-button" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-                                        <Button fx:id="backToLobbyButton" text="BACK TO LOBBY" onAction="#onBackToLobbyClicked" styleClass="game-back-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                        <Button fx:id="endGameButton" maxWidth="Infinity" onAction="#onEndGameClicked" prefHeight="50.0" prefWidth="121.0" styleClass="game-end-button" text="END GAME" HBox.hgrow="ALWAYS" />
+                                        <Button fx:id="backToLobbyButton" maxWidth="Infinity" onAction="#onBackToLobbyClicked" prefHeight="48.0" prefWidth="150.0" styleClass="game-back-btn" text="BACK TO LOBBY" HBox.hgrow="ALWAYS" />
                                     </children>
                                 </HBox>
                             </children>
@@ -140,4 +139,3 @@
         <Pane fx:id="dragLayer" mouseTransparent="true" />
     </children>
 </StackPane>
-
