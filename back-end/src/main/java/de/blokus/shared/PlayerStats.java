@@ -29,6 +29,17 @@ public class PlayerStats {
         }
         return -1;
     }
-    
-    
+
+    public boolean incrementWins(String username) throws Exception{
+        String sql = "UPDATE users SET allTimeWins = allTimeWins + 1 WHERE username = ? ";
+        try (Connection con = DatabaseManager.getConnection();
+        PreparedStatement pstmt  = con.prepareStatement(sql)){
+            pstmt.setString(1, username);
+            pstmt.executeUpdate();
+            return true;
+        } catch (SQLException e){
+            e.printStackTrace();
+            return false;
+        }
+    }
 }
