@@ -59,9 +59,9 @@
                         <Insets bottom="22.0" left="28.0" right="28.0" top="22.0" />
                      </padding>
                      <children>
-                        <TextField fx:id="ipField" maxWidth="340.0" prefHeight="48.0" prefWidth="340.0" promptText="Enter Server IP" styleClass="join-ip-field" />
+                        <TextField fx:id="ipField" maxWidth="340.0" prefHeight="48.0" prefWidth="340.0" promptText="Enter Lobby ID" styleClass="join-ip-field" />
                       <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="joinButton" onAction="#onJoinClicked" prefHeight="48.0" prefWidth="210.0" styleClass="join-primary-button" text="SEARCH" />
+                        <Button fx:id="joinButton" onAction="#onJoinClicked" prefHeight="48.0" prefWidth="210.0" styleClass="join-primary-button" text="JOIN NOW" />
                      </children>
                   </HBox>
 
