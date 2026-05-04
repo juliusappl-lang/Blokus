@@ -15,7 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.LobbyResponse;
-
+import de.blokus.gui.AvatarSelectOverlay;
 
 
 public class AuthService {
@@ -52,7 +52,8 @@ public class AuthService {
             SessionStore.setCurrentPassword(password);
             SessionStore.setCurrentUserId(user.getPlayerID());
             
-            de.blokus.gui.AvatarSelectOverlay.setCurrentSelectedAvatarIndex(user.getAvatarIndex());
+            AvatarSelectOverlay.setCurrentSelectedAvatarIndex(user.getAvatarIndex());
+            SessionStore.setCurrentThemeIndex(user.getThemeIndex());
             
             return;
         }

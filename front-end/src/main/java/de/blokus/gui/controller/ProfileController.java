@@ -70,8 +70,8 @@ public class ProfileController {
 	@FXML private Label themeClassicCheckmark;
 	@FXML private Label themeMagicCheckmark;
 	@FXML private Label themeNeonCheckmark;
-    
- 
+
+	private String currentSelectedThemeName = "classic";
 
 	 // Initialize profile view: bind background sizes, setup animations and load saved avatar
 	 @FXML
@@ -124,33 +124,58 @@ public class ProfileController {
     BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
 }
 
-		selectThemeCard("classic");
+		int currentThemeIndex = SessionStore.getCurrentThemeIndex();
+		String themeName = indexToThemeName(currentThemeIndex);
+		selectThemeCard(themeName);
+		currentSelectedThemeName = themeName;
 
 		
 		int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
 		updateAvatarImage(savedAvatarIndex);
     }
 
-	// Set selected theme to 'classic' when user clicks the Classic theme card
+	/**
+	 * Sets the theme to 'classic' when the user clicks the Classic theme card.
+	 * Saves the selection to the database immediately.
+	 * 
+	 * @author lohuber
+	 */
 	@FXML
 	private void onThemeClassicClicked() {
 		selectThemeCard("classic");
 	}
 
-	// Set selected theme to 'magic' when user clicks the Magic theme card
+	/**
+	 * Sets the theme to 'magic' when the user clicks the Magic theme card.
+	 * Theme is saved to database when user navigates back to Home.
+	 * 
+	 * @author lohuber
+	 */
 	@FXML
 	private void onThemeMagicClicked() {
 		selectThemeCard("magic");
 	}
 
-	// Set selected theme to 'neon' when user clicks the Neon theme card
+	/**
+	 * Sets the theme to 'neon' when the user clicks the Neon theme card.
+	 * Theme is saved to database when user navigates back to Home.
+	 * 
+	 * @author lohuber
+	 */
 	@FXML
 	private void onThemeNeonClicked() {
 		selectThemeCard("neon");
 	}
 
-	// Update theme card visuals and checkmarks based on the provided theme key
+	/**
+	 * Updates theme card visuals and checkmarks based on the provided theme name.
+	 * Stores the selected theme in currentSelectedThemeName for later persistence.
+	 * 
+	 * @author lohuber
+	 * @param themeKey the theme identifier ("classic", "magic", "neon")
+	 */
 	private void selectThemeCard(String themeKey) {
+		currentSelectedThemeName = themeKey;
 		if (themeClassicCard == null || themeMagicCard == null || themeNeonCard == null) {
 			return;
 		}
@@ -184,9 +209,91 @@ public class ProfileController {
 			}
 		}
 	}
+
+	/**
+	 * Converts theme name string to database theme index.
+	 * Maps: classic -> 1, magic -> 2, neon -> 3.
+	 * 
+	 * @author lohuber
+	 * @param themeName the theme identifier ("classic", "magic", "neon")
+	 * @return the theme index value for database storage
+	 */
+	private int themeNameToIndex(String themeName) {
+		return switch (themeName) {
+			case "classic" -> 1;
+			case "magic" -> 2;
+			case "neon" -> 3;
+			default -> 1;
+		};
+	}
+
+	/**
+	 * Converts database theme index to theme name string.
+	 * Maps: 1 -> classic, 2 -> magic, 3 -> neon.
+	 * 
+	 * @author lohuber
+	 * @param themeIndex the theme index from database
+	 * @return the theme name ("classic", "magic", "neon")
+	 */
+	private String indexToThemeName(int themeIndex) {
+		return switch (themeIndex) {
+			case 1 -> "classic";
+			case 2 -> "magic";
+			case 3 -> "neon";
+			default -> "classic";
+		};
+	}
+
+	/**
+	 * Saves the selected theme index to the database for the current user.
+	 * Sends a POST request with Basic authentication to persist theme preference.
+	 * 
+	 * @author lohuber
+	 * @param themeIndex the index of the theme to save
+	 */
+	private void saveThemeToDatabase(int themeIndex) {
+		Integer userId = SessionStore.getCurrentUserId();
+		if (userId == null) {
+			System.err.println("User ID not available");
+			return;
+		}
+
+		try {
+			HttpClient client = HttpClient.newHttpClient();
+			String url = NetworkManager.getBaseUrl() + "/users/update-theme/" + userId;
+
+			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+			userUpdate.setThemeIndex(themeIndex);
+
+			ObjectMapper mapper = new ObjectMapper();
+			String json = mapper.writeValueAsString(userUpdate);
+
+			String username = SessionStore.getCurrentUsername();
+			String password = SessionStore.getCurrentPassword();
+			String auth = username + ":" + password;
+			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+			String authHeader = "Basic " + encodedAuth;
+
+			HttpRequest req = HttpRequest.newBuilder()
+				.uri(URI.create(url))
+				.header("Content-Type", "application/json")
+				.header("Authorization", authHeader)
+				.POST(HttpRequest.BodyPublishers.ofString(json))
+				.build();
+
+			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+			if (resp.statusCode() == 200) {
+				System.out.println("✓ Theme saved to database: themeIndex=" + themeIndex);
+			} else {
+				System.err.println("Failed to save theme: " + resp.statusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error saving theme to database: " + e.getMessage());
+			e.printStackTrace();
+		}
+	}
 	
-	
-	 // Handle change avatar button click.
+	// Handle change avatar button click.
 	
 	private void onChangeAvatarClicked() {
 		AvatarSelectOverlay.getInstance().show(
@@ -256,13 +363,20 @@ public class ProfileController {
 		}
 	}
 
-	// Navigate back to the Home view when the Back button is clicked
+	/**
+	 * Saves both avatar and theme selections to the database before navigating back to Home.
+	 * Ensures all user preferences are persisted before leaving the Profile view.
+	 * 
+	 * @author lohuber
+	 */
 	@FXML
 	private void onBackToMenuClicked() {
 		try {
-			// Ensure the latest avatar change is saved to the database before navigating back
 			int currentAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
 			saveAvatarToDatabase(currentAvatarIndex);
+			
+			int currentThemeIndex = themeNameToIndex(currentSelectedThemeName);
+			saveThemeToDatabase(currentThemeIndex);
 			
 			Stage stage = SceneManager.getStage(rootPane);
 			SceneManager.switchTo(stage, "HomeView.fxml");

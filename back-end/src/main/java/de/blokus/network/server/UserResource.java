@@ -150,9 +150,8 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateTheme(@PathParam("userId") int userId, User userUpdate) throws Exception {
-        System.out.println("Update theme endpoint reached for userId: " + userId);
-
         boolean updated = repository.updateThemeIndex(userId, userUpdate.getThemeIndex());
+        
         if (updated) {
             return Response.ok("{\"message\": \"Theme updated successfully\"}").build();
         }

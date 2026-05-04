@@ -227,7 +227,7 @@ public class JoinGameController {
             Button joinButton = new Button("Join");
             joinButton.getStyleClass().add("join-row-button");
             joinButton.setOnAction(e -> {
-                onJoinClicked();
+                joinLobbyById(lobbyId);
             });
             actionBox.getChildren().add(joinButton);
 
