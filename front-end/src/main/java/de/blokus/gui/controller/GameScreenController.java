@@ -41,6 +41,11 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.layout.Border;
+import javafx.scene.layout.BorderStroke;
+import javafx.scene.layout.BorderStrokeStyle;
+import javafx.scene.layout.BorderWidths;
+import javafx.scene.layout.CornerRadii;
 
 public class GameScreenController {
 
@@ -93,9 +98,9 @@ public class GameScreenController {
 
     private final boolean[][] occupied = new boolean[BOARD_SIZE][BOARD_SIZE];
     private final Map<String, PieceTemplate> templates = new LinkedHashMap<>();
-    private final Map<String, Integer> rotations = new HashMap<>();
-    private final Map<String, Boolean> mirrors = new HashMap<>();
-    private final Map<String, StackPane> paletteNodes = new HashMap<>();
+    private final Map<String, Integer>[] rotations = new HashMap[4];
+    private final Map<String, Boolean>[] mirrors = new HashMap[4];
+    private final Map<String, StackPane>[] paletteNodes = new HashMap[4];
     private final List<PlacedPiece> placedPieces = new ArrayList<>();
 
     private String activeDragPieceId;
@@ -237,7 +242,7 @@ public class GameScreenController {
 
     private boolean pendingContainsCell(int row, int col) {
         if (!hasPendingPlacement()) return false;
-        boolean[][] shape = applyMirror(rotate(templates.get(pendingPieceId).shape, toQuarterTurns(rotations.getOrDefault(pendingPieceId, 0))), mirrors.getOrDefault(pendingPieceId, false));
+        boolean[][] shape = applyMirror(rotate(templates.get(pendingPieceId).shape, toQuarterTurns(rotations[currentPlayerIndex].getOrDefault(pendingPieceId, 0))), mirrors[currentPlayerIndex].getOrDefault(pendingPieceId, false));
         for (int r = 0; r < shape.length; r++) {
             for (int c = 0; c < shape[r].length; c++) {
                 if (shape[r][c] && pendingAnchorRow + r == row && pendingAnchorCol + c == col) {
@@ -253,7 +258,7 @@ public class GameScreenController {
         dragLayer.getChildren().clear();
         PieceTemplate template = templates.get(activeDragPieceId);
         if (template != null) {
-            Pane preview = createPiecePreview(template, rotations.getOrDefault(activeDragPieceId, 0), PLAYER_COLORS[currentPlayerIndex], mirrors.getOrDefault(activeDragPieceId, false));
+            Pane preview = createPiecePreview(template, rotations[currentPlayerIndex].getOrDefault(activeDragPieceId, 0), PLAYER_COLORS[currentPlayerIndex], mirrors[currentPlayerIndex].getOrDefault(activeDragPieceId, false));
             javafx.geometry.Point2D local = dragLayer.sceneToLocal(sceneX, sceneY);
             if (local != null) {
                 preview.setTranslateX(local.getX() - preview.getPrefWidth() / 2);
@@ -323,26 +328,39 @@ public class GameScreenController {
     private void initPiecePalette() {
         registerTemplates();
 
-        for (PieceTemplate template : templates.values()) {
-            StackPane card = buildPalettePieceCard(template);
-            piecePalette.getChildren().add(card);
-            paletteNodes.put(template.id, card);
-            rotations.put(template.id, 0);
+        for (int p = 0; p < 4; p++) {
+            paletteNodes[p] = new HashMap<>();
+            rotations[p]    = new HashMap<>();
+            mirrors[p]      = new HashMap<>();
+
+            for (PieceTemplate template : templates.values()) {
+                StackPane card = buildPalettePieceCard(template, p); // playerIndex mitgeben
+                paletteNodes[p].put(template.id, card);
+                rotations[p].put(template.id, 0);
+            }
         }
 
+        // Aktuelle Spieler-Palette anzeigen
+        refreshPaletteForCurrentPlayer();
+
         if (piecePalette != null && piecePaletteScrollPane != null) {
-            // Keep palette wrapping responsive to available panel width.
-            piecePalette.prefWrapLengthProperty().bind(piecePaletteScrollPane.widthProperty().subtract(24));
+            piecePalette.prefWrapLengthProperty()
+                    .bind(piecePaletteScrollPane.widthProperty().subtract(24));
         }
     }
 
-    private StackPane buildPalettePieceCard(PieceTemplate template) {
+    private void refreshPaletteForCurrentPlayer() {
+        piecePalette.getChildren().clear();
+        piecePalette.getChildren().addAll(paletteNodes[currentPlayerIndex].values());
+    }
+
+    private StackPane buildPalettePieceCard(PieceTemplate template, int playerIndex) {
         StackPane card = new StackPane();
         card.getStyleClass().add("game-piece-card");
         card.setPadding(new Insets(10));
         card.setUserData(template.id);
 
-        Pane preview = createPiecePreview(template, 0, PLAYER_COLORS[currentPlayerIndex], false);
+        Pane preview = createPiecePreview(template, 0, PLAYER_COLORS[playerIndex], false);
         card.getChildren().add(preview);
 
         card.setOnMousePressed(event -> {
@@ -352,6 +370,20 @@ public class GameScreenController {
             turnLabel.setText("Dragging " + template.id + " (R rot, M mir)");
             event.consume();
         });
+
+        card.setBorder(new Border(new BorderStroke(
+                Color.web("#ffffff", 0.25),       // Farbe + Transparenz
+                BorderStrokeStyle.SOLID,
+                new CornerRadii(6),               // abgerundete Ecken
+                new BorderWidths(1)               // Rahmenbreite
+        )));
+
+        card.setOnMouseEntered(e -> card.setBorder(new Border(new BorderStroke(
+                Color.web("#ffffff", 0.6), BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)
+        ))));
+        card.setOnMouseExited(e -> card.setBorder(new Border(new BorderStroke(
+                Color.web("#ffffff", 0.25), BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)
+        ))));
 
         return card;
     }
@@ -392,14 +424,15 @@ public class GameScreenController {
         return pane;
     }
 
+
     private boolean canPlace(String pieceId, int anchorRow, int anchorCol) {
         PieceTemplate template = templates.get(pieceId);
         if (template == null) return false;
-        if (!paletteNodes.containsKey(pieceId) && !pieceId.equals(pendingPieceId) && !pieceId.equals(activeDragPieceId)) {
+        if (!paletteNodes[currentPlayerIndex].containsKey(pieceId) && !pieceId.equals(pendingPieceId) && !pieceId.equals(activeDragPieceId)) {
             return false;
         }
 
-        boolean[][] shape = applyMirror(rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0))), mirrors.getOrDefault(pieceId, false));
+        boolean[][] shape = applyMirror(rotate(template.shape, toQuarterTurns(rotations[currentPlayerIndex].getOrDefault(pieceId, 0))), mirrors[currentPlayerIndex].getOrDefault(pieceId, false));
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < shape[row].length; col++) {
                 if (shape[row][col]) {
@@ -417,8 +450,8 @@ public class GameScreenController {
     private boolean placePiece(String pieceId, int anchorRow, int anchorCol) {
         if (!canPlace(pieceId, anchorRow, anchorCol)) return false;
 
-        int rotation = rotations.getOrDefault(pieceId, 0);
-        boolean mirror = mirrors.getOrDefault(pieceId, false);
+        int rotation = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
+        boolean mirror = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
         PlacedPiece placement = new PlacedPiece(pieceId, anchorRow, anchorCol, rotation, currentPlayerIndex, mirror);
         placedPieces.add(placement);
         applyPlacementToOccupied(placement, true);
@@ -426,15 +459,15 @@ public class GameScreenController {
 
         renderPlacedPieces();
 
-        StackPane usedCard = paletteNodes.remove(pieceId);
+        StackPane usedCard = paletteNodes[currentPlayerIndex].remove(pieceId);
         if (usedCard != null) {
             piecePalette.getChildren().remove(usedCard);
         }
         if (pieceId.equals(selectedPieceId)) {
             selectedPieceId = null;
         }
-        rotations.remove(pieceId);
-        mirrors.remove(pieceId);
+        rotations[currentPlayerIndex].remove(pieceId);
+        mirrors[currentPlayerIndex].remove(pieceId);
         updateLeaderboard();
         advanceTurn();
         return true;
@@ -588,8 +621,8 @@ public class GameScreenController {
     private void mirrorActiveDragPiece() {
         String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
         if (pieceId == null) return;
-        boolean isMirrored = mirrors.getOrDefault(pieceId, false);
-        mirrors.put(pieceId, !isMirrored);
+        boolean isMirrored = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
+        mirrors[currentPlayerIndex].put(pieceId, !isMirrored);
         if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
             refreshPendingPreviewAfterRotation(pieceId);
         } else if (pieceId.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
@@ -615,8 +648,8 @@ public class GameScreenController {
     }
 
     private void rotatePieceLeft90(String pieceId) {
-        int nextRotation = Math.floorMod(rotations.getOrDefault(pieceId, 0) - 1, ROTATION_STEPS);
-        rotations.put(pieceId, nextRotation);
+        int nextRotation = Math.floorMod(rotations[currentPlayerIndex].getOrDefault(pieceId, 0) - 1, ROTATION_STEPS);
+        rotations[currentPlayerIndex].put(pieceId, nextRotation);
         if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
             refreshPendingPreviewAfterRotation(pieceId);
         } else if (pieceId.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
@@ -646,7 +679,7 @@ public class GameScreenController {
         PieceTemplate template = templates.get(pieceId);
         if (template == null) return;
 
-        boolean[][] shape = applyMirror(rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0))), mirrors.getOrDefault(pieceId, false));
+        boolean[][] shape = applyMirror(rotate(template.shape, toQuarterTurns(rotations[currentPlayerIndex].getOrDefault(pieceId, 0))), mirrors[currentPlayerIndex].getOrDefault(pieceId, false));
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < shape[row].length; col++) {
                 if (shape[row][col]) {
@@ -738,8 +771,8 @@ public class GameScreenController {
         placedPieces.remove(placedPiece);
         applyPlacementToOccupied(placedPiece, false);
         playerScore = Math.max(0, playerScore - countPlacementCells(placedPiece));
-        rotations.put(placedPiece.pieceId, placedPiece.rotation);
-        mirrors.put(placedPiece.pieceId, placedPiece.mirrored);
+        rotations[currentPlayerIndex].put(placedPiece.pieceId, placedPiece.rotation);
+        mirrors[currentPlayerIndex].put(placedPiece.pieceId, placedPiece.mirrored);
         pendingPieceId = placedPiece.pieceId;
         pendingAnchorRow = placedPiece.anchorRow;
         pendingAnchorCol = placedPiece.anchorCol;
@@ -835,20 +868,20 @@ public class GameScreenController {
 
     private void advanceTurn() {
         currentPlayerIndex = (currentPlayerIndex + 1) % PLAYER_COLORS.length;
-        refreshPaletteColor();
+        refreshPaletteForCurrentPlayer();  // ← Palette wechseln
         updateTurnLabel();
         updateScoreboardTurnHighlight();
     }
 
     private void refreshPaletteColor() {
-        for (Map.Entry<String, StackPane> entry : paletteNodes.entrySet()) {
+        for (Map.Entry<String, StackPane> entry : paletteNodes[currentPlayerIndex].entrySet()) {
             String pieceId = entry.getKey();
             PieceTemplate template = templates.get(pieceId);
-            if (template == null) {
-                continue;
-            }
-            int rotation = rotations.getOrDefault(pieceId, 0);
-            entry.getValue().getChildren().setAll(createPiecePreview(template, rotation, PLAYER_COLORS[currentPlayerIndex]));
+            if (template == null) continue;
+            int rotation = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
+            entry.getValue().getChildren().setAll(
+                    createPiecePreview(template, rotation, PLAYER_COLORS[currentPlayerIndex])
+            );
         }
     }
 
@@ -986,29 +1019,31 @@ public class GameScreenController {
     }
 
     private void registerTemplates() {
-        addTemplate("I1", new String[]{"1"});
-        addTemplate("I2", new String[]{"11"});
-        addTemplate("I3", new String[]{"111"});
-        addTemplate("L3", new String[]{"10", "11"});
+        addTemplate("1", new String[]{"1"});
 
-        addTemplate("I4", new String[]{"1111"});
-        addTemplate("O4", new String[]{"11", "11"});
-        addTemplate("L4", new String[]{"100", "111"});
-        addTemplate("T4", new String[]{"111", "010"});
-        addTemplate("Z4", new String[]{"110", "011"});
+        addTemplate("2", new String[]{"1", "1"});
 
-        addTemplate("F5", new String[]{"011", "110", "010"});
-        addTemplate("I5", new String[]{"11111"});
-        addTemplate("L5", new String[]{"1000", "1111"});
-        addTemplate("N5", new String[]{"0011", "1110"});
-        addTemplate("P5", new String[]{"11", "11", "10"});
-        addTemplate("T5", new String[]{"111", "010", "010"});
-        addTemplate("U5", new String[]{"101", "111"});
-        addTemplate("V5", new String[]{"100", "100", "111"});
-        addTemplate("W5", new String[]{"100", "110", "011"});
-        addTemplate("X5", new String[]{"010", "111", "010"});
-        addTemplate("Y5", new String[]{"1111", "0010"});
-        addTemplate("Z5", new String[]{"1100", "0110", "0011"});
+        addTemplate("3", new String[]{"1","1", "1"});
+        addTemplate("4", new String[]{"10", "11"});
+
+        addTemplate("5", new String[]{"1","1","1","1"});
+        addTemplate("8", new String[]{"11", "11"});
+        addTemplate("6", new String[]{"10","10","11"});
+        addTemplate("7", new String[]{"01","11","01"});
+        addTemplate("9", new String[]{"110", "011"});
+
+        addTemplate("10", new String[]{"1","1","1","1","1"});
+        addTemplate("11", new String[]{"1","1","1","11"});
+        addTemplate("21", new String[]{"010", "111","010"});
+        addTemplate("20", new String[]{"011", "110", "010"});
+        addTemplate("19", new String[]{"100", "111", "001"});
+        addTemplate("18", new String[]{"100", "110", "011"});
+        addTemplate("17", new String[]{"100", "100", "111"});
+        addTemplate("16", new String[]{"010", "010", "111"});
+        addTemplate("15", new String[]{"1", "1", "11", "1"});
+        addTemplate("14", new String[]{"11","01","11"});
+        addTemplate("12", new String[]{"10", "10","11","01"});
+        addTemplate("13", new String[]{"01", "11","11"});
     }
 
     private void addTemplate(String id, String[] rows) {

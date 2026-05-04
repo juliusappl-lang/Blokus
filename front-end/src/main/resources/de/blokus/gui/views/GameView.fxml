@@ -33,7 +33,7 @@
                     <children>
                         <VBox alignment="TOP_CENTER" spacing="8.0" styleClass="game-piece-scroll-pane" VBox.vgrow="ALWAYS">
                             <children>
-                                <Label styleClass="game-panel-title" text="Your Pieces" />
+                                <Label prefHeight="42.0" prefWidth="119.0" styleClass="game-panel-title" text="Your Pieces" />
                                 <ScrollPane fx:id="piecePaletteScrollPane" fitToWidth="true" maxWidth="Infinity" pannable="true" prefHeight="709.0" prefWidth="208.0" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
                                     <content>
                                         <FlowPane fx:id="piecePalette" hgap="10.0" maxWidth="Infinity" prefWrapLength="210.0" styleClass="game-piece-palette" vgap="10.0" />
@@ -67,7 +67,7 @@
                     <children>
                         <VBox maxWidth="360.0" minWidth="280.0" prefWidth="320.0" spacing="20.0" styleClass="game-right-box" VBox.vgrow="ALWAYS">
                             <children>
-                                <VBox alignment="TOP_CENTER" spacing="10.0" styleClass="game-scoreboard" VBox.vgrow="NEVER">
+                                <VBox alignment="TOP_CENTER" prefHeight="185.0" prefWidth="288.0" spacing="10.0" styleClass="game-scoreboard" VBox.vgrow="NEVER">
                                     <children>
                                       <Label styleClass="game-panel-title" text="Live Leaderboard" />
                                         <HBox fx:id="youScoreRow" styleClass="game-score-row game-player-blue">
@@ -115,7 +115,7 @@
                                         </HBox>
                                     </children>
                                 </VBox>
-                                <HBox alignment="CENTER" styleClass="game-scoreboard">
+                                <HBox alignment="CENTER" prefHeight="53.0" prefWidth="288.0" styleClass="game-scoreboard">
                                     <children>
                                            <Label fx:id="turnLabel" maxWidth="Infinity" styleClass="game-turn-label" text="Your Turn" textAlignment="CENTER" wrapText="true" />
                                     </children>
@@ -136,6 +136,6 @@
                 <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
             </padding>
         </HBox>
-        <Pane fx:id="dragLayer" mouseTransparent="true" />
+        <Pane fx:id="dragLayer" mouseTransparent="true" prefHeight="1008.0" prefWidth="1529.0" />
     </children>
 </StackPane>
