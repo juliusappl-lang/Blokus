@@ -1,3 +1,4 @@
+//@author sagarip
 package de.blokus.game;
 
 import de.blokus.ai.*;
@@ -110,7 +111,7 @@ public class GameController {
         }
 
         board.placePiece(piece, x, y, player);
-        player.setFirstMove(false); // first move consumed after successful placement
+        player.setFirstMove(false);
         player.setLastPiecePlaced(piece);
         player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
         updateScores();
