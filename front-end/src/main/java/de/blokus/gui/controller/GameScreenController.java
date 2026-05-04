@@ -14,6 +14,10 @@ import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.service.AuthService;
+import de.blokus.gui.service.SessionStore;
+import de.blokus.shared.GameStateResponse;
+import de.blokus.shared.PlacedCell;
 import javafx.application.Platform;
 import javafx.animation.Animation;
 import javafx.animation.ScaleTransition;
@@ -486,7 +490,70 @@ public class GameScreenController {
         turnLabel.setText("Placement ready - press Confirm");
         return true;
     }
+    //@author sagarip
+    private void renderGameState(GameStateResponse response) {
+        if (response == null || response.getOccupiedCells() == null) {
+            return;
+        }
 
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int col = 0; col < BOARD_SIZE; col++) {
+                occupied[row][col] = false;
+            }
+        }
+
+        placedPieces.clear();
+        placedPiecesLayer.getChildren().clear();
+
+        playerScore = 0;
+        bot1Score = 0;
+        bot2Score = 0;
+        bot3Score = 0;
+
+        for (PlacedCell cell : response.getOccupiedCells()) {
+            int row = cell.getRow();
+            int col = cell.getCol();
+            int playerIndex = cell.getPlayerIndex();
+
+            if (!isInsideBoard(row, col)) {
+                continue;
+            }
+
+            occupied[row][col] = true;
+
+            Rectangle block = new Rectangle(currentCellSize, currentCellSize);
+            block.getStyleClass().add("game-board-piece-block");
+            block.setFill(PLAYER_COLORS[playerIndex]);
+            block.setTranslateX(toBoardPixelX(col));
+            block.setTranslateY(toBoardPixelY(row));
+
+            placedPiecesLayer.getChildren().add(block);
+
+            if (playerIndex == 0) {
+                playerScore++;
+            } else if (playerIndex == 1) {
+                bot1Score++;
+            } else if (playerIndex == 2) {
+                bot2Score++;
+            } else if (playerIndex == 3) {
+                bot3Score++;
+            }
+    }
+
+    currentPlayerIndex = response.getCurrentPlayerIndex();
+
+    youScoreLabel.setText(String.valueOf(playerScore));
+    bot1ScoreLabel.setText(String.valueOf(bot1Score));
+    bot2ScoreLabel.setText(String.valueOf(bot2Score));
+    bot3ScoreLabel.setText(String.valueOf(bot3Score));
+
+    updateTurnLabel();
+    updateScoreboardTurnHighlight();
+    refreshPaletteForCurrentPlayer();
+}
+
+    //author @sagarip
+    //@author juliappl
     @FXML
     private void onConfirmButtonClicked() {
         if (!hasPendingPlacement()) {
@@ -494,13 +561,48 @@ public class GameScreenController {
             return;
         }
 
-        boolean placed = placePiece(pendingPieceId, pendingAnchorRow, pendingAnchorCol);
-        clearPendingPlacement();
-        clearGhostPreview();
-        if (placed) {
-            turnLabel.setText("Move placed");
+        String gameId = SessionStore.getCurrentGameId();
+
+        if (gameId == null || gameId.isBlank()) {
+            boolean placed = placePiece(pendingPieceId, pendingAnchorRow, pendingAnchorCol);
+            clearPendingPlacement();
+            clearGhostPreview();
+
+            if (placed) {
+                turnLabel.setText("Move placed locally");
+            }
+
+            return;
+        }
+
+        try {
+            AuthService authService = new AuthService();
+
+            GameStateResponse response = authService.sendMove(
+                    gameId,
+                    pendingPieceId,
+                    pendingAnchorRow,
+                    pendingAnchorCol,
+                    rotations[currentPlayerIndex].getOrDefault(pendingPieceId, 0),
+                    buildPendingMoveCells()
+            );
+
+            clearPendingPlacement();
+            clearGhostPreview();
+
+            if (response.isMoveAccepted()) {
+                renderGameState(response);
+                turnLabel.setText("Move sent");
+            } else {
+                turnLabel.setText(response.getMessage());
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            turnLabel.setText("Could not send move");
         }
     }
+
 
     private boolean hasPendingPlacement() {
         return pendingPieceId != null && pendingAnchorRow >= 0 && pendingAnchorCol >= 0;
@@ -1130,6 +1232,44 @@ public class GameScreenController {
             this.shape = shape;
         }
     }
+    //@author sagarip 
+    private List<PlacedCell> buildPendingMoveCells() {
+        List<PlacedCell> cells = new ArrayList<>();
+
+        if (!hasPendingPlacement()) {
+            return cells;
+        }
+
+        PieceTemplate template = templates.get(pendingPieceId);
+        if (template == null) {
+            return cells;
+        }
+
+        int rotation = rotations[currentPlayerIndex].getOrDefault(pendingPieceId, 0);
+        boolean mirrored = mirrors[currentPlayerIndex].getOrDefault(pendingPieceId, false);
+
+        boolean[][] shape = applyMirror(
+                rotate(template.shape, toQuarterTurns(rotation)),
+                mirrored
+        );
+
+        for (int row = 0; row < shape.length; row++) {
+            for (int col = 0; col < shape[row].length; col++) {
+                if (!shape[row][col]) {
+                    continue;
+                }
+
+                cells.add(new PlacedCell(
+                        pendingAnchorRow + row,
+                        pendingAnchorCol + col,
+                        currentPlayerIndex
+                ));
+            }
+        }
+
+        return cells;
+    }
+
 
     private static final class PlacedPiece {
         private final String pieceId;
