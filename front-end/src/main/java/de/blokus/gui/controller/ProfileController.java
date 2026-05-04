@@ -64,15 +64,16 @@ public class ProfileController {
     
  
 
-    @FXML
-	private void initialize() {
-		// Responsive background
+	 // Initialize profile view: bind background sizes, setup animations and load saved avatar
+	 @FXML
+ 	private void initialize() {
+		
 		if (backgroundImage != null && rootPane != null) {
 			backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
 			backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
 			backgroundImage.setPreserveRatio(false);
 			backgroundImage.setEffect(new GaussianBlur(8));
-			// ensure the background image does not block clicks in transparent areas
+			
 			backgroundImage.setPickOnBounds(false);
 		}
 
@@ -82,13 +83,13 @@ public class ProfileController {
 			vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
 		}
 
-		// Ensure logo is set
+		
   
 		if(logoImage.getImage() == null) {
 			logoImage.setImage(new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
 		}
 
-		// Entrance animation for card
+		
 		if (contentCard != null) {
 			contentCard.setOpacity(0);
 			contentCard.setTranslateY(28);
@@ -116,26 +117,30 @@ public class ProfileController {
 
 		selectThemeCard("classic");
 
-		// Load saved avatar when profile initializes
+		
 		int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
 		updateAvatarImage(savedAvatarIndex);
     }
 
+	// Set selected theme to 'classic' when user clicks the Classic theme card
 	@FXML
 	private void onThemeClassicClicked() {
 		selectThemeCard("classic");
 	}
 
+	// Set selected theme to 'magic' when user clicks the Magic theme card
 	@FXML
 	private void onThemeMagicClicked() {
 		selectThemeCard("magic");
 	}
 
+	// Set selected theme to 'neon' when user clicks the Neon theme card
 	@FXML
 	private void onThemeNeonClicked() {
 		selectThemeCard("neon");
 	}
 
+	// Update theme card visuals and checkmarks based on the provided theme key
 	private void selectThemeCard(String themeKey) {
 		if (themeClassicCard == null || themeMagicCard == null || themeNeonCard == null) {
 			return;
@@ -171,9 +176,9 @@ public class ProfileController {
 		}
 	}
 	
-	/**
-	 * Handle change avatar button click.
-	 */
+	
+	 // Handle change avatar button click.
+	
 	private void onChangeAvatarClicked() {
 		AvatarSelectOverlay.getInstance().show(
 				rootPane,
@@ -182,9 +187,9 @@ public class ProfileController {
 		);
 	}
 
-	/**
-	 * Update avatar image display.
-	 */
+	
+	 // Update avatar image display.
+	 
 	private void updateAvatarImage(int avatarIndex) {
 		try {
 			String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
@@ -196,6 +201,7 @@ public class ProfileController {
 		}
 	}
 
+	// Navigate back to the Home view when the Back button is clicked
 	@FXML
 	private void onBackToMenuClicked() {
 		try {

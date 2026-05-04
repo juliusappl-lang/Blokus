@@ -232,7 +232,7 @@ public class HomeController {
 	}
 
 	// Create a single highscore row for a player
-	public void addHighscorePlayer(int place, String name, int points, int avatarIndex) {
+	public void addHighscorePlayer(int place, String name, int wins, int avatarIndex) {
 		HBox hbox = new HBox();
 		hbox.setAlignment(Pos.CENTER_LEFT);
 		hbox.setPrefHeight(30.0);
@@ -319,9 +319,9 @@ public class HomeController {
 		Label nameLabel = new Label(name);
 		HBox.setMargin(nameLabel, new Insets(0, 0, 0, -10.0));
 
-		Label pointsLabel = new Label(points + "PKT");
+		Label winsLabel = new Label(wins + " WINS");
 
-		hbox.getChildren().addAll(avatarStackPane, nameLabel, pointsLabel);
+		hbox.getChildren().addAll(avatarStackPane, nameLabel, winsLabel);
 
 		highscoreVBox.getChildren().add(hbox);
 	}

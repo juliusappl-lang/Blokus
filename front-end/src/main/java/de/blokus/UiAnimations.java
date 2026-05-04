@@ -14,6 +14,7 @@ public final class UiAnimations {
     private UiAnimations() {
     }
 
+    // Apply hover scale and glow effect to buttons to improve affordance
     public static void setupButtonHoverAnimation(ButtonBase  btn) {
         ScaleTransition scaleUp = new ScaleTransition(Duration.millis(180), btn);
         scaleUp.setToX(1.04);
@@ -41,9 +42,10 @@ public final class UiAnimations {
         });
     }
 
+    // Animate a node entering from below with fade-in and slide-up effect
     public static void animateFromBottom(Node node) {
         node.setOpacity(0);
-        node.setTranslateY(80); // weiter unten starten
+        node.setTranslateY(80); 
 
         Timeline tl = new Timeline(
                 new KeyFrame(Duration.ZERO,

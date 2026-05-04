@@ -39,6 +39,7 @@ public final class BackgroundAnimations {
     public BackgroundAnimations() {
     }
 
+    // Starts continuous spawning of falling animated pieces in the background
     public static void startFallingPieces(Pane particleLayer, Pane rootPane) {
         Timeline spawner = new Timeline(
             new KeyFrame(Duration.millis(1400),
@@ -52,6 +53,7 @@ public final class BackgroundAnimations {
         }
     }
 
+    // Creates and animates a single falling piece with rotation, drift, and fade effects
     public static void spawnFallingPiece(Pane particleLayer, Pane rootPane) {
        int[][] shape = PIECE_SHAPES[random.nextInt(PIECE_SHAPES.length)];
 		Color color = COLORS[random.nextInt(COLORS.length)];

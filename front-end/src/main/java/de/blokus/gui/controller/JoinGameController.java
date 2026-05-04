@@ -1,4 +1,6 @@
 package de.blokus.gui.controller;
+ 
+// @author lohuber
 
 import java.io.IOException;
 import java.util.List;
@@ -42,6 +44,7 @@ public class JoinGameController {
     @FXML private Button refreshButton;
     @FXML private VBox lobbyListVBox;
 
+    // Initialize controller: bind background sizes, setup UI animations and test data
     @FXML
     private void initialize() {
         setupBackground();
@@ -52,6 +55,7 @@ public class JoinGameController {
         populateTestLobbies();
     }
 
+    // Configure background and overlay panes, bind their sizes to the root pane
     private void setupBackground() {
         if (backgroundImage != null && rootpane != null) {
             backgroundImage.fitWidthProperty().bind(rootpane.widthProperty());
@@ -72,6 +76,7 @@ public class JoinGameController {
         }
     }
 
+    // Load and set the logo image if not already set
     private void setupLogo() {
         if (logoImage != null && logoImage.getImage() == null) {
             Image logo = new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm());
@@ -79,6 +84,7 @@ public class JoinGameController {
         }
     }
 
+    // Animate the content card entering the view with a fade/slide effect
     private void setupContentEntry() {
         if (joinContentCard == null) {
             return;
@@ -96,6 +102,7 @@ public class JoinGameController {
         ).play();
     }
 
+    // Apply hover animations to interactive buttons
     private void setupButtons() {
         UiAnimations.setupButtonHoverAnimation(joinButton);
         if (backToMainMenuButton != null) {
@@ -106,6 +113,7 @@ public class JoinGameController {
         }
     }
 
+    // Handle the SEARCH/Join button click: validate IP and switch to Lobby view
     @FXML
     private void onJoinClicked() {
         String ip = ipField != null ? ipField.getText() : null;
@@ -123,6 +131,7 @@ public class JoinGameController {
         }
     }
 
+    // Navigate back to the Home view when the back button is clicked
     @FXML
     private void onBackToMainMenuClicked() {
         try {
@@ -133,6 +142,7 @@ public class JoinGameController {
         }
     }
 
+    // Refresh action for the IP input (clears the field)
     @FXML
     private void onRefreshClicked() {
         String ip = ipField.getText();
@@ -168,6 +178,7 @@ public class JoinGameController {
         }
     }
 
+    // Start background particle animations (falling pieces)
     private void startFallingPieces() {
         if (particleLayer != null && rootpane != null) {
             BackgroundAnimations.startFallingPieces(particleLayer, rootpane);
@@ -226,7 +237,8 @@ public class JoinGameController {
         lobbyListVBox.getChildren().add(lobbyRow);
     }
 
-    /** Checks if lobby is full by parsing players string (e.g., "2/4"). */
+    
+    // Parse the "current/max" players string and return true if current >= max
     private boolean isLobbyFull(String players) {
         if (players == null || !players.contains("/")) return false;
         try {
@@ -239,7 +251,8 @@ public class JoinGameController {
         }
     }
 
-    /** Creates host box with avatar ring. */
+    
+    // Build an HBox containing the host avatar (with ring) and the host name
     private HBox createHostBox(String hostName, int avatarIndex) {
         HBox hostBox = new HBox();
         hostBox.setAlignment(Pos.CENTER_LEFT);
@@ -282,7 +295,8 @@ public class JoinGameController {
         return hostBox;
     }
 
-    /** Adds test lobby entries for demonstration. */
+    
+    // Populate the lobby list with hardcoded entries used for UI testing
     private void populateTestLobbies() {
         addLobbyEntry("test-lobby-1","LouisGame", "Classic", "Louis", "In Lobby", "2/4", 1);
         addLobbyEntry("test-lobby-2","TeamBattle", "Duo", "Julia", "Open", "1/2", 2);
