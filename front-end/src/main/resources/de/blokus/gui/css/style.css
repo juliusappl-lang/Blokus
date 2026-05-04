@@ -21,6 +21,7 @@
 }
 
 /* UI controls and action labels */
+.game-Mirror-Button,
 .welcome-button,
 .register-button,
 .auth-submit-login,
@@ -902,8 +903,26 @@
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.2px;
 	-fx-padding: 12 24;
-	-fx-background-radius: 28;
-	-fx-border-radius: 28;
+	-fx-background-radius: 18;
+	-fx-border-radius: 18;
+	-fx-border-color: rgba(217,230,246,0.78);
+	-fx-border-width: 1;
+	-fx-cursor: hand;
+	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.34), 20, 0.16, 0, 6);
+
+}
+
+.game-Mirror-Button {
+	-fx-background-color:
+			linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
+			linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
+	-fx-text-fill: rgba(255, 255, 255, 0.96);
+	-fx-font-size: 17px;
+	-fx-font-weight: bold;
+	-fx-letter-spacing: 1.2px;
+	-fx-padding: 12 24;
+	-fx-background-radius: 18;
+	-fx-border-radius: 18;
 	-fx-border-color: rgba(217,230,246,0.78);
 	-fx-border-width: 1;
 	-fx-cursor: hand;
@@ -920,8 +939,8 @@
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.0px;
 	-fx-padding: 10 16;
-	-fx-background-radius: 24;
-	-fx-border-radius: 24;
+	-fx-background-radius: 18;
+	-fx-border-radius: 18;
 	-fx-border-color: rgba(217,230,246,0.78);
 	-fx-border-width: 1;
 	-fx-cursor: hand;
@@ -934,8 +953,8 @@
 	-fx-font-size: 12px;
 	-fx-font-weight: bold;
 	-fx-letter-spacing: 1.0px;
-	-fx-background-radius: 24;
-	-fx-border-radius: 24;
+	-fx-background-radius: 18;
+	-fx-border-radius: 18;
 	-fx-border-color: rgba(255, 230, 230, 0.68);
     -fx-border-width: 1;
 	-fx-padding: 10 16;
