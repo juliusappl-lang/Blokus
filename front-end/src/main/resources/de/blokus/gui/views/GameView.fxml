@@ -44,6 +44,7 @@
                                     <children>
                                         <Button fx:id="confirmButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onConfirmButtonClicked" prefWidth="235.0" styleClass="game-Confirm-Button" text="Confirm" />
                                         <Button fx:id="rotateButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onRotateButtonClicked" prefWidth="235.0" styleClass="game-Rotate-Button" text="Rotate" />
+                                        <Button fx:id="mirrorButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onMirrorButtonClicked" prefWidth="235.0" styleClass="game-Rotate-Button" text="Mirror" />
                                     </children>
                                 </VBox>
                             </children>
@@ -136,6 +137,7 @@
                 <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
             </padding>
         </HBox>
+        <Pane fx:id="dragLayer" mouseTransparent="true" />
     </children>
 </StackPane>
 

@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
@@ -42,10 +44,11 @@ import javafx.util.Duration;
 
 public class GameScreenController {
 
+    private static final Logger LOGGER = Logger.getLogger(GameScreenController.class.getName());
+
     private static final int BOARD_SIZE = 20;
     private static final int PALETTE_CELL_SIZE = 28;
     private static final int GRID_GAP = 1;
-    private static final int GRID_PADDING = 4;
     private static final int MIN_CELL_SIZE = 20;
     private static final int MAX_CELL_SIZE = 72;
     private static final int ROTATION_STEPS = 4;
@@ -66,6 +69,7 @@ public class GameScreenController {
     @FXML private StackPane boardHost;
     @FXML private Pane ghostLayer;
     @FXML private Pane placedPiecesLayer;
+    @FXML private Pane dragLayer;
     @FXML private Label turnLabel;
     @FXML private Label youScoreLabel;
     @FXML private Label bot1ScoreLabel;
@@ -78,6 +82,7 @@ public class GameScreenController {
     @FXML private Button backToLobbyButton;
     @FXML private Button endGameButton;
     @FXML private Button rotateButton;
+    @FXML private Button mirrorButton;
     @FXML private Button confirmButton;
     @FXML private ScrollPane chatScrollPane;
     @FXML private VBox chatMessagesBox;
@@ -89,8 +94,9 @@ public class GameScreenController {
     private final boolean[][] occupied = new boolean[BOARD_SIZE][BOARD_SIZE];
     private final Map<String, PieceTemplate> templates = new LinkedHashMap<>();
     private final Map<String, Integer> rotations = new HashMap<>();
+    private final Map<String, Boolean> mirrors = new HashMap<>();
     private final Map<String, StackPane> paletteNodes = new HashMap<>();
-    private final List<int[]> placedCells = new ArrayList<>();
+    private final List<PlacedPiece> placedPieces = new ArrayList<>();
 
     private String activeDragPieceId;
     private int hoverRow = -1;
@@ -123,6 +129,7 @@ public class GameScreenController {
         UiAnimations.setupButtonHoverAnimation(backToLobbyButton);
         UiAnimations.setupButtonHoverAnimation(endGameButton);
         UiAnimations.setupButtonHoverAnimation(rotateButton);
+        UiAnimations.setupButtonHoverAnimation(mirrorButton);
         UiAnimations.setupButtonHoverAnimation(confirmButton);
         UiAnimations.setupButtonHoverAnimation(chatSendButton);
     }
@@ -165,7 +172,10 @@ public class GameScreenController {
                     Platform.runLater(this::updateBoardScale);
                 }
             });
-            Platform.runLater(this::updateBoardScale);
+            Platform.runLater(() -> {
+                boardGrid.applyCss();
+                updateBoardScale();
+            });
         });
     }
 
@@ -174,71 +184,82 @@ public class GameScreenController {
         boardGrid.getChildren().clear();
         for (int row = 0; row < BOARD_SIZE; row++) {
             for (int col = 0; col < BOARD_SIZE; col++) {
-                StackPane cell = new StackPane();
-                cell.getStyleClass().add("game-board-cell");
-                if (row == 0 && col == 0) {
-                    cell.getStyleClass().add("game-board-corner-blue");
-                } else if (row == 0 && col == BOARD_SIZE - 1) {
-                    cell.getStyleClass().add("game-board-corner-green");
-                } else if (row == BOARD_SIZE - 1 && col == 0) {
-                    cell.getStyleClass().add("game-board-corner-red");
-                } else if (row == BOARD_SIZE - 1 && col == BOARD_SIZE - 1) {
-                    cell.getStyleClass().add("game-board-corner-yellow");
-                }
-                cell.setPrefSize(currentCellSize, currentCellSize);
-                final int targetRow = row;
-                final int targetCol = col;
-
-                cell.setOnDragOver(event -> {
-                    Dragboard dragboard = event.getDragboard();
-                    if (dragboard.hasString()) {
-                        boolean valid = canPlace(dragboard.getString(), targetRow, targetCol);
-                        showGhostPreview(dragboard.getString(), targetRow, targetCol, valid);
-                        hoverRow = targetRow;
-                        hoverCol = targetCol;
-                        if (valid) {
-                            event.acceptTransferModes(TransferMode.COPY);
-                        }
-                    }
-                    event.consume();
-                });
-
-                cell.setOnDragDropped(event -> {
-                    Dragboard dragboard = event.getDragboard();
-                    boolean success = false;
-                    if (dragboard.hasString()) {
-                        success = stagePendingPlacement(dragboard.getString(), targetRow, targetCol);
-                    }
-                    if (!success) {
-                        playInvalidMoveAnimation();
-                        clearGhostPreview();
-                    }
-                    event.setDropCompleted(success);
-                    event.consume();
-                });
-
-                cell.setOnDragExited(event -> {
-                    if (!event.getDragboard().hasString()) {
-                        clearGhostPreview();
-                    }
-                    event.consume();
-                });
-
-                cell.setOnMouseClicked(event -> {
-                    if (!hasPendingPlacement()) {
-                        return;
-                    }
-
-                    boolean moved = stagePendingPlacement(pendingPieceId, targetRow, targetCol);
-                    if (!moved) {
-                        showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
-                        turnLabel.setText("Cannot move piece there");
-                    }
-                    event.consume();
-                });
-
-                boardGrid.add(cell, col, row);
+                boardGrid.add(createBoardCell(row, col), col, row);
             }
+        }
+    }
+
+    private StackPane createBoardCell(int row, int col) {
+        StackPane cell = new StackPane();
+        cell.getStyleClass().add("game-board-cell");
+        applyCornerStyle(cell, row, col);
+        cell.setMinSize(currentCellSize, currentCellSize);
+        cell.setPrefSize(currentCellSize, currentCellSize);
+        cell.setMaxSize(currentCellSize, currentCellSize);
+        attachCellHandlers(cell, row, col);
+        return cell;
+    }
+
+    private void applyCornerStyle(StackPane cell, int row, int col) {
+        if (row == 0 && col == 0) {
+            cell.getStyleClass().add("game-board-corner-blue");
+        } else if (row == 0 && col == BOARD_SIZE - 1) {
+            cell.getStyleClass().add("game-board-corner-green");
+        } else if (row == BOARD_SIZE - 1 && col == 0) {
+            cell.getStyleClass().add("game-board-corner-red");
+        } else if (row == BOARD_SIZE - 1 && col == BOARD_SIZE - 1) {
+            cell.getStyleClass().add("game-board-corner-yellow");
+        }
+    }
+
+    private void attachCellHandlers(StackPane cell, int row, int col) {
+        cell.setOnMouseClicked(event -> {
+            if (activeDragPieceId == null && hasPendingPlacement()) {
+                boolean moved = stagePendingPlacement(pendingPieceId, row, col);
+                if (!moved) {
+                    showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
+                    turnLabel.setText("Cannot move piece there");
+                }
+            }
+        });
+
+        cell.setOnMousePressed(event -> {
+            if (pendingContainsCell(row, col)) {
+                activeDragPieceId = pendingPieceId;
+                selectedPieceId = pendingPieceId;
+                clearPendingPlacement();
+                clearGhostPreview();
+                turnLabel.setText("Dragging " + activeDragPieceId + " (R rot, M mir)");
+                updateDragLayer(event.getSceneX(), event.getSceneY());
+            }
+        });
+    }
+
+    private boolean pendingContainsCell(int row, int col) {
+        if (!hasPendingPlacement()) return false;
+        boolean[][] shape = applyMirror(rotate(templates.get(pendingPieceId).shape, toQuarterTurns(rotations.getOrDefault(pendingPieceId, 0))), mirrors.getOrDefault(pendingPieceId, false));
+        for (int r = 0; r < shape.length; r++) {
+            for (int c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] && pendingAnchorRow + r == row && pendingAnchorCol + c == col) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void updateDragLayer(double sceneX, double sceneY) {
+        if (activeDragPieceId == null || dragLayer == null) return;
+        dragLayer.getChildren().clear();
+        PieceTemplate template = templates.get(activeDragPieceId);
+        if (template != null) {
+            Pane preview = createPiecePreview(template, rotations.getOrDefault(activeDragPieceId, 0), PLAYER_COLORS[currentPlayerIndex], mirrors.getOrDefault(activeDragPieceId, false));
+            javafx.geometry.Point2D local = dragLayer.sceneToLocal(sceneX, sceneY);
+            if (local != null) {
+                preview.setTranslateX(local.getX() - preview.getPrefWidth() / 2);
+                preview.setTranslateY(local.getY() - preview.getPrefHeight() / 2);
+            }
+            dragLayer.getChildren().add(preview);
         }
     }
 
@@ -246,7 +267,17 @@ public class GameScreenController {
         if (boardHost.getWidth() <= 0 || boardHost.getHeight() <= 0) {
             return;
         }
-        int available = (int) Math.floor(Math.min(boardHost.getWidth(), boardHost.getHeight()) - (GRID_PADDING * 2) - (GRID_GAP * (BOARD_SIZE - 1)));
+        double hostWidth = boardHost.getWidth();
+        double hostHeight = boardHost.getHeight();
+        Insets hostInsets = boardHost.getInsets();
+        if (hostInsets != null) {
+            hostWidth -= hostInsets.getLeft() + hostInsets.getRight();
+            hostHeight -= hostInsets.getTop() + hostInsets.getBottom();
+        }
+        double gap = getBoardGapX();
+        double availableWidth = hostWidth - (getBoardInsetLeft() + getBoardInsetRight()) - (gap * (BOARD_SIZE - 1));
+        double availableHeight = hostHeight - (getBoardInsetTop() + getBoardInsetBottom()) - (gap * (BOARD_SIZE - 1));
+        int available = (int) Math.floor(Math.min(availableWidth, availableHeight));
         int targetCell = Math.max(MIN_CELL_SIZE, Math.min(MAX_CELL_SIZE, available / BOARD_SIZE));
         if (targetCell == currentCellSize) {
             return;
@@ -262,22 +293,31 @@ public class GameScreenController {
     }
 
     private void updateBoardLayersSize() {
-        double boardSizePx = boardPixelSize();
+        double boardWidth = boardPixelWidth();
+        double boardHeight = boardPixelHeight();
         boardGrid.setMinSize(0, 0);
-        boardGrid.setPrefSize(boardSizePx, boardSizePx);
-        boardGrid.setMaxSize(boardSizePx, boardSizePx);
+        boardGrid.setPrefSize(boardWidth, boardHeight);
+        boardGrid.setMaxSize(boardWidth, boardHeight);
 
         placedPiecesLayer.setMinSize(0, 0);
-        placedPiecesLayer.setPrefSize(boardSizePx, boardSizePx);
-        placedPiecesLayer.setMaxSize(boardSizePx, boardSizePx);
+        placedPiecesLayer.setPrefSize(boardWidth, boardHeight);
+        placedPiecesLayer.setMaxSize(boardWidth, boardHeight);
 
         ghostLayer.setMinSize(0, 0);
-        ghostLayer.setPrefSize(boardSizePx, boardSizePx);
-        ghostLayer.setMaxSize(boardSizePx, boardSizePx);
+        ghostLayer.setPrefSize(boardWidth, boardHeight);
+        ghostLayer.setMaxSize(boardWidth, boardHeight);
     }
 
-    private double boardPixelSize() {
-        return (GRID_PADDING * 2.0) + (BOARD_SIZE * currentCellSize) + ((BOARD_SIZE - 1.0) * GRID_GAP);
+    private double boardPixelWidth() {
+        return getBoardInsetLeft() + getBoardInsetRight()
+                + (BOARD_SIZE * currentCellSize)
+                + ((BOARD_SIZE - 1.0) * getBoardGapX());
+    }
+
+    private double boardPixelHeight() {
+        return getBoardInsetTop() + getBoardInsetBottom()
+                + (BOARD_SIZE * currentCellSize)
+                + ((BOARD_SIZE - 1.0) * getBoardGapY());
     }
 
     private void initPiecePalette() {
@@ -302,71 +342,50 @@ public class GameScreenController {
         card.setPadding(new Insets(10));
         card.setUserData(template.id);
 
-        Pane preview = createPiecePreview(template, 0, PLAYER_COLORS[currentPlayerIndex], "game-piece-block");
+        Pane preview = createPiecePreview(template, 0, PLAYER_COLORS[currentPlayerIndex], false);
         card.getChildren().add(preview);
 
-        card.setOnMouseClicked(event -> {
+        card.setOnMousePressed(event -> {
             selectedPieceId = template.id;
-            event.consume();
-        });
-
-        card.setOnDragDetected(event -> {
-            Dragboard dragboard = card.startDragAndDrop(TransferMode.COPY);
-            ClipboardContent content = new ClipboardContent();
-            content.putString(template.id);
-            dragboard.setContent(content);
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            dragboard.setDragView(card.snapshot(params, null), event.getX(), event.getY());
             activeDragPieceId = template.id;
-            selectedPieceId = template.id;
-            rootPane.requestFocus();
-            turnLabel.setText("Dragging " + template.id + " (R to rotate)");
-            event.consume();
-        });
-
-        card.setOnDragDone(event -> {
-            activeDragPieceId = null;
-            hoverRow = -1;
-            hoverCol = -1;
-            if (hasPendingPlacement()) {
-                showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
-                event.consume();
-                return;
-            }
-            clearGhostPreview();
-            if ("Move placed".equals(turnLabel.getText())) {
-                return;
-            }
-            updateTurnLabel();
+            updateDragLayer(event.getSceneX(), event.getSceneY());
+            turnLabel.setText("Dragging " + template.id + " (R rot, M mir)");
             event.consume();
         });
 
         return card;
     }
 
-    private Pane createPiecePreview(PieceTemplate template, int rotationStep, Color color, String blockClass) {
+    private Pane createPiecePreview(PieceTemplate template, int rotationStep, Color color) {
+        return createPiecePreview(template, rotationStep, color, false);
+    }
+
+    private Pane createPiecePreview(PieceTemplate template, int rotationStep, Color color, boolean mirror) {
         int quarterTurns = toQuarterTurns(rotationStep);
-        boolean[][] shape = rotate(template.shape, quarterTurns);
+        boolean[][] shape = applyMirror(rotate(template.shape, quarterTurns), mirror);
         Pane pane = new Pane();
 
         int rows = shape.length;
-        int cols = shape[0].length;
-        pane.setPrefWidth(cols * (PALETTE_CELL_SIZE - 8));
-        pane.setPrefHeight(rows * (PALETTE_CELL_SIZE - 8));
+        int cols = rows == 0 ? 0 : shape[0].length;
+        double cellStep = PALETTE_CELL_SIZE - 8.0;
+        double cellSize = PALETTE_CELL_SIZE - 10.0;
+        pane.setPrefWidth(cols * cellStep);
+        pane.setPrefHeight(rows * cellStep);
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 if (!shape[row][col]) {
                     continue;
                 }
-                Rectangle block = new Rectangle(PALETTE_CELL_SIZE - 10, PALETTE_CELL_SIZE - 10);
+                Rectangle block = new Rectangle(cellSize, cellSize);
                 block.setArcWidth(6);
                 block.setArcHeight(6);
                 block.setFill(color);
-                block.getStyleClass().add(blockClass);
-                block.setTranslateX(col * (PALETTE_CELL_SIZE - 8));
-                block.setTranslateY(row * (PALETTE_CELL_SIZE - 8));
+                block.setStroke(Color.web("#ffffff", 0.65));
+                block.setStrokeWidth(1);
+                block.getStyleClass().add("game-piece-block");
+                block.setTranslateX(col * cellStep);
+                block.setTranslateY(row * cellStep);
                 pane.getChildren().add(block);
             }
         }
@@ -375,23 +394,20 @@ public class GameScreenController {
 
     private boolean canPlace(String pieceId, int anchorRow, int anchorCol) {
         PieceTemplate template = templates.get(pieceId);
-        if (template == null || !paletteNodes.containsKey(pieceId)) {
+        if (template == null) return false;
+        if (!paletteNodes.containsKey(pieceId) && !pieceId.equals(pendingPieceId) && !pieceId.equals(activeDragPieceId)) {
             return false;
         }
 
-        boolean[][] shape = rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0)));
+        boolean[][] shape = applyMirror(rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0))), mirrors.getOrDefault(pieceId, false));
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < shape[row].length; col++) {
-                if (!shape[row][col]) {
-                    continue;
-                }
-                int boardRow = anchorRow + row;
-                int boardCol = anchorCol + col;
-                if (boardRow < 0 || boardRow >= BOARD_SIZE || boardCol < 0 || boardCol >= BOARD_SIZE) {
-                    return false;
-                }
-                if (occupied[boardRow][boardCol]) {
-                    return false;
+                if (shape[row][col]) {
+                    int boardRow = anchorRow + row;
+                    int boardCol = anchorCol + col;
+                    if (!isInsideBoard(boardRow, boardCol) || occupied[boardRow][boardCol]) {
+                        return false;
+                    }
                 }
             }
         }
@@ -399,25 +415,14 @@ public class GameScreenController {
     }
 
     private boolean placePiece(String pieceId, int anchorRow, int anchorCol) {
-        if (!canPlace(pieceId, anchorRow, anchorCol)) {
-            return false;
-        }
+        if (!canPlace(pieceId, anchorRow, anchorCol)) return false;
 
-        PieceTemplate template = templates.get(pieceId);
-        boolean[][] shape = rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0)));
-
-        for (int row = 0; row < shape.length; row++) {
-            for (int col = 0; col < shape[row].length; col++) {
-                if (!shape[row][col]) {
-                    continue;
-                }
-                int boardRow = anchorRow + row;
-                int boardCol = anchorCol + col;
-                occupied[boardRow][boardCol] = true;
-                placedCells.add(new int[]{boardRow, boardCol, currentPlayerIndex});
-                playerScore++;
-            }
-        }
+        int rotation = rotations.getOrDefault(pieceId, 0);
+        boolean mirror = mirrors.getOrDefault(pieceId, false);
+        PlacedPiece placement = new PlacedPiece(pieceId, anchorRow, anchorCol, rotation, currentPlayerIndex, mirror);
+        placedPieces.add(placement);
+        applyPlacementToOccupied(placement, true);
+        playerScore += countPlacementCells(placement);
 
         renderPlacedPieces();
 
@@ -429,6 +434,7 @@ public class GameScreenController {
             selectedPieceId = null;
         }
         rotations.remove(pieceId);
+        mirrors.remove(pieceId);
         updateLeaderboard();
         advanceTurn();
         return true;
@@ -478,38 +484,145 @@ public class GameScreenController {
         rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (oldScene != null) {
                 oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+                oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
+                oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
             }
             if (newScene != null) {
                 newScene.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+                newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
+                newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
             }
         });
     }
 
+    private void handleMouseDragged(javafx.scene.input.MouseEvent event) {
+        if (activeDragPieceId != null) {
+            updateDragLayer(event.getSceneX(), event.getSceneY());
+            updateHoverPosition(event.getSceneX(), event.getSceneY());
+        }
+    }
+
+    private void updateHoverPosition(double sceneX, double sceneY) {
+        if (boardGrid == null) return;
+        javafx.geometry.Point2D local = boardGrid.sceneToLocal(sceneX, sceneY);
+        if (local == null) return;
+
+        double x = local.getX() - getBoardInsetLeft();
+        double y = local.getY() - getBoardInsetTop();
+
+        if (x < 0 || y < 0) {
+            clearHover();
+            return;
+        }
+
+        int col = (int) (x / (currentCellSize + getBoardGapX()));
+        int row = (int) (y / (currentCellSize + getBoardGapY()));
+
+        if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE) {
+            if (row != hoverRow || col != hoverCol) {
+                hoverRow = row;
+                hoverCol = col;
+                boolean valid = canPlace(activeDragPieceId, row, col);
+                showGhostPreview(activeDragPieceId, row, col, valid);
+            }
+        } else {
+            clearHover();
+        }
+    }
+
+    private void clearHover() {
+        if (hoverRow != -1 || hoverCol != -1) {
+            hoverRow = -1;
+            hoverCol = -1;
+            if (!hasPendingPlacement()) {
+                clearGhostPreview();
+            } else if (activeDragPieceId == null) {
+                showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
+            } else {
+                clearGhostPreview();
+            }
+        }
+    }
+
+    private void handleMouseReleased(javafx.scene.input.MouseEvent event) {
+        if (activeDragPieceId != null) {
+            if (hoverRow >= 0 && hoverCol >= 0) {
+                boolean success = stagePendingPlacement(activeDragPieceId, hoverRow, hoverCol);
+                if (!success) {
+                    playInvalidMoveAnimation();
+                    clearGhostPreview();
+                } else {
+                    activeDragPieceId = null;
+                    dragLayer.getChildren().clear();
+                    return;
+                }
+            }
+            activeDragPieceId = null;
+            hoverRow = -1;
+            hoverCol = -1;
+            dragLayer.getChildren().clear();
+            if (hasPendingPlacement()) {
+                showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
+            } else {
+                clearGhostPreview();
+                updateTurnLabel();
+            }
+        }
+    }
+
     private void handleKeyPressed(KeyEvent event) {
-        if (event.getCode() == KeyCode.R && hasPendingPlacement()) {
+        if (event.getCode() == KeyCode.R && (hasPendingPlacement() || activeDragPieceId != null)) {
             rotateActiveDragPiece();
+            event.consume();
+        } else if (event.getCode() == KeyCode.M && (hasPendingPlacement() || activeDragPieceId != null)) {
+            mirrorActiveDragPiece();
             event.consume();
         }
     }
 
+    @FXML
+    private void onMirrorButtonClicked() {
+        mirrorActiveDragPiece();
+    }
+
+    private void mirrorActiveDragPiece() {
+        String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
+        if (pieceId == null) return;
+        boolean isMirrored = mirrors.getOrDefault(pieceId, false);
+        mirrors.put(pieceId, !isMirrored);
+        if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
+            refreshPendingPreviewAfterRotation(pieceId);
+        } else if (pieceId.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
+            boolean valid = canPlace(pieceId, hoverRow, hoverCol);
+            showGhostPreview(pieceId, hoverRow, hoverCol, valid);
+        }
+        if (activeDragPieceId != null && dragLayer != null && !dragLayer.getChildren().isEmpty()) {
+            updateDragLayer(dragLayer.getScene().getWindow().getX(), dragLayer.getScene().getWindow().getY()); // Rough approximation without tracking global mouse pos outside event, but good enough.
+        }
+    }
+
     private void rotateActiveDragPiece() {
-        rotatePendingPieceLeft90();
+        String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
+        if (pieceId == null) {
+            return;
+        }
+        rotatePieceLeft90(pieceId);
     }
 
     @FXML
     private void onRotateButtonClicked() {
-        rotatePendingPieceLeft90();
+        rotateActiveDragPiece();
     }
 
-    private void rotatePendingPieceLeft90() {
-        if (!hasPendingPlacement()) {
-            turnLabel.setText("Place a piece first");
-            return;
+    private void rotatePieceLeft90(String pieceId) {
+        int nextRotation = Math.floorMod(rotations.getOrDefault(pieceId, 0) - 1, ROTATION_STEPS);
+        rotations.put(pieceId, nextRotation);
+        if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
+            refreshPendingPreviewAfterRotation(pieceId);
+        } else if (pieceId.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
+            boolean valid = canPlace(pieceId, hoverRow, hoverCol);
+            showGhostPreview(pieceId, hoverRow, hoverCol, valid);
         }
-
-        int nextRotation = Math.floorMod(rotations.getOrDefault(pendingPieceId, 0) - 1, ROTATION_STEPS);
-        rotations.put(pendingPieceId, nextRotation);
-        refreshPendingPreviewAfterRotation(pendingPieceId);
     }
 
     private void refreshPendingPreviewAfterRotation(String pieceId) {
@@ -531,61 +644,182 @@ public class GameScreenController {
         ghostLayer.getChildren().clear();
 
         PieceTemplate template = templates.get(pieceId);
-        if (template == null) {
-            return;
-        }
+        if (template == null) return;
 
-        boolean[][] shape = rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0)));
+        boolean[][] shape = applyMirror(rotate(template.shape, toQuarterTurns(rotations.getOrDefault(pieceId, 0))), mirrors.getOrDefault(pieceId, false));
         for (int row = 0; row < shape.length; row++) {
             for (int col = 0; col < shape[row].length; col++) {
-                if (!shape[row][col]) {
-                    continue;
+                if (shape[row][col]) {
+                    int boardRow = anchorRow + row;
+                    int boardCol = anchorCol + col;
+                    if (isInsideBoard(boardRow, boardCol)) {
+                        Rectangle ghost = buildGhostBlock(valid);
+                        ghost.setTranslateX(toBoardPixelX(boardCol));
+                        ghost.setTranslateY(toBoardPixelY(boardRow));
+                        ghostLayer.getChildren().add(ghost);
+                    }
                 }
-
-                int boardRow = anchorRow + row;
-                int boardCol = anchorCol + col;
-                if (boardRow < 0 || boardRow >= BOARD_SIZE || boardCol < 0 || boardCol >= BOARD_SIZE) {
-                    continue;
-                }
-
-                Rectangle ghost = new Rectangle(currentCellSize, currentCellSize);
-                Color pieceColor = PLAYER_COLORS[currentPlayerIndex];
-                ghost.setArcWidth(6);
-                ghost.setArcHeight(6);
-                ghost.setStrokeWidth(1);
-                if (valid) {
-                    ghost.setFill(pieceColor.deriveColor(0, 1, 1, 0.42));
-                    ghost.setStroke(pieceColor.deriveColor(0, 1, 1.2, 0.92));
-                } else {
-                    ghost.setFill(Color.web("#e74c3c", 0.42));
-                    ghost.setStroke(Color.web("#ff8176", 0.95));
-                }
-                ghost.setTranslateX(toBoardPixel(boardCol));
-                ghost.setTranslateY(toBoardPixel(boardRow));
-                ghostLayer.getChildren().add(ghost);
             }
+        }
+    }
+
+    private Rectangle buildGhostBlock(boolean valid) {
+        Rectangle ghost = new Rectangle(currentCellSize, currentCellSize);
+        Color pieceColor = PLAYER_COLORS[currentPlayerIndex];
+        ghost.setArcWidth(6);
+        ghost.setArcHeight(6);
+        ghost.setStrokeWidth(1);
+        if (valid) {
+            ghost.setFill(pieceColor.deriveColor(0, 1, 1, 0.42));
+            ghost.setStroke(pieceColor.deriveColor(0, 1, 1.2, 0.92));
+        } else {
+            ghost.setFill(Color.web("#e74c3c", 0.42));
+            ghost.setStroke(Color.web("#ff8176", 0.95));
+        }
+        return ghost;
+    }
+
+    private boolean isInsideBoard(int row, int col) {
+        return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE;
+    }
+
+    private void clearGhostPreview() {
+        if (ghostLayer != null) {
+            ghostLayer.getChildren().clear();
         }
     }
 
     private void renderPlacedPieces() {
         placedPiecesLayer.getChildren().clear();
-        for (int[] pos : placedCells) {
-            Rectangle block = new Rectangle(currentCellSize, currentCellSize);
-            block.getStyleClass().add("game-board-piece-block");
-            int colorIndex = pos.length > 2 ? pos[2] : 0;
-            block.setFill(PLAYER_COLORS[colorIndex]);
-            block.setTranslateX(toBoardPixel(pos[1]));
-            block.setTranslateY(toBoardPixel(pos[0]));
-            placedPiecesLayer.getChildren().add(block);
+        for (PlacedPiece placedPiece : placedPieces) {
+            boolean[][] shape = applyMirror(rotate(templates.get(placedPiece.pieceId).shape, toQuarterTurns(placedPiece.rotation)), placedPiece.mirrored);
+            for (int row = 0; row < shape.length; row++) {
+                for (int col = 0; col < shape[row].length; col++) {
+                    if (!shape[row][col]) {
+                        continue;
+                    }
+                    int boardRow = placedPiece.anchorRow + row;
+                    int boardCol = placedPiece.anchorCol + col;
+                    if (isInsideBoard(boardRow, boardCol)) {
+                        Rectangle block = new Rectangle(currentCellSize, currentCellSize);
+                        block.getStyleClass().add("game-board-piece-block");
+                        block.setFill(PLAYER_COLORS[placedPiece.playerIndex]);
+                        block.setTranslateX(toBoardPixelX(boardCol));
+                        block.setTranslateY(toBoardPixelY(boardRow));
+                        placedPiecesLayer.getChildren().add(block);
+                    }
+                }
+            }
         }
     }
 
-    private double toBoardPixel(int index) {
-        return GRID_PADDING + index * (currentCellSize + GRID_GAP);
+    private PlacedPiece findPlacedPieceAt(int row, int col) {
+        for (PlacedPiece placedPiece : placedPieces) {
+            if (placementContainsCell(placedPiece, row, col)) {
+                return placedPiece;
+            }
+        }
+        return null;
     }
 
-    private void clearGhostPreview() {
-        ghostLayer.getChildren().clear();
+    private boolean placementContainsCell(PlacedPiece placedPiece, int row, int col) {
+        boolean[][] shape = applyMirror(rotate(templates.get(placedPiece.pieceId).shape, toQuarterTurns(placedPiece.rotation)), placedPiece.mirrored);
+        for (int r = 0; r < shape.length; r++) {
+            for (int c = 0; c < shape[r].length; c++) {
+                if (shape[r][c] && placedPiece.anchorRow + r == row && placedPiece.anchorCol + c == col) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void liftPlacedPiece(PlacedPiece placedPiece) {
+        placedPieces.remove(placedPiece);
+        applyPlacementToOccupied(placedPiece, false);
+        playerScore = Math.max(0, playerScore - countPlacementCells(placedPiece));
+        rotations.put(placedPiece.pieceId, placedPiece.rotation);
+        mirrors.put(placedPiece.pieceId, placedPiece.mirrored);
+        pendingPieceId = placedPiece.pieceId;
+        pendingAnchorRow = placedPiece.anchorRow;
+        pendingAnchorCol = placedPiece.anchorCol;
+        selectedPieceId = placedPiece.pieceId;
+        showGhostPreview(placedPiece.pieceId, pendingAnchorRow, pendingAnchorCol, true);
+        renderPlacedPieces();
+        updateLeaderboard();
+    }
+
+    private void applyPlacementToOccupied(PlacedPiece placedPiece, boolean setOccupied) {
+        boolean[][] shape = applyMirror(rotate(templates.get(placedPiece.pieceId).shape, toQuarterTurns(placedPiece.rotation)), placedPiece.mirrored);
+        for (int row = 0; row < shape.length; row++) {
+            for (int col = 0; col < shape[row].length; col++) {
+                if (!shape[row][col]) {
+                    continue;
+                }
+                int boardRow = placedPiece.anchorRow + row;
+                int boardCol = placedPiece.anchorCol + col;
+                if (isInsideBoard(boardRow, boardCol)) {
+                    occupied[boardRow][boardCol] = setOccupied;
+                }
+            }
+        }
+    }
+
+    private int countPlacementCells(PlacedPiece placedPiece) {
+        boolean[][] shape = applyMirror(rotate(templates.get(placedPiece.pieceId).shape, toQuarterTurns(placedPiece.rotation)), placedPiece.mirrored);
+        int count = 0;
+        for (boolean[] row : shape) {
+            for (boolean cell : row) {
+                if (cell) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private double toBoardPixelX(int colIndex) {
+        return getBoardInsetLeft() + colIndex * (currentCellSize + getBoardGapX());
+    }
+
+    private double toBoardPixelY(int rowIndex) {
+        return getBoardInsetTop() + rowIndex * (currentCellSize + getBoardGapY());
+    }
+
+    private double getBoardGapX() {
+        return boardGrid != null ? boardGrid.getHgap() : GRID_GAP;
+    }
+
+    private double getBoardGapY() {
+        return boardGrid != null ? boardGrid.getVgap() : GRID_GAP;
+    }
+
+    private double getBoardInsetLeft() {
+        if (boardGrid == null || boardGrid.getInsets() == null) {
+            return 0;
+        }
+        return boardGrid.getInsets().getLeft();
+    }
+
+    private double getBoardInsetRight() {
+        if (boardGrid == null || boardGrid.getInsets() == null) {
+            return 0;
+        }
+        return boardGrid.getInsets().getRight();
+    }
+
+    private double getBoardInsetTop() {
+        if (boardGrid == null || boardGrid.getInsets() == null) {
+            return 0;
+        }
+        return boardGrid.getInsets().getTop();
+    }
+
+    private double getBoardInsetBottom() {
+        if (boardGrid == null || boardGrid.getInsets() == null) {
+            return 0;
+        }
+        return boardGrid.getInsets().getBottom();
     }
 
     private void playInvalidMoveAnimation() {
@@ -614,7 +848,7 @@ public class GameScreenController {
                 continue;
             }
             int rotation = rotations.getOrDefault(pieceId, 0);
-            entry.getValue().getChildren().setAll(createPiecePreview(template, rotation, PLAYER_COLORS[currentPlayerIndex], "game-piece-block"));
+            entry.getValue().getChildren().setAll(createPiecePreview(template, rotation, PLAYER_COLORS[currentPlayerIndex]));
         }
     }
 
@@ -713,7 +947,9 @@ public class GameScreenController {
                 chatScrollPane.setVvalue(1.0);
             }
             chatMessagesBox.layout();
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            // Layout can fail during scene changes; safe to ignore.
+        }
     }
 
     private void updateLeaderboard() {
@@ -735,7 +971,7 @@ public class GameScreenController {
             EndGameController.setFinalScores(playerScore, bot1Score, bot2Score, bot3Score);
             SceneManager.switchTo(stage, "EndGameView.fxml");
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Failed to switch to EndGameView.fxml", e);
         }
     }
 
@@ -745,7 +981,7 @@ public class GameScreenController {
         try {
             SceneManager.switchTo(stage, "LobbyView.fxml");
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Failed to switch to LobbyView.fxml", e);
         }
     }
 
@@ -787,10 +1023,40 @@ public class GameScreenController {
                 shape[row][col] = rows[row].charAt(col) == '1';
             }
         }
-        templates.put(id, new PieceTemplate(id, shape));
+        templates.put(id, new PieceTemplate(id, normalizeShape(shape)));
+    }
+
+    private boolean[][] normalizeShape(boolean[][] shape) {
+        int minRow = Integer.MAX_VALUE;
+        int minCol = Integer.MAX_VALUE;
+        int maxRow = -1;
+        int maxCol = -1;
+        for (int row = 0; row < shape.length; row++) {
+            for (int col = 0; col < shape[row].length; col++) {
+                if (shape[row][col]) {
+                    minRow = Math.min(minRow, row);
+                    minCol = Math.min(minCol, col);
+                    maxRow = Math.max(maxRow, row);
+                    maxCol = Math.max(maxCol, col);
+                }
+            }
+        }
+        if (maxRow < 0 || maxCol < 0) {
+            return shape;
+        }
+        int rows = maxRow - minRow + 1;
+        int cols = maxCol - minCol + 1;
+        boolean[][] trimmed = new boolean[rows][cols];
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                trimmed[row][col] = shape[minRow + row][minCol + col];
+            }
+        }
+        return trimmed;
     }
 
     private boolean[][] rotate(boolean[][] shape, int turns) {
+        if (shape == null || shape.length == 0 || shape[0].length == 0) return new boolean[0][0];
         boolean[][] current = shape;
         int normalized = ((turns % 4) + 4) % 4;
         for (int i = 0; i < normalized; i++) {
@@ -807,6 +1073,19 @@ public class GameScreenController {
         return current;
     }
 
+    private boolean[][] applyMirror(boolean[][] shape, boolean mirror) {
+        if (!mirror || shape == null || shape.length == 0 || shape[0].length == 0) return shape;
+        int rows = shape.length;
+        int cols = shape[0].length;
+        boolean[][] mirrored = new boolean[rows][cols];
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                mirrored[row][cols - 1 - col] = shape[row][col];
+            }
+        }
+        return mirrored;
+    }
+
     private static final class PieceTemplate {
         private final String id;
         private final boolean[][] shape;
@@ -816,5 +1095,42 @@ public class GameScreenController {
             this.shape = shape;
         }
     }
+
+    private static final class PlacedPiece {
+        private final String pieceId;
+        private final int anchorRow;
+        private final int anchorCol;
+        private final int rotation;
+        private final int playerIndex;
+        private final boolean mirrored;
+
+        private PlacedPiece(String pieceId, int anchorRow, int anchorCol, int rotation, int playerIndex) {
+            this(pieceId, anchorRow, anchorCol, rotation, playerIndex, false);
+        }
+
+        private PlacedPiece(String pieceId, int anchorRow, int anchorCol, int rotation, int playerIndex, boolean mirrored) {
+            this.pieceId = pieceId;
+            this.anchorRow = anchorRow;
+            this.anchorCol = anchorCol;
+            this.rotation = rotation;
+            this.playerIndex = playerIndex;
+            this.mirrored = mirrored;
+        }
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
