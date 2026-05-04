@@ -1,18 +1,38 @@
 package de.blokus.shared;
 
+import java.util.ArrayList;
+import java.util.List;
+
+
 //@author sagarip
 //sagarip is auhtor of the whole class
 public class GameMoveRequest {
+    private String username;
     private String pieceId;
     private int row;
     private int col;
+    private int anchorRow;
+    private int anchorCol;
+    private List<PlacedCell> cells = new ArrayList<>();
     private int rotation;
 
     public GameMoveRequest() {
     }
 
+    public String getUsername() {
+        return username;
+    }
+
     public String getPieceId() {
         return pieceId;
+    }
+
+    public int getAnchorRow() {
+        return anchorRow;
+    }
+
+    public int getAnchorCol() {
+        return anchorCol;
     }
 
     public int getRow() {
@@ -25,6 +45,10 @@ public class GameMoveRequest {
 
     public int getRotation() {
         return rotation;
+    }
+
+    public List<PlacedCell> getCells() {
+        return cells;
     }
 
     public void setPieceId(String pieceId) {
@@ -41,5 +65,16 @@ public class GameMoveRequest {
 
     public void setRotation(int rotation) {
         this.rotation = rotation;
+    }
+    public void setAnchorRow(int anchorRow) {
+        this.anchorRow = anchorRow;
+    }
+
+    public void setAnchorCol(int anchorCol) {
+        this.anchorCol = anchorCol;
+    }
+
+    public void setCells(List<PlacedCell> cells) {
+        this.cells = cells;
     }
 }
