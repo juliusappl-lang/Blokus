@@ -33,8 +33,9 @@ public class DatabaseManager {
 
     public static Connection getConnection() throws Exception {
         // DBeaver libSQL driver format
-        String jdbcUrl = "jdbc:dbeaver:libsql:https://" + URL;
-        return DriverManager.getConnection(jdbcUrl, "", TOKEN);
+        Class.forName("com.dbeaver.jdbc.driver.libsql.LibSqlDriver");
+        String jdbcUrl = "jdbc:dbeaver:libsql:https://" + URL + "?authToken=" + TOKEN;
+        return DriverManager.getConnection(jdbcUrl,null,null);
     }
 
     public static void initialize() {
