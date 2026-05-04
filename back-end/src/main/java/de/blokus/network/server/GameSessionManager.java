@@ -50,21 +50,28 @@ public class GameSessionManager {
         return lobby;
     }
 
+    
+    //@author sagarip
     public GameSession startGame(String lobbyId) {
-        Lobby lobby = lobbies.get(lobbyId);
+    Lobby lobby = lobbies.get(lobbyId);
 
-        if (lobby == null) {
-            return null;
+    if (lobby == null) {
+        return null;
+    }
+
+    
+    GameSession existingSession = getGameSessionByLobbyId(lobbyId);
+        if (existingSession != null) {
+            return existingSession;
         }
 
-        if (!"WAITING".equals(lobby.getStatus())) {
-            return getGameSessionByLobbyId(lobbyId);
-        }
+        List<String> playersForGame = lobby.CopyOfPlayersList();
+        fillMissingPlayersWithBots(playersForGame, lobby.getPlayerSize());
 
         GameSession gameSession = new GameSession(
                 lobby.getLobbyId(),
                 lobby.getGameMode(),
-                lobby.getPlayers()
+                playersForGame
         );
 
         lobby.setStatus("RUNNING");
@@ -72,6 +79,27 @@ public class GameSessionManager {
 
         return gameSession;
     }
+
+    //@author sagarip
+    //add bots if needed
+    private void fillMissingPlayersWithBots(List<String> players, int maxPlayers) {
+        int botNumber = 1;
+
+        while (players.size() < maxPlayers) {
+            String botName = "Bot " + botNumber;
+
+            //checks if there are players in the session whose name pattern is "bot .."
+            while (players.contains(botName)) {
+                botNumber++;
+                botName = "Bot " + botNumber;
+            }
+
+            players.add(botName);
+            botNumber++;
+        }
+    }
+
+
 
     public GameSession getGameSession(String gameId) {
         return gameSessions.get(gameId);
