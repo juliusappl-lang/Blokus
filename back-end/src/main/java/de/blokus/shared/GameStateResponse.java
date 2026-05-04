@@ -15,6 +15,7 @@ public class GameStateResponse {
     private String gameMode;
     private String currentPlayer;
     private List<String> players = new ArrayList<>();
+    private List<PlacedCell> occupiedCells = new ArrayList<>();
 
     public boolean isMoveAccepted() {
         return moveAccepted;
@@ -60,6 +61,11 @@ public class GameStateResponse {
         return players;
     }
 
+    public List<PlacedCell> getOccupiedCells() {
+        return occupiedCells;
+
+    }
+
     public void setMoveAccepted(boolean moveAccepted) {
         this.moveAccepted = moveAccepted;
     }
@@ -102,5 +108,9 @@ public class GameStateResponse {
 
     public void setPlayers(List<String> players) {
         this.players = players;
+    }
+
+    public void setOccupiedCells(List<PlacedCell> occupiedCells) {
+        this.occupiedCells = occupiedCells;
     }
 }
