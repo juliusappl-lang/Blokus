@@ -3,6 +3,7 @@ package de.blokus.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -28,7 +29,10 @@ class ShapeTest {
         assertNotNull(rotated);
         assertEquals(original.getPointList().size(), rotated.getPointList().size());
         assertEquals(original.getValue(), rotated.getValue());
-    }
+
+        Point originalPoint = original.getPointList().get(1); 
+        Point rotatedPoint = rotated.getPointList().get(1);
+        assertTrue(originalPoint.getX() != rotatedPoint.getX() || originalPoint.getY() != rotatedPoint.getY());    }
 
     @Test
     void mirrorVertikalKeepsPointCountAndValue() {
