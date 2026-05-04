@@ -261,6 +261,73 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
+    //@author sagarip
+    //loads the current game state using the gameId 
+    public GameStateResponse getGameState(String gameId) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/games/" + escapeJson(gameId)))
+                .header("Authorization", getAuthorizationHeader())
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not load game state: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), GameStateResponse.class);
+    }
+    //@auhtor sagarip
+    //sends move to backend to refresh game state
+    public GameStateResponse sendMove(String gameId, String pieceId, int anchorRow, int anchorCol, int rotation, List<PlacedCell> cells)
+            throws IOException, InterruptedException {
+
+        String username = SessionStore.getCurrentUsername();
+
+        StringBuilder cellsJson = new StringBuilder("[");
+        for (int i = 0; i < cells.size(); i++) {
+            PlacedCell cell = cells.get(i);
+
+            cellsJson.append("{")
+                     .append("\"row\":").append(cell.getRow()).append(",")
+                     .append("\"col\":").append(cell.getCol()).append(",")
+                     .append("\"playerIndex\":").append(cell.getPlayerIndex())
+                     .append("}");
+
+            if (i < cells.size() - 1) {
+                cellsJson.append(",");
+            }
+        }
+        cellsJson.append("]");
+
+        String json = "{"
+                + "\"username\":\"" + escapeJson(username) + "\","
+                + "\"pieceId\":\"" + escapeJson(pieceId) + "\","
+                + "\"anchorRow\":" + anchorRow + ","
+                + "\"anchorCol\":" + anchorCol + ","
+                + "\"rotation\":" + rotation + ","
+                + "\"cells\":" + cellsJson
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/games/" + escapeJson(gameId) + "/move"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not send move: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), GameStateResponse.class);
+    }
+
     
 
 }

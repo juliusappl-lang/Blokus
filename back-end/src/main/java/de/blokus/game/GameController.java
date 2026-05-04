@@ -1,3 +1,4 @@
+//@author sagarip
 package de.blokus.game;
 
 import de.blokus.ai.*;
@@ -92,11 +93,25 @@ public class GameController {
 
         Player player = getCurrentPlayer();
 
+        //@author sestreit
+        if (piece == null || piece.isPlaced()) {
+            return false;
+        }
+        //@author sestreit
+        if (piece.getPlayerColor() != player.getColor()) {
+            return false;
+        }
+        //@author sestreit
+        if (!player.getPlayerPieceList().contains(piece)) {
+            return false;
+        }
+
         if (!board.isValidMove(piece, x, y, player)) {
             return false;
         }
 
         board.placePiece(piece, x, y, player);
+        player.setFirstMove(false);
         player.setLastPiecePlaced(piece);
         player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
         updateScores();
@@ -195,6 +210,8 @@ public class GameController {
         return leaderboard;
     }
     
+    //@author sestreit
+    //This Method applies the bot strategy to the current player if it is a bot
     public void executeBotTurn(){
         Player player = getCurrentPlayer();
         if(!player.isBot() || isGameOver()){
@@ -206,22 +223,32 @@ public class GameController {
             return;
         }
 
-        Move decision = strategy.findNextMove(player, (AbstractBoard) board);
-
-        if(decision != null){
-            decision.getPiece().setShape(decision.getShape());
-            ((AbstractBoard) board).move(decision.getPiece(), decision.getX(), decision.getY(), player);
-            player.setLastPiecePlaced(decision.getPiece());
-            updateScores();
-            checkGameOver();    
-
-            if(finished){
-                finalScore();
-            } else {
-                nextPlayer();
-            }
+        if (!(board instanceof AbstractBoard abstractBoard)) {
+            return;
         }
-        else{
+
+        Move decision = strategy.findNextMove(player, abstractBoard);
+        if (decision == null) {
+            skipPlayer();
+            return;
+        }
+
+        Piece piece = decision.getPiece();
+
+        if (piece == null
+                || piece.isPlaced()
+                || !player.getPlayerPieceList().contains(piece)
+                || piece.getPlayerColor() != player.getColor()) {
+            skipPlayer();
+            return;
+        }
+
+        if (decision.getShape() != null) {
+            piece.setShape(decision.getShape());
+        }
+
+        boolean moved = makeMove(piece, decision.getX(), decision.getY());
+        if (!moved) {
             skipPlayer();
         }
     }

@@ -1,18 +1,41 @@
 //@author sdyulger
-
-
 package de.blokus.network.server;
 
-import java.sql.DriverManager;
+import java.io.InputStream;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.Properties;
 
 public class DatabaseManager {
-    
-    private static final String URL = "jdbc:sqlite:blokus_game.db";
+
+    private static final String URL;
+    private static final String TOKEN;
+
+    static {
+        try (InputStream input = DatabaseManager.class
+                .getClassLoader()
+                .getResourceAsStream("config.properties")) {
+
+            if (input == null) {
+                throw new RuntimeException("config.properties not found in resources!");
+            }
+
+            Properties props = new Properties();
+            props.load(input);
+            URL   = props.getProperty("turso.url");
+            TOKEN = props.getProperty("turso.token");
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to load DB config: " + e.getMessage(), e);
+        }
+    }
 
     public static Connection getConnection() throws Exception {
-        return DriverManager.getConnection(URL);
+        // DBeaver libSQL driver format
+        Class.forName("com.dbeaver.jdbc.driver.libsql.LibSqlDriver");
+        String jdbcUrl = "jdbc:dbeaver:libsql:https://" + URL;
+        return DriverManager.getConnection(jdbcUrl,null,TOKEN);
     }
 
     public static void initialize() {
