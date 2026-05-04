@@ -9,6 +9,7 @@ import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
+import de.blokus.gui.service.SessionStore;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -113,20 +114,23 @@ public class JoinGameController {
         }
     }
 
-    // Handle the SEARCH/Join button click: validate IP and switch to Lobby view
+    // Handle the JOIN NOW button click: join lobby by ID
     @FXML
     private void onJoinClicked() {
-        String ip = ipField != null ? ipField.getText() : null;
-        if (ip == null || ip.trim().isEmpty()) {
-            System.out.println("No IP address entered.");
+        String lobbyId = ipField != null ? ipField.getText() : null;
+        if (lobbyId == null || lobbyId.trim().isEmpty()) {
+            System.out.println("No Lobby ID entered.");
             return;
         }
-        de.blokus.network.server.NetworkManager.setRemoteHost(ip.trim());
 
         try {
+            AuthService authService = new AuthService();
+            authService.joinLobby(lobbyId.trim());
+
             Stage stage = SceneManager.getStage(rootpane);
             SceneManager.switchTo(stage, "LobbyView.fxml");
-        } catch (IOException e) {
+        } catch (Exception e) {
+            System.err.println("Failed to join lobby: " + e.getMessage());
             e.printStackTrace();
         }
     }

@@ -51,6 +51,7 @@ public class LobbyController {
     @FXML private ComboBox<String> botDifficultyCombo;
     @FXML private Label playerCountLabel;
     @FXML private Label lobbySubtitleLabel;
+    @FXML private Label lobbyIdLabel;
     @FXML private Label playersTitleLabel; // added
     @FXML private Button backButton;
     @FXML private Button createButton;
@@ -103,6 +104,7 @@ public class LobbyController {
         setupChat();
         startParticleAnimation();
         animateContentEntry();
+        loadAndDisplayLobbyId();
     }
 
     private void setupBackground() {
@@ -368,6 +370,8 @@ public class LobbyController {
                     createButton.setText("Start Game");
                 }
 
+                loadAndDisplayLobbyId();
+
                 System.out.println("Lobby created with id: " + lobby.getLobbyId());
                 return;
             }
@@ -435,6 +439,15 @@ public class LobbyController {
             }
         } catch (Exception e) {
             System.out.println("Warning: Lock icon not found.");
+        }
+    }
+
+    // Load and display the current Lobby ID in the UI
+    private void loadAndDisplayLobbyId() {
+        String currentLobbyId = SessionStore.getCurrentLobbyId();
+        if (currentLobbyId != null && !currentLobbyId.isEmpty() && lobbyIdLabel != null) {
+            lobbyIdLabel.setText("#" + currentLobbyId);
+            System.out.println("Displayed Lobby ID: " + currentLobbyId);
         }
     }
 
