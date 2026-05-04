@@ -46,8 +46,14 @@ public class AuthService {
         System.out.println("Login response body: " + response.body());
 
         if (response.statusCode() == 200) {
+            ObjectMapper mapper = new ObjectMapper();
+            de.blokus.shared.User user = mapper.readValue(response.body(), de.blokus.shared.User.class);
             SessionStore.setCurrentUsername(username);
             SessionStore.setCurrentPassword(password);
+            SessionStore.setCurrentUserId(user.getPlayerID());
+            
+            de.blokus.gui.AvatarSelectOverlay.setCurrentSelectedAvatarIndex(user.getAvatarIndex());
+            
             return;
         }
 
