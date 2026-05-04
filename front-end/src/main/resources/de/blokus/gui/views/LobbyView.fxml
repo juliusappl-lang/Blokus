@@ -48,7 +48,7 @@
                         </VBox>
                   <VBox prefHeight="128.0" prefWidth="408.0">
                      <children>
-                        <Label prefHeight="82.0" prefWidth="307.0" styleClass="lobby-name-input" text="#TGAJ%" />
+                        <Label fx:id="lobbyIdLabel" prefHeight="82.0" prefWidth="307.0" styleClass="lobby-name-input" text="#Loading..." />
                      </children>
                   </VBox>
                         <Region prefHeight="128.0" prefWidth="39.0" HBox.hgrow="ALWAYS" />
