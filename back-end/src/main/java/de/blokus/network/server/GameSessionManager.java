@@ -66,7 +66,8 @@ public class GameSessionManager {
         }
 
         List<String> playersForGame = lobby.CopyOfPlayersList();
-        fillMissingPlayersWithBots(playersForGame, lobby.getPlayerSize());
+        fillMissingPlayersWithBots(playersForGame, getMaxPlayersForMode(lobby.getGameMode()));
+
 
         GameSession gameSession = new GameSession(
                 lobby.getLobbyId(),
@@ -80,7 +81,7 @@ public class GameSessionManager {
         return gameSession;
     }
 
-    //@author sagarip
+        //@author sagarip
     //add bots if needed
     private void fillMissingPlayersWithBots(List<String> players, int maxPlayers) {
         int botNumber = 1;
@@ -99,6 +100,24 @@ public class GameSessionManager {
         }
     }
 
+    //@author sagarip
+//returns the maximum amount of players depending on the selected game mode
+private int getMaxPlayersForMode(BlokusMode mode) {
+    if (mode == null) {
+        return 4;
+    }
+
+    switch (mode) {
+        case DUO:
+            return 2;
+        case JUNIOR:
+            return 4;
+        case CLASSIC:
+            return 4;
+        default:
+            return 4;
+    }
+}
 
 
     public GameSession getGameSession(String gameId) {
