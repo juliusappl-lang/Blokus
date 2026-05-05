@@ -136,10 +136,18 @@ public class LobbyController {
             return;
         }
 
-        double width = Math.max(rootPane.getWidth(), 800);
+        // Feste Referenzgröße setzen, damit Labels/Buttons immer Platz haben
+        mainContent.setPrefWidth(REFERENCE_WIDTH);
+        mainContent.setMaxWidth(REFERENCE_WIDTH);
+        mainContent.setPrefHeight(REFERENCE_HEIGHT);
+        mainContent.setMaxHeight(REFERENCE_HEIGHT);
+
+        // Nur noch visuell skalieren
+        double width  = Math.max(rootPane.getWidth(),  800);
         double height = Math.max(rootPane.getHeight(), 600);
-        double scale = Math.min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT);
+        double scale  = Math.min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT);
         double clampedScale = Math.max(0.5, Math.min(scale, 1.5));
+
 
         mainContent.setScaleX(clampedScale);
         mainContent.setScaleY(clampedScale);
@@ -380,6 +388,22 @@ public class LobbyController {
             SessionStore.setCurrentGameId(gameState.getGameId());
 
             System.out.println("Game started with id: " + gameState.getGameId());
+
+            // Save lobby player config so GameView can render the correct roster
+            String[] names = new String[4];
+            names[0] = "You";
+            names[1] = (isOccupied(bot1NameLabel) && 2 <= maxPlayers) ? bot1NameLabel.getText() : null;
+            names[2] = (isOccupied(bot2NameLabel) && 3 <= maxPlayers) ? bot2NameLabel.getText() : null;
+            names[3] = (isOccupied(bot3NameLabel) && 4 <= maxPlayers) ? bot3NameLabel.getText() : null;
+            boolean[] active = new boolean[4];
+            int count = 0;
+            for (int i = 0; i < 4; i++) {
+                active[i] = names[i] != null;
+                if (active[i]) count++;
+            }
+            SessionStore.setPlayerNames(names);
+            SessionStore.setActiveSlots(active);
+            SessionStore.setPlayerCount(count);
 
             animateExit(() -> {
                 try {

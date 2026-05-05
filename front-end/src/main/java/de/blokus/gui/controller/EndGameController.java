@@ -65,16 +65,18 @@ public class EndGameController {
     @FXML private Label player3ScoreLabel;
     @FXML private Label player4ScoreLabel;
 
-    public static void setFinalScores(int playerScore, int bot1Score, int bot2Score, int bot3Score) {
+    public static void setFinalScores(String[] names, int[] scores) {
         List<LeaderboardEntry> entries = new ArrayList<>();
-        entries.add(new LeaderboardEntry("You", playerScore));
-        entries.add(new LeaderboardEntry("Bot 1", bot1Score));
-        entries.add(new LeaderboardEntry("Bot 2", bot2Score));
-        entries.add(new LeaderboardEntry("Bot 3", bot3Score));
-
-        entries.sort(Comparator
-                .comparingInt(LeaderboardEntry::score)
-                .reversed()
+        for (int i = 0; i < 4; i++) {
+            String name = (names != null && i < names.length && names[i] != null && !names[i].isEmpty())
+                    ? names[i] : null;
+            if (name != null) {
+                int score = (scores != null && i < scores.length) ? scores[i] : 0;
+                entries.add(new LeaderboardEntry(name, score));
+            }
+        }
+        if (entries.isEmpty()) entries = defaultLeaderboard();
+        entries.sort(Comparator.comparingInt(LeaderboardEntry::score).reversed()
                 .thenComparing(LeaderboardEntry::name));
         finalLeaderboard = entries;
     }

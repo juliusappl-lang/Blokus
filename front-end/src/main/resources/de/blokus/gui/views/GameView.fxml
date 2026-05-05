@@ -72,28 +72,28 @@
                                       <Label styleClass="game-panel-title" text="Live Leaderboard" />
                                         <HBox fx:id="youScoreRow" styleClass="game-score-row game-player-blue">
                                             <children>
-                                                <Label styleClass="game-score-name" text="You" />
+                                                <Label fx:id="youNameLabel" styleClass="game-score-name" text="You" />
                                                 <Region HBox.hgrow="ALWAYS" />
                                                 <Label fx:id="youScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>
                                         </HBox>
                                         <HBox fx:id="bot1ScoreRow" styleClass="game-score-row game-player-yellow">
                                             <children>
-                                                <Label styleClass="game-score-name" text="Bot 1" />
+                                                <Label fx:id="bot1NameLabel" styleClass="game-score-name" text="Bot 1" />
                                                 <Region HBox.hgrow="ALWAYS" />
                                                 <Label fx:id="bot1ScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>
                                         </HBox>
                                         <HBox fx:id="bot2ScoreRow" styleClass="game-score-row game-player-red">
                                             <children>
-                                                <Label styleClass="game-score-name" text="Bot 2" />
+                                                <Label fx:id="bot2NameLabel" styleClass="game-score-name" text="Bot 2" />
                                                 <Region HBox.hgrow="ALWAYS" />
                                                 <Label fx:id="bot2ScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>
                                         </HBox>
                                         <HBox fx:id="bot3ScoreRow" styleClass="game-score-row game-player-green">
                                             <children>
-                                                <Label styleClass="game-score-name" text="Bot 3" />
+                                                <Label fx:id="bot3NameLabel" styleClass="game-score-name" text="Bot 3" />
                                                 <Region HBox.hgrow="ALWAYS" />
                                                 <Label fx:id="bot3ScoreLabel" styleClass="game-score-value" text="0" />
                                             </children>

@@ -40,13 +40,13 @@
                                 <Image url="@../../images/Logo.png" />
                             </image>
                         </ImageView>
-                        <VBox prefHeight="128.0" prefWidth="741.0" spacing="10.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="10.0">
                             <children>
                                 <TextField fx:id="gameNameField" promptText="Enter Lobby Name" styleClass="lobby-name-input" />
                                 <Label fx:id="lobbySubtitleLabel" styleClass="lobby-subtitle-label" text="Waiting for players..." />
                             </children>
                         </VBox>
-                  <VBox prefHeight="128.0" prefWidth="408.0">
+                  <VBox HBox.hgrow="ALWAYS">
                      <children>
                         <Label fx:id="lobbyIdLabel" prefHeight="82.0" prefWidth="307.0" styleClass="lobby-name-input" text="#Loading..." />
                      </children>
