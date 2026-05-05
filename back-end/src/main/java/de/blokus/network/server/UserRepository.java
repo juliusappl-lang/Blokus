@@ -103,8 +103,8 @@ public class UserRepository {
             pstmt.setInt(1, avatarIndex);
             pstmt.setInt(2, userId);
             
-            int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;
+            pstmt.execute();
+            return true;
         } catch (SQLException e) {
             System.err.println("Database Error updating avatar: " + e.getMessage());
             return false;
@@ -122,8 +122,8 @@ public class UserRepository {
             pstmt.setInt(1, themeIndex);
             pstmt.setInt(2, userId);
             
-            int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;
+            pstmt.execute();
+            return true;
         } catch (SQLException e) {
             System.err.println("Database Error updating theme: " + e.getMessage());
             return false;

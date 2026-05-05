@@ -259,6 +259,8 @@ public class ProfileController {
 		}
 
 		try {
+			System.out.println("Saving theme for userId=" + userId + ", themeIndex=" + themeIndex);
+
 			HttpClient client = HttpClient.newHttpClient();
 			String url = NetworkManager.getBaseUrl() + "/users/update-theme/" + userId;
 
@@ -329,6 +331,8 @@ public class ProfileController {
 		}
 
 		try {
+			System.out.println("Saving avatar for userId=" + userId + ", avatarIndex=" + avatarIndex);
+
 			HttpClient client = HttpClient.newHttpClient();
 			String url = NetworkManager.getBaseUrl() + "/users/update-avatar/" + userId;
 
