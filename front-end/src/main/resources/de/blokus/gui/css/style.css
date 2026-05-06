@@ -1617,3 +1617,178 @@
 	-fx-effect: dropshadow(gaussian, rgba(160, 40, 40, 0.40), 16, 0.14, 0, 4);
 }
 
+/* ----------- Trigon board ----------- */
+.trigon-root-pane {
+	-fx-background-color: #1a1f2e;
+}
+
+.trigon-root-pane .game-card,
+.trigon-root-pane .glass-panel,
+.trigon-root-pane .game-scoreboard,
+.trigon-root-pane .game-right-box {
+	-fx-background-color: rgba(24, 30, 44, 0.92);
+	-fx-background-radius: 16;
+	-fx-border-radius: 16;
+	-fx-border-color: rgba(255, 255, 255, 0.10);
+	-fx-border-width: 1;
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 18, 0.18, 0, 4);
+}
+
+.trigon-root-pane .game-panel-title {
+	-fx-text-fill: rgba(220, 228, 240, 0.95);
+	-fx-font-size: 13px;
+	-fx-font-weight: 700;
+	-fx-effect: none;
+	-fx-letter-spacing: 0.8px;
+}
+
+.trigon-root-pane .game-score-name,
+.trigon-root-pane .game-score-value {
+	-fx-text-fill: rgba(200, 210, 228, 0.90);
+	-fx-effect: none;
+}
+
+.trigon-root-pane .game-turn-label {
+	-fx-text-fill: rgba(220, 228, 240, 0.95);
+	-fx-font-size: 14px;
+	-fx-font-weight: 700;
+	-fx-effect: none;
+}
+
+.trigon-root-pane .game-piece-scroll,
+.trigon-root-pane .game-piece-scroll-pane {
+	-fx-background-color: rgba(18, 23, 35, 0.60);
+	-fx-border-color: rgba(255, 255, 255, 0.07);
+	-fx-effect: none;
+}
+
+.trigon-root-pane .game-piece-card {
+	-fx-background-color: rgba(255, 255, 255, 0.03);
+	-fx-background-radius: 8;
+	-fx-border-radius: 8;
+	-fx-border-color: rgba(255, 255, 255, 0.07);
+	-fx-border-width: 1;
+	-fx-effect: none;
+}
+
+.trigon-root-pane .game-piece-card:hover {
+	-fx-background-color: rgba(255, 255, 255, 0.08);
+	-fx-border-color: rgba(255, 255, 255, 0.22);
+	-fx-effect: dropshadow(gaussian, rgba(100,160,255,0.18), 8, 0.12, 0, 0);
+}
+
+/* Confirm gets a positive accent, Rotate/Mirror stay neutral */
+.trigon-root-pane .game-Confirm-Button {
+	-fx-background-color: linear-gradient(to bottom, #2a7eff, #1a5fd6);
+	-fx-text-fill: #ffffff;
+	-fx-font-weight: 700;
+	-fx-background-radius: 10;
+	-fx-border-radius: 10;
+	-fx-border-color: rgba(80, 150, 255, 0.55);
+	-fx-border-width: 1;
+	-fx-effect: dropshadow(gaussian, rgba(42,126,255,0.40), 12, 0.22, 0, 3);
+}
+
+.trigon-root-pane .game-Rotate-Button,
+.trigon-root-pane .game-Mirror-Button {
+	-fx-background-color: rgba(255, 255, 255, 0.08);
+	-fx-text-fill: rgba(210, 220, 238, 0.95);
+	-fx-font-weight: 600;
+	-fx-background-radius: 10;
+	-fx-border-radius: 10;
+	-fx-border-color: rgba(255, 255, 255, 0.14);
+	-fx-border-width: 1;
+	-fx-effect: none;
+}
+
+.trigon-root-pane .game-end-button,
+.trigon-root-pane .game-back-btn {
+	-fx-background-color: rgba(255, 255, 255, 0.06);
+	-fx-text-fill: rgba(195, 205, 220, 0.90);
+	-fx-font-weight: 600;
+	-fx-font-size: 11px;
+	-fx-background-radius: 9;
+	-fx-border-radius: 9;
+	-fx-border-color: rgba(255, 255, 255, 0.12);
+	-fx-border-width: 1;
+	-fx-effect: none;
+}
+
+.trigon-root-pane .chat-send-button {
+	-fx-background-color: rgba(255, 255, 255, 0.08);
+	-fx-text-fill: rgba(210, 220, 238, 0.95);
+	-fx-background-radius: 8;
+	-fx-border-radius: 8;
+	-fx-border-color: rgba(255, 255, 255, 0.14);
+	-fx-border-width: 1;
+	-fx-effect: none;
+}
+
+.trigon-root-pane .cg-input-field {
+	-fx-background-color: rgba(255, 255, 255, 0.06);
+	-fx-text-fill: rgba(210, 220, 238, 0.92);
+	-fx-prompt-text-fill: rgba(160, 175, 200, 0.50);
+	-fx-border-color: rgba(255, 255, 255, 0.12);
+	-fx-border-radius: 8;
+	-fx-background-radius: 8;
+	-fx-border-width: 1;
+}
+
+.trigon-root-pane .game-score-row {
+	-fx-background-color: rgba(255, 255, 255, 0.04);
+	-fx-background-radius: 8;
+	-fx-border-color: rgba(255, 255, 255, 0.07);
+	-fx-border-radius: 8;
+	-fx-border-width: 1;
+}
+
+.trigon-root-pane .game-score-row-active {
+	-fx-background-color: rgba(255, 255, 255, 0.10);
+	-fx-border-color: rgba(255, 255, 255, 0.26);
+	-fx-effect: dropshadow(gaussian, rgba(255,255,255,0.10), 10, 0.15, 0, 0);
+}
+
+.trigon-board-hex-host {
+	-fx-padding: 0;
+}
+
+.trigon-board-hex {
+	-fx-fill: linear-gradient(to bottom, #1e2840, #141927);
+	-fx-stroke: rgba(80, 100, 140, 0.55);
+	-fx-stroke-width: 2.5;
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.70), 28, 0.25, 0, 6);
+}
+
+.trigon-board-grid {
+	-fx-background-color: transparent;
+	-fx-padding: 2;
+}
+
+/* Cell fill is set in Java; CSS only sets hover glow */
+.trigon-board-cell-up {
+	-fx-cursor: hand;
+}
+
+.trigon-board-cell-down {
+	-fx-cursor: hand;
+}
+
+.trigon-board-cell:hover {
+	-fx-fill: rgba(180, 210, 255, 0.22);
+	-fx-effect: dropshadow(gaussian, rgba(130,180,255,0.30), 6, 0.20, 0, 0);
+}
+
+.trigon-start-marker {
+	-fx-fill: rgba(255, 255, 255, 0.22);
+	-fx-stroke: rgba(255, 255, 255, 0.55);
+	-fx-stroke-width: 1.2;
+}
+
+.trigon-piece-block {
+	-fx-stroke: rgba(0, 0, 0, 0.35);
+	-fx-stroke-width: 1.0;
+	-fx-stroke-line-join: round;
+	-fx-stroke-line-cap: round;
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.30), 4, 0.15, 0, 1);
+}
+

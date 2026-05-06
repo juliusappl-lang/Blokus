@@ -20,15 +20,22 @@ import de.blokus.shared.PlacedCell;
 import javafx.application.Platform;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
+import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.BlurType;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -65,7 +72,7 @@ public class GameScreenController {
             Color.web("#2ae88a")  // Green  – player 3
     };
 
-    // ── FXML bindings ─────────────────────────────────────────────────────────
+    // ── FXML bindings ────────────────────────────────────────────────────────
     @FXML private StackPane rootPane;
     @FXML private ImageView backgroundImage;
     @FXML private Pane vignetteLayer;
@@ -120,6 +127,8 @@ public class GameScreenController {
     private String activeDragPieceId;
     private int hoverRow = -1;
     private int hoverCol = -1;
+    private double lastMouseSceneX = 0;
+    private double lastMouseSceneY = 0;
     private int currentCellSize = PALETTE_CELL_SIZE;
     private int currentPlayerIndex = 0;
 
@@ -129,6 +138,10 @@ public class GameScreenController {
     private String pendingPieceId;
     private int pendingAnchorRow = -1;
     private int pendingAnchorCol = -1;
+
+    // ── Toast notification state ──────────────────────────────────────────────
+    private Label toastLabel;
+    private SequentialTransition activeToast;
 
     // ── Dynamic player data loaded from SessionStore ───────────────────────────
     private int[] scores = new int[4];
@@ -264,6 +277,8 @@ public class GameScreenController {
                 clearPendingPlacement();
                 clearGhostPreview();
                 turnLabel.setText("Dragging " + activeDragPieceId + " (R rot, M mir)");
+                lastMouseSceneX = event.getSceneX();
+                lastMouseSceneY = event.getSceneY();
                 updateDragLayer(event.getSceneX(), event.getSceneY());
             }
         });
@@ -366,7 +381,11 @@ public class GameScreenController {
 
     private void refreshPaletteForCurrentPlayer() {
         piecePalette.getChildren().clear();
-        piecePalette.getChildren().addAll(paletteNodes[currentPlayerIndex].values());
+        List<String> ids = new ArrayList<>(paletteNodes[currentPlayerIndex].keySet());
+        ids.sort((a, b) -> Integer.compare(Integer.parseInt(a), Integer.parseInt(b)));
+        for (String id : ids) {
+            piecePalette.getChildren().add(paletteNodes[currentPlayerIndex].get(id));
+        }
     }
 
     private StackPane buildPalettePieceCard(PieceTemplate template, int playerIndex) {
@@ -389,6 +408,8 @@ public class GameScreenController {
             }
             selectedPieceId   = template.id;
             activeDragPieceId = template.id;
+            lastMouseSceneX = event.getSceneX();
+            lastMouseSceneY = event.getSceneY();
             updateDragLayer(event.getSceneX(), event.getSceneY());
             turnLabel.setText("Dragging " + template.id + " (R rot, M mir)");
             event.consume();
@@ -396,9 +417,10 @@ public class GameScreenController {
 
         Border normal  = new Border(new BorderStroke(Color.web("#ffffff", 0.25), BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)));
         Border hovered = new Border(new BorderStroke(Color.web("#ffffff", 0.60), BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)));
+        DropShadow cardGlow = new DropShadow(BlurType.GAUSSIAN, PLAYER_COLORS[playerIndex].deriveColor(0, 1, 1, 0.55), 12, 0.25, 0, 0);
         card.setBorder(normal);
-        card.setOnMouseEntered(e -> card.setBorder(hovered));
-        card.setOnMouseExited(e -> card.setBorder(normal));
+        card.setOnMouseEntered(e -> { card.setBorder(hovered); card.setEffect(cardGlow); });
+        card.setOnMouseExited(e -> { card.setBorder(normal); card.setEffect(null); });
         return card;
     }
 
@@ -421,8 +443,9 @@ public class GameScreenController {
                 Rectangle block = new Rectangle(cellSize, cellSize);
                 block.setArcWidth(6); block.setArcHeight(6);
                 block.setFill(color);
-                block.setStroke(Color.web("#ffffff", 0.65));
-                block.setStrokeWidth(1);
+                block.setStroke(color.deriveColor(0, 1, 0.50, 1.0));
+                block.setStrokeWidth(1.2);
+                block.setEffect(new DropShadow(BlurType.GAUSSIAN, color.deriveColor(0, 1, 1, 0.40), 5, 0.20, 0, 1));
                 block.getStyleClass().add("game-piece-block");
                 block.setTranslateX(col * cellStep);
                 block.setTranslateY(row * cellStep);
@@ -509,9 +532,12 @@ public class GameScreenController {
             int row = cell.getRow(), col = cell.getCol(), pi = cell.getPlayerIndex();
             if (!isInsideBoard(row, col)) continue;
             occupied[row][col] = true;
+            Color pColor = PLAYER_COLORS[Math.min(pi, 3)];
             Rectangle block = new Rectangle(currentCellSize, currentCellSize);
-            block.getStyleClass().add("game-board-piece-block");
-            block.setFill(PLAYER_COLORS[Math.min(pi, 3)]);
+            block.setArcWidth(4); block.setArcHeight(4);
+            block.setFill(pColor);
+            block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
+            block.setStrokeWidth(1.2);
             block.setTranslateX(toBoardPixelX(col));
             block.setTranslateY(toBoardPixelY(row));
             placedPiecesLayer.getChildren().add(block);
@@ -619,6 +645,8 @@ public class GameScreenController {
     }
 
     private void handleMouseDragged(javafx.scene.input.MouseEvent event) {
+        lastMouseSceneX = event.getSceneX();
+        lastMouseSceneY = event.getSceneY();
         if (activeDragPieceId != null) {
             updateDragLayer(event.getSceneX(), event.getSceneY());
             updateHoverPosition(event.getSceneX(), event.getSceneY());
@@ -692,37 +720,41 @@ public class GameScreenController {
     private void mirrorActiveDragPiece() {
         String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
         if (pieceId == null) return;
-        mirrors[currentPlayerIndex].put(pieceId, !mirrors[currentPlayerIndex].getOrDefault(pieceId, false));
+        boolean prevMirror = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
+        mirrors[currentPlayerIndex].put(pieceId, !prevMirror);
         if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
-            refreshPendingPreviewAfterTransform(pieceId);
+            if (!canPlace(pendingPieceId, pendingAnchorRow, pendingAnchorCol)) {
+                mirrors[currentPlayerIndex].put(pieceId, prevMirror); // roll back
+                showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
+                showToast("Can't mirror here — try a different position");
+                return;
+            }
+            showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
         } else if (pieceId.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
             showGhostPreview(pieceId, hoverRow, hoverCol, canPlace(pieceId, hoverRow, hoverCol));
         }
-        if (activeDragPieceId != null && dragLayer != null && !dragLayer.getChildren().isEmpty()) {
-            updateDragLayer(dragLayer.getScene().getWindow().getX(), dragLayer.getScene().getWindow().getY());
+        if (activeDragPieceId != null && dragLayer != null) {
+            updateDragLayer(lastMouseSceneX, lastMouseSceneY);
         }
     }
 
     private void rotateActiveDragPiece() {
         String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
         if (pieceId == null) return;
-        int nextRotation = Math.floorMod(rotations[currentPlayerIndex].getOrDefault(pieceId, 0) - 1, ROTATION_STEPS);
+        int prevRotation = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
+        int nextRotation = Math.floorMod(prevRotation - 1, ROTATION_STEPS);
         rotations[currentPlayerIndex].put(pieceId, nextRotation);
         if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
-            refreshPendingPreviewAfterTransform(pieceId);
+            if (!canPlace(pendingPieceId, pendingAnchorRow, pendingAnchorCol)) {
+                rotations[currentPlayerIndex].put(pieceId, prevRotation); // roll back
+                showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
+                showToast("Can't rotate here — try a different position");
+                return;
+            }
+            showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
         } else if (pieceId.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
             showGhostPreview(pieceId, hoverRow, hoverCol, canPlace(pieceId, hoverRow, hoverCol));
         }
-    }
-
-    private void refreshPendingPreviewAfterTransform(String pieceId) {
-        if (!hasPendingPlacement() || !pendingPieceId.equals(pieceId)) return;
-        if (!canPlace(pendingPieceId, pendingAnchorRow, pendingAnchorCol)) {
-            clearPendingPlacement(); clearGhostPreview();
-            turnLabel.setText("Pending placement invalid after transform");
-            return;
-        }
-        showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
     }
 
     // ── Ghost / render ────────────────────────────────────────────────────────
@@ -750,13 +782,17 @@ public class GameScreenController {
     private Rectangle buildGhostBlock(boolean valid) {
         Rectangle ghost = new Rectangle(currentCellSize, currentCellSize);
         Color pieceColor = PLAYER_COLORS[currentPlayerIndex];
-        ghost.setArcWidth(6); ghost.setArcHeight(6); ghost.setStrokeWidth(1);
+        ghost.setArcWidth(6); ghost.setArcHeight(6);
         if (valid) {
             ghost.setFill(pieceColor.deriveColor(0, 1, 1, 0.42));
-            ghost.setStroke(pieceColor.deriveColor(0, 1, 1.2, 0.92));
+            ghost.setStroke(pieceColor.deriveColor(0, 1, 1.3, 1.0));
+            ghost.setStrokeWidth(1.8);
+            ghost.setEffect(new DropShadow(BlurType.GAUSSIAN,
+                    pieceColor.deriveColor(0, 1, 1.2, 0.70), 7, 0.30, 0, 0));
         } else {
-            ghost.setFill(Color.web("#e74c3c", 0.42));
-            ghost.setStroke(Color.web("#ff8176", 0.95));
+            ghost.setFill(Color.web("#e74c3c", 0.38));
+            ghost.setStroke(Color.web("#ff8176", 0.90));
+            ghost.setStrokeWidth(1.5);
         }
         return ghost;
     }
@@ -774,9 +810,12 @@ public class GameScreenController {
                     if (!shape[row][col]) continue;
                     int br = pp.anchorRow + row, bc = pp.anchorCol + col;
                     if (isInsideBoard(br, bc)) {
+                        Color pColor = PLAYER_COLORS[pp.playerIndex];
                         Rectangle block = new Rectangle(currentCellSize, currentCellSize);
-                        block.getStyleClass().add("game-board-piece-block");
-                        block.setFill(PLAYER_COLORS[pp.playerIndex]);
+                        block.setArcWidth(4); block.setArcHeight(4);
+                        block.setFill(pColor);
+                        block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
+                        block.setStrokeWidth(1.2);
                         block.setTranslateX(toBoardPixelX(bc));
                         block.setTranslateY(toBoardPixelY(br));
                         placedPiecesLayer.getChildren().add(block);
@@ -981,6 +1020,47 @@ public class GameScreenController {
         shake.setOnFinished(e -> boardHost.setTranslateX(0));
         shake.play();
         turnLabel.setText("Invalid move");
+        showToast("Can't place there — try a different position");
+    }
+
+    // ── Toast notification ────────────────────────────────────────────────────
+    private void showToast(String message) {
+        if (rootPane == null) return;
+        if (activeToast != null) {
+            activeToast.stop();
+            activeToast = null;
+        }
+        if (toastLabel != null) rootPane.getChildren().remove(toastLabel);
+
+        toastLabel = new Label(message);
+        toastLabel.setStyle(
+            "-fx-background-color: rgba(20,20,30,0.88);" +
+            "-fx-text-fill: #f0e060;" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: 700;" +
+            "-fx-padding: 10 20 10 20;" +
+            "-fx-background-radius: 20;" +
+            "-fx-border-radius: 20;" +
+            "-fx-border-color: rgba(240,224,96,0.55);" +
+            "-fx-border-width: 1;" +
+            "-fx-effect: dropshadow(gaussian,rgba(0,0,0,0.60),14,0.3,0,3);"
+        );
+        toastLabel.setMouseTransparent(true);
+        StackPane.setAlignment(toastLabel, Pos.BOTTOM_CENTER);
+        StackPane.setMargin(toastLabel, new Insets(0, 0, 48, 0));
+        toastLabel.setOpacity(0);
+        rootPane.getChildren().add(toastLabel);
+
+        FadeTransition fadeIn  = new FadeTransition(Duration.millis(180), toastLabel);
+        fadeIn.setFromValue(0); fadeIn.setToValue(1);
+        PauseTransition hold   = new PauseTransition(Duration.millis(1800));
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(350), toastLabel);
+        fadeOut.setFromValue(1); fadeOut.setToValue(0);
+
+        activeToast = new SequentialTransition(fadeIn, hold, fadeOut);
+        Label captured = toastLabel;
+        activeToast.setOnFinished(e -> rootPane.getChildren().remove(captured));
+        activeToast.play();
     }
 
     // ── Coordinate helpers ────────────────────────────────────────────────────
