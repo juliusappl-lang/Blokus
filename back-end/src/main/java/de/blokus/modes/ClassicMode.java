@@ -3,6 +3,7 @@ package de.blokus.modes;
 
 import java.util.Map;
 
+import de.blokus.ai.EasyBot;
 import de.blokus.game.ClassicBoard;
 import de.blokus.game.GameController;
 import de.blokus.game.Piece;
@@ -36,8 +37,13 @@ public class ClassicMode {
                 this.players[i].addPieces(piece); 
             }
         }
-        classicController = new GameController(this.board, this.players); 
-            
+        
+        classicController = new GameController(this.board, this.players);
+        for (Player player : this.players) {
+            if (player.isBot()) {
+                player.setBotStrategy(new EasyBot());
+            }
+        }       
     }
 
     public Player[] getPlayers() {
