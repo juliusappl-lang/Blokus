@@ -3,6 +3,7 @@ package de.blokus.network.server;
 import de.blokus.modes.BlokusMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 //@author sagarip
 public class Lobby {
@@ -26,10 +27,10 @@ public class Lobby {
     // Generate a random 4-letter uppercase Lobby ID using Math.random()
     private static String generateRandomLobbyId() {
         String letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        Random random = new Random();
         StringBuilder id = new StringBuilder();
         for (int i = 0; i < 4; i++) {
-            int index = (int) (Math.random() * letters.length());
-            id.append(letters.charAt(index));
+            id.append(letters.charAt(random.nextInt(letters.length())));
         }
         return id.toString();
     }
