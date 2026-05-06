@@ -2,10 +2,13 @@
 
 package de.blokus.gui.controller;
 
+import java.io.IOException;
 import java.util.Random;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.exception.AuthenticationException;
+import de.blokus.gui.service.AuthService;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -36,9 +39,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import de.blokus.gui.exception.AuthenticationException;
-import de.blokus.gui.service.AuthService;
-import java.io.IOException;
 
 /**
  * Controller for the Main Menu / Auth screen.
@@ -145,7 +145,9 @@ public class MainMenuController {
 
         // ── Button hovers ──
         UiAnimations.setupButtonHoverAnimation(loginSubmit);
+        UiAnimations.fancyButtonSound(loginSubmit);
         UiAnimations.setupButtonHoverAnimation(registerSubmit);
+        UiAnimations.fancyButtonSound(registerSubmit);
 
         // ── Settings gear ──
         settingsButton.setOpacity(0);

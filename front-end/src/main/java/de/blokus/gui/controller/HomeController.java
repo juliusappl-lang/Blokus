@@ -113,14 +113,22 @@ public class HomeController {
 		}
 
 		UiAnimations.setupButtonHoverAnimation(settingsButton);
+		UiAnimations.clickButtonSound(settingsButton);
 		UiAnimations.setupButtonHoverAnimation(createGameButton);
+		UiAnimations.clickButtonSound(createGameButton);
 		UiAnimations.setupButtonHoverAnimation(joinGameButton);
+		UiAnimations.clickButtonSound(joinGameButton);
 
 		UiAnimations.animateFromBottom(createGameButton);
+		UiAnimations.clickButtonSound(createGameButton);
 		UiAnimations.animateFromBottom(joinGameButton);
+		UiAnimations.clickButtonSound(joinGameButton);
 		UiAnimations.animateFromBottom(settingsButton);
+		UiAnimations.clickButtonSound(settingsButton);
 		UiAnimations.animateFromBottom(logoutButton);
+		UiAnimations.clickButtonSound(logoutButton);
 		UiAnimations.animateFromBottom(profileButton);
+		UiAnimations.clickButtonSound(profileButton);
 		UiAnimations.animateFromBottom(floatingProfileBox);
 		UiAnimations.animateFromBottom(highscoreVBox);
 		UiAnimations.animateFromBottom(homeLogo);

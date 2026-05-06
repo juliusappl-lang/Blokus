@@ -18,8 +18,8 @@ import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Group;
 import javafx.scene.CacheHint;
+import javafx.scene.Group;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
@@ -151,7 +151,9 @@ public class WelcomeController {
         animateLogo();
 
         UiAnimations.setupButtonHoverAnimation(welcomeButton);
+        UiAnimations.fancyButtonSound(welcomeButton);
         UiAnimations.setupButtonHoverAnimation(registerButton);
+         UiAnimations.fancyButtonSound(registerButton);
 
         settingsButton.setOpacity(0);
         FadeTransition settingsFade = new FadeTransition(Duration.millis(900), settingsButton);
