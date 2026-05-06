@@ -14,7 +14,9 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.service.SessionStore;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
@@ -64,10 +66,17 @@ public class EndGameController {
     @FXML private Label player2ScoreLabel;
     @FXML private Label player3ScoreLabel;
     @FXML private Label player4ScoreLabel;
+    @FXML private ImageView player1AvatarImage;
+    @FXML private ImageView player2AvatarImage;
+    @FXML private ImageView player3AvatarImage;
+    @FXML private ImageView player4AvatarImage;
 
     public static void setFinalScores(String[] names, int[] scores) {
+        boolean[] active = SessionStore.getActiveSlots();
         List<LeaderboardEntry> entries = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
+            // Skip slots that were not active in this game session.
+            if (active != null && i < active.length && !active[i]) continue;
             String name = (names != null && i < names.length && names[i] != null && !names[i].isEmpty())
                     ? names[i] : null;
             if (name != null) {
@@ -185,23 +194,23 @@ public class EndGameController {
                 ? defaultLeaderboard()
                 : finalLeaderboard;
 
-        applyRow(0, entries, player1NameLabel, player1ScoreLabel, rank1Icon, player1Row);
-        applyRow(1, entries, player2NameLabel, player2ScoreLabel, rank2Icon, player2Row);
-        applyRow(2, entries, player3NameLabel, player3ScoreLabel, rank3Icon, player3Row);
-        applyRow(3, entries, player4NameLabel, player4ScoreLabel, null, player4Row);
+        applyRow(0, entries, player1NameLabel, player1ScoreLabel, rank1Icon, player1Row, player1AvatarImage);
+        applyRow(1, entries, player2NameLabel, player2ScoreLabel, rank2Icon, player2Row, player2AvatarImage);
+        applyRow(2, entries, player3NameLabel, player3ScoreLabel, rank3Icon, player3Row, player3AvatarImage);
+        applyRow(3, entries, player4NameLabel, player4ScoreLabel, null, player4Row, player4AvatarImage);
     }
 
-    private void applyRow(int rankIndex, List<LeaderboardEntry> entries, Label nameLabel, Label scoreLabel, ImageView rankIconView, HBox rowBox) {
+    private void applyRow(int rankIndex, List<LeaderboardEntry> entries, Label nameLabel, Label scoreLabel,
+                          ImageView rankIconView, HBox rowBox, ImageView avatarView) {
         if (rowBox != null) {
             rowBox.getStyleClass().remove("endgame-row-you");
+            rowBox.setVisible(true);
+            rowBox.setManaged(true);
         }
 
         if (rankIndex >= entries.size()) {
-            nameLabel.setText("-");
-            scoreLabel.setText("0 px");
-            if (rankIconView != null) {
-                rankIconView.setImage(null);
-            }
+            // Hide the row completely — only show as many rows as there are players.
+            if (rowBox != null) { rowBox.setVisible(false); rowBox.setManaged(false); }
             return;
         }
 
@@ -211,8 +220,24 @@ public class EndGameController {
         if (rowBox != null && "You".equals(entry.name()) && !rowBox.getStyleClass().contains("endgame-row-you")) {
             rowBox.getStyleClass().add("endgame-row-you");
         }
-        if (rankIconView != null) {
-            rankIconView.setImage(rankIconFor(rankIndex));
+        if (rankIconView != null) rankIconView.setImage(rankIconFor(rankIndex));
+
+        // Use the player's selected avatar for "You", Bot-Avatar for bots.
+        if ("You".equals(entry.name())) {
+            int avatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+            setAvatar(avatarView, AvatarSelectOverlay.getAvatarFilename(avatarIndex));
+        } else {
+            setAvatar(avatarView, "Bot-Avatar.png");
+        }
+    }
+
+    /** Loads an image from /de/blokus/images/ and sets it on the given ImageView. */
+    private void setAvatar(ImageView view, String filename) {
+        if (view == null || filename == null) return;
+        try {
+            view.setImage(new Image(getClass().getResource("/de/blokus/images/" + filename).toExternalForm()));
+        } catch (Exception e) {
+            System.out.println("Warning: Avatar image not found: " + filename);
         }
     }
 
@@ -260,6 +285,19 @@ public class EndGameController {
     }
 
     private static List<LeaderboardEntry> defaultLeaderboard() {
+        String[] names  = SessionStore.getPlayerNames();
+        boolean[] active = SessionStore.getActiveSlots();
+        // If session data is available, only include active slots.
+        if (names != null && active != null) {
+            List<LeaderboardEntry> fallback = new ArrayList<>();
+            for (int i = 0; i < Math.min(names.length, active.length); i++) {
+                if (active[i] && names[i] != null && !names[i].isEmpty()) {
+                    fallback.add(new LeaderboardEntry(names[i], 0));
+                }
+            }
+            if (!fallback.isEmpty()) return fallback;
+        }
+        // Hard fallback when no session data exists (e.g. direct scene jump in dev).
         List<LeaderboardEntry> fallback = new ArrayList<>();
         fallback.add(new LeaderboardEntry("You", 0));
         fallback.add(new LeaderboardEntry("Bot 1", 0));

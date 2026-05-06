@@ -1059,7 +1059,7 @@
 }
 
 .endgame-player-score {
-	-fx-font-size: 24px;
+	-fx-font-size: 16px;
 	-fx-font-weight: bold;
 	-fx-text-fill: rgba(255,248,228,0.992);
 	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.42), 3.5, 0.10, 0, 1);

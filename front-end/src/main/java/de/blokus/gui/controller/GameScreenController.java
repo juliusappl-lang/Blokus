@@ -184,7 +184,8 @@ public class GameScreenController {
         playerNames = SessionStore.getPlayerNames();
         if (playerNames == null) playerNames = new String[]{"You", "Bot 1", "Bot 2", "Bot 3"};
         for (int i = 0; i < 4; i++) {
-            if (playerNames[i] == null) playerNames[i] = (i == 0) ? "You" : "Bot " + i;
+            if (activeSlots[i] && playerNames[i] == null) playerNames[i] = (i == 0) ? "You" : "Bot " + i;
+            if (!activeSlots[i]) playerNames[i] = null; // ensure inactive slots stay null for EndGame
         }
     }
 
@@ -825,21 +826,6 @@ public class GameScreenController {
         }
     }
 
-    private void liftPlacedPiece(PlacedPiece pp) {
-        placedPieces.remove(pp);
-        applyPlacementToOccupied(pp, false);
-        scores[pp.playerIndex] = Math.max(0, scores[pp.playerIndex] - countPlacementCells(pp));
-        rotations[currentPlayerIndex].put(pp.pieceId, pp.rotation);
-        mirrors[currentPlayerIndex].put(pp.pieceId, pp.mirrored);
-        pendingPieceId   = pp.pieceId;
-        pendingAnchorRow = pp.anchorRow;
-        pendingAnchorCol = pp.anchorCol;
-        selectedPieceId  = pp.pieceId;
-        showGhostPreview(pp.pieceId, pendingAnchorRow, pendingAnchorCol, true);
-        renderPlacedPieces();
-        updateLeaderboard();
-    }
-
     private void applyPlacementToOccupied(PlacedPiece pp, boolean setOccupied) {
         PieceTemplate tmpl = templates.get(pp.pieceId);
         if (tmpl == null) return;
@@ -860,21 +846,6 @@ public class GameScreenController {
         int count = 0;
         for (boolean[] row : shape) for (boolean cell : row) if (cell) count++;
         return count;
-    }
-
-    private boolean placementContainsCell(PlacedPiece pp, int row, int col) {
-        PieceTemplate tmpl = templates.get(pp.pieceId);
-        if (tmpl == null) return false;
-        boolean[][] shape = applyMirror(rotate(tmpl.shape, toQuarterTurns(pp.rotation)), pp.mirrored);
-        for (int r = 0; r < shape.length; r++)
-            for (int c = 0; c < shape[r].length; c++)
-                if (shape[r][c] && pp.anchorRow + r == row && pp.anchorCol + c == col) return true;
-        return false;
-    }
-
-    private PlacedPiece findPlacedPieceAt(int row, int col) {
-        for (PlacedPiece pp : placedPieces) if (placementContainsCell(pp, row, col)) return pp;
-        return null;
     }
 
     // ── Turn / scoreboard ─────────────────────────────────────────────────────

@@ -89,7 +89,7 @@ public class TrigonGameScreenController {
 
     /** Board positions (row, col) of the six starting-point markers. */
     private static final int[][] START_POINTS = {
-            { 17, 3 }, { 9, 6 }, { 25, 6 }, { 9, 11 }, { 25, 11 }, { 17, 14 }
+            { 0, 17 }, { 8, 0 }, { 8, 34 }, { 9, 0 }, { 9, 34 }, { 17, 17 }
     };
 
     /** One colour per player: blue, yellow, red, green. */
@@ -201,6 +201,8 @@ public class TrigonGameScreenController {
 
     /** All pieces that have been confirmed and placed on the board. */
     private final List<PlacedPiece> placedPieces = new ArrayList<>();
+    /** Cached cells from the last server state sync (used for rescale redraws). */
+    private List<PlacedCell> serverCells = null;
     /** All rendered triangle cells on the board grid. */
     private final List<TriangleCell> boardCells = new ArrayList<>();
 
@@ -595,7 +597,13 @@ public class TrigonGameScreenController {
     private void refreshPaletteForCurrentPlayer() {
         piecePalette.getChildren().clear();
         List<String> ids = new ArrayList<>(paletteNodes[currentPlayerIndex].keySet());
-        ids.sort((a, b) -> Integer.compare(Integer.parseInt(a), Integer.parseInt(b)));
+        ids.sort((a, b) -> {
+            try {
+                return Integer.compare(Integer.parseInt(a), Integer.parseInt(b));
+            } catch (NumberFormatException e) {
+                return a.compareTo(b);
+            }
+        });
         for (String id : ids) {
             piecePalette.getChildren().add(paletteNodes[currentPlayerIndex].get(id));
         }
@@ -851,6 +859,12 @@ public class TrigonGameScreenController {
                 newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
             }
         });
+        // Handle scene already set before the listener was added.
+        if (rootPane.getScene() != null) {
+            rootPane.getScene().addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+            rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
+            rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
+        }
     }
 
     /**
@@ -1004,9 +1018,11 @@ public class TrigonGameScreenController {
                 return;
             }
             showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
-        } else if (pieceId.equals(activeDragPieceId) && hoverCell != null) {
-            showGhostPreview(pieceId, hoverCell.row, hoverCell.col,
-                    canPlace(pieceId, hoverCell.row, hoverCell.col));
+        } else if (pieceId.equals(activeDragPieceId)) {
+            if (hoverCell != null) {
+                showGhostPreview(pieceId, hoverCell.row, hoverCell.col,
+                        canPlace(pieceId, hoverCell.row, hoverCell.col));
+            }
         }
         if (activeDragPieceId != null && lastDragSceneX >= 0) {
             updateDragLayer(lastDragSceneX, lastDragSceneY);
@@ -1036,9 +1052,11 @@ public class TrigonGameScreenController {
                 return;
             }
             showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
-        } else if (pieceId.equals(activeDragPieceId) && hoverCell != null) {
-            showGhostPreview(pieceId, hoverCell.row, hoverCell.col,
-                    canPlace(pieceId, hoverCell.row, hoverCell.col));
+        } else if (pieceId.equals(activeDragPieceId)) {
+            if (hoverCell != null) {
+                showGhostPreview(pieceId, hoverCell.row, hoverCell.col,
+                        canPlace(pieceId, hoverCell.row, hoverCell.col));
+            }
         }
         if (activeDragPieceId != null && lastDragSceneX >= 0) {
             updateDragLayer(lastDragSceneX, lastDragSceneY);
@@ -1124,6 +1142,8 @@ public class TrigonGameScreenController {
      */
     private void renderPlacedPieces() {
         placedPiecesLayer.getChildren().clear();
+
+        // Draw pieces from local placements.
         for (PlacedPiece pp : placedPieces) {
             TrigonPieceShape piece = pieces.get(pp.pieceId);
             if (piece == null)
@@ -1138,6 +1158,26 @@ public class TrigonGameScreenController {
                 boolean tipUp = tipUpAt(true, r, c);
                 Polygon block = createTriangle(r, c, currentCellSize, tipUp);
                 block.getStyleClass().add("trigon-piece-block");
+                block.setFill(pColor);
+                block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
+                block.setStrokeWidth(1.2);
+                block.setStrokeLineJoin(StrokeLineJoin.ROUND);
+                block.setStrokeLineCap(StrokeLineCap.ROUND);
+                placedPiecesLayer.getChildren().add(block);
+            }
+        }
+
+        // Draw cells from the last server sync (used when placedPieces is empty
+        // after a server state update, e.g. on rescale).
+        if (placedPieces.isEmpty() && serverCells != null) {
+            for (PlacedCell cell : serverCells) {
+                int r = cell.getRow(), c = cell.getCol(), pi = cell.getPlayerIndex();
+                if (!isInsideBoard(r, c))
+                    continue;
+                boolean tipUp = tipUpAt(true, r, c);
+                Polygon block = createTriangle(r, c, currentCellSize, tipUp);
+                block.getStyleClass().add("trigon-piece-block");
+                Color pColor = PLAYER_COLORS[Math.min(pi, 3)];
                 block.setFill(pColor);
                 block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
                 block.setStrokeWidth(1.2);
@@ -1176,7 +1216,13 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void advanceTurn() {
-        currentPlayerIndex = (currentPlayerIndex + 1) % PLAYER_COLORS.length;
+        int next = currentPlayerIndex;
+        int guard = 0;
+        do {
+            next = (next + 1) % PLAYER_COLORS.length;
+            if (++guard > PLAYER_COLORS.length) { next = currentPlayerIndex; break; }
+        } while (!activeSlots[next]);
+        currentPlayerIndex = next;
         refreshPaletteForCurrentPlayer();
         updateTurnLabel();
         updateScoreboardTurnHighlight();
@@ -1348,15 +1394,15 @@ public class TrigonGameScreenController {
         msg.getStyleClass().add("chat-message");
         chatMessagesBox.getChildren().add(msg);
         chatInputField.clear();
-        try {
-            if (chatScrollPane != null) {
-                chatScrollPane.layout();
-                chatScrollPane.setVvalue(1.0);
+        Platform.runLater(() -> {
+            try {
+                if (chatScrollPane != null) {
+                    chatScrollPane.setVvalue(1.0);
+                }
+            } catch (Exception ignored) {
+                // Layout errors during scene transitions can safely be ignored.
             }
-            chatMessagesBox.layout();
-        } catch (Exception ignored) {
-            // Layout errors during scene transitions can safely be ignored.
-        }
+        });
     }
 
     // Navigation
@@ -1567,6 +1613,8 @@ public class TrigonGameScreenController {
      * Redraws or updates the decorative hexagonal background polygon and the
      * hex-shaped
      * clip regions for the board, ghost, and placed-pieces layers.
+     * The clip is computed from the actual cell geometry (FIELDS_IN_ROWS) so that
+     * edge cells are never clipped and remain fully interactive.
      *
      * @author juliappl
      */
@@ -1584,15 +1632,76 @@ public class TrigonGameScreenController {
         }
         setHexPoints(boardHex, boardWidth, boardHeight, inset, midY);
 
+        // Build a clip polygon that follows the actual cell boundary with padding,
+        // so every valid edge cell is fully contained and interactive.
+        Double[] cellClipPoints = buildCellBoundaryClip();
+
         boardGridClip = ensureClip(boardGridClip);
         ghostClip = ensureClip(ghostClip);
         placedClip = ensureClip(placedClip);
-        setHexPoints(boardGridClip, boardWidth, boardHeight, inset, midY);
-        setHexPoints(ghostClip, boardWidth, boardHeight, inset, midY);
-        setHexPoints(placedClip, boardWidth, boardHeight, inset, midY);
+        boardGridClip.getPoints().setAll(cellClipPoints);
+        ghostClip.getPoints().setAll(cellClipPoints);
+        placedClip.getPoints().setAll(cellClipPoints);
         boardGrid.setClip(boardGridClip);
         ghostLayer.setClip(ghostClip);
         placedPiecesLayer.setClip(placedClip);
+    }
+
+    /**
+     * Builds a clip polygon that traces the outer boundary of all valid cells
+     * using the current cell size. A small padding is added so that the outermost
+     * triangles are never partially clipped.
+     *
+     * @author juliappl
+     */
+    private Double[] buildCellBoundaryClip() {
+        double half = currentCellSize / 2.0;
+        double h = currentCellSize * TRI_HEIGHT_FACTOR;
+        double pad = 2.0; // small padding in pixels
+
+        // Walk the left edge top-to-bottom, then the right edge bottom-to-top.
+        List<Double> pts = new ArrayList<>();
+
+        // Left edge (top to bottom)
+        for (int row = 0; row < BOARD_ROWS; row++) {
+            int rowWidth = FIELDS_IN_ROWS[row];
+            int offset = (BOARD_COLS - rowWidth) / 2;
+            double x = offset * half - pad;
+            double y = row * h - pad;
+            pts.add(x);
+            pts.add(y);
+        }
+        // Bottom-left corner
+        {
+            int lastRow = BOARD_ROWS - 1;
+            int rowWidth = FIELDS_IN_ROWS[lastRow];
+            int offset = (BOARD_COLS - rowWidth) / 2;
+            double x = offset * half - pad;
+            double y = (lastRow + 1) * h + pad;
+            pts.add(x);
+            pts.add(y);
+        }
+
+        // Right edge (bottom to top)
+        for (int row = BOARD_ROWS - 1; row >= 0; row--) {
+            int rowWidth = FIELDS_IN_ROWS[row];
+            int offset = (BOARD_COLS - rowWidth) / 2;
+            double x = (offset + rowWidth) * half + currentCellSize / 2.0 + pad;
+            double y = (row + 1) * h + pad;
+            pts.add(x);
+            pts.add(y);
+        }
+        // Top-right corner
+        {
+            int rowWidth = FIELDS_IN_ROWS[0];
+            int offset = (BOARD_COLS - rowWidth) / 2;
+            double x = (offset + rowWidth) * half + currentCellSize / 2.0 + pad;
+            double y = -pad;
+            pts.add(x);
+            pts.add(y);
+        }
+
+        return pts.toArray(new Double[0]);
     }
 
     /**
@@ -1630,6 +1739,7 @@ public class TrigonGameScreenController {
      */
     private void clearDragState() {
         activeDragPieceId = null;
+        selectedPieceId = null;
         hoverCell = null;
         pendingPieceId = null;
         pendingAnchorRow = -1;
@@ -1657,28 +1767,22 @@ public class TrigonGameScreenController {
                 occupied[row][col] = false;
 
         placedPieces.clear();
-        placedPiecesLayer.getChildren().clear();
+        // Cache the server cells so renderPlacedPieces can redraw them on rescale.
+        serverCells = new ArrayList<>(response.getOccupiedCells());
         for (int i = 0; i < scores.length; i++)
             scores[i] = 0;
 
-        for (PlacedCell cell : response.getOccupiedCells()) {
+        for (PlacedCell cell : serverCells) {
             int r = cell.getRow(), c = cell.getCol(), pi = cell.getPlayerIndex();
             if (!isInsideBoard(r, c))
                 continue;
             occupied[r][c] = true;
-            boolean tipUp = tipUpAt(true, r, c);
-            Polygon block = createTriangle(r, c, currentCellSize, tipUp);
-            block.getStyleClass().add("trigon-piece-block");
-            Color pColor = PLAYER_COLORS[Math.min(pi, 3)];
-            block.setFill(pColor);
-            block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
-            block.setStrokeWidth(1.2);
-            block.setStrokeLineJoin(StrokeLineJoin.ROUND);
-            block.setStrokeLineCap(StrokeLineCap.ROUND);
-            placedPiecesLayer.getChildren().add(block);
             if (pi >= 0 && pi < 4)
                 scores[pi]++;
         }
+
+        // Redraw using the shared renderPlacedPieces method (now handles serverCells).
+        renderPlacedPieces();
 
         clearDragState();
         int newIdx = response.getCurrentPlayerIndex();
