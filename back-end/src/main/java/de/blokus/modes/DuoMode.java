@@ -1,6 +1,7 @@
 package de.blokus.modes;
 
 import java.util.Map;
+import de.blokus.ai.EasyBot;
 import de.blokus.game.DuoBoard;
 import de.blokus.game.GameController;
 import de.blokus.game.Piece;
@@ -29,8 +30,13 @@ public class DuoMode {
                 this.players[i].addPieces(piece); 
             }
         }
-        duoController = new GameController(this.board, this.players); 
-            
+        
+        duoController = new GameController(this.board, this.players);
+        for (Player player : this.players) {
+            if (player.isBot()) {
+                player.setBotStrategy(new EasyBot());
+            }
+        }    
     }
     
     public Player[] getPlayers() {
