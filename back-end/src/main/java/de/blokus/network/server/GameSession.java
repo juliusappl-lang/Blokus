@@ -1,6 +1,11 @@
+//@author sdyulger
 package de.blokus.network.server;
 
+import de.blokus.game.*;
 import de.blokus.modes.BlokusMode;
+import de.blokus.modes.ClassicMode;
+import de.blokus.modes.DuoMode;
+import de.blokus.modes.JuniorMode;
 import de.blokus.shared.GameMoveRequest;
 import de.blokus.shared.PlacedCell;
 
@@ -12,121 +17,182 @@ public class GameSession {
     private final String gameId;
     private final String lobbyId;
     private final BlokusMode gameMode;
-    private final List<String> players;
-    private final List<PlacedCell> occupiedCells;
-    private int currentPlayerIndex;
+    private final List<String> playerNames;
     private String status;
+    private final GameController gameController;
 
-    public GameSession(String lobbyId, BlokusMode gameMode, List<String> players) {
+    public GameSession(String lobbyId, BlokusMode gameMode, List<String> playerNames) {
         this.gameId = UUID.randomUUID().toString();
         this.lobbyId = lobbyId;
         this.gameMode = gameMode;
-        this.players = new ArrayList<>(players);
-        this.occupiedCells = new ArrayList<>();
-        this.currentPlayerIndex = 0;
+        this.playerNames = new ArrayList<>(playerNames);
         this.status = "RUNNING";
+        this.gameController = buildGameController(playerNames, gameMode);
+        this.gameController.startGame();
     }
 
-    public String getGameId() {
-        return gameId;
+    private GameController buildGameController(List<String> names, BlokusMode mode) {
+        switch (mode) {
+            case DUO: {
+                boolean p1Bot = names.get(0).startsWith("Bot");
+                boolean p2Bot = names.get(1).startsWith("Bot");
+                DuoMode duo = new DuoMode(names.get(0), p1Bot, names.get(1), p2Bot);
+                return duo.getDuoController();
+            }
+            case JUNIOR: {
+                boolean p1Bot = names.get(0).startsWith("Bot");
+                boolean p2Bot = names.get(1).startsWith("Bot");
+                JuniorMode junior = new JuniorMode(names.get(0), p1Bot, names.get(1), p2Bot);
+                return junior.getJuniorController();
+            }
+            case CLASSIC:
+            default: {
+                // fill up to 4 players
+                while (names.size() < 4) names.add("Bot " + names.size());
+                boolean p1Bot = names.get(0).startsWith("Bot");
+                boolean p2Bot = names.get(1).startsWith("Bot");
+                boolean p3Bot = names.get(2).startsWith("Bot");
+                boolean p4Bot = names.get(3).startsWith("Bot");
+                ClassicMode classic = new ClassicMode(
+                    names.get(0), p1Bot,
+                    names.get(1), p2Bot,
+                    names.get(2), p3Bot,
+                    names.get(3), p4Bot
+                );
+                return classic.getClassicController();
+            }
+        }
     }
 
-    public String getLobbyId() {
-        return lobbyId;
+    public boolean applyMove(GameMoveRequest move) {
+        if (!"RUNNING".equals(status) || move == null) return false;
+
+        Player currentPlayer = gameController.getCurrentPlayer();
+
+        
+        if (!currentPlayer.getName().equals(move.getUsername())) return false;
+
+        Piece piece = findPiece(currentPlayer, move.getPieceId());
+        if (piece == null) return false;
+
+        if (move.getRotation() > 0) {
+            Shape rotated = piece.getShape();
+            for (int i = 0; i < move.getRotation(); i++) {
+                rotated = rotated.rotate();
+            }
+            piece.setShape(rotated);
+        }
+
+        boolean success = gameController.makeMove(piece, move.getAnchorRow(), move.getAnchorCol());
+
+        if (success) {
+            while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
+                gameController.executeBotTurn();
+            }
+            if (gameController.isGameOver()) {
+                status = "FINISHED";
+            }
+        }
+
+        return success;
     }
 
-    public BlokusMode getGameMode() {
-        return gameMode;
+    private Piece findPiece(Player player, String pieceId) {
+        if (pieceId == null) return null;
+        try {
+            int id = Integer.parseInt(pieceId);
+            for (Piece piece : player.getUnplacedPlayerPieceList()) {
+                if (piece.getShape().getIdNumber() == id) {
+                    return piece;
+                }
+            }
+        } catch (NumberFormatException e) {
+            System.err.println("Invalid pieceId format: " + pieceId);
+        }
+        return null;
     }
 
-    public List<String> getPlayers() {
-        return players;
-    }
-
-    public List<PlacedCell> getOccupiedCells() {
-        return occupiedCells;
-    }
-
-    public int getCurrentPlayerIndex() {
-        return currentPlayerIndex;
+    public String getBoardState() {
+        Board board = gameController.getBoard();
+        StringBuilder sb = new StringBuilder("[");
+        boolean first = true;
+        for (int x = 0; x < board.getWidth(); x++) {
+            for (int y = 0; y < board.getHeight(); y++) {
+                PlayerColor occupant = board.getOccupant(x, y);
+                if (occupant != null) {
+                    if (!first) sb.append(",");
+                    sb.append("{\"row\":").append(x)
+                      .append(",\"col\":").append(y)
+                      .append(",\"color\":\"").append(occupant.name()).append("\"}");
+                    first = false;
+                }
+            }
+        }
+        sb.append("]");
+        return sb.toString();
     }
 
     public String getCurrentPlayer() {
-        if (players.isEmpty()) {
-            return null;
-        }
-
-        return players.get(currentPlayerIndex);
+        if (gameController.isGameOver()) return null;
+        return gameController.getCurrentPlayer().getName();
     }
 
-    public String getStatus() {
-        return status;
-    }
-    //@author sagarip
-    public void nextTurn() {
-        if (players.isEmpty()) {
-            return;
-        }
-
-        currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+    public boolean isFinished() {
+        return "FINISHED".equals(status) || gameController.isGameOver();
     }
 
-        public boolean applyMove(GameMoveRequest move) {
+    public String getWinner() {
+        Player winner = gameController.getWinner();
+        return winner != null ? winner.getName() : null;
+    }
 
-        if (!"RUNNING".equals(status)
-            || move == null
-            || move.getUsername() == null
-            || !move.getUsername().equals(getCurrentPlayer())
-            || move.getCells() == null
-            || move.getCells().isEmpty()) {
-
-            return false;
-        }
-        //checks for valid borders (just Classic mOde)
-        for (PlacedCell cell : move.getCells()) {
-            if (cell.getRow() < 0 || cell.getRow() >= 20 || cell.getCol() < 0 || cell.getCol() >= 20) {
-                return false;
-            }
-
-            if (isOccupied(cell.getRow(), cell.getCol())) {
-                return false;
+    public List<PlacedCell> getOccupiedCells() {
+        List<PlacedCell> cells = new ArrayList<>();
+        Board board = gameController.getBoard();
+        Player[] players = gameController.getPlayers();
+        for (int x = 0; x < board.getWidth(); x++) {
+            for (int y = 0; y < board.getHeight(); y++) {
+                PlayerColor occupant = board.getOccupant(x, y);
+                if (occupant != null) {
+                    cells.add(new PlacedCell(x, y, colorToIndex(occupant, players)));
+                }
             }
         }
-        //sets the cells seleted from the player as occupied 
-        for (PlacedCell cell : move.getCells()) {
-            occupiedCells.add(new PlacedCell(cell.getRow(), cell.getCol(), currentPlayerIndex));
-        }
-
-        nextTurn();
-        skipBots(); //has to be removed later on
-        return true;
+        return cells;
     }
 
-    //@author sagarip
-    private boolean isOccupied(int row, int col) {
-        for (PlacedCell cell : occupiedCells) {
-            if (cell.getRow() == row && cell.getCol() == col) {
-                return true;
-            }
+    private int colorToIndex(PlayerColor color, Player[] players) {
+        for (int i = 0; i < players.length; i++) {
+            if (players[i].getColor() == color) return i;
         }
-        return false;
+        return 0;
     }
 
-    //@author sagarip
-    //Temporary skip bots -> later will be removed
-    private void skipBots() {
-        int safetyCounter = 0;
-
-        while (getCurrentPlayer() != null
-                && getCurrentPlayer().startsWith("Bot")
-                && safetyCounter < players.size()) {
-            nextTurn();
-            safetyCounter++;
+    public int getCurrentPlayerIndex() {
+        Player[] players = gameController.getPlayers();
+        Player current = gameController.getCurrentPlayer();
+        for (int i = 0; i < players.length; i++) {
+            if (players[i] == current) return i;
         }
-    }
+        return 0;
+    }   
 
-    //@author sagarip
-    public void endGame() {
-        status = "FINISHED";
+    public String getGameId(){
+        return gameId; 
+    }
+    public String getLobbyId(){ 
+        return lobbyId;
+    }
+    public BlokusMode getGameMode(){
+        return gameMode;
+    }
+    public List<String> getPlayers(){
+        return playerNames; 
+    }
+    public String getStatus(){
+        return status; 
+    }
+    public GameController getGameController(){
+        return gameController;
     }
 }
