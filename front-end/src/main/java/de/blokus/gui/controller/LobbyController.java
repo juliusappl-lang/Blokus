@@ -408,7 +408,9 @@ public class LobbyController {
             animateExit(() -> {
                 try {
                     Stage stage = (Stage) rootPane.getScene().getWindow();
-                    SceneManager.switchTo(stage, "GameView.fxml");
+                    String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
+                    String targetView = "Trigon".equals(mode) ? "TrigonModeGameView.fxml" : "GameView.fxml";
+                    SceneManager.switchTo(stage, targetView);
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
