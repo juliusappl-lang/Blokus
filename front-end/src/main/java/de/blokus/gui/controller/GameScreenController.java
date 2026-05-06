@@ -19,7 +19,9 @@ import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.PlacedCell;
 import javafx.application.Platform;
 import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
 import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -133,6 +135,10 @@ public class GameScreenController {
     private String[] playerNames;
     private boolean[] activeSlots;
 
+    private boolean myTurn = true;
+    private Timeline gameStatePolling;
+
+
     // ── Init ──────────────────────────────────────────────────────────────────
     @FXML
     public void initialize() {
@@ -151,6 +157,11 @@ public class GameScreenController {
         UiAnimations.setupButtonHoverAnimation(mirrorButton);
         UiAnimations.setupButtonHoverAnimation(confirmButton);
         UiAnimations.setupButtonHoverAnimation(chatSendButton);
+        Platform.runLater(() -> {
+            loadInitialGameStateFromBackend();
+            startGameStatePolling();
+        });
+
     }
 
     private void loadLobbyConfig() {
@@ -366,6 +377,11 @@ public class GameScreenController {
         card.getChildren().add(createPiecePreview(template, 0, PLAYER_COLORS[playerIndex], false));
 
         card.setOnMousePressed(event -> {
+            if (!myTurn) {
+            turnLabel.setText("Waiting for your turn");
+            event.consume();
+            return;
+            }
             // Only allow drag when this piece still belongs to the current player's available set
             if (!paletteNodes[currentPlayerIndex].containsKey(template.id)) {
                 event.consume();
@@ -506,9 +522,10 @@ public class GameScreenController {
         int newIndex = response.getCurrentPlayerIndex();
         currentPlayerIndex = (newIndex >= 0 && newIndex < 4) ? newIndex : 0;
         updateLeaderboard();
-        updateTurnLabel();
+        updateTurnLabelFromGameState(response);
         updateScoreboardTurnHighlight();
         refreshPaletteForCurrentPlayer();
+
     }
 
     // @author sagarip / @author juliappl
@@ -530,29 +547,48 @@ public class GameScreenController {
 
         try {
             AuthService authService = new AuthService();
-            String previouslyPendingId = pendingPieceId; // Store temporarily before clear
+
+            String placedPieceId = pendingPieceId;
+
+
+            List<PlacedCell> cells = buildPendingMoveCells();
+            int rotation = rotations[currentPlayerIndex].getOrDefault(placedPieceId, 0);
+
+
             GameStateResponse response = authService.sendMove(
-                    gameId, pendingPieceId, pendingAnchorRow, pendingAnchorCol,
-                    rotations[currentPlayerIndex].getOrDefault(pendingPieceId, 0),
-                    buildPendingMoveCells());
+                    gameId,
+                    pendingPieceId,
+                    pendingAnchorRow,
+                    pendingAnchorCol,
+                    rotation,
+                    cells
+            );
+
             clearPendingPlacement();
             clearGhostPreview();
+            dragLayer.getChildren().clear();
+
             if (response.isMoveAccepted()) {
-                // Deduct piece from the local palette to prevent placing it again
-                StackPane usedCard = paletteNodes[currentPlayerIndex].remove(previouslyPendingId);
+                StackPane usedCard = paletteNodes[currentPlayerIndex].remove(placedPieceId);
                 if (usedCard != null) {
                     piecePalette.getChildren().remove(usedCard);
                 }
 
+                rotations[currentPlayerIndex].remove(placedPieceId);
+                mirrors[currentPlayerIndex].remove(placedPieceId);
+
                 renderGameState(response);
                 turnLabel.setText("Move sent");
             } else {
+                renderGameState(response);
                 turnLabel.setText(response.getMessage());
             }
+
         } catch (Exception e) {
             e.printStackTrace();
             turnLabel.setText("Could not send move");
         }
+
     }
 
     private boolean hasPendingPlacement() {
@@ -915,6 +951,7 @@ public class GameScreenController {
     private void onEndGameClicked() {
         clearDragState();
         stopPulse();
+        stopGameStatePolling();
         Stage stage = SceneManager.getStage(rootPane);
         try {
             EndGameController.setFinalScores(playerNames, scores);
@@ -928,6 +965,7 @@ public class GameScreenController {
     private void onBackToLobbyClicked() {
         clearDragState();
         stopPulse();
+        stopGameStatePolling();
         Stage stage = SceneManager.getStage(rootPane);
         try {
             SceneManager.switchTo(stage, "LobbyView.fxml");
@@ -1031,6 +1069,95 @@ public class GameScreenController {
             for (int c = 0; c < cols; c++)
                 trimmed[r][c] = shape[minRow + r][minCol + c];
         return trimmed;
+    }
+    // @author sagarip
+    private void loadInitialGameStateFromBackend() {
+        String gameId = SessionStore.getCurrentGameId();
+
+        if (gameId == null || gameId.isBlank()) {
+            return;
+        }
+
+        try {
+            AuthService authService = new AuthService();
+            GameStateResponse response = authService.getGameState(gameId);
+            renderGameState(response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            turnLabel.setText("Could not load game state");
+        }
+    }
+
+    // @author sagarip
+    private void updateTurnLabelFromGameState(GameStateResponse response) {
+        String currentUser = SessionStore.getCurrentUsername();
+        String currentPlayer = response.getCurrentPlayer();
+
+        myTurn = currentPlayer != null && currentPlayer.equals(currentUser);
+
+        if (myTurn) {
+            turnLabel.setText("Your turn");
+            confirmButton.setDisable(false);
+            rotateButton.setDisable(false);
+            mirrorButton.setDisable(false);
+        } else {
+            turnLabel.setText("Waiting for " + currentPlayer);
+            confirmButton.setDisable(true);
+            rotateButton.setDisable(true);
+            mirrorButton.setDisable(true);
+        }
+
+        if (currentPlayerIndex >= 0 && currentPlayerIndex < PLAYER_COLORS.length) {
+            turnLabel.setTextFill(PLAYER_COLORS[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
+        }
+    }
+
+    // @author sagarip
+    private void startGameStatePolling() {
+        String gameId = SessionStore.getCurrentGameId();
+
+        if (gameId == null || gameId.isBlank()) {
+            return;
+        }
+
+        if (gameStatePolling != null) {
+            return;
+        }
+
+        gameStatePolling = new Timeline(
+                new KeyFrame(Duration.seconds(1), e -> refreshGameStateFromBackend())
+        );
+        gameStatePolling.setCycleCount(Animation.INDEFINITE);
+        gameStatePolling.play();
+    }
+
+    // @author sagarip
+    private void refreshGameStateFromBackend() {
+        if (hasPendingPlacement() || activeDragPieceId != null) {
+            return;
+        }
+
+        String gameId = SessionStore.getCurrentGameId();
+
+        if (gameId == null || gameId.isBlank()) {
+            return;
+        }
+
+        try {
+            AuthService authService = new AuthService();
+            GameStateResponse response = authService.getGameState(gameId);
+            renderGameState(response);
+        } catch (Exception e) {
+            System.out.println("Could not refresh game state: " + e.getMessage());
+        }
+    }
+
+    // @author sagarip
+    private void stopGameStatePolling() {
+        if (gameStatePolling != null) {
+            gameStatePolling.stop();
+            gameStatePolling = null;
+        }
     }
 
     // @author sagarip
