@@ -79,10 +79,7 @@
                         <Image url="@../../images/Ring-Avatar.png" />
                      </image>
                   </ImageView>
-                  <ImageView fx:id="profileAvatarImage" fitHeight="178.0" fitWidth="262.0" layoutX="78.0" layoutY="412.0" pickOnBounds="true" preserveRatio="true">
-                     <clip>
-                        <Circle centerX="84.0" centerY="84.0" radius="84.0" />
-                     </clip>
+                  <ImageView fx:id="profileAvatarImage" fitHeight="185.0" fitWidth="270.0" layoutX="75.0" layoutY="410.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@../../images/1-Avatar.png" />
                      </image>
