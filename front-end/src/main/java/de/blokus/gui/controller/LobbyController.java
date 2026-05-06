@@ -176,10 +176,11 @@ public class LobbyController {
                 hostNameLabel.setText(lobby.getHostUsername() + " (Host)");
             }
         }
+        
+        setPlayerSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage, players, 1);
+        setPlayerSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage, players, 2);
+        setPlayerSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage, players, 3);
 
-        setPlayerSlot(bot1NameLabel, bot1MetaLabel, players, 1);
-        setPlayerSlot(bot2NameLabel, bot2MetaLabel, players, 2);
-        setPlayerSlot(bot3NameLabel, bot3MetaLabel, players, 3);
 
         int playerAmount = players.size();
 
@@ -210,19 +211,28 @@ public class LobbyController {
 
     //@author sagarip
     // Shows one player slot as joined or empty depending on the server player list
-    private void setPlayerSlot(Label nameLabel, Label metaLabel, java.util.List<String> players, int index) {
+    private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage, java.util.List<String> players, int index) {
         if (nameLabel == null || metaLabel == null) {
             return;
         }
 
         if (index < players.size()) {
-            nameLabel.setText(players.get(index));
+            String playerName = players.get(index);
+            nameLabel.setText(playerName);
             metaLabel.setText("Joined");
+
+            if (playerName != null && playerName.startsWith("Bot")) {
+                setAvatar(avatarImage, "Bot-Avatar.png");
+            } else {
+                setAvatar(avatarImage, "Player-Icon.png");
+            }
         } else {
             nameLabel.setText("Empty Slot");
             metaLabel.setText("Waiting");
+            setAvatar(avatarImage, null);
         }
     }
+
 
 
     private void setupBackground() {
@@ -513,6 +523,8 @@ public class LobbyController {
                 LobbyResponse lobby = authService.createLobby(gameName, mode);
                 SessionStore.setCurrentLobbyId(lobby.getLobbyId());
                 LobbyDiscoveryService.startBroadcastingLobby(lobby.getLobbyId());
+                startLobbyRefresh();
+                refreshLobbyFromServer();
                 System.out.println("Lobby discovery started for code: " + lobby.getLobbyId());
 
                 if (lobbySubtitleLabel != null) {
