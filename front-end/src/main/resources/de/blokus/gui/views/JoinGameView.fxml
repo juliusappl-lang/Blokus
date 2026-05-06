@@ -81,10 +81,10 @@
                             <Insets left="18.0" right="18.0" />
                           </padding>
                            <children>
-                            <Label alignment="CENTER_LEFT" prefWidth="150.0" styleClass="join-header-label" text="Name" />
-                            <Label alignment="CENTER_LEFT" prefWidth="80.0" styleClass="join-header-label" text="Mode" />
-                            <Label alignment="CENTER_LEFT" prefWidth="420.0" styleClass="join-header-label" text="Host" />
-                            <Label alignment="CENTER_LEFT" prefWidth="130.0" styleClass="join-header-label" text="Status" />
+                            <Label alignment="CENTER_LEFT" prefWidth="130.0" styleClass="join-header-label" text="Name" />
+                            <Label alignment="CENTER_LEFT" prefWidth="135.0" styleClass="join-header-label" text="Mode" />
+                            <Label alignment="CENTER_LEFT" prefWidth="195.0" styleClass="join-header-label" text="Host" />
+                            <Label alignment="CENTER_LEFT" prefWidth="105.0" styleClass="join-header-label" text="Status" />
                             <Label alignment="CENTER_LEFT" prefWidth="90.0" styleClass="join-header-label" text="Players" />
                            </children>
                         </HBox>
