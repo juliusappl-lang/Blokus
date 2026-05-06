@@ -1,9 +1,9 @@
+//@author sdyulger, sagarip
 package de.blokus.network.server;
-
-//@author sagarip
 
 import de.blokus.shared.GameMoveRequest;
 import de.blokus.shared.GameStateResponse;
+import de.blokus.shared.PlayerStats;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -46,7 +46,7 @@ public class GameResource {
 
         return Response.ok(toGameStateResponse(session, accepted, message)).build();
     }
-
+    //@author sdyulger
     private GameStateResponse toGameStateResponse(GameSession session, boolean moveAccepted, String message) {
         GameStateResponse response = new GameStateResponse();
 
@@ -59,8 +59,22 @@ public class GameResource {
         response.setCurrentPlayer(session.getCurrentPlayer());
         response.setOccupiedCells(session.getOccupiedCells());
         response.setMoveAccepted(moveAccepted);
-        response.setGameOver("FINISHED".equals(session.getStatus()));
+        response.setGameOver(session.isFinished());
         response.setMessage(message);
+
+        if (!session.isFinished()) {
+            de.blokus.game.Player current = session.getGameController().getCurrentPlayer();
+            response.setCurrentPlayerColor(current.getColor().name());
+        }
+
+        if (session.isFinished() && session.getWinner() != null) {
+            response.setMessage("Game over! Winner: " + session.getWinner());
+            try {
+                PlayerStats.getInstance().incrementWins(session.getWinner());
+            } catch (Exception e) {
+                System.err.println("Failed to update winner stats: " + e.getMessage());
+            }
+        }
 
         return response;
     }
