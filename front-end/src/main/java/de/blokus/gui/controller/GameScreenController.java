@@ -17,18 +17,17 @@ import de.blokus.gui.service.AuthService;
 import de.blokus.gui.service.SessionStore;
 import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.PlacedCell;
-import javafx.application.Platform;
 import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
 import javafx.animation.FadeTransition;
+import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.ScaleTransition;
-import javafx.animation.Timeline;
 import javafx.animation.SequentialTransition;
+import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -39,6 +38,11 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Border;
+import javafx.scene.layout.BorderStroke;
+import javafx.scene.layout.BorderStrokeStyle;
+import javafx.scene.layout.BorderWidths;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -49,11 +53,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.scene.layout.Border;
-import javafx.scene.layout.BorderStroke;
-import javafx.scene.layout.BorderStrokeStyle;
-import javafx.scene.layout.BorderWidths;
-import javafx.scene.layout.CornerRadii;
 
 public class GameScreenController {
 
@@ -936,7 +935,7 @@ public class GameScreenController {
     private void setupChat() {
         if (chatMessagesBox != null && chatMessagesBox.getChildren().isEmpty()) {
             Label sysMsg = new Label("System: Welcome to the game");
-            sysMsg.getStyleClass().add("chat-message");
+            sysMsg.getStyleClass().add("chat-message-game");
             chatMessagesBox.getChildren().add(sysMsg);
         }
     }
@@ -947,7 +946,9 @@ public class GameScreenController {
         String text = chatInputField.getText().trim();
         if (text.isEmpty()) return;
         Label msg = new Label("You: " + text);
-        msg.getStyleClass().add("chat-message");
+        msg.getStyleClass().add("chat-message-game");
+        msg.setWrapText(true);
+        msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         chatMessagesBox.getChildren().add(msg);
         chatInputField.clear();
         try {

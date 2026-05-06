@@ -32,11 +32,14 @@
                 <VBox minWidth="220.0" prefWidth="260.0" styleClass="game-card glass-panel game-piece-card-panel" HBox.hgrow="NEVER" VBox.vgrow="ALWAYS">
                     <children>
                         <VBox alignment="TOP_CENTER" spacing="8.0" styleClass="game-piece-scroll-pane" VBox.vgrow="ALWAYS">
+                            <padding>
+                                <Insets left="8.0" right="8.0" />
+                            </padding>
                             <children>
                                 <Label prefHeight="42.0" prefWidth="119.0" styleClass="game-panel-title" text="Your Pieces" />
-                                <ScrollPane fx:id="piecePaletteScrollPane" fitToWidth="true" maxWidth="Infinity" pannable="true" prefHeight="709.0" prefWidth="208.0" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
+                                <ScrollPane fx:id="piecePaletteScrollPane" pannable="true" prefHeight="709.0" fitToWidth="true" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
                                     <content>
-                                        <FlowPane fx:id="piecePalette" hgap="10.0" maxWidth="Infinity" prefWrapLength="210.0" styleClass="game-piece-palette" vgap="10.0" />
+                                        <FlowPane fx:id="piecePalette" hgap="10.0" maxWidth="230.0" prefWrapLength="210.0" styleClass="game-piece-palette" vgap="10.0" />
                                     </content>
                                 </ScrollPane>
                                 <VBox alignment="CENTER" fillWidth="true" prefHeight="214.0" prefWidth="258.0" spacing="10.0">
@@ -100,9 +103,9 @@
                                         </HBox>
                                     </children>
                                 </VBox>
-                                <VBox spacing="10.0" styleClass="game-scoreboard" VBox.vgrow="ALWAYS">
+                                <VBox spacing="10.0" styleClass="game-scoreboard" VBox.vgrow="ALWAYS" maxHeight="250.0">
                                     <children>
-                                        <ScrollPane fx:id="chatScrollPane" fitToWidth="true" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
+                                        <ScrollPane fx:id="chatScrollPane"  maxHeight="180" minHeight="180" fitToWidth="true" styleClass="game-piece-scroll" VBox.vgrow="ALWAYS">
                                             <content>
                                                 <VBox fx:id="chatMessagesBox" spacing="6.0" styleClass="lobby-section" />
                                             </content>
