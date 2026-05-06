@@ -41,7 +41,8 @@ public class ServerLauncher {
         servlet.setInitParameter("jersey.config.server.provider.packages", "de.blokus.network.server");
 
         
-        WebSocketServerContainerInitializer.configureContext(sch);
+        ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
+        wsContainer.addEndpoint(WebSocketHandler.class);
         System.out.println("Initializing server on 0.0.0.0:"  + port);
         server.start();
     }
