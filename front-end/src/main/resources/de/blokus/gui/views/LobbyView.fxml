@@ -48,11 +48,11 @@
                         </VBox>
                   <VBox HBox.hgrow="ALWAYS">
                      <children>
-                        <Label fx:id="lobbyIdLabel" prefHeight="82.0" prefWidth="307.0" styleClass="lobby-name-input" text="#Loading..." />
+                        <Label fx:id="lobbyIdLabel" minWidth="-Infinity" prefHeight="82.0" styleClass="lobby-id-label" text="#Loading..." />
                      </children>
                   </VBox>
                         <Region prefHeight="128.0" prefWidth="39.0" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="backButton" mnemonicParsing="false" onAction="#onBackClicked" prefHeight="125.0" prefWidth="127.0" styleClass="lobby-back-button">
+                        <Button fx:id="backButton" mnemonicParsing="false" minWidth="-Infinity" onAction="#onBackClicked" prefHeight="125.0" prefWidth="127.0" styleClass="lobby-back-button">
                             <graphic>
                                 <ImageView fitHeight="67.0" fitWidth="70.0" preserveRatio="true">
                                     <image>
@@ -61,8 +61,8 @@
                                 </ImageView>
                             </graphic>
                         </Button>
-                        <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="126.0" prefWidth="127.0" styleClass="lobby-settings-button" text="⚙" />
-                        <Button fx:id="createButton" mnemonicParsing="false" onAction="#onCreateClicked" prefHeight="126.0" prefWidth="258.0" styleClass="lobby-start-button" text="Start" />
+                        <Button fx:id="settingsButton" minWidth="-Infinity" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="126.0" prefWidth="127.0" styleClass="lobby-settings-button" text="⚙" />
+                        <Button fx:id="createButton" minWidth="-Infinity" mnemonicParsing="false" onAction="#onCreateClicked" prefHeight="126.0" prefWidth="258.0" styleClass="lobby-start-button" text="Start" />
                     </children>
                 </HBox>
 
@@ -114,11 +114,14 @@
                                             <children>
                                                 <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
-                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
-                                                            <image>
-                                                                <Image url="@../../images/Ring-Avatar.png" />
-                                                            </image>
-                                                        </ImageView>
+                                                        <StackPane minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
+                                                            <ImageView fx:id="hostAvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
+                                                                <image>
+                                                                    <Image url="@../../images/Ring-Avatar.png" />
+                                                                </image>
+                                                            </ImageView>
+                                                        </StackPane>
                                                         <Label fx:id="hostNameLabel" styleClass="lobby-player-name" text="You" />
                                           <ImageView fitHeight="50.0" fitWidth="33.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
@@ -132,11 +135,14 @@
 
                                                 <HBox fx:id="botSlot1Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot1Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
-                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
-                                                            <image>
-                                                                <Image url="@../../images/Ring-Avatar.png" />
-                                                            </image>
-                                                        </ImageView>
+                                                        <StackPane  minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
+                                                            <ImageView fx:id="bot1AvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
+                                                                <image>
+                                                                    <Image url="@../../images/Ring-Avatar.png" />
+                                                                </image>
+                                                            </ImageView>
+                                                        </StackPane>
                                                         <Label fx:id="bot1NameLabel" styleClass="lobby-player-name" text="Bot" />
                                                         <Region HBox.hgrow="ALWAYS" />
                                                         <Label fx:id="bot1MetaLabel" styleClass="player-meta" text="" />
@@ -145,11 +151,14 @@
 
                                                 <HBox fx:id="botSlot2Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot2Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
-                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
-                                                            <image>
-                                                                <Image url="@../../images/Ring-Avatar.png" />
-                                                            </image>
-                                                        </ImageView>
+                                                        <StackPane  minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
+                                                            <ImageView fx:id="bot2AvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
+                                                                <image>
+                                                                    <Image url="@../../images/Ring-Avatar.png" />
+                                                                </image>
+                                                            </ImageView>
+                                                        </StackPane>
                                                         <Label fx:id="bot2NameLabel" styleClass="lobby-player-name" text="Louis" />
                                                         <Region HBox.hgrow="ALWAYS" />
                                                         <Label fx:id="bot2MetaLabel" styleClass="player-meta" text="" />
@@ -158,11 +167,14 @@
 
                                                 <HBox fx:id="botSlot3Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot3Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
-                                                        <ImageView fitHeight="58.0" fitWidth="58.0" preserveRatio="true">
-                                                            <image>
-                                                                <Image url="@../../images/Ring-Avatar.png" />
-                                                            </image>
-                                                        </ImageView>
+                                                        <StackPane minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
+                                                            <ImageView fx:id="bot3AvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
+                                                                <image>
+                                                                    <Image url="@../../images/Ring-Avatar.png" />
+                                                                </image>
+                                                            </ImageView>
+                                                        </StackPane>
                                                         <Label fx:id="bot3NameLabel" styleClass="lobby-player-name" text="Tim" />
                                                         <Region HBox.hgrow="ALWAYS" />
                                                         <Label fx:id="bot3MetaLabel" styleClass="player-meta" text="" />
@@ -198,11 +210,11 @@
                                 </ScrollPane>
                                 <HBox prefHeight="98.0" prefWidth="1086.0" spacing="8.0">
                                     <children>
-                                        <TextField fx:id="chatInputField" onAction="#onChatSendClicked" prefHeight="92.0" prefWidth="1025.0" promptText="Type a message..." styleClass="cg-input-field" HBox.hgrow="ALWAYS">
+                                        <TextField fx:id="chatInputField" minWidth="200.0" onAction="#onChatSendClicked" prefHeight="92.0" prefWidth="800.0" promptText="Type a message..." styleClass="cg-input-field" HBox.hgrow="ALWAYS">
                                  <font>
                                     <Font size="27.0" />
                                  </font></TextField>
-                                        <Button fx:id="chatSendButton" onAction="#onChatSendClicked" prefHeight="81.0" prefWidth="347.0" styleClass="lobby-chat-send-button" text="Send" />
+                                        <Button fx:id="chatSendButton" minWidth="-Infinity" prefWidth="150.0" maxWidth="-Infinity" HBox.hgrow="NEVER" onAction="#onChatSendClicked" prefHeight="81.0" styleClass="lobby-chat-send-button" text="Send" />
                                     </children>
                                 </HBox>
                             </children>

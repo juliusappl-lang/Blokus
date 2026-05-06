@@ -1,8 +1,9 @@
 package de.blokus.gui.controller;
 
-// @author juliappl
+import java.util.Random;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
 import de.blokus.gui.service.SessionStore;
@@ -33,7 +34,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import java.util.Random;
 
 public class LobbyController {
 
@@ -58,14 +58,18 @@ public class LobbyController {
     @FXML private Button privacyButton; // added
     @FXML private ImageView privacyIcon; // added
     @FXML private VBox playersList;
+    @FXML private ImageView hostAvatarImage;
     @FXML private Label hostNameLabel;
     @FXML private HBox botSlot1Row;
+    @FXML private ImageView bot1AvatarImage;
     @FXML private Label bot1NameLabel;
     @FXML private Label bot1MetaLabel;
     @FXML private HBox botSlot2Row;
+    @FXML private ImageView bot2AvatarImage;
     @FXML private Label bot2NameLabel;
     @FXML private Label bot2MetaLabel;
     @FXML private HBox botSlot3Row;
+    @FXML private ImageView bot3AvatarImage;
     @FXML private Label bot3NameLabel;
     @FXML private Label bot3MetaLabel;
     @FXML private ScrollPane chatScrollPane;
@@ -289,12 +293,17 @@ public class LobbyController {
     }
 
     private void setupPlayerSlots() {
-        if (hostNameLabel != null) hostNameLabel.setText("You (Host)");
-        resetBotSlot(bot1NameLabel, bot1MetaLabel);
-        resetBotSlot(bot2NameLabel, bot2MetaLabel);
-        resetBotSlot(bot3NameLabel, bot3MetaLabel);
+        if (hostNameLabel != null) {
+            hostNameLabel.setText("You (Host)");
+            int dbAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+            setAvatar(hostAvatarImage, dbAvatarIndex + "-Avatar.png"); // Set DB Avatar
+        }
+        resetBotSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage);
+        resetBotSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage);
+        resetBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
         botCounter = 1;
         updateGameMode();
+        testSimulatePlayerJoin(); // Call the test function to populates someone
     }
 
     private void setupButtons() {
@@ -309,6 +318,8 @@ public class LobbyController {
         if (chatMessagesBox != null) {
             Label sysMsg = new Label("System: Welcome to the lobby");
             sysMsg.getStyleClass().add("chat-message");
+            sysMsg.setWrapText(true);
+            sysMsg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
             chatMessagesBox.getChildren().add(sysMsg);
         }
     }
@@ -356,12 +367,12 @@ public class LobbyController {
     }
 
     private void updateSlotAvailability() {
-        setSlotEnabled(botSlot1Row, bot1NameLabel, bot1MetaLabel, 2);
-        setSlotEnabled(botSlot2Row, bot2NameLabel, bot2MetaLabel, 3);
-        setSlotEnabled(botSlot3Row, bot3NameLabel, bot3MetaLabel, 4);
+        setSlotEnabled(botSlot1Row, bot1NameLabel, bot1MetaLabel, bot1AvatarImage, 2);
+        setSlotEnabled(botSlot2Row, bot2NameLabel, bot2MetaLabel, bot2AvatarImage, 3);
+        setSlotEnabled(botSlot3Row, bot3NameLabel, bot3MetaLabel, bot3AvatarImage, 4);
     }
 
-    private void setSlotEnabled(HBox slotBox, Label nameLabel, Label statusLabel, int playerIndex) {
+    private void setSlotEnabled(HBox slotBox, Label nameLabel, Label statusLabel, ImageView avatarImage, int playerIndex) {
         if (slotBox == null || nameLabel == null || statusLabel == null) return;
 
         boolean enabled = playerIndex <= maxPlayers;
@@ -374,35 +385,60 @@ public class LobbyController {
             }
             nameLabel.setText("Unavailable");
             statusLabel.setText("Not available");
+            setAvatar(avatarImage, null);
         } else {
             slotBox.getStyleClass().remove("disabled-slot");
             if (nameLabel.getText().equals("Unavailable")) {
-                resetBotSlot(nameLabel, statusLabel);
+                resetBotSlot(nameLabel, statusLabel, avatarImage);
             }
         }
     }
 
-    private void resetBotSlot(Label nameLabel, Label statusLabel) {
+    private void setAvatar(ImageView view, String avatarName) {
+        if (view == null) return;
+        if (avatarName == null || avatarName.isEmpty()) {
+            view.setImage(null);
+            return;
+        }
+        try {
+            view.setImage(new Image(getClass().getResource("/de/blokus/images/" + avatarName).toExternalForm()));
+        } catch (Exception e) {
+            System.out.println("Warning: Avatar image not found: " + avatarName);
+        }
+    }
+
+    private void resetBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
         if (nameLabel != null) nameLabel.setText("Empty Slot");
         if (statusLabel != null) statusLabel.setText("Click to add");
+        setAvatar(avatarImage, null);
+    }
+
+    private void testSimulatePlayerJoin() {
+      
+        if (bot1NameLabel != null && !bot1NameLabel.getText().equals("Unavailable")) {
+            bot1NameLabel.setText("TestPlayer2");
+            bot1MetaLabel.setText("");
+            setAvatar(bot1AvatarImage, (random.nextInt(6) + 1) + "-Avatar.png");
+        }
+        updatePlayerCount();
     }
 
     @FXML
     private void onBotSlot1Clicked(MouseEvent event) {
-        toggleBotSlot(bot1NameLabel, bot1MetaLabel);
+        toggleBotSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage);
     }
 
     @FXML
     private void onBotSlot2Clicked(MouseEvent event) {
-        toggleBotSlot(bot2NameLabel, bot2MetaLabel);
+        toggleBotSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage);
     }
 
     @FXML
     private void onBotSlot3Clicked(MouseEvent event) {
-        toggleBotSlot(bot3NameLabel, bot3MetaLabel);
+        toggleBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
     }
 
-    private void toggleBotSlot(Label nameLabel, Label statusLabel) {
+    private void toggleBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
         if (nameLabel == null || statusLabel == null) return;
 
         String current = nameLabel.getText();
@@ -413,12 +449,13 @@ public class LobbyController {
             difficulty = botDifficultyCombo.getSelectionModel().getSelectedItem();
         }
 
-        if (current.startsWith("Bot")) {
-            resetBotSlot(nameLabel, statusLabel);
+        if (current.startsWith("Bot") || (!current.equals("Empty Slot") && !current.equals("Unavailable"))) {
+            resetBotSlot(nameLabel, statusLabel, avatarImage);
         } else if (current.equals("Empty Slot")) {
             String botName = "Bot " + botCounter++;
             nameLabel.setText(botName + " (" + difficulty + ")");
             statusLabel.setText("");
+            setAvatar(avatarImage, "Bot-Avatar.png"); 
         }
 
         updatePlayerCount();
@@ -547,6 +584,8 @@ public class LobbyController {
 
         Label msg = new Label("You: " + text);
         msg.getStyleClass().add("chat-message");
+        msg.setWrapText(true);
+        msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         chatMessagesBox.getChildren().add(msg);
         chatInputField.clear();
 
