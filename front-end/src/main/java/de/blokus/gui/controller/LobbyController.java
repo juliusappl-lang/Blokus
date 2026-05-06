@@ -1,11 +1,13 @@
 package de.blokus.gui.controller;
 
+import java.util.List;
 import java.util.Random;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
+import de.blokus.gui.service.LobbyDiscoveryService;
 import de.blokus.gui.service.SessionStore;
 import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.LobbyResponse;
@@ -518,6 +520,8 @@ public class LobbyController {
 
                 LobbyResponse lobby = authService.createLobby(gameName, mode);
                 SessionStore.setCurrentLobbyId(lobby.getLobbyId());
+                LobbyDiscoveryService.startBroadcastingLobby(lobby.getLobbyId());
+                System.out.println("Lobby discovery started for code: " + lobby.getLobbyId());
 
                 if (lobbySubtitleLabel != null) {
                     lobbySubtitleLabel.setText("Lobby created. Press Start again to begin.");
@@ -535,20 +539,22 @@ public class LobbyController {
 
             GameStateResponse gameState = authService.startGame(SessionStore.getCurrentLobbyId());
             SessionStore.setCurrentGameId(gameState.getGameId());
+            LobbyDiscoveryService.stopBroadcastingLobby();
+            System.out.println("Lobby discovery stopped.");
 
             System.out.println("Game started with id: " + gameState.getGameId());
-
-            // Save lobby player config so GameView can render the correct roster
             String[] names = new String[4];
-            names[0] = "You";
-            names[1] = (isOccupied(bot1NameLabel) && 2 <= maxPlayers) ? bot1NameLabel.getText() : null;
-            names[2] = (isOccupied(bot2NameLabel) && 3 <= maxPlayers) ? bot2NameLabel.getText() : null;
-            names[3] = (isOccupied(bot3NameLabel) && 4 <= maxPlayers) ? bot3NameLabel.getText() : null;
             boolean[] active = new boolean[4];
             int count = 0;
-            for (int i = 0; i < 4; i++) {
-                active[i] = names[i] != null;
-                if (active[i]) count++;
+            List<String> players = gameState.getPlayers();
+            if (players != null) {
+                for (int i = 0; i < names.length && i < players.size(); i++) {
+                    names[i] = players.get(i);
+                    active[i] = names[i] != null && !names[i].isBlank();
+                    if (active[i]) {
+                        count++;
+                    }
+                }
             }
             SessionStore.setPlayerNames(names);
             SessionStore.setActiveSlots(active);
@@ -569,7 +575,7 @@ public class LobbyController {
             ex.printStackTrace();
 
             if (lobbySubtitleLabel != null) {
-                lobbySubtitleLabel.setText("Could not start lobby/game.");
+                lobbySubtitleLabel.setText("Could not create or start lobby.");
             }
         }
     }
