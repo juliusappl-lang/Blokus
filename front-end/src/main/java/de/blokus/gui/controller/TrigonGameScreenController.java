@@ -1409,3 +1409,370 @@ public class TrigonGameScreenController {
         return new Polygon(x, y,  x + cellSize, y,  x + half, y + height);
     }
 
+/**
+     * Returns {@code true} if the cell at (row, col) is tip-up given the orientation
+     * flag of the piece or board.
+     * A cell is tip-up when {@code (row+col) % 2 == 0} and {@code tipUpAtOrigin} is true.
+     *
+     * @author juliappl
+     */
+    private boolean tipUpAt(boolean tipUpAtOrigin, int row, int col) {
+        return ((row + col) % 2 == 0) == tipUpAtOrigin;
+    }
+
+    /**
+     * Creates a smaller triangular start-point marker centred inside the given cell.
+     *
+     * @author juliappl
+     */
+    private Polygon createStartMarker(int row, int col, int cellSize, boolean tipUp) {
+        double markerSize   = cellSize * 0.58;
+        double markerHalf   = markerSize / 2.0;
+        double markerHeight = markerSize * TRI_HEIGHT_FACTOR;
+        double baseHalf     = cellSize / 2.0;
+        double baseHeight   = cellSize * TRI_HEIGHT_FACTOR;
+        double x = (col * baseHalf)  + ((cellSize - markerSize) / 2.0);
+        double y = (row * baseHeight) + ((baseHeight - markerHeight) / 2.0);
+        if (tipUp) {
+            return new Polygon(x, y + markerHeight,  x + markerHalf, y,  x + markerSize, y + markerHeight);
+        }
+        return new Polygon(x, y,  x + markerSize, y,  x + markerHalf, y + markerHeight);
+    }
+
+    /**
+     * Redraws or updates the decorative hexagonal background polygon and the hex-shaped
+     * clip regions for the board, ghost, and placed-pieces layers.
+     *
+     * @author juliappl
+     */
+    private void updateBoardHex(double boardWidth, double boardHeight) {
+        if (boardBase == null || boardWidth <= 0 || boardHeight <= 0) return;
+        double inset = boardWidth / 4.0;
+        double midY  = boardHeight / 2.0;
+
+        if (boardHex == null) {
+            boardHex = new Polygon();
+            boardHex.getStyleClass().add("trigon-board-hex");
+            boardHex.setMouseTransparent(true);
+            boardBase.getChildren().setAll(boardHex);
+        }
+        setHexPoints(boardHex, boardWidth, boardHeight, inset, midY);
+
+        boardGridClip = ensureClip(boardGridClip);
+        ghostClip     = ensureClip(ghostClip);
+        placedClip    = ensureClip(placedClip);
+        setHexPoints(boardGridClip, boardWidth, boardHeight, inset, midY);
+        setHexPoints(ghostClip,     boardWidth, boardHeight, inset, midY);
+        setHexPoints(placedClip,    boardWidth, boardHeight, inset, midY);
+        boardGrid.setClip(boardGridClip);
+        ghostLayer.setClip(ghostClip);
+        placedPiecesLayer.setClip(placedClip);
+    }
+
+    /**
+     * Returns the given clip polygon, or creates a new smooth one if {@code null}.
+     *
+     * @author juliappl
+     */
+    private Polygon ensureClip(Polygon clip) {
+        if (clip != null) return clip;
+        Polygon p = new Polygon();
+        p.setSmooth(true);
+        return p;
+    }
+
+    /**
+     * Sets the six vertices of a regular hexagon on the given polygon.
+     *
+     * @author juliappl
+     */
+    private void setHexPoints(Polygon polygon, double width, double height, double inset, double midY) {
+        polygon.getPoints().setAll(
+                inset, 0.0,
+                width - inset, 0.0,
+                width, midY,
+                width - inset, height,
+                inset, height,
+                0.0, midY
+        );
+    }
+
+    /**
+     * Resets all drag-related state fields and clears the drag and ghost layers.
+     *
+     * @author juliappl
+     */
+    private void clearDragState() {
+        activeDragPieceId = null;
+        hoverCell         = null;
+        pendingPieceId    = null;
+        pendingAnchorRow  = -1;
+        pendingAnchorCol  = -1;
+        lastDragSceneX    = -1;
+        lastDragSceneY    = -1;
+        if (dragLayer != null) dragLayer.getChildren().clear();
+        clearGhostPreview();
+    }
+
+    //  Server state sync
+
+    /**
+     * Applies a full game state received from the server: resets occupied cells,
+     * redraws all placed pieces, and updates scores and the current player.
+     *
+     * @author juliappl
+     */
+    private void renderGameState(GameStateResponse response) {
+        if (response == null || response.getOccupiedCells() == null) return;
+        for (int row = 0; row < BOARD_ROWS; row++)
+            for (int col = 0; col < BOARD_COLS; col++)
+                occupied[row][col] = false;
+
+        placedPieces.clear();
+        placedPiecesLayer.getChildren().clear();
+        for (int i = 0; i < scores.length; i++) scores[i] = 0;
+
+        for (PlacedCell cell : response.getOccupiedCells()) {
+            int r = cell.getRow(), c = cell.getCol(), pi = cell.getPlayerIndex();
+            if (!isInsideBoard(r, c)) continue;
+            occupied[r][c] = true;
+            boolean tipUp = tipUpAt(true, r, c);
+            Polygon block = createTriangle(r, c, currentCellSize, tipUp);
+            block.getStyleClass().add("trigon-piece-block");
+            Color pColor = PLAYER_COLORS[Math.min(pi, 3)];
+            block.setFill(pColor);
+            block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
+            block.setStrokeWidth(1.2);
+            block.setStrokeLineJoin(StrokeLineJoin.ROUND);
+            block.setStrokeLineCap(StrokeLineCap.ROUND);
+            placedPiecesLayer.getChildren().add(block);
+            if (pi >= 0 && pi < 4) scores[pi]++;
+        }
+
+        clearDragState();
+        int newIdx = response.getCurrentPlayerIndex();
+        currentPlayerIndex = (newIdx >= 0 && newIdx < 4) ? newIdx : 0;
+        updateLeaderboard();
+        updateTurnLabel();
+        updateScoreboardTurnHighlight();
+        refreshPaletteForCurrentPlayer();
+    }
+
+    /**
+     * Builds the list of {@link PlacedCell} objects for the pending move to send to the server.
+     *
+     * @author juliappl
+     */
+    private List<PlacedCell> buildPendingMoveCells() {
+        List<PlacedCell> cells = new ArrayList<>();
+        if (!hasPendingPlacement()) return cells;
+        TrigonPieceShape piece = pieces.get(pendingPieceId);
+        if (piece == null) return cells;
+        TrigonPieceShape state = piece.resolve(
+                rotations[currentPlayerIndex].getOrDefault(pendingPieceId, 0),
+                mirrors[currentPlayerIndex].getOrDefault(pendingPieceId, false));
+        for (Point p : state.points) {
+            cells.add(new PlacedCell(pendingAnchorRow + p.getX(), pendingAnchorCol + p.getY(), currentPlayerIndex));
+        }
+        return cells;
+    }
+
+    //  TrigonPieceShape
+
+    /**
+     * Immutable representation of a Trigon piece shape in local (row, col) coordinates.
+     *
+     * <p>Rotation and mirroring use axial (cube) coordinates:
+     * <ul>
+     *   <li>Convert:  q = col − row,  r = row</li>
+     *   <li>Rotate 60° CCW:  q' = −r,  r' = q+r  →  row' = r',  col' = q'+r' = q</li>
+     *   <li>Mirror (vertical axis):  q' = −q−r,  r' = r  →  row' = r,  col' = −q</li>
+     * </ul>
+     * tipUpAtOrigin flips on every rotate or mirror step, and is corrected for the
+     * parity shift introduced by normalization.
+     *
+     * @author juliappl
+     */
+    private static final class TrigonPieceShape {
+
+        /** Unique piece identifier (e.g. "101"). */
+        final String id;
+        /** Cell positions in local piece coordinates; (x=row, y=col). */
+        final List<Point> points;
+        /**
+         * True when the cell at (0,0) in piece-local space is tip-up.
+         * Used by {@link TrigonGameScreenController#tipUpAt} to orient every cell.
+         */
+        final boolean tipUpAtOrigin;
+
+        TrigonPieceShape(String id, List<Point> points, boolean tipUpAtOrigin) {
+            this.id             = id;
+            this.points         = Collections.unmodifiableList(points);
+            this.tipUpAtOrigin  = tipUpAtOrigin;
+        }
+
+        /** Returns the number of triangles in this piece. @author juliappl */
+        int size() { return points.size(); }
+
+        /**
+         * Returns a new shape rotated 60° CCW using axial cube coordinates.
+         *
+         * @author juliappl
+         */
+        TrigonPieceShape rotate() {
+            List<Point> rotated = new ArrayList<>(points.size());
+            for (Point p : points) {
+                int row = p.getX(), col = p.getY();
+                int q = col - row, r = row;       // to axial
+                int qr = -r, rr = q + r;          // rotate: q'=-r, r'=q+r
+                rotated.add(new Point(rr, qr + rr)); // back to (row, col)
+            }
+            return normalize(id, rotated, !tipUpAtOrigin);
+        }
+
+        /**
+         * Returns a new shape mirrored across the vertical axis using axial cube coordinates.
+         *
+         * @author juliappl
+         */
+        TrigonPieceShape mirror() {
+            List<Point> mirrored = new ArrayList<>(points.size());
+            for (Point p : points) {
+                int row = p.getX(), col = p.getY();
+                int q = col - row, r = row;       // to axial
+                int qm = -q - r, rm = r;          // mirror: q'=-q-r, r'=r
+                mirrored.add(new Point(rm, qm + rm)); // back to (row, col)
+            }
+            return normalize(id, mirrored, !tipUpAtOrigin);
+        }
+
+        /**
+         * Returns this shape with the given rotation step and optional mirror applied.
+         * Mirror is applied first, then rotation (matching backend convention).
+         *
+         * @author juliappl
+         */
+        TrigonPieceShape resolve(int rotationStep, boolean doMirror) {
+            TrigonPieceShape s = this;
+            if (doMirror) s = s.mirror();
+            int steps = Math.floorMod(rotationStep, ROTATION_STEPS);
+            for (int i = 0; i < steps; i++) s = s.rotate();
+            return s;
+        }
+
+        /**
+         * Shifts all points so min(row) = 0 and min(col) = 0, then corrects
+         * tipUpAtOrigin if the shift changed the (row+col) parity of the origin cell.
+         *
+         * @author juliappl
+         */
+        private static TrigonPieceShape normalize(String id, List<Point> pts, boolean tipUp) {
+            int minRow = Integer.MAX_VALUE, minCol = Integer.MAX_VALUE;
+            for (Point p : pts) {
+                if (p.getX() < minRow) minRow = p.getX();
+                if (p.getY() < minCol) minCol = p.getY();
+            }
+            List<Point> norm = new ArrayList<>(pts.size());
+            for (Point p : pts) norm.add(new Point(p.getX() - minRow, p.getY() - minCol));
+            // If the shift (minRow + minCol) is odd, the (row+col) parity at origin flips.
+            boolean newTipUp = ((minRow + minCol) % 2 != 0) ? !tipUp : tipUp;
+            return new TrigonPieceShape(id, norm, newTipUp);
+        }
+    }
+
+    // Piece registration
+
+    /**
+     * Registers all 22 Trigon piece shapes.
+     * Coordinates are (row, col) in the piece's local 2D grid.
+     * tipUpAtOrigin defines whether the cell at (0,0) is tip-up.
+     *
+     * @author juliappl
+     */
+    private void registerPieces() {
+        // 1 triangle
+        addPiece("101", true,  0,0);
+        // 2 triangles
+        addPiece("102", true,  0,0, 0,1);
+        // 3 triangles
+        addPiece("103", true,  0,0, 0,1, 0,2);
+        // 4 triangles
+        addPiece("104", true,  0,0, 0,1, 0,2, 0,3);
+        addPiece("105", false, 0,1, 1,0, 1,1, 1,2);
+        addPiece("106", true,  0,2, 1,0, 1,1, 1,2);
+        // 5 triangles
+        addPiece("107", true,  0,0, 0,1, 0,2, 0,3, 0,4);
+        addPiece("108", false, 0,1, 1,0, 1,1, 1,2, 1,3);
+        addPiece("109", true,  0,0, 0,2, 1,0, 1,1, 1,2);
+        addPiece("110", false, 0,3, 1,0, 1,1, 1,2, 1,3);
+        // 6 triangles
+        addPiece("111", true,  0,0, 0,1, 0,2, 0,3, 0,4, 0,5);
+        addPiece("112", false, 0,1, 1,0, 1,1, 1,2, 1,3, 1,4);
+        addPiece("113", true,  0,0, 0,1, 0,2, 1,0, 1,1, 1,2);
+        addPiece("114", true,  0,4, 1,0, 1,1, 1,2, 1,3, 1,4);
+        addPiece("115", true,  0,2, 1,0, 1,1, 1,2, 1,3, 1,4);
+        addPiece("116", false, 0,0, 0,1, 1,0, 1,1, 1,2, 1,3);
+        addPiece("117", false, 0,2, 0,3, 1,0, 1,1, 1,2, 1,3);
+        addPiece("118", true,  0,1, 0,2, 1,0, 1,1, 1,2, 1,3);
+        addPiece("119", false, 0,0, 0,1, 0,2, 1,0, 1,1, 1,2);
+        addPiece("120", true,  0,0, 0,1, 0,2, 1,2, 1,3, 1,4);
+        addPiece("121", false, 0,3, 0,4, 1,0, 1,1, 1,2, 1,3);
+        addPiece("122", true,  0,0, 0,1, 0,2, 1,1, 1,2, 1,3);
+    }
+
+    /**
+     * Parses a flat (row, col, row, col, …) array into {@link Point} objects
+     * and stores the resulting piece in {@link #pieces}.
+     *
+     * @author juliappl
+     */
+    private void addPiece(String id, boolean tipUpAtOrigin, int... pairs) {
+        List<Point> list = new ArrayList<>(pairs.length / 2);
+        for (int i = 0; i < pairs.length; i += 2) list.add(new Point(pairs[i], pairs[i + 1]));
+        pieces.put(id, new TrigonPieceShape(id, list, tipUpAtOrigin));
+    }
+
+    //  Inner data classes
+
+    /**
+     * Associates a board grid position (row, col) with its rendered triangle polygon.
+     *
+     * @author juliappl
+     */
+    private static final class TriangleCell {
+        final int row;
+        final int col;
+        final Polygon shape;
+        TriangleCell(int row, int col, Polygon shape) {
+            this.row   = row;
+            this.col   = col;
+            this.shape = shape;
+        }
+    }
+
+    /**
+     * Immutable record of a piece that has been confirmed and placed on the board.
+     *
+     * @author juliappl
+     */
+    private static final class PlacedPiece {
+        final String pieceId;
+        final int anchorRow;
+        final int anchorCol;
+        final int rotation;
+        final int playerIndex;
+        final boolean mirrored;
+        final int points;
+
+        PlacedPiece(String pieceId, int anchorRow, int anchorCol,
+                    int rotation, int playerIndex, boolean mirrored, int points) {
+            this.pieceId     = pieceId;
+            this.anchorRow   = anchorRow;
+            this.anchorCol   = anchorCol;
+            this.rotation    = rotation;
+            this.playerIndex = playerIndex;
+            this.mirrored    = mirrored;
+            this.points      = points;
+        }
+    }
+}
