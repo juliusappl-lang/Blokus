@@ -57,7 +57,8 @@ import javafx.util.Duration;
 
 /**
  * Controller for the Trigon game screen.
- * Handles board rendering, piece placement, rotation, mirroring, drag interaction,
+ * Handles board rendering, piece placement, rotation, mirroring, drag
+ * interaction,
  * leaderboard, chat, and game state synchronisation.
  *
  * @author juliappl
@@ -83,70 +84,103 @@ public class TrigonGameScreenController {
 
     /** How many valid triangles each board row contains (hex shape). */
     private static final int[] FIELDS_IN_ROWS = {
-        19, 21, 23, 25, 27, 29, 31, 33, 35, 35, 33, 31, 29, 27, 25, 23, 21, 19
+            19, 21, 23, 25, 27, 29, 31, 33, 35, 35, 33, 31, 29, 27, 25, 23, 21, 19
     };
 
     /** Board positions (row, col) of the six starting-point markers. */
     private static final int[][] START_POINTS = {
-        {17, 3}, {9, 6}, {25, 6}, {9, 11}, {25, 11}, {17, 14}
+            { 17, 3 }, { 9, 6 }, { 25, 6 }, { 9, 11 }, { 25, 11 }, { 17, 14 }
     };
 
     /** One colour per player: blue, yellow, red, green. */
     private static final Color[] PLAYER_COLORS = {
-        Color.web("#339dff"),
-        Color.web("#f0d000"),
-        Color.web("#e8304a"),
-        Color.web("#2ae88a")
+            Color.web("#339dff"),
+            Color.web("#f0d000"),
+            Color.web("#e8304a"),
+            Color.web("#2ae88a")
     };
 
     /** Fill colour for tip-up board cells. */
-    private static final Color CELL_COLOR_UP   = Color.web("#1e2d4a", 0.88);
+    private static final Color CELL_COLOR_UP = Color.web("#1e2d4a", 0.88);
     /** Fill colour for tip-down board cells. */
     private static final Color CELL_COLOR_DOWN = Color.web("#16233b", 0.92);
     /** Stroke colour for all board cells. */
-    private static final Color CELL_STROKE     = Color.web("#4a6080", 0.70);
+    private static final Color CELL_STROKE = Color.web("#4a6080", 0.70);
     /** Stroke width for board cell outlines. */
-    private static final double CELL_STROKE_W  = 0.9;
+    private static final double CELL_STROKE_W = 0.9;
 
-    //  FXML injected fields
+    // FXML injected fields
 
-    @FXML private StackPane rootPane;
-    @FXML private ImageView backgroundImage;
-    @FXML private Pane vignetteLayer;
-    @FXML private FlowPane piecePalette;
-    @FXML private ScrollPane piecePaletteScrollPane;
-    @FXML private Pane boardGrid;
-    @FXML private StackPane boardHost;
-    @FXML private Pane ghostLayer;
-    @FXML private Pane placedPiecesLayer;
-    @FXML private Pane dragLayer;
-    @FXML private Label turnLabel;
-    @FXML private Pane boardBase;
+    @FXML
+    private StackPane rootPane;
+    @FXML
+    private ImageView backgroundImage;
+    @FXML
+    private Pane vignetteLayer;
+    @FXML
+    private FlowPane piecePalette;
+    @FXML
+    private ScrollPane piecePaletteScrollPane;
+    @FXML
+    private Pane boardGrid;
+    @FXML
+    private StackPane boardHost;
+    @FXML
+    private Pane ghostLayer;
+    @FXML
+    private Pane placedPiecesLayer;
+    @FXML
+    private Pane dragLayer;
+    @FXML
+    private Label turnLabel;
+    @FXML
+    private Pane boardBase;
 
-    @FXML private Label youScoreLabel;
-    @FXML private Label bot1ScoreLabel;
-    @FXML private Label bot2ScoreLabel;
-    @FXML private Label bot3ScoreLabel;
-    @FXML private Label youNameLabel;
-    @FXML private Label bot1NameLabel;
-    @FXML private Label bot2NameLabel;
-    @FXML private Label bot3NameLabel;
-    @FXML private HBox youScoreRow;
-    @FXML private HBox bot1ScoreRow;
-    @FXML private HBox bot2ScoreRow;
-    @FXML private HBox bot3ScoreRow;
+    @FXML
+    private Label youScoreLabel;
+    @FXML
+    private Label bot1ScoreLabel;
+    @FXML
+    private Label bot2ScoreLabel;
+    @FXML
+    private Label bot3ScoreLabel;
+    @FXML
+    private Label youNameLabel;
+    @FXML
+    private Label bot1NameLabel;
+    @FXML
+    private Label bot2NameLabel;
+    @FXML
+    private Label bot3NameLabel;
+    @FXML
+    private HBox youScoreRow;
+    @FXML
+    private HBox bot1ScoreRow;
+    @FXML
+    private HBox bot2ScoreRow;
+    @FXML
+    private HBox bot3ScoreRow;
 
-    @FXML private Button backToLobbyButton;
-    @FXML private Button endGameButton;
-    @FXML private Button rotateButton;
-    @FXML private Button mirrorButton;
-    @FXML private Button confirmButton;
-    @FXML private ScrollPane chatScrollPane;
-    @FXML private VBox chatMessagesBox;
-    @FXML private TextField chatInputField;
-    @FXML private Button chatSendButton;
+    @FXML
+    private Button backToLobbyButton;
+    @FXML
+    private Button endGameButton;
+    @FXML
+    private Button rotateButton;
+    @FXML
+    private Button mirrorButton;
+    @FXML
+    private Button confirmButton;
+    @FXML
+    private ScrollPane chatScrollPane;
+    @FXML
+    private VBox chatMessagesBox;
+    @FXML
+    private TextField chatInputField;
+    @FXML
+    private Button chatSendButton;
 
-    //  State
+    // State
 
     /** Which cells are currently occupied by placed pieces. */
     private final boolean[][] occupied = new boolean[BOARD_ROWS][BOARD_COLS];
@@ -210,15 +244,16 @@ public class TrigonGameScreenController {
     private int pendingAnchorCol = -1;
 
     /** Display names for the four player slots. */
-    private String[] playerNames = {"You", "Bot 1", "Bot 2", "Bot 3"};
+    private String[] playerNames = { "You", "Bot 1", "Bot 2", "Bot 3" };
     /** Whether each player slot is active in this game. */
-    private boolean[] activeSlots = {true, true, true, true};
+    private boolean[] activeSlots = { true, true, true, true };
 
-    //  Initialisation
+    // Initialisation
 
     /**
      * Called by JavaFX after all FXML fields have been injected.
-     * Sets up all UI components, registers event handlers, and starts the first turn.
+     * Sets up all UI components, registers event handlers, and starts the first
+     * turn.
      *
      * @author juliappl
      */
@@ -276,7 +311,8 @@ public class TrigonGameScreenController {
         rootPane.heightProperty().addListener((obs, o, n) -> updateBoardScale());
 
         rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
-            if (newScene == null) return;
+            if (newScene == null)
+                return;
             newScene.widthProperty().addListener((o, oldW, newW) -> updateBoardScale());
             newScene.heightProperty().addListener((o, oldH, newH) -> updateBoardScale());
             newScene.windowProperty().addListener((o, oldWindow, newWindow) -> {
@@ -317,7 +353,8 @@ public class TrigonGameScreenController {
         boardCells.clear();
         for (int row = 0; row < BOARD_ROWS; row++) {
             for (int col = 0; col < BOARD_COLS; col++) {
-                if (!validCell[row][col]) continue;
+                if (!validCell[row][col])
+                    continue;
                 boolean tipUp = tipUpAt(true, row, col);
                 Polygon tri = createTriangle(row, col, currentCellSize, tipUp);
                 tri.getStyleClass().add("trigon-board-cell");
@@ -342,13 +379,15 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Returns {@code true} if (row, col) is one of the six starting-point positions.
+     * Returns {@code true} if (row, col) is one of the six starting-point
+     * positions.
      *
      * @author juliappl
      */
     private boolean isStartPoint(int row, int col) {
         for (int[] p : START_POINTS) {
-            if (p[0] == row && p[1] == col) return true;
+            if (p[0] == row && p[1] == col)
+                return true;
         }
         return false;
     }
@@ -382,7 +421,7 @@ public class TrigonGameScreenController {
         });
     }
 
-    //  Drag & hover
+    // Drag & hover
 
     /**
      * Returns {@code true} if the pending placement covers the given board cell.
@@ -390,14 +429,17 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private boolean pendingContainsCell(int row, int col) {
-        if (!hasPendingPlacement()) return false;
+        if (!hasPendingPlacement())
+            return false;
         TrigonPieceShape piece = pieces.get(pendingPieceId);
-        if (piece == null) return false;
+        if (piece == null)
+            return false;
         TrigonPieceShape state = piece.resolve(
                 rotations[currentPlayerIndex].getOrDefault(pendingPieceId, 0),
                 mirrors[currentPlayerIndex].getOrDefault(pendingPieceId, false));
         for (Point p : state.points) {
-            if (pendingAnchorRow + p.getX() == row && pendingAnchorCol + p.getY() == col) return true;
+            if (pendingAnchorRow + p.getX() == row && pendingAnchorCol + p.getY() == col)
+                return true;
         }
         return false;
     }
@@ -408,7 +450,8 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void updateDragLayer(double sceneX, double sceneY) {
-        if (activeDragPieceId == null || dragLayer == null) return;
+        if (activeDragPieceId == null || dragLayer == null)
+            return;
         dragLayer.getChildren().clear();
         TrigonPieceShape piece = pieces.get(activeDragPieceId);
         if (piece != null) {
@@ -425,7 +468,7 @@ public class TrigonGameScreenController {
         }
     }
 
-    //  Board scaling
+    // Board scaling
 
     /**
      * Recalculates the optimal cell size to fill the available board host area,
@@ -434,19 +477,21 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void updateBoardScale() {
-        if (boardHost.getWidth() <= 0 || boardHost.getHeight() <= 0) return;
+        if (boardHost.getWidth() <= 0 || boardHost.getHeight() <= 0)
+            return;
         double hostWidth = boardHost.getWidth();
         double hostHeight = boardHost.getHeight();
         Insets insets = boardHost.getInsets();
         if (insets != null) {
-            hostWidth  -= insets.getLeft() + insets.getRight();
-            hostHeight -= insets.getTop()  + insets.getBottom();
+            hostWidth -= insets.getLeft() + insets.getRight();
+            hostHeight -= insets.getTop() + insets.getBottom();
         }
-        double availW = hostWidth  - (getBoardInsetLeft() + getBoardInsetRight());
-        double availH = hostHeight - (getBoardInsetTop()  + getBoardInsetBottom());
+        double availW = hostWidth - (getBoardInsetLeft() + getBoardInsetRight());
+        double availH = hostHeight - (getBoardInsetTop() + getBoardInsetBottom());
         int targetCell = Math.max(MIN_CELL_SIZE, Math.min(MAX_CELL_SIZE,
                 (int) Math.floor(Math.min(availW / boardUnitWidthFactor(), availH / boardUnitHeightFactor()))));
-        if (targetCell == currentCellSize) return;
+        if (targetCell == currentCellSize)
+            return;
         currentCellSize = targetCell;
         rebuildBoardCells();
         updateBoardLayersSize();
@@ -476,15 +521,17 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Synchronises the preferred/min/max sizes of all board layers and the background hex.
+     * Synchronises the preferred/min/max sizes of all board layers and the
+     * background hex.
      *
      * @author juliappl
      */
     private void updateBoardLayersSize() {
         double w = boardPixelWidth();
         double h = boardPixelHeight();
-        for (Pane layer : new Pane[]{boardGrid, placedPiecesLayer, ghostLayer, boardBase}) {
-            if (layer == null) continue;
+        for (Pane layer : new Pane[] { boardGrid, placedPiecesLayer, ghostLayer, boardBase }) {
+            if (layer == null)
+                continue;
             layer.setMinSize(0, 0);
             layer.setPrefSize(w, h);
             layer.setMaxSize(w, h);
@@ -510,7 +557,7 @@ public class TrigonGameScreenController {
         return getBoardInsetTop() + getBoardInsetBottom() + (currentCellSize * TRI_HEIGHT_FACTOR * BOARD_ROWS);
     }
 
-    //  Piece palette
+    // Piece palette
 
     /**
      * Initialises the piece palette for all four players: registers all pieces,
@@ -520,8 +567,8 @@ public class TrigonGameScreenController {
      */
     private void initPiecePalette() {
         for (int i = 0; i < 4; i++) {
-            rotations[i]    = new HashMap<>();
-            mirrors[i]      = new HashMap<>();
+            rotations[i] = new HashMap<>();
+            mirrors[i] = new HashMap<>();
             paletteNodes[i] = new HashMap<>();
         }
         registerPieces();
@@ -579,7 +626,7 @@ public class TrigonGameScreenController {
             event.consume();
         });
 
-        Border normal  = new Border(new BorderStroke(Color.web("#ffffff", 0.25),
+        Border normal = new Border(new BorderStroke(Color.web("#ffffff", 0.25),
                 BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)));
         Border hovered = new Border(new BorderStroke(Color.web("#ffffff", 0.60),
                 BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)));
@@ -590,7 +637,8 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Renders a piece shape into a {@link Pane} scaled to {@link #PALETTE_CELL_SIZE}.
+     * Renders a piece shape into a {@link Pane} scaled to
+     * {@link #PALETTE_CELL_SIZE}.
      * Applies rotation and mirror before drawing.
      *
      * @author juliappl
@@ -603,7 +651,7 @@ public class TrigonGameScreenController {
             maxRow = Math.max(maxRow, p.getX());
             maxCol = Math.max(maxCol, p.getY());
         }
-        double half   = PALETTE_CELL_SIZE / 2.0;
+        double half = PALETTE_CELL_SIZE / 2.0;
         double height = PALETTE_CELL_SIZE * TRI_HEIGHT_FACTOR;
         pane.setPrefWidth((maxCol * half) + PALETTE_CELL_SIZE);
         pane.setPrefHeight((maxRow + 1) * height);
@@ -622,7 +670,7 @@ public class TrigonGameScreenController {
         return pane;
     }
 
-    //  Placement logic
+    // Placement logic
 
     /**
      * Returns {@code true} if the current orientation of {@code pieceId} can be
@@ -632,22 +680,27 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private boolean canPlace(String pieceId, int anchorRow, int anchorCol) {
-        if (pieceId == null || anchorRow < 0 || anchorCol < 0) return false;
+        if (pieceId == null || anchorRow < 0 || anchorCol < 0)
+            return false;
         TrigonPieceShape piece = pieces.get(pieceId);
-        if (piece == null) return false;
-        if (!paletteNodes[currentPlayerIndex].containsKey(pieceId) && !pieceId.equals(pendingPieceId)) return false;
+        if (piece == null)
+            return false;
+        if (!paletteNodes[currentPlayerIndex].containsKey(pieceId) && !pieceId.equals(pendingPieceId))
+            return false;
 
         TrigonPieceShape state = piece.resolve(
                 rotations[currentPlayerIndex].getOrDefault(pieceId, 0),
                 mirrors[currentPlayerIndex].getOrDefault(pieceId, false));
 
         // The anchor cell must match the piece's tip orientation.
-        if (tipUpAt(true, anchorRow, anchorCol) != state.tipUpAtOrigin) return false;
+        if (tipUpAt(true, anchorRow, anchorCol) != state.tipUpAtOrigin)
+            return false;
 
         for (Point p : state.points) {
             int r = anchorRow + p.getX();
             int c = anchorCol + p.getY();
-            if (!isInsideBoard(r, c) || occupied[r][c]) return false;
+            if (!isInsideBoard(r, c) || occupied[r][c])
+                return false;
         }
         return true;
     }
@@ -660,22 +713,28 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private boolean placePiece(String pieceId, int anchorRow, int anchorCol) {
-        if (!canPlace(pieceId, anchorRow, anchorCol)) return false;
-        if (!paletteNodes[currentPlayerIndex].containsKey(pieceId)) return false;
+        if (!canPlace(pieceId, anchorRow, anchorCol))
+            return false;
+        if (!paletteNodes[currentPlayerIndex].containsKey(pieceId))
+            return false;
         TrigonPieceShape piece = pieces.get(pieceId);
-        if (piece == null) return false;
+        if (piece == null)
+            return false;
 
         int rotation = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
         boolean mirror = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
-        PlacedPiece placement = new PlacedPiece(pieceId, anchorRow, anchorCol, rotation, currentPlayerIndex, mirror, piece.size());
+        PlacedPiece placement = new PlacedPiece(pieceId, anchorRow, anchorCol, rotation, currentPlayerIndex, mirror,
+                piece.size());
         placedPieces.add(placement);
         applyPlacementToOccupied(placement, true);
         scores[currentPlayerIndex] += placement.points;
         renderPlacedPieces();
 
         StackPane usedCard = paletteNodes[currentPlayerIndex].remove(pieceId);
-        if (usedCard != null) piecePalette.getChildren().remove(usedCard);
-        if (pieceId.equals(selectedPieceId)) selectedPieceId = null;
+        if (usedCard != null)
+            piecePalette.getChildren().remove(usedCard);
+        if (pieceId.equals(selectedPieceId))
+            selectedPieceId = null;
         rotations[currentPlayerIndex].remove(pieceId);
         mirrors[currentPlayerIndex].remove(pieceId);
         updateLeaderboard();
@@ -684,18 +743,20 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Stages a piece for placement at the given anchor cell and shows a ghost preview.
+     * Stages a piece for placement at the given anchor cell and shows a ghost
+     * preview.
      * The move is not committed until {@link #onConfirmButtonClicked()} is called.
      * Returns {@code false} if the position is invalid.
      *
      * @author juliappl
      */
     private boolean stagePendingPlacement(String pieceId, int anchorRow, int anchorCol) {
-        if (!canPlace(pieceId, anchorRow, anchorCol)) return false;
-        pendingPieceId   = pieceId;
+        if (!canPlace(pieceId, anchorRow, anchorCol))
+            return false;
+        pendingPieceId = pieceId;
         pendingAnchorRow = anchorRow;
         pendingAnchorCol = anchorCol;
-        selectedPieceId  = pieceId;
+        selectedPieceId = pieceId;
         showGhostPreview(pieceId, anchorRow, anchorCol, true);
         turnLabel.setText("Placement ready - press Confirm");
         return true;
@@ -719,7 +780,8 @@ public class TrigonGameScreenController {
             boolean placed = placePiece(pendingPieceId, pendingAnchorRow, pendingAnchorCol);
             clearPendingPlacement();
             clearGhostPreview();
-            if (placed) turnLabel.setText("Move placed locally");
+            if (placed)
+                turnLabel.setText("Move placed locally");
             return;
         }
 
@@ -734,7 +796,8 @@ public class TrigonGameScreenController {
             clearGhostPreview();
             if (response.isMoveAccepted()) {
                 StackPane usedCard = paletteNodes[currentPlayerIndex].remove(prevPendingId);
-                if (usedCard != null) piecePalette.getChildren().remove(usedCard);
+                if (usedCard != null)
+                    piecePalette.getChildren().remove(usedCard);
                 renderGameState(response);
                 turnLabel.setText("Move sent");
             } else {
@@ -761,7 +824,7 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void clearPendingPlacement() {
-        pendingPieceId   = null;
+        pendingPieceId = null;
         pendingAnchorRow = -1;
         pendingAnchorCol = -1;
     }
@@ -791,7 +854,8 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Tracks the drag position and updates the ghost preview while the mouse is held.
+     * Tracks the drag position and updates the ghost preview while the mouse is
+     * held.
      *
      * @author juliappl
      */
@@ -810,9 +874,11 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void updateHoverPosition(double sceneX, double sceneY) {
-        if (boardGrid == null || activeDragPieceId == null) return;
+        if (boardGrid == null || activeDragPieceId == null)
+            return;
         Point2D local = boardGrid.sceneToLocal(sceneX, sceneY);
-        if (local == null) return;
+        if (local == null)
+            return;
         TriangleCell cell = findCellAt(local);
         if (cell != null) {
             if (hoverCell == null || hoverCell.row != cell.row || hoverCell.col != cell.col) {
@@ -833,7 +899,8 @@ public class TrigonGameScreenController {
      */
     private TriangleCell findCellAt(Point2D point) {
         for (TriangleCell cell : boardCells) {
-            if (cell.shape.contains(point)) return cell;
+            if (cell.shape.contains(point))
+                return cell;
         }
         return null;
     }
@@ -903,7 +970,7 @@ public class TrigonGameScreenController {
         }
     }
 
-    //  Rotate / Mirror
+    // Rotate / Mirror
 
     /**
      * Mirror button handler — delegates to {@link #mirrorActiveDragPiece()}.
@@ -923,7 +990,8 @@ public class TrigonGameScreenController {
      */
     private void mirrorActiveDragPiece() {
         String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
-        if (pieceId == null) return;
+        if (pieceId == null)
+            return;
 
         boolean prevMirror = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
         mirrors[currentPlayerIndex].put(pieceId, !prevMirror);
@@ -953,7 +1021,8 @@ public class TrigonGameScreenController {
      */
     private void rotateActiveDragPiece() {
         String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
-        if (pieceId == null) return;
+        if (pieceId == null)
+            return;
 
         int prevRotation = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
         int nextRotation = Math.floorMod(prevRotation - 1, ROTATION_STEPS);
@@ -986,7 +1055,7 @@ public class TrigonGameScreenController {
         rotateActiveDragPiece();
     }
 
-    //  Ghost preview
+    // Ghost preview
 
     /**
      * Draws a translucent ghost of the active piece at (anchorRow, anchorCol).
@@ -997,22 +1066,25 @@ public class TrigonGameScreenController {
     private void showGhostPreview(String pieceId, int anchorRow, int anchorCol, boolean valid) {
         ghostLayer.getChildren().clear();
         TrigonPieceShape piece = pieces.get(pieceId);
-        if (piece == null) return;
+        if (piece == null)
+            return;
         TrigonPieceShape state = piece.resolve(
                 rotations[currentPlayerIndex].getOrDefault(pieceId, 0),
                 mirrors[currentPlayerIndex].getOrDefault(pieceId, false));
 
         // Skip if any cell would land outside the board.
         for (Point p : state.points) {
-            if (!isInsideBoard(anchorRow + p.getX(), anchorCol + p.getY())) return;
+            if (!isInsideBoard(anchorRow + p.getX(), anchorCol + p.getY()))
+                return;
         }
 
-        Color pieceColor   = PLAYER_COLORS[currentPlayerIndex];
+        Color pieceColor = PLAYER_COLORS[currentPlayerIndex];
         Color invalidColor = Color.web("#e74c3c");
         for (Point p : state.points) {
             int r = anchorRow + p.getX();
             int c = anchorCol + p.getY();
-            if (!isInsideBoard(r, c)) continue;
+            if (!isInsideBoard(r, c))
+                continue;
             boolean tipUp = tipUpAt(true, r, c);
             Polygon ghost = createTriangle(r, c, currentCellSize, tipUp);
             ghost.setStrokeLineJoin(StrokeLineJoin.ROUND);
@@ -1038,13 +1110,15 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void clearGhostPreview() {
-        if (ghostLayer != null) ghostLayer.getChildren().clear();
+        if (ghostLayer != null)
+            ghostLayer.getChildren().clear();
     }
 
     // Rendering
 
     /**
-     * Redraws all confirmed pieces on the placed-pieces layer using current cell size.
+     * Redraws all confirmed pieces on the placed-pieces layer using current cell
+     * size.
      *
      * @author juliappl
      */
@@ -1052,13 +1126,15 @@ public class TrigonGameScreenController {
         placedPiecesLayer.getChildren().clear();
         for (PlacedPiece pp : placedPieces) {
             TrigonPieceShape piece = pieces.get(pp.pieceId);
-            if (piece == null) continue;
+            if (piece == null)
+                continue;
             TrigonPieceShape state = piece.resolve(pp.rotation, pp.mirrored);
             Color pColor = PLAYER_COLORS[pp.playerIndex];
             for (Point p : state.points) {
                 int r = pp.anchorRow + p.getX();
                 int c = pp.anchorCol + p.getY();
-                if (!isInsideBoard(r, c)) continue;
+                if (!isInsideBoard(r, c))
+                    continue;
                 boolean tipUp = tipUpAt(true, r, c);
                 Polygon block = createTriangle(r, c, currentCellSize, tipUp);
                 block.getStyleClass().add("trigon-piece-block");
@@ -1073,22 +1149,25 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Marks all cells of a placed piece as occupied ({@code true}) or free ({@code false}).
+     * Marks all cells of a placed piece as occupied ({@code true}) or free
+     * ({@code false}).
      *
      * @author juliappl
      */
     private void applyPlacementToOccupied(PlacedPiece pp, boolean setOccupied) {
         TrigonPieceShape piece = pieces.get(pp.pieceId);
-        if (piece == null) return;
+        if (piece == null)
+            return;
         TrigonPieceShape state = piece.resolve(pp.rotation, pp.mirrored);
         for (Point p : state.points) {
             int r = pp.anchorRow + p.getX();
             int c = pp.anchorCol + p.getY();
-            if (isInsideBoard(r, c)) occupied[r][c] = setOccupied;
+            if (isInsideBoard(r, c))
+                occupied[r][c] = setOccupied;
         }
     }
 
-    //  Turn management
+    // Turn management
 
     /**
      * Moves to the next player: advances the index, refreshes the palette, and
@@ -1117,13 +1196,16 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Highlights the active player's leaderboard row and starts a subtle pulse animation.
+     * Highlights the active player's leaderboard row and starts a subtle pulse
+     * animation.
      *
      * @author juliappl
      */
     private void updateScoreboardTurnHighlight() {
-        HBox[] rows = {youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow};
-        for (HBox row : rows) if (row != null) row.getStyleClass().remove("game-score-row-active");
+        HBox[] rows = { youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow };
+        for (HBox row : rows)
+            if (row != null)
+                row.getStyleClass().remove("game-score-row-active");
         if (currentPlayerIndex >= 0 && currentPlayerIndex < rows.length && rows[currentPlayerIndex] != null) {
             HBox activeRow = rows[currentPlayerIndex];
             activeRow.getStyleClass().add("game-score-row-active");
@@ -1140,14 +1222,18 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void startPulseOnRow(HBox row) {
-        if (row == null) return;
+        if (row == null)
+            return;
         if (pulsingRow == row && activeRowPulse != null
-                && activeRowPulse.getStatus() == Animation.Status.RUNNING) return;
+                && activeRowPulse.getStatus() == Animation.Status.RUNNING)
+            return;
         stopPulse();
         pulsingRow = row;
         activeRowPulse = new ScaleTransition(Duration.millis(850), row);
-        activeRowPulse.setFromX(1.0); activeRowPulse.setFromY(1.0);
-        activeRowPulse.setToX(1.02);  activeRowPulse.setToY(1.02);
+        activeRowPulse.setFromX(1.0);
+        activeRowPulse.setFromY(1.0);
+        activeRowPulse.setToX(1.02);
+        activeRowPulse.setToY(1.02);
         activeRowPulse.setAutoReverse(true);
         activeRowPulse.setCycleCount(Animation.INDEFINITE);
         activeRowPulse.play();
@@ -1159,8 +1245,15 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void stopPulse() {
-        if (activeRowPulse != null) { activeRowPulse.stop(); activeRowPulse = null; }
-        if (pulsingRow != null) { pulsingRow.setScaleX(1.0); pulsingRow.setScaleY(1.0); pulsingRow = null; }
+        if (activeRowPulse != null) {
+            activeRowPulse.stop();
+            activeRowPulse = null;
+        }
+        if (pulsingRow != null) {
+            pulsingRow.setScaleX(1.0);
+            pulsingRow.setScaleY(1.0);
+            pulsingRow = null;
+        }
     }
 
     // Leaderboard
@@ -1172,29 +1265,37 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void initLeaderboard() {
-        String[] names  = SessionStore.getPlayerNames();
+        String[] names = SessionStore.getPlayerNames();
         boolean[] active = SessionStore.getActiveSlots();
-        if (names != null)  playerNames  = names;
-        if (active != null) activeSlots  = active;
+        if (names != null)
+            playerNames = names;
+        if (active != null)
+            activeSlots = active;
 
-        if (youNameLabel  != null) youNameLabel.setText(playerNames[0] != null ? playerNames[0] : "You");
-        if (bot1NameLabel != null) bot1NameLabel.setText(playerNames[1] != null ? playerNames[1] : "Bot 1");
-        if (bot2NameLabel != null) bot2NameLabel.setText(playerNames[2] != null ? playerNames[2] : "Bot 2");
-        if (bot3NameLabel != null) bot3NameLabel.setText(playerNames[3] != null ? playerNames[3] : "Bot 3");
+        if (youNameLabel != null)
+            youNameLabel.setText(playerNames[0] != null ? playerNames[0] : "You");
+        if (bot1NameLabel != null)
+            bot1NameLabel.setText(playerNames[1] != null ? playerNames[1] : "Bot 1");
+        if (bot2NameLabel != null)
+            bot2NameLabel.setText(playerNames[2] != null ? playerNames[2] : "Bot 2");
+        if (bot3NameLabel != null)
+            bot3NameLabel.setText(playerNames[3] != null ? playerNames[3] : "Bot 3");
 
         updateLeaderboard();
         updateScoreboardRows();
     }
 
     /**
-     * Shows or hides each player's score row depending on whether the slot is active.
+     * Shows or hides each player's score row depending on whether the slot is
+     * active.
      *
      * @author juliappl
      */
     private void updateScoreboardRows() {
-        HBox[] rows = {youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow};
+        HBox[] rows = { youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow };
         for (int i = 0; i < rows.length; i++) {
-            if (rows[i] == null) continue;
+            if (rows[i] == null)
+                continue;
             rows[i].setManaged(activeSlots[i]);
             rows[i].setVisible(activeSlots[i]);
         }
@@ -1206,13 +1307,17 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void updateLeaderboard() {
-        if (youScoreLabel  != null) youScoreLabel.setText(String.valueOf(scores[0]));
-        if (bot1ScoreLabel != null) bot1ScoreLabel.setText(String.valueOf(scores[1]));
-        if (bot2ScoreLabel != null) bot2ScoreLabel.setText(String.valueOf(scores[2]));
-        if (bot3ScoreLabel != null) bot3ScoreLabel.setText(String.valueOf(scores[3]));
+        if (youScoreLabel != null)
+            youScoreLabel.setText(String.valueOf(scores[0]));
+        if (bot1ScoreLabel != null)
+            bot1ScoreLabel.setText(String.valueOf(scores[1]));
+        if (bot2ScoreLabel != null)
+            bot2ScoreLabel.setText(String.valueOf(scores[2]));
+        if (bot3ScoreLabel != null)
+            bot3ScoreLabel.setText(String.valueOf(scores[3]));
     }
 
-    //  Chat
+    // Chat
 
     /**
      * Adds the welcome system message to an empty chat box on startup.
@@ -1234,22 +1339,27 @@ public class TrigonGameScreenController {
      */
     @FXML
     private void onChatSendClicked() {
-        if (chatInputField == null || chatMessagesBox == null) return;
+        if (chatInputField == null || chatMessagesBox == null)
+            return;
         String text = chatInputField.getText().trim();
-        if (text.isEmpty()) return;
+        if (text.isEmpty())
+            return;
         Label msg = new Label("You: " + text);
         msg.getStyleClass().add("chat-message");
         chatMessagesBox.getChildren().add(msg);
         chatInputField.clear();
         try {
-            if (chatScrollPane != null) { chatScrollPane.layout(); chatScrollPane.setVvalue(1.0); }
+            if (chatScrollPane != null) {
+                chatScrollPane.layout();
+                chatScrollPane.setVvalue(1.0);
+            }
             chatMessagesBox.layout();
         } catch (Exception ignored) {
             // Layout errors during scene transitions can safely be ignored.
         }
     }
 
-    //  Navigation
+    // Navigation
 
     /**
      * Ends the game and navigates to the EndGame screen.
@@ -1286,16 +1396,20 @@ public class TrigonGameScreenController {
         }
     }
 
-    //  Animations & feedback
+    // Animations & feedback
 
     /**
-     * Plays a short horizontal shake on the board to signal an invalid move attempt.
+     * Plays a short horizontal shake on the board to signal an invalid move
+     * attempt.
      *
      * @author juliappl
      */
     private void playInvalidMoveAnimation() {
         TranslateTransition shake = new TranslateTransition(Duration.millis(55), boardHost);
-        shake.setFromX(0); shake.setByX(8); shake.setCycleCount(4); shake.setAutoReverse(true);
+        shake.setFromX(0);
+        shake.setByX(8);
+        shake.setCycleCount(4);
+        shake.setAutoReverse(true);
         shake.setOnFinished(e -> boardHost.setTranslateX(0));
         shake.play();
         turnLabel.setText("Invalid move");
@@ -1308,35 +1422,41 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void showToast(String message) {
-        if (rootPane == null) return;
-        if (activeToast != null) { activeToast.stop(); activeToast = null; }
-        if (toastLabel != null) rootPane.getChildren().remove(toastLabel);
+        if (rootPane == null)
+            return;
+        if (activeToast != null) {
+            activeToast.stop();
+            activeToast = null;
+        }
+        if (toastLabel != null)
+            rootPane.getChildren().remove(toastLabel);
 
         toastLabel = new Label(message);
         toastLabel.getStyleClass().add("trigon-toast");
         toastLabel.setStyle(
-            "-fx-background-color: rgba(20,20,30,0.88);" +
-            "-fx-text-fill: #f0e060;" +
-            "-fx-font-size: 13px;" +
-            "-fx-font-weight: 700;" +
-            "-fx-padding: 10 20 10 20;" +
-            "-fx-background-radius: 20;" +
-            "-fx-border-radius: 20;" +
-            "-fx-border-color: rgba(240,224,96,0.55);" +
-            "-fx-border-width: 1;" +
-            "-fx-effect: dropshadow(gaussian,rgba(0,0,0,0.60),14,0.3,0,3);"
-        );
+                "-fx-background-color: rgba(20,20,30,0.88);" +
+                        "-fx-text-fill: #f0e060;" +
+                        "-fx-font-size: 13px;" +
+                        "-fx-font-weight: 700;" +
+                        "-fx-padding: 10 20 10 20;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-border-radius: 20;" +
+                        "-fx-border-color: rgba(240,224,96,0.55);" +
+                        "-fx-border-width: 1;" +
+                        "-fx-effect: dropshadow(gaussian,rgba(0,0,0,0.60),14,0.3,0,3);");
         toastLabel.setMouseTransparent(true);
         StackPane.setAlignment(toastLabel, Pos.BOTTOM_CENTER);
         StackPane.setMargin(toastLabel, new Insets(0, 0, 48, 0));
         toastLabel.setOpacity(0);
         rootPane.getChildren().add(toastLabel);
 
-        FadeTransition fadeIn  = new FadeTransition(Duration.millis(180), toastLabel);
-        fadeIn.setFromValue(0); fadeIn.setToValue(1);
-        PauseTransition hold   = new PauseTransition(Duration.millis(1800));
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(180), toastLabel);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        PauseTransition hold = new PauseTransition(Duration.millis(1800));
         FadeTransition fadeOut = new FadeTransition(Duration.millis(350), toastLabel);
-        fadeOut.setFromValue(1); fadeOut.setToValue(0);
+        fadeOut.setFromValue(1);
+        fadeOut.setToValue(0);
 
         activeToast = new SequentialTransition(fadeIn, hold, fadeOut);
         Label captured = toastLabel;
@@ -1344,7 +1464,7 @@ public class TrigonGameScreenController {
         activeToast.play();
     }
 
-    //  Geometry helpers
+    // Geometry helpers
 
     /**
      * Returns the left CSS inset of the board grid pane (0 if unavailable).
@@ -1383,7 +1503,8 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Returns {@code true} if (row, col) is inside the board bounds and marked valid.
+     * Returns {@code true} if (row, col) is inside the board bounds and marked
+     * valid.
      *
      * @author juliappl
      */
@@ -1399,20 +1520,22 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private Polygon createTriangle(int row, int col, int cellSize, boolean tipUp) {
-        double half   = cellSize / 2.0;
+        double half = cellSize / 2.0;
         double height = cellSize * TRI_HEIGHT_FACTOR;
         double x = col * half;
         double y = row * height;
         if (tipUp) {
-            return new Polygon(x, y + height,  x + half, y,  x + cellSize, y + height);
+            return new Polygon(x, y + height, x + half, y, x + cellSize, y + height);
         }
-        return new Polygon(x, y,  x + cellSize, y,  x + half, y + height);
+        return new Polygon(x, y, x + cellSize, y, x + half, y + height);
     }
 
-/**
-     * Returns {@code true} if the cell at (row, col) is tip-up given the orientation
+    /**
+     * Returns {@code true} if the cell at (row, col) is tip-up given the
+     * orientation
      * flag of the piece or board.
-     * A cell is tip-up when {@code (row+col) % 2 == 0} and {@code tipUpAtOrigin} is true.
+     * A cell is tip-up when {@code (row+col) % 2 == 0} and {@code tipUpAtOrigin} is
+     * true.
      *
      * @author juliappl
      */
@@ -1421,34 +1544,37 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Creates a smaller triangular start-point marker centred inside the given cell.
+     * Creates a smaller triangular start-point marker centred inside the given
+     * cell.
      *
      * @author juliappl
      */
     private Polygon createStartMarker(int row, int col, int cellSize, boolean tipUp) {
-        double markerSize   = cellSize * 0.58;
-        double markerHalf   = markerSize / 2.0;
+        double markerSize = cellSize * 0.58;
+        double markerHalf = markerSize / 2.0;
         double markerHeight = markerSize * TRI_HEIGHT_FACTOR;
-        double baseHalf     = cellSize / 2.0;
-        double baseHeight   = cellSize * TRI_HEIGHT_FACTOR;
-        double x = (col * baseHalf)  + ((cellSize - markerSize) / 2.0);
+        double baseHalf = cellSize / 2.0;
+        double baseHeight = cellSize * TRI_HEIGHT_FACTOR;
+        double x = (col * baseHalf) + ((cellSize - markerSize) / 2.0);
         double y = (row * baseHeight) + ((baseHeight - markerHeight) / 2.0);
         if (tipUp) {
-            return new Polygon(x, y + markerHeight,  x + markerHalf, y,  x + markerSize, y + markerHeight);
+            return new Polygon(x, y + markerHeight, x + markerHalf, y, x + markerSize, y + markerHeight);
         }
-        return new Polygon(x, y,  x + markerSize, y,  x + markerHalf, y + markerHeight);
+        return new Polygon(x, y, x + markerSize, y, x + markerHalf, y + markerHeight);
     }
 
     /**
-     * Redraws or updates the decorative hexagonal background polygon and the hex-shaped
+     * Redraws or updates the decorative hexagonal background polygon and the
+     * hex-shaped
      * clip regions for the board, ghost, and placed-pieces layers.
      *
      * @author juliappl
      */
     private void updateBoardHex(double boardWidth, double boardHeight) {
-        if (boardBase == null || boardWidth <= 0 || boardHeight <= 0) return;
+        if (boardBase == null || boardWidth <= 0 || boardHeight <= 0)
+            return;
         double inset = boardWidth / 4.0;
-        double midY  = boardHeight / 2.0;
+        double midY = boardHeight / 2.0;
 
         if (boardHex == null) {
             boardHex = new Polygon();
@@ -1459,11 +1585,11 @@ public class TrigonGameScreenController {
         setHexPoints(boardHex, boardWidth, boardHeight, inset, midY);
 
         boardGridClip = ensureClip(boardGridClip);
-        ghostClip     = ensureClip(ghostClip);
-        placedClip    = ensureClip(placedClip);
+        ghostClip = ensureClip(ghostClip);
+        placedClip = ensureClip(placedClip);
         setHexPoints(boardGridClip, boardWidth, boardHeight, inset, midY);
-        setHexPoints(ghostClip,     boardWidth, boardHeight, inset, midY);
-        setHexPoints(placedClip,    boardWidth, boardHeight, inset, midY);
+        setHexPoints(ghostClip, boardWidth, boardHeight, inset, midY);
+        setHexPoints(placedClip, boardWidth, boardHeight, inset, midY);
         boardGrid.setClip(boardGridClip);
         ghostLayer.setClip(ghostClip);
         placedPiecesLayer.setClip(placedClip);
@@ -1475,7 +1601,8 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private Polygon ensureClip(Polygon clip) {
-        if (clip != null) return clip;
+        if (clip != null)
+            return clip;
         Polygon p = new Polygon();
         p.setSmooth(true);
         return p;
@@ -1493,8 +1620,7 @@ public class TrigonGameScreenController {
                 width, midY,
                 width - inset, height,
                 inset, height,
-                0.0, midY
-        );
+                0.0, midY);
     }
 
     /**
@@ -1504,17 +1630,18 @@ public class TrigonGameScreenController {
      */
     private void clearDragState() {
         activeDragPieceId = null;
-        hoverCell         = null;
-        pendingPieceId    = null;
-        pendingAnchorRow  = -1;
-        pendingAnchorCol  = -1;
-        lastDragSceneX    = -1;
-        lastDragSceneY    = -1;
-        if (dragLayer != null) dragLayer.getChildren().clear();
+        hoverCell = null;
+        pendingPieceId = null;
+        pendingAnchorRow = -1;
+        pendingAnchorCol = -1;
+        lastDragSceneX = -1;
+        lastDragSceneY = -1;
+        if (dragLayer != null)
+            dragLayer.getChildren().clear();
         clearGhostPreview();
     }
 
-    //  Server state sync
+    // Server state sync
 
     /**
      * Applies a full game state received from the server: resets occupied cells,
@@ -1523,18 +1650,21 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private void renderGameState(GameStateResponse response) {
-        if (response == null || response.getOccupiedCells() == null) return;
+        if (response == null || response.getOccupiedCells() == null)
+            return;
         for (int row = 0; row < BOARD_ROWS; row++)
             for (int col = 0; col < BOARD_COLS; col++)
                 occupied[row][col] = false;
 
         placedPieces.clear();
         placedPiecesLayer.getChildren().clear();
-        for (int i = 0; i < scores.length; i++) scores[i] = 0;
+        for (int i = 0; i < scores.length; i++)
+            scores[i] = 0;
 
         for (PlacedCell cell : response.getOccupiedCells()) {
             int r = cell.getRow(), c = cell.getCol(), pi = cell.getPlayerIndex();
-            if (!isInsideBoard(r, c)) continue;
+            if (!isInsideBoard(r, c))
+                continue;
             occupied[r][c] = true;
             boolean tipUp = tipUpAt(true, r, c);
             Polygon block = createTriangle(r, c, currentCellSize, tipUp);
@@ -1546,7 +1676,8 @@ public class TrigonGameScreenController {
             block.setStrokeLineJoin(StrokeLineJoin.ROUND);
             block.setStrokeLineCap(StrokeLineCap.ROUND);
             placedPiecesLayer.getChildren().add(block);
-            if (pi >= 0 && pi < 4) scores[pi]++;
+            if (pi >= 0 && pi < 4)
+                scores[pi]++;
         }
 
         clearDragState();
@@ -1559,15 +1690,18 @@ public class TrigonGameScreenController {
     }
 
     /**
-     * Builds the list of {@link PlacedCell} objects for the pending move to send to the server.
+     * Builds the list of {@link PlacedCell} objects for the pending move to send to
+     * the server.
      *
      * @author juliappl
      */
     private List<PlacedCell> buildPendingMoveCells() {
         List<PlacedCell> cells = new ArrayList<>();
-        if (!hasPendingPlacement()) return cells;
+        if (!hasPendingPlacement())
+            return cells;
         TrigonPieceShape piece = pieces.get(pendingPieceId);
-        if (piece == null) return cells;
+        if (piece == null)
+            return cells;
         TrigonPieceShape state = piece.resolve(
                 rotations[currentPlayerIndex].getOrDefault(pendingPieceId, 0),
                 mirrors[currentPlayerIndex].getOrDefault(pendingPieceId, false));
@@ -1577,18 +1711,22 @@ public class TrigonGameScreenController {
         return cells;
     }
 
-    //  TrigonPieceShape
+    // TrigonPieceShape
 
     /**
-     * Immutable representation of a Trigon piece shape in local (row, col) coordinates.
+     * Immutable representation of a Trigon piece shape in local (row, col)
+     * coordinates.
      *
-     * <p>Rotation and mirroring use axial (cube) coordinates:
+     * <p>
+     * Rotation and mirroring map the piece into an absolute triangular grid, apply
+     * a 60° rotation or reflection across the vertical axis, and then normalize:
      * <ul>
-     *   <li>Convert:  q = col − row,  r = row</li>
-     *   <li>Rotate 60° CCW:  q' = −r,  r' = q+r  →  row' = r',  col' = q'+r' = q</li>
-     *   <li>Mirror (vertical axis):  q' = −q−r,  r' = r  →  row' = r,  col' = −q</li>
+     * <li>Absolute Coordinates: absC = col + (tipUpAtOrigin ? 0 : 1), absR =
+     * row</li>
+     * <li>Rotate 60° CCW: transforms depending on the parity of (absR + absC)</li>
+     * <li>Mirror (vertical axis): absC' = -absC - 2, absR' = absR</li>
      * </ul>
-     * tipUpAtOrigin flips on every rotate or mirror step, and is corrected for the
+     * tipUpAtOrigin is evaluated absolutely during normalization.
      * parity shift introduced by normalization.
      *
      * @author juliappl
@@ -1606,44 +1744,60 @@ public class TrigonGameScreenController {
         final boolean tipUpAtOrigin;
 
         TrigonPieceShape(String id, List<Point> points, boolean tipUpAtOrigin) {
-            this.id             = id;
-            this.points         = Collections.unmodifiableList(points);
-            this.tipUpAtOrigin  = tipUpAtOrigin;
+            this.id = id;
+            this.points = Collections.unmodifiableList(points);
+            this.tipUpAtOrigin = tipUpAtOrigin;
         }
 
         /** Returns the number of triangles in this piece. @author juliappl */
-        int size() { return points.size(); }
+        int size() {
+            return points.size();
+        }
 
         /**
-         * Returns a new shape rotated 60° CCW using axial cube coordinates.
+         * Returns a new shape rotated 60° CCW using triangular grid coordinates.
          *
          * @author juliappl
          */
         TrigonPieceShape rotate() {
             List<Point> rotated = new ArrayList<>(points.size());
             for (Point p : points) {
-                int row = p.getX(), col = p.getY();
-                int q = col - row, r = row;       // to axial
-                int qr = -r, rr = q + r;          // rotate: q'=-r, r'=q+r
-                rotated.add(new Point(rr, qr + rr)); // back to (row, col)
+                int r = p.getX(), c = p.getY();
+                int absR = r;
+                int absC = c + (tipUpAtOrigin ? 0 : 1);
+
+                int rPrime, cPrime;
+                if ((absR + absC) % 2 == 0) {
+                    rPrime = (absR + absC + 2) / 2;
+                    cPrime = (absC - 3 * absR) / 2;
+                } else {
+                    rPrime = (absR + absC + 1) / 2;
+                    cPrime = (absC - 3 * absR + 1) / 2;
+                }
+                rotated.add(new Point(rPrime, cPrime));
             }
-            return normalize(id, rotated, !tipUpAtOrigin);
+            return normalize(id, rotated, true);
         }
 
         /**
-         * Returns a new shape mirrored across the vertical axis using axial cube coordinates.
+         * Returns a new shape mirrored across the vertical axis using triangular grid
+         * coordinates.
          *
          * @author juliappl
          */
         TrigonPieceShape mirror() {
             List<Point> mirrored = new ArrayList<>(points.size());
             for (Point p : points) {
-                int row = p.getX(), col = p.getY();
-                int q = col - row, r = row;       // to axial
-                int qm = -q - r, rm = r;          // mirror: q'=-q-r, r'=r
-                mirrored.add(new Point(rm, qm + rm)); // back to (row, col)
+                int r = p.getX(), c = p.getY();
+                int absR = r;
+                int absC = c + (tipUpAtOrigin ? 0 : 1);
+
+                int rPrime = absR;
+                int cPrime = -absC - 2;
+
+                mirrored.add(new Point(rPrime, cPrime));
             }
-            return normalize(id, mirrored, !tipUpAtOrigin);
+            return normalize(id, mirrored, true);
         }
 
         /**
@@ -1654,9 +1808,11 @@ public class TrigonGameScreenController {
          */
         TrigonPieceShape resolve(int rotationStep, boolean doMirror) {
             TrigonPieceShape s = this;
-            if (doMirror) s = s.mirror();
+            if (doMirror)
+                s = s.mirror();
             int steps = Math.floorMod(rotationStep, ROTATION_STEPS);
-            for (int i = 0; i < steps; i++) s = s.rotate();
+            for (int i = 0; i < steps; i++)
+                s = s.rotate();
             return s;
         }
 
@@ -1669,11 +1825,14 @@ public class TrigonGameScreenController {
         private static TrigonPieceShape normalize(String id, List<Point> pts, boolean tipUp) {
             int minRow = Integer.MAX_VALUE, minCol = Integer.MAX_VALUE;
             for (Point p : pts) {
-                if (p.getX() < minRow) minRow = p.getX();
-                if (p.getY() < minCol) minCol = p.getY();
+                if (p.getX() < minRow)
+                    minRow = p.getX();
+                if (p.getY() < minCol)
+                    minCol = p.getY();
             }
             List<Point> norm = new ArrayList<>(pts.size());
-            for (Point p : pts) norm.add(new Point(p.getX() - minRow, p.getY() - minCol));
+            for (Point p : pts)
+                norm.add(new Point(p.getX() - minRow, p.getY() - minCol));
             // If the shift (minRow + minCol) is odd, the (row+col) parity at origin flips.
             boolean newTipUp = ((minRow + minCol) % 2 != 0) ? !tipUp : tipUp;
             return new TrigonPieceShape(id, norm, newTipUp);
@@ -1691,33 +1850,33 @@ public class TrigonGameScreenController {
      */
     private void registerPieces() {
         // 1 triangle
-        addPiece("101", true,  0,0);
+        addPiece("101", true, 0, 0);
         // 2 triangles
-        addPiece("102", true,  0,0, 0,1);
+        addPiece("102", true, 0, 0, 0, 1);
         // 3 triangles
-        addPiece("103", true,  0,0, 0,1, 0,2);
+        addPiece("103", true, 0, 0, 0, 1, 0, 2);
         // 4 triangles
-        addPiece("104", true,  0,0, 0,1, 0,2, 0,3);
-        addPiece("105", false, 0,1, 1,0, 1,1, 1,2);
-        addPiece("106", true,  0,2, 1,0, 1,1, 1,2);
+        addPiece("104", true, 0, 0, 0, 1, 0, 2, 0, 3);
+        addPiece("105", false, 0, 1, 1, 0, 1, 1, 1, 2);
+        addPiece("106", true, 0, 2, 1, 0, 1, 1, 1, 2);
         // 5 triangles
-        addPiece("107", true,  0,0, 0,1, 0,2, 0,3, 0,4);
-        addPiece("108", false, 0,1, 1,0, 1,1, 1,2, 1,3);
-        addPiece("109", true,  0,0, 0,2, 1,0, 1,1, 1,2);
-        addPiece("110", false, 0,3, 1,0, 1,1, 1,2, 1,3);
+        addPiece("107", true, 0, 0, 0, 1, 0, 2, 0, 3, 0, 4);
+        addPiece("108", false, 0, 1, 1, 0, 1, 1, 1, 2, 1, 3);
+        addPiece("109", true, 0, 0, 0, 2, 1, 0, 1, 1, 1, 2);
+        addPiece("110", false, 0, 3, 1, 0, 1, 1, 1, 2, 1, 3);
         // 6 triangles
-        addPiece("111", true,  0,0, 0,1, 0,2, 0,3, 0,4, 0,5);
-        addPiece("112", false, 0,1, 1,0, 1,1, 1,2, 1,3, 1,4);
-        addPiece("113", true,  0,0, 0,1, 0,2, 1,0, 1,1, 1,2);
-        addPiece("114", true,  0,4, 1,0, 1,1, 1,2, 1,3, 1,4);
-        addPiece("115", true,  0,2, 1,0, 1,1, 1,2, 1,3, 1,4);
-        addPiece("116", false, 0,0, 0,1, 1,0, 1,1, 1,2, 1,3);
-        addPiece("117", false, 0,2, 0,3, 1,0, 1,1, 1,2, 1,3);
-        addPiece("118", true,  0,1, 0,2, 1,0, 1,1, 1,2, 1,3);
-        addPiece("119", false, 0,0, 0,1, 0,2, 1,0, 1,1, 1,2);
-        addPiece("120", true,  0,0, 0,1, 0,2, 1,2, 1,3, 1,4);
-        addPiece("121", false, 0,3, 0,4, 1,0, 1,1, 1,2, 1,3);
-        addPiece("122", true,  0,0, 0,1, 0,2, 1,1, 1,2, 1,3);
+        addPiece("111", true, 0, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0, 5);
+        addPiece("112", false, 0, 1, 1, 0, 1, 1, 1, 2, 1, 3, 1, 4);
+        addPiece("113", true, 0, 0, 0, 1, 0, 2, 1, 0, 1, 1, 1, 2);
+        addPiece("114", true, 0, 4, 1, 0, 1, 1, 1, 2, 1, 3, 1, 4);
+        addPiece("115", true, 0, 2, 1, 0, 1, 1, 1, 2, 1, 3, 1, 4);
+        addPiece("116", false, 0, 0, 0, 1, 1, 0, 1, 1, 1, 2, 1, 3);
+        addPiece("117", false, 0, 2, 0, 3, 1, 0, 1, 1, 1, 2, 1, 3);
+        addPiece("118", true, 0, 1, 0, 2, 1, 0, 1, 1, 1, 2, 1, 3);
+        addPiece("119", false, 0, 0, 0, 1, 0, 2, 1, 0, 1, 1, 1, 2);
+        addPiece("120", true, 0, 0, 0, 1, 0, 2, 1, 2, 1, 3, 1, 4);
+        addPiece("121", false, 0, 3, 0, 4, 1, 0, 1, 1, 1, 2, 1, 3);
+        addPiece("122", true, 0, 0, 0, 1, 0, 2, 1, 1, 1, 2, 1, 3);
     }
 
     /**
@@ -1728,14 +1887,16 @@ public class TrigonGameScreenController {
      */
     private void addPiece(String id, boolean tipUpAtOrigin, int... pairs) {
         List<Point> list = new ArrayList<>(pairs.length / 2);
-        for (int i = 0; i < pairs.length; i += 2) list.add(new Point(pairs[i], pairs[i + 1]));
+        for (int i = 0; i < pairs.length; i += 2)
+            list.add(new Point(pairs[i], pairs[i + 1]));
         pieces.put(id, new TrigonPieceShape(id, list, tipUpAtOrigin));
     }
 
-    //  Inner data classes
+    // Inner data classes
 
     /**
-     * Associates a board grid position (row, col) with its rendered triangle polygon.
+     * Associates a board grid position (row, col) with its rendered triangle
+     * polygon.
      *
      * @author juliappl
      */
@@ -1743,9 +1904,10 @@ public class TrigonGameScreenController {
         final int row;
         final int col;
         final Polygon shape;
+
         TriangleCell(int row, int col, Polygon shape) {
-            this.row   = row;
-            this.col   = col;
+            this.row = row;
+            this.col = col;
             this.shape = shape;
         }
     }
@@ -1765,14 +1927,14 @@ public class TrigonGameScreenController {
         final int points;
 
         PlacedPiece(String pieceId, int anchorRow, int anchorCol,
-                    int rotation, int playerIndex, boolean mirrored, int points) {
-            this.pieceId     = pieceId;
-            this.anchorRow   = anchorRow;
-            this.anchorCol   = anchorCol;
-            this.rotation    = rotation;
+                int rotation, int playerIndex, boolean mirrored, int points) {
+            this.pieceId = pieceId;
+            this.anchorRow = anchorRow;
+            this.anchorCol = anchorCol;
+            this.rotation = rotation;
             this.playerIndex = playerIndex;
-            this.mirrored    = mirrored;
-            this.points      = points;
+            this.mirrored = mirrored;
+            this.points = points;
         }
     }
 }
