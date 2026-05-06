@@ -336,12 +336,7 @@ public class JoinGameController {
         }
 
         String normalizedLobbyId = lobbyId.trim().toUpperCase();
-        String hostIp = discoveredLobbyHosts.get(normalizedLobbyId);
-
-        if (hostIp == null) {
-            System.out.println("Lobby has not been discovered yet.");
-            return;
-        }
+        String hostIp = discoveredLobbyHosts.getOrDefault(normalizedLobbyId, "localhost");
 
         try {
             NetworkManager.setRemoteHost(hostIp);
