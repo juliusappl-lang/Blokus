@@ -92,9 +92,12 @@ public class LobbyController {
             {{0,0},{1,0},{2,0},{1,1}},
             {{0,0},{1,0},{1,1},{2,1}}
     };
+    private Timeline lobbyRefreshTimeline;
+
 
     @FXML
     public void initialize() {
+        startLobbyRefresh();
         setupBackground();
         setupResponsiveScale();
         setupHeader();
@@ -106,6 +109,115 @@ public class LobbyController {
         animateContentEntry();
         loadAndDisplayLobbyId();
     }
+
+    //@author sagarip
+    // Starts an automatic refresh loop so the lobby always shows the newest players
+    private void startLobbyRefresh() {
+        String lobbyId = SessionStore.getCurrentLobbyId();
+
+        if (lobbyId == null || lobbyId.isBlank()) {
+            return;
+        }
+
+        lobbyRefreshTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO, e -> refreshLobbyFromServer()),
+                new KeyFrame(Duration.seconds(2), e -> refreshLobbyFromServer())
+        );
+
+        lobbyRefreshTimeline.setCycleCount(Timeline.INDEFINITE);
+        lobbyRefreshTimeline.play();
+    }
+
+    //@author sagarip
+    // Loads the current lobby from the server in the background.
+    private void refreshLobbyFromServer() {
+        String lobbyId = SessionStore.getCurrentLobbyId();
+
+        if (lobbyId == null || lobbyId.isBlank()) {
+            return;
+        }
+
+        new Thread(() -> {
+            try {
+                AuthService authService = new AuthService();
+                LobbyResponse lobby = authService.getLobby(lobbyId);
+
+                javafx.application.Platform.runLater(() -> displayLobbyPlayers(lobby));
+
+            } catch (Exception e) {
+                System.err.println("Lobby could not be updated: " + e.getMessage());
+            }
+        }).start();
+    }
+
+    //@author sagarip
+    // Updates the lobby screen with the real player names from the server
+    private void displayLobbyPlayers(LobbyResponse lobby) {
+        if (lobby == null || lobby.getPlayers() == null) {
+            return;
+        }
+
+        java.util.List<String> players = lobby.getPlayers();
+
+        if (lobbyIdLabel != null) {
+            lobbyIdLabel.setText("#" + lobby.getLobbyId());
+        }
+
+        if (hostNameLabel != null) {
+            if (!players.isEmpty()) {
+                hostNameLabel.setText(players.get(0) + " (Host)");
+            } else {
+                hostNameLabel.setText(lobby.getHostUsername() + " (Host)");
+            }
+        }
+
+        setPlayerSlot(bot1NameLabel, bot1MetaLabel, players, 1);
+        setPlayerSlot(bot2NameLabel, bot2MetaLabel, players, 2);
+        setPlayerSlot(bot3NameLabel, bot3MetaLabel, players, 3);
+
+        int playerAmount = players.size();
+
+        if (playersTitleLabel != null) {
+            playersTitleLabel.setText("Players (" + playerAmount + "/" + maxPlayers + ")");
+        }
+
+        if (playerCountLabel != null) {
+            playerCountLabel.setText(playerAmount + " Players");
+        }
+
+        String currentUser = SessionStore.getCurrentUsername();
+        boolean isHost = currentUser != null && currentUser.equals(lobby.getHostUsername());
+
+        if (createButton != null && !isHost) {
+            createButton.setDisable(true);
+            createButton.setText("Waiting for Host");
+        }
+
+        if (lobbySubtitleLabel != null) {
+            if (isHost) {
+                lobbySubtitleLabel.setText("Waiting for players...");
+            } else {
+                lobbySubtitleLabel.setText("Waiting for host to start...");
+            }
+        }
+    }
+
+    //@author sagarip
+    // Shows one player slot as joined or empty depending on the server player list
+    private void setPlayerSlot(Label nameLabel, Label metaLabel, java.util.List<String> players, int index) {
+        if (nameLabel == null || metaLabel == null) {
+            return;
+        }
+
+        if (index < players.size()) {
+            nameLabel.setText(players.get(index));
+            metaLabel.setText("Joined");
+        } else {
+            nameLabel.setText("Empty Slot");
+            metaLabel.setText("Waiting");
+        }
+    }
+
 
     private void setupBackground() {
         if (backgroundImage != null && rootPane != null) {
