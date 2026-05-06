@@ -305,7 +305,7 @@ public class LobbyController {
         resetBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
         botCounter = 1;
         updateGameMode();
-        testSimulatePlayerJoin(); // Call the test function to populates someone
+    
     }
 
     private void setupButtons() {
@@ -415,15 +415,7 @@ public class LobbyController {
         setAvatar(avatarImage, null);
     }
 
-    private void testSimulatePlayerJoin() {
-      
-        if (bot1NameLabel != null && !bot1NameLabel.getText().equals("Unavailable")) {
-            bot1NameLabel.setText("TestPlayer2");
-            bot1MetaLabel.setText("");
-            setAvatar(bot1AvatarImage, (random.nextInt(6) + 1) + "-Avatar.png");
-        }
-        updatePlayerCount();
-    }
+ 
 
     @FXML
     private void onBotSlot1Clicked(MouseEvent event) {
