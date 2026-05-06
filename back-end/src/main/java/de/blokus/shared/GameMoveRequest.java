@@ -63,6 +63,10 @@ public class GameMoveRequest {
         this.col = col;
     }
 
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
     public void setRotation(int rotation) {
         this.rotation = rotation;
     }
