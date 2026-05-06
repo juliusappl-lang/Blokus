@@ -209,6 +209,24 @@ public class AuthService {
         }
         SessionStore.setCurrentLobbyId(lobbyId);
     }
+    
+    //@author sagarip
+    public LobbyResponse getLobby(String lobbyId) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId)))
+                .header("Authorization", getAuthorizationHeader())
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not load lobby: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), LobbyResponse.class);
+    }
 
     //@author sagarip
     //creating the lobby 
