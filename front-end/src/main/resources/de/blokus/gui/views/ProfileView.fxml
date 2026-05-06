@@ -31,9 +31,9 @@
                   <Image url="@../../images/Logo.png" />
                </image>
             </ImageView>
-            <HBox alignment="CENTER" prefHeight="740.0" prefWidth="760.0" spacing="10.0" styleClass="welcome-card" translateY="-35.0">
+            <HBox alignment="CENTER" prefHeight="740.0" prefWidth="760.0" spacing="10.0" styleClass="welcome-main-card" translateY="-35.0">
                <children>
-                  <VBox alignment="TOP_CENTER" prefWidth="760.0" spacing="14.0">
+                  <VBox alignment="TOP_CENTER" prefWidth="760.0" spacing="14.0" >
                      <children>
                         <HBox alignment="CENTER" prefWidth="760.0" spacing="18.0" styleClass="profile-sectionHeaders">
                            <padding>
