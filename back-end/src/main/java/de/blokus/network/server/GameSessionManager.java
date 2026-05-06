@@ -37,18 +37,29 @@ public class GameSessionManager {
     }
 
     public Lobby joinLobby(String lobbyId, String username) {
-        Lobby lobby = lobbies.get(lobbyId);
-
-        if (lobby == null) {
+        if(lobbyId == null || username == null){
             return null;
         }
+        Lobby lobby = lobbies.get(lobbyId.toUpperCase());
+        if(lobby == null){
+            return null;
+        }
+        int maxPlayers = getMaxPlayersForMode(lobby.getGameMode());
 
-        if (!lobby.getPlayers().contains(username)) {
+        if(!lobby.getPlayers().contains(username)){
+            if(lobby.getPlayers().size() >= maxPlayers){
+                return null;
+            }
             lobby.getPlayers().add(username);
         }
-
+        if(lobby.getPlayers().size() >= maxPlayers){
+            lobby.setStatus("FULL");
+        } else {
+            lobby.setStatus("WAITING");
+        }
         return lobby;
     }
+    
 
     
     //@author sagarip
