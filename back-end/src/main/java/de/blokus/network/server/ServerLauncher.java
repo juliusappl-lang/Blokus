@@ -28,7 +28,7 @@ public class ServerLauncher {
         server = new Server();
         ServerConnector connector = new ServerConnector(server);
         connector.setPort(port);
-        connector.setHost(host);
+        connector.setHost("0.0.0.0");
         server.addConnector(connector);
         
         ServletContextHandler sch = new ServletContextHandler(ServletContextHandler.SESSIONS);
@@ -40,13 +40,9 @@ public class ServerLauncher {
         servlet.setInitOrder(0);
         servlet.setInitParameter("jersey.config.server.provider.packages", "de.blokus.network.server");
 
-        try{
-            ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
-            // wsContainer.addEndpoint(GameWebSocket.class);
-              System.out.println("Initializing server on " + host + ":" + port);
-            server.start();
-        } catch(Exception e){
-            throw new Exception("Sever start failed: "  +e.getMessage());
-        }
+        
+        WebSocketServerContainerInitializer.configureContext(sch);
+        System.out.println("Initializing server on 0.0.0.0:"  + port);
+        server.start();
     }
 }
