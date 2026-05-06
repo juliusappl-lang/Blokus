@@ -40,8 +40,8 @@ public class SettingsOverlay {
 
     private static SettingsOverlay instance;
 
-    private double volume = 70;
-    private boolean muted = false;
+    private double volume = SoundManager.getInstance().getMasterVolume();
+    private boolean muted = SoundManager.getInstance().isMuted();
     private String resolution = "1024 × 768";
     private boolean fullscreen = false;
 
@@ -203,11 +203,13 @@ public class SettingsOverlay {
 
         masterSlider.valueProperty().addListener((obs, o, n) -> {
             volume = n.doubleValue();
+            SoundManager.getInstance().setMasterVolume(volume);
             masterLabel.setText(((int) volume) + "%");
         });
 
         muteBtn.setOnAction(e -> {
             muted = !muted;
+            SoundManager.getInstance().setMuted(muted);
             muteBtn.setText(muted ? "🔇" : "🔊");
             masterSlider.setDisable(muted);
             masterLabel.setText(muted ? "Muted" : ((int) volume) + "%");
@@ -216,8 +218,8 @@ public class SettingsOverlay {
 
         masterRow.getChildren().addAll(muteBtn, masterTitle, masterSlider, masterLabel);
 
-        HBox musicRow   = buildSubSlider("🎵", "Music",   75);
-        HBox effectsRow = buildSubSlider("💥", "Effects", 60);
+        HBox musicRow   = buildSubSlider("🎵", "Music",   SoundManager.getInstance().getMusicVolume(), val -> SoundManager.getInstance().setMusicVolume(val));
+        HBox effectsRow = buildSubSlider("💥", "Effects", 60, val -> { /* Sound effects volume - logic comes later as requested */ });
 
         HBox innerDiv = new HBox();
         innerDiv.setPrefHeight(1);
@@ -231,7 +233,7 @@ public class SettingsOverlay {
     }
 
     /** Creates sub-slider control. */
-    private HBox buildSubSlider(String icon, String labelText, double defaultValue) {
+    private HBox buildSubSlider(String icon, String labelText, double initialValue, java.util.function.Consumer<Double> onUpdate) {
         HBox row = new HBox(12);
         row.setAlignment(Pos.CENTER_LEFT);
 
@@ -245,18 +247,20 @@ public class SettingsOverlay {
         title.setMinWidth(58);
         title.setMaxWidth(58);
 
-        Slider slider = new Slider(0, 100, defaultValue);
+        Slider slider = new Slider(0, 100, initialValue);
         slider.setMinWidth(200);
         HBox.setHgrow(slider, Priority.ALWAYS);
 
-        Label valueLabel = new Label(((int) defaultValue) + "%");
+        Label valueLabel = new Label(((int) initialValue) + "%");
         valueLabel.setStyle("-fx-text-fill: #ffffff55; -fx-font-size: 13px;");
         valueLabel.setMinWidth(42);
         valueLabel.setMaxWidth(42);
 
-        slider.valueProperty().addListener((obs, o, n) ->
-                valueLabel.setText(((int) n.doubleValue()) + "%")
-        );
+        slider.valueProperty().addListener((obs, o, n) -> {
+            double val = n.doubleValue();
+            valueLabel.setText(((int) val) + "%");
+            onUpdate.accept(val);
+        });
 
         row.setPadding(new Insets(0, 0, 0, 36));
 
@@ -459,4 +463,3 @@ public class SettingsOverlay {
         return div;
     }
 }
-

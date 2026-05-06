@@ -1,7 +1,6 @@
 package de.blokus.gui;
 
 import de.blokus.network.server.NetworkManager;
-//@author: juliappl
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -17,7 +16,8 @@ public class BlokusApplication extends Application {
     public void start(Stage primaryStage) throws Exception {
 
         NetworkManager.startLocalServer(); 
-
+        // Start background music
+        SoundManager.getInstance().playBackgroundMusic();
         Parent root = FXMLLoader.load(
                 getClass().getResource("views/WelcomeView.fxml"));
 
