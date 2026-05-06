@@ -12,6 +12,9 @@ public final class SessionStore {
     private static String currentGameId;
     private static String currentPassword;
     private static Integer currentThemeIndex;
+    private static String[] playerNames;
+    private static boolean[] activeSlots;
+    private static int playerCount;
     
     public static String getCurrentLobbyId() {
         return currentLobbyId;
@@ -74,6 +77,15 @@ public final class SessionStore {
         return sessionToken;
     }
 
+    public static String[] getPlayerNames() { return playerNames; }
+    public static void setPlayerNames(String[] names) { playerNames = names; }
+
+    public static boolean[] getActiveSlots() { return activeSlots; }
+    public static void setActiveSlots(boolean[] slots) { activeSlots = slots; }
+
+    public static int getPlayerCount() { return playerCount; }
+    public static void setPlayerCount(int count) { playerCount = count; }
+
     //@author sagarip
     public static void clear() {
         currentUsername = null;
@@ -81,7 +93,10 @@ public final class SessionStore {
         sessionToken = null;
         currentLobbyId = null;
         currentGameId = null;
-        currentPassword = null; 
+        currentPassword = null;
+        playerNames = null;
+        activeSlots = null;
+        playerCount = 0;
     }
     public static boolean isLoggedIn() {
         return currentUsername != null;

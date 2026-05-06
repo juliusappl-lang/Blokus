@@ -208,7 +208,6 @@ public class AvatarSelectOverlay {
             }
         });
 
-        // Button container
         VBox buttonContainer = new VBox(16);
         buttonContainer.setAlignment(Pos.CENTER);
         buttonContainer.setStyle("-fx-padding: 10 0 0 0; -fx-background-color: transparent; -fx-border-width: 0;");
@@ -241,9 +240,16 @@ public class AvatarSelectOverlay {
     private StackPane createAvatarOption(Avatar avatar, int currentAvatarIndex, int[] selectedIndex, java.util.List<StackPane> allBoxes) {
         StackPane container = new StackPane();
         container.setPrefSize(190, 190);
+        container.setMinSize(190, 190);
+        container.setMaxSize(190, 190);
         container.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(70,130,180,0.22), rgba(50,100,150,0.12)); " +
                 "-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: rgba(150,180,220,0.35); " +
                 "-fx-border-width: 1; -fx-cursor: hand;");
+        
+        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(190, 190);
+        clip.setArcWidth(20);
+        clip.setArcHeight(20);
+        container.setClip(clip);
 
         try {
             ImageView avatarImg = new ImageView(new Image(getClass().getResource("/de/blokus/images/" + avatar.filename).toExternalForm()));
