@@ -141,6 +141,7 @@ public class JoinGameController {
     // Navigate back to the Home view when the back button is clicked
     @FXML
     private void onBackToMainMenuClicked() {
+        LobbyDiscoveryService.stopListeningForLobbies();
         try {
             Stage stage = SceneManager.getStage(rootpane);
             SceneManager.switchTo(stage, "HomeView.fxml");
@@ -343,6 +344,7 @@ public class JoinGameController {
 
             AuthService authService = new AuthService();
             authService.joinLobby(normalizedLobbyId);
+            LobbyDiscoveryService.stopListeningForLobbies();
 
             Stage stage = SceneManager.getStage(rootpane);
             SceneManager.switchTo(stage, "LobbyView.fxml");
@@ -354,7 +356,6 @@ public class JoinGameController {
 
     private String getDisplayMode(LobbyResponse lobby) {
         if (lobby == null || lobby.getGameMode() == null) return "Classic";
-
         switch (lobby.getGameMode()) {
             case DUO:
                 return "Duo";
@@ -363,7 +364,7 @@ public class JoinGameController {
             case TRIGON:
                 return "Trigon";
             case CLASSIC:
-            default:
+            default: 
                 return "Classic";
         }
     }
