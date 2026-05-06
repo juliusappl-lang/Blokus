@@ -346,6 +346,27 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
+    //@author sagarip
+    public LobbyResponse getLobbyFromHost(String hostIp, String lobbyId) throws IOException, InterruptedException {
+        String normalizedLobbyId = lobbyId.trim().toUpperCase();
+        String url = "http://" + hostIp + ":8080/api/lobbies/" + normalizedLobbyId;
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Authorization", getAuthorizationHeader())
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not load discovered lobby: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), LobbyResponse.class);
+    }
+
 
     
 
