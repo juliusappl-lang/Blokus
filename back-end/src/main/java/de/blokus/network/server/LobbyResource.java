@@ -40,14 +40,20 @@ public class LobbyResource {
     @POST
     @Path("/join")
     public Response joinLobby(JoinLobbyRequest request) {
-        Lobby lobby = manager.joinLobby(request.getLobbyId(), request.getUsername());
+        String lobbyID = request.getLobbyId();
 
-        if (lobby == null) {
-            return Response.status(Response.Status.NOT_FOUND)
-                    .entity("{\"error\":\"Lobby not found\"}")
-                    .build();
+        if(lobbyID == null || lobbyID.isBlank()){
+            return Response.status(Response.Status.BAD_REQUEST)
+            .entity("{\"error\":\"Lobby code missing\"}")
+            .build();
         }
+        Lobby lobby = manager.joinLobby(lobbyID.trim().toUpperCase(), request.getUsername());
 
+        if (lobby == null){
+            return Response.status(Response.Status.NOT_FOUND)
+            .entity("{\"error\":\"Lobby not found or full\"}")
+            .build();
+        }
         return Response.ok(toResponse(lobby)).build();
     }
     //@author sagarip
