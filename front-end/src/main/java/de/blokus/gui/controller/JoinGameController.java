@@ -4,16 +4,23 @@ package de.blokus.gui.controller;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
+import de.blokus.gui.service.LobbyDiscoveryService;
 import de.blokus.gui.service.SessionStore;
+import de.blokus.network.server.NetworkManager;
+import de.blokus.shared.LobbyResponse;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -44,6 +51,9 @@ public class JoinGameController {
     @FXML private Button backToMainMenuButton;
     @FXML private Button refreshButton;
     @FXML private VBox lobbyListVBox;
+    private final Map<String, String> discoveredLobbyHosts = new ConcurrentHashMap<>();
+    private final Set<String> displayedLobbyIds = ConcurrentHashMap.newKeySet();
+
 
     // Initialize controller: bind background sizes, setup UI animations and test data
     @FXML
@@ -53,7 +63,7 @@ public class JoinGameController {
         setupContentEntry();
         setupButtons();
         startFallingPieces();
-        populateTestLobbies();
+        startLobbyDiscovery();
     }
 
     // Configure background and overlay panes, bind their sizes to the root pane
@@ -118,22 +128,15 @@ public class JoinGameController {
     @FXML
     private void onJoinClicked() {
         String lobbyId = ipField != null ? ipField.getText() : null;
+
         if (lobbyId == null || lobbyId.trim().isEmpty()) {
-            System.out.println("No Lobby ID entered.");
+            System.out.println("No lobby code entered.");
             return;
         }
 
-        try {
-            AuthService authService = new AuthService();
-            authService.joinLobby(lobbyId.trim());
-
-            Stage stage = SceneManager.getStage(rootpane);
-            SceneManager.switchTo(stage, "LobbyView.fxml");
-        } catch (Exception e) {
-            System.err.println("Failed to join lobby: " + e.getMessage());
-            e.printStackTrace();
-        }
+        joinLobbyById(lobbyId);
     }
+
 
     // Navigate back to the Home view when the back button is clicked
     @FXML
@@ -147,38 +150,49 @@ public class JoinGameController {
     }
 
     // Refresh action for the IP input (clears the field)
-    @FXML
+   @FXML
     private void onRefreshClicked() {
-        String ip = ipField.getText();
+        discoveredLobbyHosts.clear();
+        displayedLobbyIds.clear();
+        clearLobbyList();
 
-        if (ip == null || ip.trim().isEmpty()) {
-            System.out.println("Please enter an IP to refresh.");
-        return;
-        }
+        System.out.println("Searching for local lobbies...");
+    }
 
-        de.blokus.network.server.NetworkManager.setRemoteHost(ip.trim());
+    private void startLobbyDiscovery() {
+        clearLobbyList();
+        System.out.println("Searching for local lobbies...");
 
-        clearLobbyList(); 
-        try {
-            AuthService authService = new AuthService(); 
-            
-            List<String[]> lobbies = authService.getLobbyList(); 
-
-            for (String[] lobby : lobbies) {
-                addLobbyEntry(
-                    lobby[0], // Lobby ID
-                    lobby[1], // Lobby Name
-                    lobby[2], // Mode
-                    lobby[3], // Host Name
-                    lobby[4], // Status
-                    lobby[5], // Players
-                    Integer.parseInt(lobby[6])  // Avatar Index
-                );
+        LobbyDiscoveryService.startListeningForLobbies((lobbyId, hostIp, port) -> {
+            if (!displayedLobbyIds.add(lobbyId)) {
+                return;
             }
-            System.out.println("Refresh successful!");
 
+            new Thread(() -> loadDiscoveredLobby(lobbyId, hostIp), "blokus-load-lobby").start();
+        });
+    }
+
+    private void loadDiscoveredLobby(String lobbyId, String hostIp) {
+        try {
+            AuthService authService = new AuthService();
+            LobbyResponse lobby = authService.getLobbyFromHost(hostIp, lobbyId);
+
+            discoveredLobbyHosts.put(lobby.getLobbyId().toUpperCase(), hostIp);
+
+            Platform.runLater(() -> addLobbyEntry(
+                    lobby.getLobbyId(),
+                    lobby.getLobbyName(),
+                    getDisplayMode(lobby),
+                    lobby.getHostUsername(),
+                    lobby.getStatus(),
+                    getPlayersText(lobby),
+                    1
+            ));
+
+            System.out.println("Discovered lobby " + lobby.getLobbyId() + " on host " + hostIp);
         } catch (Exception e) {
-            System.err.println("Failed to fetch lobbies: " + e.getMessage());
+            displayedLobbyIds.remove(lobbyId);
+            System.err.println("Could not load discovered lobby: " + e.getMessage());
         }
     }
 
@@ -317,20 +331,66 @@ public class JoinGameController {
 
     private void joinLobbyById(String lobbyId) {
         if (lobbyId == null || lobbyId.isBlank()) {
-            System.out.println("No lobby id found.");
+            System.out.println("No lobby code found.");
+            return;
+        }
+
+        String normalizedLobbyId = lobbyId.trim().toUpperCase();
+        String hostIp = discoveredLobbyHosts.get(normalizedLobbyId);
+
+        if (hostIp == null) {
+            System.out.println("Lobby has not been discovered yet.");
             return;
         }
 
         try {
+            NetworkManager.setRemoteHost(hostIp);
+
             AuthService authService = new AuthService();
-            authService.joinLobby(lobbyId);
+            authService.joinLobby(normalizedLobbyId);
 
             Stage stage = SceneManager.getStage(rootpane);
             SceneManager.switchTo(stage, "LobbyView.fxml");
-
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Could not join lobby: " + e.getMessage());
         }
     }
+
+    private String getDisplayMode(LobbyResponse lobby) {
+        if (lobby == null || lobby.getGameMode() == null) return "Classic";
+
+        switch (lobby.getGameMode()) {
+            case DUO:
+                return "Duo";
+            case JUNIOR:
+                return "Junior";
+            case TRIGON:
+                return "Trigon";
+            case CLASSIC:
+            default:
+                return "Classic";
+        }
+    }
+
+    private String getPlayersText(LobbyResponse lobby) {
+        int currentPlayers = lobby.getPlayers() != null ? lobby.getPlayers().size() : 0;
+        return currentPlayers + "/" + getMaxPlayersForMode(lobby);
+    }
+
+    private int getMaxPlayersForMode(LobbyResponse lobby) {
+        if (lobby == null || lobby.getGameMode() == null) return 4;
+
+        switch (lobby.getGameMode()) {
+            case DUO:
+                return 2;
+            case CLASSIC:
+            case JUNIOR:
+            case TRIGON:
+            default:
+                return 4;
+        }
+    }
+
+
 }
