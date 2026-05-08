@@ -87,16 +87,23 @@ public final class SessionStore {
     public static void setPlayerCount(int count) { playerCount = count; }
 
     //@author sagarip
+    //just to clear the game but not the whole lobby 
+    public static void clearGameContext() {
+        currentLobbyId = null;
+        currentGameId = null;
+        playerNames = null;
+        activeSlots = null;
+        playerCount = 0;
+    }
+
+    //@author sagarip
+    //clear everthing -> logout 
     public static void clear() {
         currentUsername = null;
         currentUserId = null;
         sessionToken = null;
-        currentLobbyId = null;
-        currentGameId = null;
         currentPassword = null;
-        playerNames = null;
-        activeSlots = null;
-        playerCount = 0;
+        clearGameContext();
     }
     public static boolean isLoggedIn() {
         return currentUsername != null;

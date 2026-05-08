@@ -52,7 +52,7 @@ public class AuthService {
             SessionStore.setCurrentUsername(username);
             SessionStore.setCurrentPassword(password);
             SessionStore.setCurrentUserId(user.getPlayerID());
-            
+            SessionStore.clearGameContext();
             AvatarSelectOverlay.setCurrentSelectedAvatarIndex(user.getAvatarIndex());
             SessionStore.setCurrentThemeIndex(user.getThemeIndex());
             
@@ -207,6 +207,7 @@ public class AuthService {
         if (response.statusCode() != 200) {
             throw new IOException("Could not join lobby: " + response.statusCode());
         }
+        SessionStore.clearGameContext();
         SessionStore.setCurrentLobbyId(lobbyId);
     }
     

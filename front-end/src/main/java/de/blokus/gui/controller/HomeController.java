@@ -213,6 +213,7 @@ public class HomeController {
 	@FXML
 	private void onCreateGameClicked() {
 		try {
+			SessionStore.clearGameContext();
 			Stage stage = (Stage) rootPane.getScene().getWindow();
 			SceneManager.switchTo(stage, "LobbyView.fxml");
 		} catch (Exception ex) {
@@ -235,6 +236,7 @@ public class HomeController {
 	@FXML
 	private void onLogoutClicked() {
 		try {
+			SessionStore.clear();
 			Stage stage = SceneManager.getStage(profileButton);
 			SceneManager.switchTo(stage, "WelcomeView.fxml");
 		} catch (IOException e) {
