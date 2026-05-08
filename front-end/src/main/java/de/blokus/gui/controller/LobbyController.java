@@ -195,9 +195,13 @@ public class LobbyController {
         String currentUser = SessionStore.getCurrentUsername();
         boolean isHost = currentUser != null && currentUser.equals(lobby.getHostUsername());
 
-        if (createButton != null && !isHost) {
-            createButton.setDisable(true);
-            createButton.setText("Waiting for Host");
+        if (createButton != null) {
+            if (isHost) {
+                createButton.setText("Start");
+            } else {
+                createButton.setDisable(true);
+                createButton.setText("Waiting for Host");
+            }
         }
 
         if (lobbySubtitleLabel != null) {
@@ -484,7 +488,11 @@ public class LobbyController {
         }
 
         if (lobbySubtitleLabel != null) {
-            if (count >= 2) {
+            String currentLobbyId = SessionStore.getCurrentLobbyId();
+            boolean lobbyExists = currentLobbyId != null && !currentLobbyId.isBlank();
+            if (!lobbyExists) {
+                lobbySubtitleLabel.setText("Create Lobby by pressing the Create button");
+            } else if (count >= 2) {
                 lobbySubtitleLabel.setText("Press Start Game to play");
             } else {
                 lobbySubtitleLabel.setText("Waiting for players...");
@@ -528,11 +536,11 @@ public class LobbyController {
                 System.out.println("Lobby discovery started for code: " + lobby.getLobbyId());
 
                 if (lobbySubtitleLabel != null) {
-                    lobbySubtitleLabel.setText("Lobby created. Press Start again to begin.");
+                    lobbySubtitleLabel.setText("Waiting for players...");
                 }
 
                 if (createButton != null) {
-                    createButton.setText("Start Game");
+                    createButton.setText("Start");
                 }
 
                 loadAndDisplayLobbyId();

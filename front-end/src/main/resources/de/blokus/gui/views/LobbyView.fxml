@@ -43,7 +43,7 @@
                         <VBox HBox.hgrow="ALWAYS" spacing="10.0">
                             <children>
                                 <TextField fx:id="gameNameField" promptText="Enter Lobby Name" styleClass="lobby-name-input" />
-                                <Label fx:id="lobbySubtitleLabel" styleClass="lobby-subtitle-label" text="Waiting for players..." />
+                                <Label fx:id="lobbySubtitleLabel" styleClass="lobby-subtitle-label" text="Create Lobby" />
                             </children>
                         </VBox>
                   <VBox HBox.hgrow="ALWAYS">
@@ -62,7 +62,7 @@
                             </graphic>
                         </Button>
                         <Button fx:id="settingsButton" minWidth="-Infinity" mnemonicParsing="false" onAction="#onSettingsClicked" prefHeight="126.0" prefWidth="127.0" styleClass="lobby-settings-button" text="⚙" />
-                        <Button fx:id="createButton" minWidth="-Infinity" mnemonicParsing="false" onAction="#onCreateClicked" prefHeight="126.0" prefWidth="258.0" styleClass="lobby-start-button" text="Start" />
+                        <Button fx:id="createButton" minWidth="-Infinity" mnemonicParsing="false" onAction="#onCreateClicked" prefHeight="126.0" prefWidth="258.0" styleClass="lobby-start-button" text="Create" />
                     </children>
                 </HBox>
 
