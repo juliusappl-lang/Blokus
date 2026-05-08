@@ -981,6 +981,9 @@ public class TrigonGameScreenController {
         } else if (event.getCode() == KeyCode.M && (hasPendingPlacement() || activeDragPieceId != null)) {
             mirrorActiveDragPiece();
             event.consume();
+        } else if (event.getCode() == KeyCode.ENTER && hasPendingPlacement()) {
+            onConfirmButtonClicked();
+            event.consume();
         }
     }
 
@@ -1432,14 +1435,22 @@ public class TrigonGameScreenController {
      */
     @FXML
     private void onBackToLobbyClicked() {
-        clearDragState();
-        stopPulse();
-        Stage stage = SceneManager.getStage(rootPane);
-        try {
-            SceneManager.switchTo(stage, "LobbyView.fxml");
-        } catch (IOException e) {
-            LOGGER.log(Level.WARNING, "Failed to switch to LobbyView.fxml", e);
-        }
+        de.blokus.gui.ConfirmDialog.show(
+                rootPane,
+                "Leave Game?",
+                "Are you sure you want to leave the game and return to the lobby?",
+                "Leave",
+                "Stay",
+                () -> {
+                    clearDragState();
+                    stopPulse();
+                    Stage stage = SceneManager.getStage(rootPane);
+                    try {
+                        SceneManager.switchTo(stage, "LobbyView.fxml");
+                    } catch (IOException e) {
+                        LOGGER.log(Level.WARNING, "Failed to switch to LobbyView.fxml", e);
+                    }
+                });
     }
 
     // Animations & feedback

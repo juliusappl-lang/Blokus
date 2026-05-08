@@ -295,9 +295,9 @@ public class MainMenuController {
                 authService.register(username, password);
 
                 Platform.runLater(() -> {
-                    System.out.println("Registration successful: " + username
-                            + ", experience: " + EXP_LABELS[experienceIndex]);
                     onTabLoginClicked(null);
+                    de.blokus.gui.Toast.showSuccess(rootPane,
+                            "Account created — you can now log in!");
                 });
 
             } catch (AuthenticationException e) {
