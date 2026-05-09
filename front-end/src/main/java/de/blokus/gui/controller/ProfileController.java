@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
+import de.blokus.gui.DeleteAccountDialog;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.SessionStore;
 import de.blokus.network.server.NetworkManager;
@@ -115,10 +116,15 @@ public class ProfileController {
 		// Button hover behaviours
 		 UiAnimations.setupButtonHoverAnimation(changeAvatarButton);
 		 changeAvatarButton.setOnAction(e -> onChangeAvatarClicked());
+		 UiAnimations.clickButtonSound(changeAvatarButton);
 		 UiAnimations.setupButtonHoverAnimation(deleteAccountButton);
+		 UiAnimations.clickButtonSound(deleteAccountButton);
 		 UiAnimations.setupButtonHoverAnimation(backToMenuButton);
+		 UiAnimations.clickButtonSound(backToMenuButton);
          UiAnimations.setupButtonHoverAnimation(cancelButton);
+		 UiAnimations.clickButtonSound(cancelButton);
          UiAnimations.setupButtonHoverAnimation(saveChangesButton);
+		 UiAnimations.clickButtonSound(saveChangesButton);
 
 	if (particleLayer != null && rootPane != null) {
     BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
@@ -358,5 +364,9 @@ public class ProfileController {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+	}
+	@FXML
+	private void ondeleteAccountClicked() {
+		DeleteAccountDialog.show(rootPane, null);
 	}
 }

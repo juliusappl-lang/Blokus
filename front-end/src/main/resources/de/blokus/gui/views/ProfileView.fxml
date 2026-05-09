@@ -83,7 +83,7 @@
                                        </children>
                                     </StackPane>
                                     <Button fx:id="changeAvatarButton" mnemonicParsing="false" styleClass="profile-changeAvatarButton" text="Change Avatar" />
-                                    <Button fx:id="deleteAccountButton" mnemonicParsing="false" styleClass="profile-deleteAccountButton" text="Delete Account" />
+                                    <Button fx:id="deleteAccountButton" mnemonicParsing="false" styleClass="profile-deleteAccountButton" text="Delete Account" onAction="#ondeleteAccountClicked" />
                                     <Button fx:id="backToMenuButton" mnemonicParsing="false" onAction="#onBackToMenuClicked" styleClass="profile-backToMenuButton" text="Back to Menu" />
                                  </children>
                               </VBox>
