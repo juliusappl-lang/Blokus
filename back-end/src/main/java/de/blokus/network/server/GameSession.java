@@ -83,7 +83,8 @@ public class GameSession {
             piece.setShape(rotated);
         }
 
-        boolean success = gameController.makeMove(piece, move.getAnchorRow(), move.getAnchorCol());
+
+        boolean success = gameController.makeMove(piece, move.getAnchorCol(), move.getAnchorRow());
 
         if (success) {
             while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
@@ -154,7 +155,7 @@ public class GameSession {
             for (int y = 0; y < board.getHeight(); y++) {
                 PlayerColor occupant = board.getOccupant(x, y);
                 if (occupant != null) {
-                    cells.add(new PlacedCell(x, y, colorToIndex(occupant, players)));
+                    cells.add(new PlacedCell(y, x, colorToIndex(occupant, players)));
                 }
             }
         }

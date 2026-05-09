@@ -218,18 +218,39 @@ public class EndGameController {
         LeaderboardEntry entry = entries.get(rankIndex);
         nameLabel.setText(entry.name());
         scoreLabel.setText(entry.score() + " px");
-        if (rowBox != null && "You".equals(entry.name()) && !rowBox.getStyleClass().contains("endgame-row-you")) {
+
+        boolean isHumanPlayer = isCurrentUser(entry.name());
+
+        if (rowBox != null && isHumanPlayer && !rowBox.getStyleClass().contains("endgame-row-you")) {
             rowBox.getStyleClass().add("endgame-row-you");
         }
         if (rankIconView != null) rankIconView.setImage(rankIconFor(rankIndex));
 
-        // Use the player's selected avatar for "You", Bot-Avatar for bots.
-        if ("You".equals(entry.name())) {
+        // Use the player's selected avatar for the human player, Bot-Avatar for bots.
+        if (isHumanPlayer) {
             int avatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
             setAvatar(avatarView, AvatarSelectOverlay.getAvatarFilename(avatarIndex));
         } else {
             setAvatar(avatarView, "Bot-Avatar.png");
         }
+    }
+
+    // Returns true when the given leaderboard entry name belongs to the human
+    // player at this client — matches against the logged-in username, the
+    // literal "You" fallback, and the host slot from SessionStore.
+    // @author juliappl
+    private boolean isCurrentUser(String entryName) {
+        if (entryName == null) return false;
+        if ("You".equalsIgnoreCase(entryName)) return true;
+
+        String currentUser = SessionStore.getCurrentUsername();
+        if (currentUser != null && currentUser.equalsIgnoreCase(entryName)) return true;
+
+        String[] names = SessionStore.getPlayerNames();
+        if (names != null && names.length > 0 && names[0] != null
+                && names[0].equalsIgnoreCase(entryName)) return true;
+
+        return false;
     }
 
     /** Loads an image from /de/blokus/images/ and sets it on the given ImageView. */

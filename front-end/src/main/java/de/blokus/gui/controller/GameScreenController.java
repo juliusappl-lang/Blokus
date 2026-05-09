@@ -757,6 +757,24 @@ public class GameScreenController {
         } else if (pieceId.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
             showGhostPreview(pieceId, hoverRow, hoverCol, canPlace(pieceId, hoverRow, hoverCol));
         }
+        refreshPaletteCard(pieceId);
+        if (activeDragPieceId != null && dragLayer != null) {
+            updateDragLayer(lastMouseSceneX, lastMouseSceneY);
+        }
+    }
+
+    // Re-renders the palette preview for the given piece so it always shows
+    // the current rotation/mirror state — keeps palette and ghost in sync.
+    // @author juliappl
+    private void refreshPaletteCard(String pieceId) {
+        StackPane card = paletteNodes[currentPlayerIndex].get(pieceId);
+        PieceTemplate template = templates.get(pieceId);
+        if (card == null || template == null) return;
+        int rotation = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
+        boolean mirror = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
+        card.getChildren().clear();
+        card.getChildren().add(createPiecePreview(template, rotation,
+                PLAYER_COLORS[currentPlayerIndex], mirror));
     }
 
     // ── Ghost / render ────────────────────────────────────────────────────────
@@ -1059,6 +1077,11 @@ public class GameScreenController {
     // ── Shape math ────────────────────────────────────────────────────────────
     private int toQuarterTurns(int rotationStep) { return Math.floorMod(rotationStep, ROTATION_STEPS); }
 
+    // Rotates the boolean shape 90° counter-clockwise per turn — matches the
+    // backend Shape#rotate convention ((x, y) -> (y, -x) which is CCW in
+    // screen coords with y pointing down). Both sides must agree, otherwise
+    // ghost preview and the actual placed piece end up mirrored.
+    // @author juliappl
     private boolean[][] rotate(boolean[][] shape, int turns) {
         if (shape == null || shape.length == 0 || shape[0].length == 0) return new boolean[0][0];
         boolean[][] current = shape;
