@@ -129,6 +129,7 @@ public class UserRepository {
             return false;
         }
     }
+    
     //@author sdyulger
     public boolean deleteUser(int id) throws Exception{
         String sql = "DELETE FROM users WHERE playerID = ?";
