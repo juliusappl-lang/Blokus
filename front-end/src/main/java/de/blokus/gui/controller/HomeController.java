@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.service.AuthService;
 import de.blokus.gui.service.SessionStore;
 import de.blokus.network.server.NetworkManager;
 import javafx.animation.Animation;
@@ -238,10 +239,15 @@ public class HomeController {
 	@FXML
 	private void onLogoutClicked() {
 		try {
+			AuthService authService = new AuthService();
+			authService.logout();	
 			SessionStore.clear();
 			Stage stage = SceneManager.getStage(profileButton);
 			SceneManager.switchTo(stage, "WelcomeView.fxml");
 		} catch (IOException e) {
+			e.printStackTrace();
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}
@@ -474,4 +480,6 @@ public class HomeController {
 		glowPulse.setCycleCount(Animation.INDEFINITE);
 		glowPulse.play();
 	}
+
+
 }

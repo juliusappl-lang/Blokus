@@ -59,12 +59,38 @@ public class AuthService {
             return;
         }
 
+        if (response.statusCode() == 409) {
+            throw new AuthenticationException("This account is already logged in.");
+        }
+
         if (response.statusCode() == 401) {
             throw new AuthenticationException("User name or password is wrong.");
         }
 
         throw new IOException("Unexpected server response during login: " + response.statusCode());
     }
+    //@auhtor sagarip
+    //Send logout to the server to lock/ unlock login on another device 
+    public void logout() throws IOException, InterruptedException {
+        String username = SessionStore.getCurrentUsername();
+
+        if (username == null || username.isBlank()) {
+            return;
+        }
+
+        String json = "{"
+                + "\"username\":\"" + escapeJson(username) + "\""
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/users/logout"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
 
 
 

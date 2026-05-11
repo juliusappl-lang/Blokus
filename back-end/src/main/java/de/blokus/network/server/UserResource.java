@@ -97,8 +97,14 @@ public class UserResource {
 
         System.out.println("[LOGIN DEBUG] Password Match Result: " + isMatch);
 
-        //Evaluate result
+        
+        //checks for active user (account) and returns message adn evaluate result 
         if (isMatch) {
+            if (!ActiveUserRegistry.markAsLoggedIn(existingUser.getUsername())) {
+                return Response.status(Response.Status.CONFLICT)
+                               .entity("{\"error\": \"User is already logged in\"}")
+                               .build();
+            }
             System.out.println("[LOGIN DEBUG] SUCCESS: User '" + existingUser.getUsername() + "' logged in.");
             
             // Null the passwordhash before sending the user data 
@@ -149,6 +155,23 @@ public class UserResource {
                        .entity("{\"error\": \"Failed to update avatar\"}")
                        .build();
     }
+
+    @POST
+    @Path("/logout")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response logout(User user) {
+        if (user == null || user.getUsername() == null || user.getUsername().isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Username missing\"}")
+                    .build();
+        }
+
+        ActiveUserRegistry.logout(user.getUsername());
+
+        return Response.ok("{\"message\": \"Logout successful\"}").build();
+    }
+
 
     // Update theme index for a user
     // author:lohuber
