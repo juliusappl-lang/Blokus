@@ -76,5 +76,37 @@ public class Piece {
 
     }
 
+    public static Map<Integer,Shape> createJuniorShapeMap(){
+        Map<Integer,Shape> shapeMap = new HashMap<Integer,Shape>();
+        shapeMap.put(1, Shape.createOnePieceSquare());
+        shapeMap.put(2, Shape.createOnePieceSquare());
+        shapeMap.put(3, Shape.createTwoPieceLine());
+        shapeMap.put(4, Shape.createTwoPieceLine());
+        shapeMap.put(5, Shape.createThreePieceLine());
+        shapeMap.put(6, Shape.createThreePieceLine());
+        shapeMap.put(7, Shape.createThreePieceL());
+        shapeMap.put(8, Shape.createThreePieceL());
+        shapeMap.put(9, Shape.createFourPieceLine());
+        shapeMap.put(10, Shape.createFourPieceLine());
+        shapeMap.put(11, Shape.createFourPieceT());
+        shapeMap.put(12, Shape.createFourPieceT());
+        shapeMap.put(13, Shape.createFourPieceL());
+        shapeMap.put(14, Shape.createFourPieceL());
+        shapeMap.put(15, Shape.createFourPieceSquare());
+        shapeMap.put(16, Shape.createFourPieceSquare());
+        shapeMap.put(17, Shape.createFourPieceZ());
+        shapeMap.put(18, Shape.createFourPieceZ());
+        shapeMap.put(19, Shape.createFivePieceL());
+        shapeMap.put(20, Shape.createFivePieceL());
+        shapeMap.put(21, Shape.createFivePieceN());
+        shapeMap.put(22, Shape.createFivePieceN());
+        shapeMap.put(23, Shape.createFivePieceP());
+        shapeMap.put(24, Shape.createFivePieceP());
+
+        return shapeMap;
+        
+    }
+
+
 
 }
