@@ -52,7 +52,6 @@ public class DatabaseManager {
                      ");";
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
-            stmt.execute(sql);
             stmt.execute(activeLoginsSql);
             System.out.println("Database initialized successfully.");
         } catch (Exception e) {
