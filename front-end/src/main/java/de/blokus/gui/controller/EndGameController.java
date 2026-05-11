@@ -106,7 +106,9 @@ public class EndGameController {
         applyFinalLeaderboard();
 
         UiAnimations.setupButtonHoverAnimation(shareButton);
+        UiAnimations.clickButtonSound(shareButton);
         UiAnimations.setupButtonHoverAnimation(homeButton);
+        UiAnimations.clickButtonSound(homeButton);
     }
 
     @FXML

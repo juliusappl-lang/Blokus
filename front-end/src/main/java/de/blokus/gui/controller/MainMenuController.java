@@ -145,8 +145,10 @@ public class MainMenuController {
 
         // ── Button hovers ──
         UiAnimations.setupButtonHoverAnimation(loginSubmit);
+        UiAnimations.clickButtonSound(loginSubmit);
         UiAnimations.fancyButtonSound(loginSubmit);
         UiAnimations.setupButtonHoverAnimation(registerSubmit);
+        UiAnimations.clickButtonSound(registerSubmit);
         UiAnimations.fancyButtonSound(registerSubmit);
 
         // ── Settings gear ──
@@ -179,6 +181,7 @@ public class MainMenuController {
         devFade.setDelay(Duration.millis(1200));
         devFade.play();
         UiAnimations.setupButtonHoverAnimation(devSkipButton);
+        UiAnimations.clickButtonSound(devSkipButton);
     }
 
     // ═══════════════════════════════════════════════════════

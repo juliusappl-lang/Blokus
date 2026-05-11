@@ -115,6 +115,7 @@ public class ProfileController {
 
 		// Button hover behaviours
 		 UiAnimations.setupButtonHoverAnimation(changeAvatarButton);
+        UiAnimations.clickButtonSound(changeAvatarButton);
 		 changeAvatarButton.setOnAction(e -> onChangeAvatarClicked());
 		 UiAnimations.clickButtonSound(changeAvatarButton);
 		 UiAnimations.setupButtonHoverAnimation(deleteAccountButton);

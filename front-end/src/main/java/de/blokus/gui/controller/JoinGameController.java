@@ -116,11 +116,14 @@ public class JoinGameController {
     // Apply hover animations to interactive buttons
     private void setupButtons() {
         UiAnimations.setupButtonHoverAnimation(joinButton);
+        UiAnimations.clickButtonSound(joinButton);
         if (backToMainMenuButton != null) {
             UiAnimations.setupButtonHoverAnimation(backToMainMenuButton);
+        UiAnimations.clickButtonSound(backToMainMenuButton);
         }
         if (refreshButton != null) {
             UiAnimations.setupButtonHoverAnimation(refreshButton);
+        UiAnimations.clickButtonSound(refreshButton);
         }
     }
 

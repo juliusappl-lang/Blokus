@@ -54,11 +54,11 @@ public class LobbyController {
     @FXML private Label playerCountLabel;
     @FXML private Label lobbySubtitleLabel;
     @FXML private Label lobbyIdLabel;
-    @FXML private Label playersTitleLabel; // added
+    @FXML private Label playersTitleLabel; 
     @FXML private Button backButton;
     @FXML private Button createButton;
-    @FXML private Button privacyButton; // added
-    @FXML private ImageView privacyIcon; // added
+    @FXML private Button privacyButton; 
+    @FXML private ImageView privacyIcon; 
     @FXML private VBox playersList;
     @FXML private ImageView hostAvatarImage;
     @FXML private Label hostNameLabel;
@@ -324,10 +324,15 @@ public class LobbyController {
 
     private void setupButtons() {
         if (backButton != null) UiAnimations.setupButtonHoverAnimation(backButton);
+        UiAnimations.clickButtonSound(backButton);
         if (createButton != null) UiAnimations.setupButtonHoverAnimation(createButton);
+        UiAnimations.fancyButtonSound(createButton);
         if (chatSendButton != null) UiAnimations.setupButtonHoverAnimation(chatSendButton);
+        UiAnimations.clickButtonSound(chatSendButton);
         if (settingsButton != null) UiAnimations.setupButtonHoverAnimation(settingsButton);
+        UiAnimations.clickButtonSound(settingsButton);
         if (privacyButton != null) UiAnimations.setupButtonHoverAnimation(privacyButton);
+        UiAnimations.clickButtonSound(privacyButton);
     }
 
     private void setupChat() {
