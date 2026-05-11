@@ -13,7 +13,6 @@ import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
@@ -42,7 +41,6 @@ public class SettingsOverlay {
 
     private double volume = SoundManager.getInstance().getMasterVolume();
     private boolean muted = SoundManager.getInstance().isMuted();
-    private String resolution = "1024 × 768";
     private boolean fullscreen = false;
 
     private SettingsOverlay() {}
@@ -154,7 +152,7 @@ public class SettingsOverlay {
 
         VBox soundSection = buildSoundSection();
 
-        VBox resolutionSection = buildResolutionSection(root);
+        VBox resolutionSection = buildDisplaySection(root);
 
 
         Button backBtn = new Button("← Back");
@@ -272,74 +270,9 @@ public class SettingsOverlay {
 
 
 
-    /** Creates resolution and display mode section. */
-    private VBox buildResolutionSection(StackPane root) {
+    /** Creates display mode section (fullscreen toggle only). */
+    private VBox buildDisplaySection(StackPane root) {
         Label header = sectionLabel("Display");
-
-        HBox resRow = new HBox(12);
-        resRow.setAlignment(Pos.CENTER_LEFT);
-
-        Label resLabel = new Label("Resolution");
-        resLabel.setStyle("-fx-text-fill: #ffffff88; -fx-font-size: 15px;");
-
-        ComboBox<String> resCombo = new ComboBox<>();
-        resCombo.getItems().addAll("800 × 600", "1024 × 768", "1280 × 720", "1440 × 900",
-                "1600 × 900", "1920 × 1080");
-        resCombo.setValue(resolution);
-        resCombo.setStyle(
-                "-fx-background-color: rgba(20,20,40,0.9);"
-                        + "-fx-background-radius: 10;"
-                        + "-fx-border-radius: 10;"
-                        + "-fx-border-color: rgba(255,255,255,0.12);"
-                        + "-fx-border-width: 1;"
-                        + "-fx-padding: 4 10 4 10;"
-                        + "-fx-font-size: 13px;");
-        resCombo.valueProperty().addListener((obs, o, n) -> {
-            resolution = n;
-            applyResolution(root);
-        });
-
-        resCombo.setCellFactory(cb -> new javafx.scene.control.ListCell<String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("");
-                } else {
-                    setText(item);
-                    setStyle(
-                            "-fx-background-color: rgba(15,15,30,0.98);"
-                                    + "-fx-text-fill: #ffffffcc;"
-                                    + "-fx-font-size: 13px;"
-                                    + "-fx-padding: 4 14 4 14;"
-                    );
-                }
-            }
-        });
-
-        resCombo.setButtonCell(new javafx.scene.control.ListCell<String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    setText(item);
-                }
-                setStyle(
-                        "-fx-background-color: transparent;"
-                                + "-fx-text-fill: #ffffffdd;"
-                                + "-fx-font-size: 13px;"
-                );
-            }
-        });
-
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        resRow.getChildren().addAll(resLabel, spacer, resCombo);
 
         HBox fsRow = new HBox(12);
         fsRow.setAlignment(Pos.CENTER_LEFT);
@@ -364,26 +297,13 @@ public class SettingsOverlay {
             stage.setFullScreen(true);
         });
 
-        Region spacer2 = new Region();
-        HBox.setHgrow(spacer2, Priority.ALWAYS);
-        fsRow.getChildren().addAll(fsLabel, spacer2, windowBtn, fullBtn);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        fsRow.getChildren().addAll(fsLabel, spacer, windowBtn, fullBtn);
 
-        VBox section = new VBox(14, header, resRow, fsRow);
+        VBox section = new VBox(14, header, fsRow);
         section.setPadding(new Insets(16, 0, 16, 0));
         return section;
-    }
-
-    /** Applies selected resolution to window. */
-    private void applyResolution(StackPane root) {
-        Stage stage = (Stage) root.getScene().getWindow();
-        String[] parts = resolution.split(" × ");
-        if (parts.length == 2) {
-            try {
-                stage.setWidth(Double.parseDouble(parts[0]));
-                stage.setHeight(Double.parseDouble(parts[1]));
-                stage.centerOnScreen();
-            } catch (NumberFormatException ignored) {}
-        }
     }
 
 

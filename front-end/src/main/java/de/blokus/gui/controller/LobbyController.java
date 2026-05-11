@@ -583,6 +583,7 @@ public class LobbyController {
                     String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
                     String targetView = "Trigon".equals(mode) ? "TrigonModeGameView.fxml" : "GameView.fxml";
                     SceneManager.switchTo(stage, targetView);
+                    stage.setFullScreen(true);
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
