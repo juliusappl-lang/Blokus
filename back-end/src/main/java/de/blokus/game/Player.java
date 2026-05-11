@@ -178,4 +178,13 @@ public class Player implements Comparable<Player> {
     public void addWin(int win) {
         this.wins += win;
     }
+    //@author sagarip
+    public void setName(String name) {
+        this.name = name;
+    }
+     //@author sagarip
+    public void setBot(boolean bot) {
+        this.isBot = bot;
+    }
+
 }

@@ -419,5 +419,36 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    public GameStateResponse leaveGame(String gameId) throws IOException, InterruptedException {
+        String username = SessionStore.getCurrentUsername();
+
+        if (username == null || username.isBlank()) {
+            throw new IOException("No user logged in.");
+        }
+
+        String json = "{"
+                + "\"username\":\"" + escapeJson(username) + "\""
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/games/" + escapeJson(gameId) + "/leave"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not leave game: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), GameStateResponse.class);
+}
+
+
+
+
 
 }

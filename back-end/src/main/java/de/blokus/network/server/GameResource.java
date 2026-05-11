@@ -78,4 +78,27 @@ public class GameResource {
 
         return response;
     }
+
+    @POST
+    @Path("/{gameId}/leave")
+    public Response leaveGame(@PathParam("gameId") String gameId, GameMoveRequest request) {
+        GameSession session = manager.getGameSession(gameId);
+
+        if (session == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"Game not found\"}")
+                    .build();
+        }
+
+        boolean accepted = session.leaveGame(request.getUsername());
+
+        if (!accepted) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\":\"Could not leave game\"}")
+                    .build();
+        }
+
+        return Response.ok(toGameStateResponse(session, true, "Player left game")).build();
+    }
+
 }

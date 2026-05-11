@@ -12,6 +12,7 @@ import de.blokus.shared.PlacedCell;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import de.blokus.ai.EasyBot;
 
 public class GameSession {
     private final String gameId;
@@ -20,6 +21,7 @@ public class GameSession {
     private final List<String> playerNames;
     private String status;
     private final GameController gameController;
+    private String forcedWinner; 
 
     public GameSession(String lobbyId, BlokusMode gameMode, List<String> playerNames) {
         this.gameId = UUID.randomUUID().toString();
@@ -144,9 +146,15 @@ public class GameSession {
     }
 
     public String getWinner() {
+        if (forcedWinner != null) {
+            return forcedWinner;
+        }
+
         Player winner = gameController.getWinner();
         return winner != null ? winner.getName() : null;
     }
+
+
 
     public List<PlacedCell> getOccupiedCells() {
         List<PlacedCell> cells = new ArrayList<>();
@@ -213,4 +221,103 @@ public class GameSession {
         int randomIndex = humanIndices.get(new java.util.Random().nextInt(humanIndices.size()));
         gameController.setCurrentPlayerIndex(randomIndex);
     }
+
+    public boolean leaveGame(String username) {
+        if (!"RUNNING".equals(status) || username == null || username.isBlank()) {
+            return false;
+        }
+
+        Player leavingPlayer = findPlayerByName(username);
+
+        if (leavingPlayer == null || leavingPlayer.isBot()) {
+            return false;
+        }
+
+        int remainingHumans = countHumanPlayersExcept(username);
+
+        if (remainingHumans >= 2) {
+            replacePlayerWithBot(leavingPlayer);
+            replacePlayerName(username, leavingPlayer.getName());
+
+            while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
+                gameController.executeBotTurn();
+            }
+
+            if (gameController.isGameOver()) {
+                status = "FINISHED";
+            }
+
+            return true;
+        }
+
+        Player winner = findOnlyRemainingHuman(username);
+
+        if (winner != null) {
+            forcedWinner = winner.getName();
+        }
+
+        status = "FINISHED";
+        return true;
+    }
+
+    private Player findPlayerByName(String username) {
+        for (Player player : gameController.getPlayers()) {
+            if (player.getName().equals(username)) {
+                return player;
+            }
+        }
+
+        return null;
+    }
+
+    private int countHumanPlayersExcept(String leavingUsername) {
+        int count = 0;
+
+        for (Player player : gameController.getPlayers()) {
+            if (!player.isBot() && !player.getName().equals(leavingUsername)) {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private Player findOnlyRemainingHuman(String leavingUsername) {
+        for (Player player : gameController.getPlayers()) {
+            if (!player.isBot() && !player.getName().equals(leavingUsername)) {
+                return player;
+            }
+        }
+
+        return null;
+    }
+
+    private void replacePlayerWithBot(Player player) {
+        String botName = nextBotName();
+
+        player.setName(botName);
+        player.setBot(true);
+        player.setBotStrategy(new EasyBot());
+    }
+
+    private String nextBotName() {
+        int number = 1;
+
+        while (playerNames.contains("Bot " + number)) {
+            number++;
+        }
+
+        return "Bot " + number;
+    }
+
+    private void replacePlayerName(String oldName, String newName) {
+        for (int i = 0; i < playerNames.size(); i++) {
+            if (playerNames.get(i).equals(oldName)) {
+                playerNames.set(i, newName);
+                return;
+            }
+        }
+    }
+
+
 }
