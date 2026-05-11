@@ -29,6 +29,7 @@ public class GameSession {
         this.status = "RUNNING";
         this.gameController = buildGameController(playerNames, gameMode);
         this.gameController.startGame();
+        randomizeStartingPlayer();
     }
 
     private GameController buildGameController(List<String> names, BlokusMode mode) {
@@ -195,5 +196,21 @@ public class GameSession {
     }
     public GameController getGameController(){
         return gameController;
+    }
+
+    private void randomizeStartingPlayer() {
+        Player[] players = gameController.getPlayers();
+
+        List<Integer> humanIndices = new ArrayList<>();
+        for (int i = 0; i < players.length; i++) {
+            if (!players[i].isBot()) {
+                humanIndices.add(i);
+            }
+        }
+
+        if (humanIndices.isEmpty()) return;
+
+        int randomIndex = humanIndices.get(new java.util.Random().nextInt(humanIndices.size()));
+        gameController.setCurrentPlayerIndex(randomIndex);
     }
 }
