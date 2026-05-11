@@ -160,7 +160,6 @@ public class UserRepository {
                 ResultSet rs = checkStmt.executeQuery();
 
                 if (rs.next()) {
-                    System.out.println("[ACTIVE LOGIN] already logged in: " + normalized);
                     return false;
                 }
             }
@@ -169,13 +168,10 @@ public class UserRepository {
                 insertStmt.setString(1, normalized);
                 insertStmt.setLong(2, System.currentTimeMillis());
                 insertStmt.execute();
-
-                System.out.println("[ACTIVE LOGIN] logged in: " + normalized);
                 return true;
             }
 
-        } catch (Exception e) {
-            System.err.println("[ACTIVE LOGIN ERROR] " + e.getMessage());
+        } catch (Exception e) {  
             e.printStackTrace();
             return false;
         }
