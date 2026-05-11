@@ -147,26 +147,33 @@ public class UserRepository {
     //@author sagarip
     //Inersting USername and time stamp in the data bank
     public boolean markAsLoggedIn(String username) {
-        String sql = "INSERT OR IGNORE INTO active_logins(username, loginTime) VALUES(?, ?)";
+        String normalized = username.trim().toLowerCase();
 
-        try (Connection conn = DatabaseManager.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        String checkSql = "SELECT username FROM active_logins WHERE username = ?";
+        String insertSql = "INSERT INTO active_logins(username, loginTime) VALUES(?, ?)";
 
-            String normalized = username.trim().toLowerCase();
+        try (Connection conn = DatabaseManager.getConnection()) {
 
-            pstmt.setString(1, normalized);
-            pstmt.setLong(2, System.currentTimeMillis());
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
+                checkStmt.setString(1, normalized);
 
-            int rowsInserted = pstmt.executeUpdate();
+                ResultSet rs = checkStmt.executeQuery();
 
-            System.out.println("[ACTIVE LOGIN] username=" + normalized + ", rowsInserted=" + rowsInserted);
+                if (rs.next()) {
+                    System.out.println("[ACTIVE LOGIN] already logged in: " + normalized);
+                    return false;
+                }
+            }
 
-            return rowsInserted == 1;
+            try (PreparedStatement insertStmt = conn.prepareStatement(insertSql)) {
+                insertStmt.setString(1, normalized);
+                insertStmt.setLong(2, System.currentTimeMillis());
+                insertStmt.execute();
 
-        } catch (SQLException e) {
-            System.err.println("[ACTIVE LOGIN ERROR] " + e.getMessage());
-            e.printStackTrace();
-            return false;
+                System.out.println("[ACTIVE LOGIN] logged in: " + normalized);
+                return true;
+            }
+
         } catch (Exception e) {
             System.err.println("[ACTIVE LOGIN ERROR] " + e.getMessage());
             e.printStackTrace();
@@ -174,18 +181,26 @@ public class UserRepository {
         }
     }
 
+
     //@author sagarip
     //Deleting the row in the active user db if logged dout
-    public void logout(String username) throws Exception {
+    public void logout(String username) {
         String sql = "DELETE FROM active_logins WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, username.trim().toLowerCase());
-            pstmt.executeUpdate();
+            pstmt.execute();
+
+            System.out.println("[ACTIVE LOGIN] logged out: " + username);
+
+        } catch (Exception e) {
+            System.err.println("[ACTIVE LOGOUT ERROR] " + e.getMessage());
+            e.printStackTrace();
         }
     }
+
 
 
 }
