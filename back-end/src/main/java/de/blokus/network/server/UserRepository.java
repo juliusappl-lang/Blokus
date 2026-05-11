@@ -135,10 +135,11 @@ public class UserRepository {
         try (Connection conn = DatabaseManager.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, id);
-            pstmt.executeUpdate();
+            pstmt.execute();
             return true;
         } catch (SQLException e) {
             System.err.println("Failed to delete user: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }
