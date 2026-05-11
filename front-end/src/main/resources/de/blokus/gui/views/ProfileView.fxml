@@ -134,8 +134,8 @@
                                     </StackPane>
                                     <HBox alignment="CENTER" prefHeight="35.0" prefWidth="200.0" spacing="12.0">
                                        <children>
-                                          <Button fx:id="saveChangesButton" mnemonicParsing="false" prefHeight="32.0" prefWidth="110.0" styleClass="profile-saveChangesButton" text="Save" />
-                                          <Button fx:id="cancelButton" mnemonicParsing="false" prefHeight="32.0" prefWidth="85.0" styleClass="profile-cancelButton" text="Cancel" />
+                                          <Button fx:id="saveChangesButton" mnemonicParsing="false" onAction="#onSaveChangesClicked" prefHeight="32.0" prefWidth="110.0" styleClass="profile-saveChangesButton" text="Save" />
+                                          <Button fx:id="cancelButton" mnemonicParsing="false" onAction="#onCancelClicked" prefHeight="32.0" prefWidth="85.0" styleClass="profile-cancelButton" text="Cancel" />
                                        </children>
                                        <opaqueInsets>
                                           <Insets />
