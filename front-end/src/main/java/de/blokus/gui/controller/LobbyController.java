@@ -171,6 +171,10 @@ public class LobbyController {
             lobbyIdLabel.setText("#" + lobby.getLobbyId());
         }
 
+        if (gameNameField != null && lobby.getLobbyName() != null && !lobby.getLobbyName().isBlank()) {
+            gameNameField.setText(lobby.getLobbyName());
+        }
+
         if (hostNameLabel != null) {
             if (!players.isEmpty()) {
                 hostNameLabel.setText(players.get(0) + " (Host)");

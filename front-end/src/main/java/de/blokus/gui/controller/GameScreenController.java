@@ -220,8 +220,10 @@ public class GameScreenController extends BaseGameController {
         rebuildBoardCells();
         updateBoardLayersSize();
         renderPlacedPieces();
-        if (activeDragPieceId != null && hoverRow >= 0 && hoverCol >= 0)
-            showGhostPreview(activeDragPieceId, hoverRow, hoverCol, canPlace(activeDragPieceId, hoverRow, hoverCol));
+        if (activeDragPieceId != null && hoverRow >= 0 && hoverCol >= 0) {
+            int[] anchor = anchorFromHover(activeDragPieceId, hoverRow, hoverCol);
+            showGhostPreview(activeDragPieceId, anchor[0], anchor[1], canPlace(activeDragPieceId, anchor[0], anchor[1]));
+        }
     }
 
     /** @author juliappl */
@@ -317,6 +319,20 @@ public class GameScreenController extends BaseGameController {
         return pane;
     }
 
+
+    /**
+     * Converts a board hover cell into the anchor (top-left of bounding box) so
+     * that the piece's visual centre lands on the hovered cell.
+     * Returns {anchorRow, anchorCol}.
+     */
+    private int[] anchorFromHover(String pieceId, int hoverRow, int hoverCol) {
+        boolean[][] grid = resolvedGrid(pieceId);
+        if (grid == null) return new int[]{hoverRow, hoverCol};
+        int rows = grid.length, cols = rows == 0 ? 0 : grid[0].length;
+        int anchorRow = hoverRow - rows / 2;
+        int anchorCol = hoverCol - cols / 2;
+        return new int[]{anchorRow, anchorCol};
+    }
 
     /**
      * Returns the resolved boolean grid for a piece at current rotation/mirror.
@@ -449,7 +465,11 @@ public class GameScreenController extends BaseGameController {
         if (x < 0 || y < 0) { clearHover(); return; }
         int col = (int)(x / (currentCellSize + getBoardGapX())), row = (int)(y / (currentCellSize + getBoardGapY()));
         if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE) {
-            if (row != hoverRow || col != hoverCol) { hoverRow = row; hoverCol = col; showGhostPreview(activeDragPieceId, row, col, canPlace(activeDragPieceId, row, col)); }
+            if (row != hoverRow || col != hoverCol) {
+                hoverRow = row; hoverCol = col;
+                int[] anchor = anchorFromHover(activeDragPieceId, row, col);
+                showGhostPreview(activeDragPieceId, anchor[0], anchor[1], canPlace(activeDragPieceId, anchor[0], anchor[1]));
+            }
         } else { clearHover(); }
     }
 
@@ -472,7 +492,8 @@ public class GameScreenController extends BaseGameController {
             return;
         }
         if (hoverRow >= 0 && hoverCol >= 0) {
-            if (!stagePendingPlacement(activeDragPieceId, hoverRow, hoverCol)) { playInvalidMoveAnimation(); clearGhostPreview(); }
+            int[] anchor = anchorFromHover(activeDragPieceId, hoverRow, hoverCol);
+            if (!stagePendingPlacement(activeDragPieceId, anchor[0], anchor[1])) { playInvalidMoveAnimation(); clearGhostPreview(); }
             else { activeDragPieceId = null; dragLayer.getChildren().clear(); return; }
         }
         activeDragPieceId = null; hoverRow = -1; hoverCol = -1; dragLayer.getChildren().clear();
@@ -494,8 +515,10 @@ public class GameScreenController extends BaseGameController {
             }
             showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
         } else if (id.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
-            showGhostPreview(id, hoverRow, hoverCol, canPlace(id, hoverRow, hoverCol));
+            int[] anchor = anchorFromHover(id, hoverRow, hoverCol);
+            showGhostPreview(id, anchor[0], anchor[1], canPlace(id, anchor[0], anchor[1]));
         }
+        refreshPaletteCard(id);
         if (activeDragPieceId != null) updateDragLayer(lastMouseSceneX, lastMouseSceneY);
     }
 
@@ -514,7 +537,8 @@ public class GameScreenController extends BaseGameController {
             }
             showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
         } else if (id.equals(activeDragPieceId) && hoverRow >= 0 && hoverCol >= 0) {
-            showGhostPreview(id, hoverRow, hoverCol, canPlace(id, hoverRow, hoverCol));
+            int[] anchor = anchorFromHover(id, hoverRow, hoverCol);
+            showGhostPreview(id, anchor[0], anchor[1], canPlace(id, anchor[0], anchor[1]));
         }
         refreshPaletteCard(id);
         if (activeDragPieceId != null) updateDragLayer(lastMouseSceneX, lastMouseSceneY);
