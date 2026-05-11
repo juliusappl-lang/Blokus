@@ -112,24 +112,54 @@ public class GameSessionManager {
     }
 
     //@author sagarip
-//returns the maximum amount of players depending on the selected game mode
-private int getMaxPlayersForMode(BlokusMode mode) {
-    if (mode == null) {
-        return 4;
-    }
+    //returns the maximum amount of players depending on the selected game mode
+    private int getMaxPlayersForMode(BlokusMode mode) {
+        if (mode == null) {
+            return 4;
+        }
 
-    switch (mode) {
-        case DUO:
-            return 2;
-        case JUNIOR:
-            return 4;
-        case CLASSIC:
-            return 4;
-        default:
-            return 4;
+        switch (mode) {
+            case DUO:
+                return 2;
+            case JUNIOR:
+                return 4;
+            case CLASSIC:
+                return 4;
+            default:
+                return 4;
+        }
     }
-}
+    //@auhthor sagarip
+    //If player leaves lobby new host is chosen
+    public Lobby leaveLobby(String lobbyId, String username) {
+        if (lobbyId == null || username == null) {
+            return null;
+        }
 
+        Lobby lobby = lobbies.get(lobbyId.trim().toUpperCase());
+
+        if (lobby == null) {
+            return null;
+        }
+
+        lobby.removePlayer(username);
+
+        if (lobby.isEmpty()) {
+            lobbies.remove(lobby.getLobbyId());
+            return null;
+        }
+
+        lobby.assignNewHost();
+
+        int maxPlayers = getMaxPlayersForMode(lobby.getGameMode());
+        if (lobby.getPlayers().size() >= maxPlayers) {
+            lobby.setStatus("FULL");
+        } else {
+            lobby.setStatus("WAITING");
+        }
+
+        return lobby;
+    }
 
     public GameSession getGameSession(String gameId) {
         return gameSessions.get(gameId);
