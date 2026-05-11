@@ -312,14 +312,26 @@ public class LobbyController {
         if (hostNameLabel != null) {
             hostNameLabel.setText("You (Host)");
             int dbAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
-            setAvatar(hostAvatarImage, dbAvatarIndex + "-Avatar.png"); // Set DB Avatar
+            setAvatar(hostAvatarImage, dbAvatarIndex + "-Avatar.png");
         }
         resetBotSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage);
         resetBotSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage);
         resetBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
         botCounter = 1;
+
+        boolean lobbyExists = SessionStore.getCurrentLobbyId() != null && !SessionStore.getCurrentLobbyId().isBlank();
+        setPlayerSlotsVisible(lobbyExists);
+
         updateGameMode();
-    
+    }
+
+    private void setPlayerSlotsVisible(boolean visible) {
+        for (HBox slot : new HBox[]{botSlot1Row, botSlot2Row, botSlot3Row}) {
+            if (slot != null) {
+                slot.setVisible(visible);
+                slot.setManaged(visible);
+            }
+        }
     }
 
     private void setupButtons() {
@@ -548,6 +560,7 @@ public class LobbyController {
                     createButton.setText("Start");
                 }
 
+                setPlayerSlotsVisible(true);
                 loadAndDisplayLobbyId();
 
                 System.out.println("Lobby created with id: " + lobby.getLobbyId());
