@@ -154,6 +154,19 @@ public class SettingsOverlay {
 
         VBox resolutionSection = buildDisplaySection(root);
 
+        Button rulesBtn = new Button("📖  How to Play");
+        rulesBtn.setPrefWidth(200);
+        rulesBtn.setPrefHeight(44);
+        rulesBtn.setStyle(
+                "-fx-background-color: #0d2a4a; -fx-text-fill: #339dff; -fx-font-size: 15px; " +
+                "-fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; " +
+                "-fx-border-color: #339dff44; -fx-border-width: 1; -fx-cursor: hand;");
+        String rulesNormal = rulesBtn.getStyle();
+        String rulesHover = "-fx-background-color: #133a60; -fx-text-fill: #55b5ff; -fx-font-size: 15px; " +
+                "-fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; " +
+                "-fx-border-color: #339dffaa; -fx-border-width: 1; -fx-cursor: hand;";
+        setupBtnHover(rulesBtn, rulesNormal, rulesHover);
+        rulesBtn.setOnAction(e -> RulesOverlay.getInstance().show(root));
 
         Button backBtn = new Button("← Back");
         backBtn.setPrefWidth(200);
