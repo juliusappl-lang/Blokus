@@ -141,10 +141,12 @@ public class HomeController {
 
 		if (logoutButton != null) {
 			UiAnimations.setupButtonHoverAnimation(logoutButton);
+        UiAnimations.clickButtonSound(logoutButton);
 		}
 
 		if (profileButton != null) {
 			UiAnimations.setupButtonHoverAnimation(profileButton);
+        UiAnimations.clickButtonSound(profileButton);
 		}
 
 		if (floatingProfileBox != null) {

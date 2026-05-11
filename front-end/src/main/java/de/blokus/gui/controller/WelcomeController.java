@@ -151,8 +151,10 @@ public class WelcomeController {
         animateLogo();
 
         UiAnimations.setupButtonHoverAnimation(welcomeButton);
+        UiAnimations.clickButtonSound(welcomeButton);
         UiAnimations.fancyButtonSound(welcomeButton);
         UiAnimations.setupButtonHoverAnimation(registerButton);
+        UiAnimations.clickButtonSound(registerButton);
          UiAnimations.fancyButtonSound(registerButton);
 
         settingsButton.setOpacity(0);

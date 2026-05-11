@@ -129,4 +129,17 @@ public class UserRepository {
             return false;
         }
     }
+    //@author sdyulger
+    public boolean deleteUser(int id) throws Exception{
+        String sql = "DELETE FROM users WHERE playerID = ?";
+        try (Connection conn = DatabaseManager.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            pstmt.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Failed to delete user: " + e.getMessage());
+            return false;
+        }
+    }
 }

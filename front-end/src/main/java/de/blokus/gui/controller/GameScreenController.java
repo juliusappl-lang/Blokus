@@ -164,11 +164,17 @@ public class GameScreenController {
         updateTurnLabel();
         updateScoreboardTurnHighlight();
         UiAnimations.setupButtonHoverAnimation(backToLobbyButton);
+        UiAnimations.clickButtonSound(backToLobbyButton);
         UiAnimations.setupButtonHoverAnimation(endGameButton);
+        UiAnimations.clickButtonSound(endGameButton);
         UiAnimations.setupButtonHoverAnimation(rotateButton);
+        UiAnimations.clickButtonSound(rotateButton);
         UiAnimations.setupButtonHoverAnimation(mirrorButton);
+        UiAnimations.clickButtonSound(mirrorButton);
         UiAnimations.setupButtonHoverAnimation(confirmButton);
+        UiAnimations.clickButtonSound(confirmButton);
         UiAnimations.setupButtonHoverAnimation(chatSendButton);
+        UiAnimations.clickButtonSound(chatSendButton);
         Platform.runLater(() -> {
             loadInitialGameStateFromBackend();
             startGameStatePolling();
