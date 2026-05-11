@@ -178,4 +178,38 @@ public class GameSessionManager {
     public List<GameSession> getAllGameSessions() {
         return new ArrayList<>(gameSessions.values());
     }
+
+    //@author sestreit
+    public Lobby addBotToLobby(String lobbyId, String username, String botName) {
+        if (lobbyId == null || username == null || botName == null) {
+            return null;
+        }
+
+        Lobby lobby = lobbies.get(lobbyId.trim().toUpperCase());
+
+        if (lobby == null) {
+            return null;
+        }
+
+        if (!username.equals(lobby.getHostUsername())) {
+            return null;
+        }
+
+        int maxPlayers = getMaxPlayersForMode(lobby.getGameMode());
+
+        if (lobby.getPlayers().size() >= maxPlayers) {
+            return null;
+        }
+
+        lobby.getPlayers().add(botName);
+
+        if (lobby.getPlayers().size() >= maxPlayers) {
+            lobby.setStatus("FULL");
+        } else {
+            lobby.setStatus("WAITING");
+        }
+
+        return lobby;
+    }
+
 }

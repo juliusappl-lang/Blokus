@@ -508,8 +508,9 @@ public class LobbyController {
         toggleBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
     }
 
-    private void toggleBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
 
+    //@author sestreit
+    private void toggleBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
         if (!currentUserIsHost) {
             return;
         }
@@ -519,22 +520,37 @@ public class LobbyController {
         String current = nameLabel.getText();
         if (current.equals("Unavailable")) return;
 
-        String difficulty = "Easy";
-        if (botDifficultyCombo != null && botDifficultyCombo.getSelectionModel().getSelectedItem() != null) {
-            difficulty = botDifficultyCombo.getSelectionModel().getSelectedItem();
+        String lobbyId = SessionStore.getCurrentLobbyId();
+
+        if (lobbyId == null || lobbyId.isBlank()) {
+            return;
         }
 
-        if (current.startsWith("Bot") || (!current.equals("Empty Slot") && !current.equals("Unavailable"))) {
-            resetBotSlot(nameLabel, statusLabel, avatarImage);
-        } else if (current.equals("Empty Slot")) {
-            String botName = "Bot " + botCounter++;
-            nameLabel.setText(botName + " (" + difficulty + ")");
-            statusLabel.setText("");
-            setAvatar(avatarImage, "Bot-Avatar.png"); 
-        }
+        try {
+            AuthService authService = new AuthService();
 
-        updatePlayerCount();
+            if (current.equals("Empty Slot")) {
+                String difficulty = "Easy";
+
+                if (botDifficultyCombo != null
+                        && botDifficultyCombo.getSelectionModel().getSelectedItem() != null) {
+                    difficulty = botDifficultyCombo.getSelectionModel().getSelectedItem();
+                }
+
+                String botName = "Bot " + botCounter++ + " (" + difficulty + ")";
+                LobbyResponse lobby = authService.addBotToLobby(lobbyId, botName);
+                displayLobbyPlayers(lobby);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            if (lobbySubtitleLabel != null) {
+                lobbySubtitleLabel.setText("Could not update bot slot.");
+            }
+        }
     }
+
+
 
     private boolean isOccupied(Label nameLabel) {
         return nameLabel != null && (nameLabel.getText().startsWith("Bot") || (!nameLabel.getText().equals("Empty Slot") && !nameLabel.getText().equals("Unavailable")));

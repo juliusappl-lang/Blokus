@@ -207,6 +207,25 @@ public class LobbyResource {
         return Response.ok().build();
     }
 
+    //@author sestreit
+    @POST
+    @Path("/{lobbyId}/bots/add")
+    public Response addBot(@PathParam("lobbyId") String lobbyId, JoinLobbyRequest request) {
+        Lobby lobby = manager.addBotToLobby(
+                lobbyId,
+                request.getUsername(),
+                request.getBotName()
+        );
+
+        if (lobby == null) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\":\"Could not add bot\"}")
+                    .build();
+        }
+
+        return Response.ok(toResponse(lobby)).build();
+    }
+
 
 }
 
