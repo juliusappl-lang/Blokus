@@ -1,0 +1,438 @@
+package de.blokus.gui.controller;
+
+// @author juliappl
+
+import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import de.blokus.UiAnimations;
+import de.blokus.gui.SceneManager;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.SequentialTransition;
+import javafx.animation.TranslateTransition;
+import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+/**
+ * Shared base for {@link GameScreenController} and
+ * {@link TrigonGameScreenController}.
+ * Contains every method and field that is identical (or near-identical) between
+ * the two variants so the subclasses only carry game-mode-specific logic.
+ *
+ * @author juliappl
+ */
+abstract class BaseGameController {
+
+    protected static final Logger LOGGER = Logger.getLogger(BaseGameController.class.getName());
+
+    protected static final Color[] PLAYER_COLORS = {
+            Color.web("#339dff"),
+            Color.web("#f0d000"),
+            Color.web("#e8304a"),
+            Color.web("#2ae88a")
+    };
+
+
+    @FXML protected StackPane rootPane;
+    @FXML protected ImageView backgroundImage;
+    @FXML protected Pane vignetteLayer;
+    @FXML protected Label turnLabel;
+
+    @FXML protected Label youScoreLabel;
+    @FXML protected Label bot1ScoreLabel;
+    @FXML protected Label bot2ScoreLabel;
+    @FXML protected Label bot3ScoreLabel;
+
+    @FXML protected Label youNameLabel;
+    @FXML protected Label bot1NameLabel;
+    @FXML protected Label bot2NameLabel;
+    @FXML protected Label bot3NameLabel;
+
+    @FXML protected HBox youScoreRow;
+    @FXML protected HBox bot1ScoreRow;
+    @FXML protected HBox bot2ScoreRow;
+    @FXML protected HBox bot3ScoreRow;
+
+    @FXML protected Button backToLobbyButton;
+    @FXML protected Button endGameButton;
+    @FXML protected Button rotateButton;
+    @FXML protected Button mirrorButton;
+    @FXML protected Button confirmButton;
+    @FXML protected ScrollPane chatScrollPane;
+    @FXML protected VBox chatMessagesBox;
+    @FXML protected TextField chatInputField;
+    @FXML protected Button chatSendButton;
+    @FXML protected StackPane boardHost;
+    @FXML protected Pane ghostLayer;
+    @FXML protected Pane placedPiecesLayer;
+    @FXML protected Pane dragLayer;
+
+
+    protected int currentPlayerIndex = 0;
+    protected int[] scores = new int[4];
+    protected String[] playerNames = { "You", "Bot 1", "Bot 2", "Bot 3" };
+    protected boolean[] activeSlots = { true, true, true, true };
+
+    protected String activeDragPieceId;
+    protected String selectedPieceId;
+    protected String pendingPieceId;
+    protected int pendingAnchorRow = -1;
+    protected int pendingAnchorCol = -1;
+
+    private ScaleTransition activeRowPulse;
+    private HBox pulsingRow;
+    private Label toastLabel;
+    private SequentialTransition activeToast;
+
+
+    protected abstract void rotateActiveDragPiece();
+
+    protected abstract void mirrorActiveDragPiece();
+
+    @FXML protected abstract void onConfirmButtonClicked();
+
+    //  Setup helpers shared by both controllers
+
+    /**
+     * Wires hover/click animations on the common game buttons.
+     *
+     * @author juliappl
+     */
+    protected void setupButtonAnimations() {
+        Button[] btns = { backToLobbyButton, endGameButton, rotateButton,
+                mirrorButton, confirmButton, chatSendButton };
+        for (Button b : btns) {
+            if (b == null) continue;
+            UiAnimations.setupButtonHoverAnimation(b);
+            UiAnimations.clickButtonSound(b);
+        }
+    }
+
+    /**
+     * Binds background image and vignette overlay to root pane dimensions.
+     *
+     * @author juliappl
+     */
+    protected void bindBackground() {
+        if (backgroundImage != null && rootPane != null) {
+            backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
+            backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
+        }
+        if (vignetteLayer != null && rootPane != null) {
+            vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
+            vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
+        }
+    }
+
+    /**
+     * Registers keyboard (R/M/Enter) and global drag/release event filters.
+     *
+     * @author juliappl
+     */
+    protected void installKeyboardControls() {
+        rootPane.setFocusTraversable(true);
+        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (oldScene != null) {
+                oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+                oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
+                oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
+            }
+            if (newScene != null) {
+                newScene.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+                newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
+                newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
+            }
+        });
+        if (rootPane.getScene() != null) {
+            rootPane.getScene().addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+            rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
+            rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
+        }
+    }
+
+    /** @author juliappl */
+    private void handleKeyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.R && (hasPendingPlacement() || activeDragPieceId != null)) {
+            rotateActiveDragPiece(); event.consume();
+        } else if (event.getCode() == KeyCode.M && (hasPendingPlacement() || activeDragPieceId != null)) {
+            mirrorActiveDragPiece(); event.consume();
+        } else if (event.getCode() == KeyCode.ENTER && hasPendingPlacement()) {
+            onConfirmButtonClicked(); event.consume();
+        }
+    }
+
+    protected abstract void handleMouseDragged(javafx.scene.input.MouseEvent event);
+
+    protected abstract void handleMouseReleased(javafx.scene.input.MouseEvent event);
+
+
+    @FXML protected void onRotateButtonClicked() { rotateActiveDragPiece(); }
+
+    @FXML protected void onMirrorButtonClicked() { mirrorActiveDragPiece(); }
+
+    //  Turn / scoreboard
+
+    /**
+     * Updates the turn label text and colour for the current player.
+     *
+     * @author juliappl
+     */
+    protected void updateTurnLabel() {
+        if (turnLabel == null) return;
+        String name = playerNames[currentPlayerIndex];
+        turnLabel.setText((name != null ? name : "Player") + "'s turn");
+        turnLabel.setTextFill(PLAYER_COLORS[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
+    }
+
+    /**
+     * Highlights the current player's leaderboard row and starts a pulse animation.
+     *
+     * @author juliappl
+     */
+    protected void updateScoreboardTurnHighlight() {
+        HBox[] rows = { youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow };
+        for (HBox row : rows)
+            if (row != null) row.getStyleClass().remove("game-score-row-active");
+        if (currentPlayerIndex >= 0 && currentPlayerIndex < rows.length && rows[currentPlayerIndex] != null) {
+            rows[currentPlayerIndex].getStyleClass().add("game-score-row-active");
+            startPulseOnRow(rows[currentPlayerIndex]);
+        } else {
+            stopPulse();
+        }
+    }
+
+    /**
+     * Starts a looping scale-pulse on the given leaderboard row.
+     *
+     * @author juliappl
+     */
+    protected void startPulseOnRow(HBox row) {
+        if (row == null) return;
+        if (pulsingRow == row && activeRowPulse != null && activeRowPulse.getStatus() == Animation.Status.RUNNING) return;
+        stopPulse();
+        pulsingRow = row;
+        activeRowPulse = new ScaleTransition(Duration.millis(850), row);
+        activeRowPulse.setFromX(1.0); activeRowPulse.setFromY(1.0);
+        activeRowPulse.setToX(1.02);  activeRowPulse.setToY(1.02);
+        activeRowPulse.setAutoReverse(true);
+        activeRowPulse.setCycleCount(Animation.INDEFINITE);
+        activeRowPulse.play();
+    }
+
+    /**
+     * Stops the leaderboard pulse and resets the row scale to 1.
+     *
+     * @author juliappl
+     */
+    protected void stopPulse() {
+        if (activeRowPulse != null) { activeRowPulse.stop(); activeRowPulse = null; }
+        if (pulsingRow != null) { pulsingRow.setScaleX(1.0); pulsingRow.setScaleY(1.0); pulsingRow = null; }
+    }
+
+    /**
+     * Refreshes all four score labels from the scores array.
+     *
+     * @author juliappl
+     */
+    protected void updateLeaderboard() {
+        Label[] labels = { youScoreLabel, bot1ScoreLabel, bot2ScoreLabel, bot3ScoreLabel };
+        for (int i = 0; i < labels.length; i++)
+            if (labels[i] != null) labels[i].setText(String.valueOf(scores[i]));
+    }
+
+
+    /** @author juliappl */
+    protected boolean hasPendingPlacement() {
+        return pendingPieceId != null && pendingAnchorRow >= 0 && pendingAnchorCol >= 0;
+    }
+
+    /** @author juliappl */
+    protected void clearPendingPlacement() {
+        pendingPieceId   = null;
+        pendingAnchorRow = -1;
+        pendingAnchorCol = -1;
+    }
+
+
+    protected abstract void clearDragState();
+
+    /**
+     * Ends the game and navigates to the EndGame screen.
+     *
+     * @author juliappl
+     */
+    @FXML
+    protected void onEndGameClicked() {
+        clearDragState();
+        stopPulse();
+        stopGameStatePolling();
+        Stage stage = SceneManager.getStage(rootPane);
+        try {
+            EndGameController.setFinalScores(playerNames, scores);
+            SceneManager.switchTo(stage, "EndGameView.fxml");
+        } catch (IOException e) {
+            LOGGER.log(Level.WARNING, "Failed to switch to EndGameView.fxml", e);
+        }
+    }
+
+    /**
+     * Shows a confirm dialog and returns to the lobby on acceptance.
+     *
+     * @author juliappl
+     */
+    @FXML
+    protected void onBackToLobbyClicked() {
+        de.blokus.gui.ConfirmDialog.show(
+                rootPane,
+                "Leave Game?",
+                "Are you sure you want to leave the game and return to the lobby?",
+                "Leave",
+                "Stay",
+                () -> {
+                    clearDragState();
+                    stopPulse();
+                    stopGameStatePolling();
+                    Stage stage = SceneManager.getStage(rootPane);
+                    try {
+                        SceneManager.switchTo(stage, "LobbyView.fxml");
+                    } catch (IOException e) {
+                        LOGGER.log(Level.WARNING, "Failed to switch to LobbyView.fxml", e);
+                    }
+                });
+    }
+
+    /** Override to stop polling; default is no-op (offline/Trigon). @author juliappl */
+    protected void stopGameStatePolling() {}
+
+
+    /**
+     * Shakes the board host to signal an invalid move.
+     *
+     * @author juliappl
+     */
+    protected void playInvalidMoveAnimation() {
+        TranslateTransition shake = new TranslateTransition(Duration.millis(55), boardHost);
+        shake.setFromX(0); shake.setByX(8); shake.setCycleCount(4); shake.setAutoReverse(true);
+        shake.setOnFinished(e -> boardHost.setTranslateX(0));
+        shake.play();
+        if (turnLabel != null) turnLabel.setText("Invalid move");
+    }
+
+    /**
+     * Shows a brief toast notification at the bottom of the screen.
+     *
+     * @author juliappl
+     */
+    protected void showToast(String message) {
+        if (rootPane == null) return;
+        if (activeToast != null) { activeToast.stop(); activeToast = null; }
+        if (toastLabel != null) rootPane.getChildren().remove(toastLabel);
+
+        toastLabel = new Label(message);
+        toastLabel.setStyle(
+            "-fx-background-color: rgba(20,20,30,0.88);" +
+            "-fx-text-fill: #f0e060;" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: 700;" +
+            "-fx-padding: 10 20 10 20;" +
+            "-fx-background-radius: 20;" +
+            "-fx-border-radius: 20;" +
+            "-fx-border-color: rgba(240,224,96,0.55);" +
+            "-fx-border-width: 1;" +
+            "-fx-effect: dropshadow(gaussian,rgba(0,0,0,0.60),14,0.3,0,3);"
+        );
+        toastLabel.setMouseTransparent(true);
+        StackPane.setAlignment(toastLabel, Pos.BOTTOM_CENTER);
+        StackPane.setMargin(toastLabel, new Insets(0, 0, 48, 0));
+        toastLabel.setOpacity(0);
+        rootPane.getChildren().add(toastLabel);
+
+        FadeTransition fadeIn  = new FadeTransition(Duration.millis(180), toastLabel);
+        fadeIn.setFromValue(0); fadeIn.setToValue(1);
+        PauseTransition hold   = new PauseTransition(Duration.millis(1800));
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(350), toastLabel);
+        fadeOut.setFromValue(1); fadeOut.setToValue(0);
+
+        activeToast = new SequentialTransition(fadeIn, hold, fadeOut);
+        Label captured = toastLabel;
+        activeToast.setOnFinished(e -> rootPane.getChildren().remove(captured));
+        activeToast.play();
+    }
+
+
+    /**
+     * Adds the welcome system message on startup.
+     *
+     * @author juliappl
+     */
+    protected void setupChat(String welcomeText, String cssClass) {
+        if (chatMessagesBox != null && chatMessagesBox.getChildren().isEmpty()) {
+            Label sysMsg = new Label(welcomeText);
+            sysMsg.getStyleClass().add(cssClass);
+            chatMessagesBox.getChildren().add(sysMsg);
+        }
+    }
+
+    /**
+     * Appends a user chat message and scrolls to the bottom.
+     *
+     * @author juliappl
+     */
+    protected void sendChatMessage(String cssClass) {
+        if (chatInputField == null || chatMessagesBox == null) return;
+        String text = chatInputField.getText().trim();
+        if (text.isEmpty()) return;
+        Label msg = new Label("You: " + text);
+        msg.getStyleClass().add(cssClass);
+        msg.setWrapText(true);
+        msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        chatMessagesBox.getChildren().add(msg);
+        chatInputField.clear();
+        javafx.application.Platform.runLater(() -> {
+            try {
+                if (chatScrollPane != null) { chatScrollPane.layout(); chatScrollPane.setVvalue(1.0); }
+                chatMessagesBox.layout();
+            } catch (Exception ignored) {}
+        });
+    }
+
+
+    /** @author juliappl */
+    protected double getBoardInsetLeft(javafx.scene.layout.Region boardGrid) {
+        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getLeft();
+    }
+
+    /** @author juliappl */
+    protected double getBoardInsetRight(javafx.scene.layout.Region boardGrid) {
+        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getRight();
+    }
+
+    /** @author juliappl */
+    protected double getBoardInsetTop(javafx.scene.layout.Region boardGrid) {
+        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getTop();
+    }
+
+    /** @author juliappl */
+    protected double getBoardInsetBottom(javafx.scene.layout.Region boardGrid) {
+        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getBottom();
+    }
+}

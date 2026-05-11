@@ -1,256 +1,96 @@
 package de.blokus.gui.controller;
 
-// @author: juliappl
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
-import de.blokus.UiAnimations;
 import de.blokus.game.Point;
-import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
 import de.blokus.gui.service.SessionStore;
 import de.blokus.shared.GameStateResponse;
 import de.blokus.shared.PlacedCell;
-import javafx.animation.Animation;
-import javafx.animation.FadeTransition;
-import javafx.animation.PauseTransition;
-import javafx.animation.ScaleTransition;
-import javafx.animation.SequentialTransition;
-import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
 import javafx.scene.effect.BlurType;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.image.ImageView;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderStroke;
 import javafx.scene.layout.BorderStrokeStyle;
 import javafx.scene.layout.BorderWidths;
 import javafx.scene.layout.CornerRadii;
-import javafx.scene.layout.FlowPane;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
+import javafx.stage.Stage;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Polygon;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
-import javafx.stage.Stage;
 import javafx.util.Duration;
 
-/**
- * Controller for the Trigon game screen.
- * Handles board rendering, piece placement, rotation, mirroring, drag
- * interaction,
- * leaderboard, chat, and game state synchronisation.
- *
- * @author juliappl
- */
-public class TrigonGameScreenController {
+public class TrigonGameScreenController extends BaseGameController {
 
-    private static final Logger LOGGER = Logger.getLogger(TrigonGameScreenController.class.getName());
-
-    /** Number of rows on the hexagonal board. */
     private static final int BOARD_ROWS = 18;
-    /** Number of columns on the hexagonal board (widest row). */
     private static final int BOARD_COLS = 35;
-    /** Default triangle cell size used in the piece palette (px). */
     private static final int PALETTE_CELL_SIZE = 26;
-    /** Minimum allowed board cell size when scaling. */
     private static final int MIN_CELL_SIZE = 16;
-    /** Maximum allowed board cell size when scaling. */
     private static final int MAX_CELL_SIZE = 44;
-    /** A piece has 6 distinct rotation steps (60° each). */
     private static final int ROTATION_STEPS = 6;
-    /** Height-to-base ratio of an equilateral triangle: √3/2. */
     private static final double TRI_HEIGHT_FACTOR = Math.sqrt(3) / 2.0;
 
-    /** How many valid triangles each board row contains (hex shape). */
     private static final int[] FIELDS_IN_ROWS = {
             19, 21, 23, 25, 27, 29, 31, 33, 35, 35, 33, 31, 29, 27, 25, 23, 21, 19
     };
 
-    /** Board positions (row, col) of the six starting-point markers. */
     private static final int[][] START_POINTS = {
             { 0, 17 }, { 8, 0 }, { 8, 34 }, { 9, 0 }, { 9, 34 }, { 17, 17 }
     };
 
-    /** One colour per player: blue, yellow, red, green. */
-    private static final Color[] PLAYER_COLORS = {
-            Color.web("#339dff"),
-            Color.web("#f0d000"),
-            Color.web("#e8304a"),
-            Color.web("#2ae88a")
-    };
-
-    /** Fill colour for tip-up board cells. */
     private static final Color CELL_COLOR_UP = Color.web("#1e2d4a", 0.88);
-    /** Fill colour for tip-down board cells. */
     private static final Color CELL_COLOR_DOWN = Color.web("#16233b", 0.92);
-    /** Stroke colour for all board cells. */
     private static final Color CELL_STROKE = Color.web("#4a6080", 0.70);
-    /** Stroke width for board cell outlines. */
     private static final double CELL_STROKE_W = 0.9;
 
-    // FXML injected fields
 
-    @FXML
-    private StackPane rootPane;
-    @FXML
-    private ImageView backgroundImage;
-    @FXML
-    private Pane vignetteLayer;
-    @FXML
-    private FlowPane piecePalette;
-    @FXML
-    private ScrollPane piecePaletteScrollPane;
-    @FXML
-    private Pane boardGrid;
-    @FXML
-    private StackPane boardHost;
-    @FXML
-    private Pane ghostLayer;
-    @FXML
-    private Pane placedPiecesLayer;
-    @FXML
-    private Pane dragLayer;
-    @FXML
-    private Label turnLabel;
-    @FXML
-    private Pane boardBase;
+    @FXML private FlowPane piecePalette;
+    @FXML private ScrollPane piecePaletteScrollPane;
+    @FXML private Pane boardGrid;
+    @FXML private Pane boardBase;
 
-    @FXML
-    private Label youScoreLabel;
-    @FXML
-    private Label bot1ScoreLabel;
-    @FXML
-    private Label bot2ScoreLabel;
-    @FXML
-    private Label bot3ScoreLabel;
-    @FXML
-    private Label youNameLabel;
-    @FXML
-    private Label bot1NameLabel;
-    @FXML
-    private Label bot2NameLabel;
-    @FXML
-    private Label bot3NameLabel;
-    @FXML
-    private HBox youScoreRow;
-    @FXML
-    private HBox bot1ScoreRow;
-    @FXML
-    private HBox bot2ScoreRow;
-    @FXML
-    private HBox bot3ScoreRow;
 
-    @FXML
-    private Button backToLobbyButton;
-    @FXML
-    private Button endGameButton;
-    @FXML
-    private Button rotateButton;
-    @FXML
-    private Button mirrorButton;
-    @FXML
-    private Button confirmButton;
-    @FXML
-    private ScrollPane chatScrollPane;
-    @FXML
-    private VBox chatMessagesBox;
-    @FXML
-    private TextField chatInputField;
-    @FXML
-    private Button chatSendButton;
-
-    // State
-
-    /** Which cells are currently occupied by placed pieces. */
     private final boolean[][] occupied = new boolean[BOARD_ROWS][BOARD_COLS];
-    /** Which (row, col) positions are inside the hex board shape. */
     private final boolean[][] validCell = new boolean[BOARD_ROWS][BOARD_COLS];
-    /** All piece templates, keyed by piece ID. */
     private final Map<String, TrigonPieceShape> pieces = new LinkedHashMap<>();
 
-    /** Current rotation step (0–5) per piece per player. */
     @SuppressWarnings("unchecked")
     private final Map<String, Integer>[] rotations = new HashMap[4];
-    /** Mirror state per piece per player. */
     @SuppressWarnings("unchecked")
     private final Map<String, Boolean>[] mirrors = new HashMap[4];
-    /** Palette card nodes per player, keyed by piece ID. */
     @SuppressWarnings("unchecked")
     private final Map<String, StackPane>[] paletteNodes = new HashMap[4];
 
-    /** All pieces that have been confirmed and placed on the board. */
     private final List<PlacedPiece> placedPieces = new ArrayList<>();
-    /** Cached cells from the last server state sync (used for rescale redraws). */
     private List<PlacedCell> serverCells = null;
-    /** All rendered triangle cells on the board grid. */
     private final List<TriangleCell> boardCells = new ArrayList<>();
 
-    /** Decorative hexagon drawn behind the board. */
     private Polygon boardHex;
-    /** Clip polygons that confine rendering to the hex outline. */
     private Polygon boardGridClip;
     private Polygon ghostClip;
     private Polygon placedClip;
 
-    /** Piece currently being dragged (null if none). */
-    private String activeDragPieceId;
-    /** The board cell the cursor is currently hovering over. */
     private TriangleCell hoverCell;
-    /** Current board triangle size in pixels. */
     private int currentCellSize = PALETTE_CELL_SIZE;
-    /** Index of the player whose turn it is (0–3). */
-    private int currentPlayerIndex;
-    /** Running scores for each player. */
-    private final int[] scores = new int[4];
-    /** Last known drag scene coordinates (used after release). */
     private double lastDragSceneX = -1;
     private double lastDragSceneY = -1;
 
-    /** Animation running on the active leaderboard row. */
-    private ScaleTransition activeRowPulse;
-    /** The row currently being pulsed. */
-    private HBox pulsingRow;
-    /** The currently visible toast notification label. */
-    private Label toastLabel;
-    /** The currently running toast animation. */
-    private SequentialTransition activeToast;
-
-    /** The piece the player has selected (may differ from drag piece). */
-    private String selectedPieceId;
-    /** Piece staged for placement but not yet confirmed. */
-    private String pendingPieceId;
-    /** Anchor row of the pending placement. */
-    private int pendingAnchorRow = -1;
-    /** Anchor column of the pending placement. */
-    private int pendingAnchorCol = -1;
-
-    /** Display names for the four player slots. */
-    private String[] playerNames = { "You", "Bot 1", "Bot 2", "Bot 3" };
-    /** Whether each player slot is active in this game. */
-    private boolean[] activeSlots = { true, true, true, true };
-
-    // Initialisation
 
     /**
      * Called by JavaFX after all FXML fields have been injected.
@@ -265,39 +105,11 @@ public class TrigonGameScreenController {
         initBoard();
         initPiecePalette();
         initLeaderboard();
-        setupChat();
+        setupChat("System: Welcome to the lobby", "chat-message");
         installKeyboardControls();
         updateTurnLabel();
         updateScoreboardTurnHighlight();
-        UiAnimations.setupButtonHoverAnimation(backToLobbyButton);
-        UiAnimations.clickButtonSound(backToLobbyButton);
-        UiAnimations.setupButtonHoverAnimation(endGameButton);
-        UiAnimations.clickButtonSound(endGameButton);
-        UiAnimations.setupButtonHoverAnimation(rotateButton);
-        UiAnimations.clickButtonSound(rotateButton);
-        UiAnimations.setupButtonHoverAnimation(mirrorButton);
-        UiAnimations.clickButtonSound(mirrorButton);
-        UiAnimations.setupButtonHoverAnimation(confirmButton);
-        UiAnimations.clickButtonSound(confirmButton);
-        UiAnimations.setupButtonHoverAnimation(chatSendButton);
-        UiAnimations.clickButtonSound(chatSendButton);
-    }
-
-    /**
-     * Binds the background image and vignette overlay to the root pane size
-     * so they scale with the window.
-     *
-     * @author juliappl
-     */
-    private void bindBackground() {
-        if (backgroundImage != null && rootPane != null) {
-            backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
-            backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
-        }
-        if (vignetteLayer != null && rootPane != null) {
-            vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
-            vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
-        }
+        setupButtonAnimations();
     }
 
     /**
@@ -494,8 +306,8 @@ public class TrigonGameScreenController {
             hostWidth -= insets.getLeft() + insets.getRight();
             hostHeight -= insets.getTop() + insets.getBottom();
         }
-        double availW = hostWidth - (getBoardInsetLeft() + getBoardInsetRight());
-        double availH = hostHeight - (getBoardInsetTop() + getBoardInsetBottom());
+        double availW = hostWidth - (getBoardInsetLeft(boardGrid) + getBoardInsetRight(boardGrid));
+        double availH = hostHeight - (getBoardInsetTop(boardGrid) + getBoardInsetBottom(boardGrid));
         int targetCell = Math.max(MIN_CELL_SIZE, Math.min(MAX_CELL_SIZE,
                 (int) Math.floor(Math.min(availW / boardUnitWidthFactor(), availH / boardUnitHeightFactor()))));
         if (targetCell == currentCellSize)
@@ -510,20 +322,10 @@ public class TrigonGameScreenController {
         }
     }
 
-    /**
-     * Returns the board width in cell-size units (half-column increments).
-     *
-     * @author juliappl
-     */
     private double boardUnitWidthFactor() {
         return (BOARD_COLS + 1) / 2.0;
     }
 
-    /**
-     * Returns the board height in cell-size units.
-     *
-     * @author juliappl
-     */
     private double boardUnitHeightFactor() {
         return BOARD_ROWS * TRI_HEIGHT_FACTOR;
     }
@@ -553,7 +355,7 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private double boardPixelWidth() {
-        return getBoardInsetLeft() + getBoardInsetRight() + (currentCellSize * (BOARD_COLS + 1) / 2.0);
+        return getBoardInsetLeft(boardGrid) + getBoardInsetRight(boardGrid) + (currentCellSize * (BOARD_COLS + 1) / 2.0);
     }
 
     /**
@@ -562,7 +364,7 @@ public class TrigonGameScreenController {
      * @author juliappl
      */
     private double boardPixelHeight() {
-        return getBoardInsetTop() + getBoardInsetBottom() + (currentCellSize * TRI_HEIGHT_FACTOR * BOARD_ROWS);
+        return getBoardInsetTop(boardGrid) + getBoardInsetBottom(boardGrid) + (currentCellSize * TRI_HEIGHT_FACTOR * BOARD_ROWS);
     }
 
     // Piece palette
@@ -592,6 +394,16 @@ public class TrigonGameScreenController {
         if (piecePalette != null && piecePaletteScrollPane != null) {
             piecePalette.prefWrapLengthProperty().bind(piecePaletteScrollPane.widthProperty().subtract(24));
         }
+    }
+
+    /** Redraws the palette card preview for one piece to reflect its current rotation/mirror. */
+    private void refreshPaletteCard(String pieceId) {
+        StackPane card = paletteNodes[currentPlayerIndex].get(pieceId);
+        TrigonPieceShape piece = pieces.get(pieceId);
+        if (card == null || piece == null) return;
+        int rot = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
+        boolean mir = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
+        card.getChildren().set(0, createPiecePreview(piece, rot, PLAYER_COLORS[currentPlayerIndex], mir));
     }
 
     /**
@@ -782,8 +594,9 @@ public class TrigonGameScreenController {
      *
      * @author juliappl
      */
+    @Override
     @FXML
-    private void onConfirmButtonClicked() {
+    protected void onConfirmButtonClicked() {
         if (!hasPendingPlacement()) {
             turnLabel.setText("Select and place a piece first");
             return;
@@ -823,63 +636,15 @@ public class TrigonGameScreenController {
         }
     }
 
-    /**
-     * Returns {@code true} if a piece has been staged at a valid board position.
-     *
-     * @author juliappl
-     */
-    private boolean hasPendingPlacement() {
-        return pendingPieceId != null && pendingAnchorRow >= 0 && pendingAnchorCol >= 0;
-    }
-
-    /**
-     * Clears the pending placement state without confirming or cancelling.
-     *
-     * @author juliappl
-     */
-    private void clearPendingPlacement() {
-        pendingPieceId = null;
-        pendingAnchorRow = -1;
-        pendingAnchorCol = -1;
-    }
-
     // Input handling
 
     /**
-     * Registers keyboard (R/M) and global mouse-drag/release handlers on the scene.
-     * Listeners are cleaned up when the scene changes.
+     * Tracks the drag position and updates the ghost preview while the mouse is held.
      *
      * @author juliappl
      */
-    private void installKeyboardControls() {
-        rootPane.setFocusTraversable(true);
-        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
-            if (oldScene != null) {
-                oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
-                oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
-                oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
-            }
-            if (newScene != null) {
-                newScene.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
-                newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
-                newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
-            }
-        });
-        // Handle scene already set before the listener was added.
-        if (rootPane.getScene() != null) {
-            rootPane.getScene().addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
-            rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
-            rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
-        }
-    }
-
-    /**
-     * Tracks the drag position and updates the ghost preview while the mouse is
-     * held.
-     *
-     * @author juliappl
-     */
-    private void handleMouseDragged(javafx.scene.input.MouseEvent event) {
+    @Override
+    protected void handleMouseDragged(javafx.scene.input.MouseEvent event) {
         if (activeDragPieceId != null) {
             lastDragSceneX = event.getSceneX();
             lastDragSceneY = event.getSceneY();
@@ -950,7 +715,8 @@ public class TrigonGameScreenController {
      *
      * @author juliappl
      */
-    private void handleMouseReleased(javafx.scene.input.MouseEvent event) {
+    @Override
+    protected void handleMouseReleased(javafx.scene.input.MouseEvent event) {
         if (activeDragPieceId != null) {
             if (hoverCell != null) {
                 boolean success = stagePendingPlacement(activeDragPieceId, hoverCell.row, hoverCell.col);
@@ -975,35 +741,7 @@ public class TrigonGameScreenController {
         }
     }
 
-    /**
-     * Handles keyboard shortcuts: R rotates, M mirrors the active or pending piece.
-     *
-     * @author juliappl
-     */
-    private void handleKeyPressed(KeyEvent event) {
-        if (event.getCode() == KeyCode.R && (hasPendingPlacement() || activeDragPieceId != null)) {
-            rotateActiveDragPiece();
-            event.consume();
-        } else if (event.getCode() == KeyCode.M && (hasPendingPlacement() || activeDragPieceId != null)) {
-            mirrorActiveDragPiece();
-            event.consume();
-        } else if (event.getCode() == KeyCode.ENTER && hasPendingPlacement()) {
-            onConfirmButtonClicked();
-            event.consume();
-        }
-    }
-
     // Rotate / Mirror
-
-    /**
-     * Mirror button handler — delegates to {@link #mirrorActiveDragPiece()}.
-     *
-     * @author juliappl
-     */
-    @FXML
-    private void onMirrorButtonClicked() {
-        mirrorActiveDragPiece();
-    }
 
     /**
      * Toggles the mirror state of the active or pending piece.
@@ -1011,7 +749,8 @@ public class TrigonGameScreenController {
      *
      * @author juliappl
      */
-    private void mirrorActiveDragPiece() {
+    @Override
+    protected void mirrorActiveDragPiece() {
         String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
         if (pieceId == null)
             return;
@@ -1033,6 +772,7 @@ public class TrigonGameScreenController {
                         canPlace(pieceId, hoverCell.row, hoverCell.col));
             }
         }
+        refreshPaletteCard(pieceId);
         if (activeDragPieceId != null && lastDragSceneX >= 0) {
             updateDragLayer(lastDragSceneX, lastDragSceneY);
         }
@@ -1044,7 +784,8 @@ public class TrigonGameScreenController {
      *
      * @author juliappl
      */
-    private void rotateActiveDragPiece() {
+    @Override
+    protected void rotateActiveDragPiece() {
         String pieceId = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
         if (pieceId == null)
             return;
@@ -1067,20 +808,12 @@ public class TrigonGameScreenController {
                         canPlace(pieceId, hoverCell.row, hoverCell.col));
             }
         }
+        refreshPaletteCard(pieceId);
         if (activeDragPieceId != null && lastDragSceneX >= 0) {
             updateDragLayer(lastDragSceneX, lastDragSceneY);
         }
     }
 
-    /**
-     * Rotate button handler — delegates to {@link #rotateActiveDragPiece()}.
-     *
-     * @author juliappl
-     */
-    @FXML
-    private void onRotateButtonClicked() {
-        rotateActiveDragPiece();
-    }
 
     // Ghost preview
 
@@ -1216,14 +949,9 @@ public class TrigonGameScreenController {
         }
     }
 
-    // Turn management
 
-    /**
-     * Moves to the next player: advances the index, refreshes the palette, and
-     * updates all turn-related UI elements.
-     *
-     * @author juliappl
-     */
+
+    /** @author juliappl */
     private void advanceTurn() {
         int next = currentPlayerIndex;
         int guard = 0;
@@ -1237,340 +965,36 @@ public class TrigonGameScreenController {
         updateScoreboardTurnHighlight();
     }
 
-    /**
-     * Updates the turn label text and colour to reflect the current player.
-     *
-     * @author juliappl
-     */
-    private void updateTurnLabel() {
-        if (turnLabel != null) {
-            String name = playerNames[currentPlayerIndex] != null ? playerNames[currentPlayerIndex] : "Player";
-            turnLabel.setText(name + " turn");
-            turnLabel.setTextFill(PLAYER_COLORS[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
-        }
-    }
-
-    /**
-     * Highlights the active player's leaderboard row and starts a subtle pulse
-     * animation.
-     *
-     * @author juliappl
-     */
-    private void updateScoreboardTurnHighlight() {
-        HBox[] rows = { youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow };
-        for (HBox row : rows)
-            if (row != null)
-                row.getStyleClass().remove("game-score-row-active");
-        if (currentPlayerIndex >= 0 && currentPlayerIndex < rows.length && rows[currentPlayerIndex] != null) {
-            HBox activeRow = rows[currentPlayerIndex];
-            activeRow.getStyleClass().add("game-score-row-active");
-            startPulseOnRow(activeRow);
-        } else {
-            stopPulse();
-        }
-    }
-
-    /**
-     * Starts a looping scale-pulse animation on the given leaderboard row.
-     * Stops any existing pulse first.
-     *
-     * @author juliappl
-     */
-    private void startPulseOnRow(HBox row) {
-        if (row == null)
-            return;
-        if (pulsingRow == row && activeRowPulse != null
-                && activeRowPulse.getStatus() == Animation.Status.RUNNING)
-            return;
-        stopPulse();
-        pulsingRow = row;
-        activeRowPulse = new ScaleTransition(Duration.millis(850), row);
-        activeRowPulse.setFromX(1.0);
-        activeRowPulse.setFromY(1.0);
-        activeRowPulse.setToX(1.02);
-        activeRowPulse.setToY(1.02);
-        activeRowPulse.setAutoReverse(true);
-        activeRowPulse.setCycleCount(Animation.INDEFINITE);
-        activeRowPulse.play();
-    }
-
-    /**
-     * Stops the leaderboard row pulse animation and resets the row scale to 1.
-     *
-     * @author juliappl
-     */
-    private void stopPulse() {
-        if (activeRowPulse != null) {
-            activeRowPulse.stop();
-            activeRowPulse = null;
-        }
-        if (pulsingRow != null) {
-            pulsingRow.setScaleX(1.0);
-            pulsingRow.setScaleY(1.0);
-            pulsingRow = null;
-        }
-    }
-
     // Leaderboard
 
-    /**
-     * Reads player names and active slots from {@link SessionStore} and initialises
-     * the leaderboard display.
-     *
-     * @author juliappl
-     */
+    /** @author juliappl */
     private void initLeaderboard() {
         String[] names = SessionStore.getPlayerNames();
         boolean[] active = SessionStore.getActiveSlots();
-        if (names != null)
-            playerNames = names;
-        if (active != null)
-            activeSlots = active;
+        if (names != null) playerNames = names;
+        if (active != null) activeSlots = active;
 
-        if (youNameLabel != null)
-            youNameLabel.setText(playerNames[0] != null ? playerNames[0] : "You");
-        if (bot1NameLabel != null)
-            bot1NameLabel.setText(playerNames[1] != null ? playerNames[1] : "Bot 1");
-        if (bot2NameLabel != null)
-            bot2NameLabel.setText(playerNames[2] != null ? playerNames[2] : "Bot 2");
-        if (bot3NameLabel != null)
-            bot3NameLabel.setText(playerNames[3] != null ? playerNames[3] : "Bot 3");
+        Label[] nameLabels = { youNameLabel, bot1NameLabel, bot2NameLabel, bot3NameLabel };
+        String[] defaults  = { "You", "Bot 1", "Bot 2", "Bot 3" };
+        for (int i = 0; i < 4; i++)
+            if (nameLabels[i] != null)
+                nameLabels[i].setText(playerNames[i] != null ? playerNames[i] : defaults[i]);
 
         updateLeaderboard();
-        updateScoreboardRows();
-    }
 
-    /**
-     * Shows or hides each player's score row depending on whether the slot is
-     * active.
-     *
-     * @author juliappl
-     */
-    private void updateScoreboardRows() {
         HBox[] rows = { youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow };
-        for (int i = 0; i < rows.length; i++) {
-            if (rows[i] == null)
-                continue;
-            rows[i].setManaged(activeSlots[i]);
-            rows[i].setVisible(activeSlots[i]);
-        }
+        for (int i = 0; i < rows.length; i++)
+            if (rows[i] != null) { rows[i].setManaged(activeSlots[i]); rows[i].setVisible(activeSlots[i]); }
     }
 
-    /**
-     * Refreshes all score labels from the {@link #scores} array.
-     *
-     * @author juliappl
-     */
-    private void updateLeaderboard() {
-        if (youScoreLabel != null)
-            youScoreLabel.setText(String.valueOf(scores[0]));
-        if (bot1ScoreLabel != null)
-            bot1ScoreLabel.setText(String.valueOf(scores[1]));
-        if (bot2ScoreLabel != null)
-            bot2ScoreLabel.setText(String.valueOf(scores[2]));
-        if (bot3ScoreLabel != null)
-            bot3ScoreLabel.setText(String.valueOf(scores[3]));
-    }
 
-    // Chat
-
-    /**
-     * Adds the welcome system message to an empty chat box on startup.
-     *
-     * @author juliappl
-     */
-    private void setupChat() {
-        if (chatMessagesBox != null && chatMessagesBox.getChildren().isEmpty()) {
-            Label sysMsg = new Label("System: Welcome to the lobby");
-            sysMsg.getStyleClass().add("chat-message");
-            chatMessagesBox.getChildren().add(sysMsg);
-        }
-    }
-
-    /**
-     * Appends the user's typed message to the chat box and scrolls to the bottom.
-     *
-     * @author juliappl
-     */
+    /** @author juliappl */
     @FXML
-    private void onChatSendClicked() {
-        if (chatInputField == null || chatMessagesBox == null)
-            return;
-        String text = chatInputField.getText().trim();
-        if (text.isEmpty())
-            return;
-        Label msg = new Label("You: " + text);
-        msg.getStyleClass().add("chat-message");
-        chatMessagesBox.getChildren().add(msg);
-        chatInputField.clear();
-        Platform.runLater(() -> {
-            try {
-                if (chatScrollPane != null) {
-                    chatScrollPane.setVvalue(1.0);
-                }
-            } catch (Exception ignored) {
-                // Layout errors during scene transitions can safely be ignored.
-            }
-        });
-    }
-
-    // Navigation
-
-    /**
-     * Ends the game and navigates to the EndGame screen.
-     *
-     * @author juliappl
-     */
-    @FXML
-    private void onEndGameClicked() {
-        clearDragState();
-        stopPulse();
-        Stage stage = SceneManager.getStage(rootPane);
-        try {
-            EndGameController.setFinalScores(playerNames, scores);
-            SceneManager.switchTo(stage, "EndGameView.fxml");
-        } catch (IOException e) {
-            LOGGER.log(Level.WARNING, "Failed to switch to EndGameView.fxml", e);
-        }
-    }
-
-    /**
-     * Returns to the lobby without ending the game session.
-     *
-     * @author juliappl
-     */
-    @FXML
-    private void onBackToLobbyClicked() {
-        de.blokus.gui.ConfirmDialog.show(
-                rootPane,
-                "Leave Game?",
-                "Are you sure you want to leave the game and return to the lobby?",
-                "Leave",
-                "Stay",
-                () -> {
-                    clearDragState();
-                    stopPulse();
-                    Stage stage = SceneManager.getStage(rootPane);
-                    try {
-                        SceneManager.switchTo(stage, "LobbyView.fxml");
-                    } catch (IOException e) {
-                        LOGGER.log(Level.WARNING, "Failed to switch to LobbyView.fxml", e);
-                    }
-                });
-    }
-
-    // Animations & feedback
-
-    /**
-     * Plays a short horizontal shake on the board to signal an invalid move
-     * attempt.
-     *
-     * @author juliappl
-     */
-    private void playInvalidMoveAnimation() {
-        TranslateTransition shake = new TranslateTransition(Duration.millis(55), boardHost);
-        shake.setFromX(0);
-        shake.setByX(8);
-        shake.setCycleCount(4);
-        shake.setAutoReverse(true);
-        shake.setOnFinished(e -> boardHost.setTranslateX(0));
-        shake.play();
-        turnLabel.setText("Invalid move");
-    }
-
-    /**
-     * Shows a brief fade-in/out toast notification at the bottom of the screen.
-     * Any previously active toast is dismissed immediately.
-     *
-     * @author juliappl
-     */
-    private void showToast(String message) {
-        if (rootPane == null)
-            return;
-        if (activeToast != null) {
-            activeToast.stop();
-            activeToast = null;
-        }
-        if (toastLabel != null)
-            rootPane.getChildren().remove(toastLabel);
-
-        toastLabel = new Label(message);
-        toastLabel.getStyleClass().add("trigon-toast");
-        toastLabel.setStyle(
-                "-fx-background-color: rgba(20,20,30,0.88);" +
-                        "-fx-text-fill: #f0e060;" +
-                        "-fx-font-size: 13px;" +
-                        "-fx-font-weight: 700;" +
-                        "-fx-padding: 10 20 10 20;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-color: rgba(240,224,96,0.55);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-effect: dropshadow(gaussian,rgba(0,0,0,0.60),14,0.3,0,3);");
-        toastLabel.setMouseTransparent(true);
-        StackPane.setAlignment(toastLabel, Pos.BOTTOM_CENTER);
-        StackPane.setMargin(toastLabel, new Insets(0, 0, 48, 0));
-        toastLabel.setOpacity(0);
-        rootPane.getChildren().add(toastLabel);
-
-        FadeTransition fadeIn = new FadeTransition(Duration.millis(180), toastLabel);
-        fadeIn.setFromValue(0);
-        fadeIn.setToValue(1);
-        PauseTransition hold = new PauseTransition(Duration.millis(1800));
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(350), toastLabel);
-        fadeOut.setFromValue(1);
-        fadeOut.setToValue(0);
-
-        activeToast = new SequentialTransition(fadeIn, hold, fadeOut);
-        Label captured = toastLabel;
-        activeToast.setOnFinished(e -> rootPane.getChildren().remove(captured));
-        activeToast.play();
-    }
+    private void onChatSendClicked() { sendChatMessage("chat-message"); }
 
     // Geometry helpers
 
-    /**
-     * Returns the left CSS inset of the board grid pane (0 if unavailable).
-     *
-     * @author juliappl
-     */
-    private double getBoardInsetLeft() {
-        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getLeft();
-    }
-
-    /**
-     * Returns the right CSS inset of the board grid pane (0 if unavailable).
-     *
-     * @author juliappl
-     */
-    private double getBoardInsetRight() {
-        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getRight();
-    }
-
-    /**
-     * Returns the top CSS inset of the board grid pane (0 if unavailable).
-     *
-     * @author juliappl
-     */
-    private double getBoardInsetTop() {
-        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getTop();
-    }
-
-    /**
-     * Returns the bottom CSS inset of the board grid pane (0 if unavailable).
-     *
-     * @author juliappl
-     */
-    private double getBoardInsetBottom() {
-        return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getBottom();
-    }
-
-    /**
-     * Returns {@code true} if (row, col) is inside the board bounds and marked
-     * valid.
-     *
-     * @author juliappl
-     */
+    /** @author juliappl */
     private boolean isInsideBoard(int row, int col) {
         return row >= 0 && row < BOARD_ROWS && col >= 0 && col < BOARD_COLS && validCell[row][col];
     }
@@ -1649,8 +1073,6 @@ public class TrigonGameScreenController {
         }
         setHexPoints(boardHex, boardWidth, boardHeight, inset, midY);
 
-        // Build a clip polygon that follows the actual cell boundary with padding,
-        // so every valid edge cell is fully contained and interactive.
         Double[] cellClipPoints = buildCellBoundaryClip();
 
         boardGridClip = ensureClip(boardGridClip);
@@ -1674,12 +1096,10 @@ public class TrigonGameScreenController {
     private Double[] buildCellBoundaryClip() {
         double half = currentCellSize / 2.0;
         double h = currentCellSize * TRI_HEIGHT_FACTOR;
-        double pad = 2.0; // small padding in pixels
+        double pad = 2.0;
 
-        // Walk the left edge top-to-bottom, then the right edge bottom-to-top.
         List<Double> pts = new ArrayList<>();
 
-        // Left edge (top to bottom)
         for (int row = 0; row < BOARD_ROWS; row++) {
             int rowWidth = FIELDS_IN_ROWS[row];
             int offset = (BOARD_COLS - rowWidth) / 2;
@@ -1688,7 +1108,6 @@ public class TrigonGameScreenController {
             pts.add(x);
             pts.add(y);
         }
-        // Bottom-left corner
         {
             int lastRow = BOARD_ROWS - 1;
             int rowWidth = FIELDS_IN_ROWS[lastRow];
@@ -1699,7 +1118,6 @@ public class TrigonGameScreenController {
             pts.add(y);
         }
 
-        // Right edge (bottom to top)
         for (int row = BOARD_ROWS - 1; row >= 0; row--) {
             int rowWidth = FIELDS_IN_ROWS[row];
             int offset = (BOARD_COLS - rowWidth) / 2;
@@ -1708,7 +1126,6 @@ public class TrigonGameScreenController {
             pts.add(x);
             pts.add(y);
         }
-        // Top-right corner
         {
             int rowWidth = FIELDS_IN_ROWS[0];
             int offset = (BOARD_COLS - rowWidth) / 2;
@@ -1754,7 +1171,8 @@ public class TrigonGameScreenController {
      *
      * @author juliappl
      */
-    private void clearDragState() {
+    @Override
+    protected void clearDragState() {
         activeDragPieceId = null;
         selectedPieceId = null;
         hoverCell = null;
@@ -1798,7 +1216,6 @@ public class TrigonGameScreenController {
                 scores[pi]++;
         }
 
-        // Redraw using the shared renderPlacedPieces method (now handles serverCells).
         renderPlacedPieces();
 
         clearDragState();
@@ -1832,7 +1249,6 @@ public class TrigonGameScreenController {
         return cells;
     }
 
-    // TrigonPieceShape
 
     /**
      * Immutable representation of a Trigon piece shape in local (row, col)

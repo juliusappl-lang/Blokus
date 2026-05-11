@@ -62,7 +62,20 @@ public class TrigonShape extends Shape {
         return normalizeBackToOrigin(mirroredPoints, !tipUpAtOrigin);
     }
 
-    //@author sestreit  
+    /**
+     * Returns this shape after applying mirror (if requested) then rotation.
+     * Uses 6 rotation steps (60° each) instead of 4.
+     * @author juliappl
+     */
+    @Override
+    public TrigonShape resolve(int rotationSteps, boolean doMirror) {
+        TrigonShape s = doMirror ? (TrigonShape) this.mirror() : this;
+        int steps = Math.floorMod(rotationSteps, 6);
+        for (int i = 0; i < steps; i++) s = (TrigonShape) s.rotate();
+        return s;
+    }
+
+    //@author sestreit
     //This method normalizes the shape back to origin
     private TrigonShape normalizeBackToOrigin(List<Point> pointList, boolean newTipUpAtOrigin) {
         int minX = Integer.MAX_VALUE;

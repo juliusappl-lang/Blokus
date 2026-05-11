@@ -54,6 +54,34 @@ public class Shape {
         }
         return normalizeBackToOrigin(mirroredPoints);
     }
+    /**
+     * Returns this shape after applying mirror (if requested) then rotation.
+     * Mirror is applied first to match backend convention.
+     * @author juliappl
+     */
+    public Shape resolve(int rotationSteps, boolean doMirror) {
+        Shape s = doMirror ? this.mirror() : this;
+        int steps = Math.floorMod(rotationSteps, 4);
+        for (int i = 0; i < steps; i++) s = s.rotate();
+        return s;
+    }
+
+    /**
+     * Converts the point list to a 2-D boolean grid (row = x, col = y).
+     * Useful for grid-based rendering in the frontend.
+     * @author juliappl
+     */
+    public boolean[][] toGrid() {
+        int maxRow = 0, maxCol = 0;
+        for (Point p : pointList) {
+            if (p.getX() > maxRow) maxRow = p.getX();
+            if (p.getY() > maxCol) maxCol = p.getY();
+        }
+        boolean[][] grid = new boolean[maxRow + 1][maxCol + 1];
+        for (Point p : pointList) grid[p.getX()][p.getY()] = true;
+        return grid;
+    }
+
     //@author sestreit
     //Idea: This method normalizes the shape back to the origin
     private Shape normalizeBackToOrigin(List<Point> pointList) {
