@@ -397,6 +397,30 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
+    //@author sdyulger
+    public void sendLobbyChatMessage(String lobbyId, String sender, String text) throws IOException, InterruptedException {
+        String message = escapeJson(sender) + ": " + escapeJson(text);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/messages"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString("\"" + message + "\""))
+                .build();
+        httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    public List<String> getLobbyChatMessages(String lobbyId) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/messages"))
+                .header("Authorization", getAuthorizationHeader())
+                .GET()
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) return List.of();
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), new TypeReference<List<String>>() {});
+    }
+
     public void leaveLobby(String lobbyId) throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 

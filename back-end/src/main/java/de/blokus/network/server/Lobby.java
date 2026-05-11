@@ -1,7 +1,9 @@
+//@author sdyulger
 package de.blokus.network.server;
 
 import de.blokus.modes.BlokusMode;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -13,6 +15,7 @@ public class Lobby {
     private BlokusMode gameMode;
     private String status;
     private final List<String> players;
+    private final List<String> messages = Collections.synchronizedList(new ArrayList<>());
 
     public Lobby(String lobbyName, String hostUsername, BlokusMode gameMode) {
         this.lobbyId = generateRandomLobbyId();
@@ -82,6 +85,14 @@ public class Lobby {
 
     public boolean isEmpty() {
         return players.isEmpty();
+    }
+
+    public void addMessage(String message) {
+        messages.add(message);
+    }
+
+    public List<String> getMessages() {
+        return new ArrayList<>(messages);
     }
     //@auhtor sagarip
     //If Host leaves the first player in the list becomes host

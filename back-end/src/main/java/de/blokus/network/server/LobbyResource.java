@@ -12,6 +12,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.List;
 
 
 
@@ -174,6 +175,36 @@ public class LobbyResource {
         }
 
         return Response.ok(toResponse(lobby)).build();
+    }
+
+    @GET
+    @Path("/{lobbyId}/messages")
+    public Response getChatMessages(@PathParam("lobbyId") String lobbyId) {
+        Lobby lobby = manager.getLobby(lobbyId);
+        if (lobby == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"Lobby not found\"}")
+                    .build();
+        }
+        return Response.ok(lobby.getMessages()).build();
+    }
+
+    @POST
+    @Path("/{lobbyId}/messages")
+    public Response postChatMessage(@PathParam("lobbyId") String lobbyId, String body) {
+        Lobby lobby = manager.getLobby(lobbyId);
+        if (lobby == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"Lobby not found\"}")
+                    .build();
+        }
+        String message = body != null ? body.trim() : "";
+        if (message.startsWith("\"") && message.endsWith("\""))
+            message = message.substring(1, message.length() - 1);
+        if (!message.isBlank()) {
+            lobby.addMessage(message);
+        }
+        return Response.ok().build();
     }
 
 

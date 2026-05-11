@@ -85,6 +85,7 @@ public class LobbyController {
     private boolean isPrivateLobby = false;
     private final Random random = new Random();
     private boolean currentUserIsHost = false;
+    private int lastSeenMessageCount = 0;
 
 
     private static final Color BLUE = Color.web("#339dff");
@@ -138,6 +139,7 @@ public class LobbyController {
 
     //@author sagarip
     // Loads the current lobby from the server in the background.
+
     private void refreshLobbyFromServer() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -149,13 +151,32 @@ public class LobbyController {
             try {
                 AuthService authService = new AuthService();
                 LobbyResponse lobby = authService.getLobby(lobbyId);
+                java.util.List<String> messages = authService.getLobbyChatMessages(lobbyId);
 
-                javafx.application.Platform.runLater(() -> displayLobbyPlayers(lobby));
+                javafx.application.Platform.runLater(() -> {
+                    displayLobbyPlayers(lobby);
+                    displayNewMessages(messages);
+                });
 
             } catch (Exception e) {
                 System.err.println("Lobby could not be updated: " + e.getMessage());
             }
         }).start();
+    }
+
+    private void displayNewMessages(java.util.List<String> messages) {
+        if (messages == null || chatMessagesBox == null) return;
+        for (int i = lastSeenMessageCount; i < messages.size(); i++) {
+            Label msg = new Label(messages.get(i));
+            msg.getStyleClass().add("chat-message");
+            msg.setWrapText(true);
+            msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+            chatMessagesBox.getChildren().add(msg);
+        }
+        lastSeenMessageCount = messages.size();
+        if (lastSeenMessageCount > 0 && chatScrollPane != null) {
+            chatScrollPane.setVvalue(1.0);
+        }
     }
 
     //@author sagarip
@@ -664,24 +685,28 @@ public class LobbyController {
 
     @FXML
     private void onChatSendClicked(ActionEvent event) {
-        if (chatInputField == null || chatMessagesBox == null) return;
-
+        if (chatInputField == null) return;
         String text = chatInputField.getText().trim();
         if (text.isEmpty()) return;
-
-        Label msg = new Label("You: " + text);
-        msg.getStyleClass().add("chat-message");
-        msg.setWrapText(true);
-        msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        chatMessagesBox.getChildren().add(msg);
         chatInputField.clear();
 
-        try {
-            if (chatScrollPane != null) chatScrollPane.layout();
-            chatMessagesBox.layout();
-        } catch (Exception ignored) {
-            // Ignore transient layout exceptions while chat grows.
-        }
+        String lobbyId = SessionStore.getCurrentLobbyId();
+        if (lobbyId == null || lobbyId.isBlank()) return;
+
+        String sender = SessionStore.getCurrentUsername();
+        if (sender == null || sender.isBlank()) sender = "You";
+
+        final String finalSender = sender;
+        new Thread(() -> {
+            try {
+                AuthService authService = new AuthService();
+                authService.sendLobbyChatMessage(lobbyId, finalSender, text);
+                java.util.List<String> messages = authService.getLobbyChatMessages(lobbyId);
+                javafx.application.Platform.runLater(() -> displayNewMessages(messages));
+            } catch (Exception e) {
+                System.err.println("Could not send chat message: " + e.getMessage());
+            }
+        }).start();
     }
 
     @FXML
