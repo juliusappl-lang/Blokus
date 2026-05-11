@@ -405,8 +405,51 @@ public class ProfileController {
 			e.printStackTrace();
 		}
 	}
+	//@author sdyulger
+	//enable account deletion when pressing on delete account
 	@FXML
 	private void ondeleteAccountClicked() {
-		DeleteAccountDialog.show(rootPane, null);
+		DeleteAccountDialog.show(rootPane, () -> {
+			Integer userId = SessionStore.getCurrentUserId();
+			if (userId == null) {
+				System.err.println("No user ID in session.");
+				return;
+			}
+
+			try {
+				HttpClient client = HttpClient.newHttpClient();
+				String url = NetworkManager.getBaseUrl() + "/users/" + userId;
+
+				String username = SessionStore.getCurrentUsername();
+				String password = SessionStore.getCurrentPassword();
+				String auth = username + ":" + password;
+				String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+
+				HttpRequest req = HttpRequest.newBuilder()
+					.uri(URI.create(url))
+					.header("Authorization", "Basic " + encodedAuth)
+					.DELETE()
+					.build();
+
+				HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+
+				if (resp.statusCode() == 200) {
+					System.out.println("Account deleted successfully.");
+					SessionStore.clear();
+					Stage stage = SceneManager.getStage(rootPane);
+					javafx.application.Platform.runLater(() -> {
+						try {
+							SceneManager.switchTo(stage, "WelcomeView.fxml");
+						} catch (IOException e) {
+							e.printStackTrace();
+						}
+					});
+				} else {
+					System.err.println("Failed to delete account: " + resp.statusCode());
+				}
+			} catch (Exception e) {
+				System.err.println("Error deleting account: " + e.getMessage());
+			}
+		});
 	}
 }
