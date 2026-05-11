@@ -16,6 +16,7 @@ import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.DeleteAccountDialog;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.Toast;
 import de.blokus.gui.service.SessionStore;
 import de.blokus.network.server.NetworkManager;
 import javafx.animation.Interpolator;
@@ -451,5 +452,150 @@ public class ProfileController {
 				System.err.println("Error deleting account: " + e.getMessage());
 			}
 		});
+	}
+
+	//@author sestreit
+	// Saves username and/or password changes to the database
+	@FXML
+	private void onSaveChangesClicked() {
+		Integer userId = SessionStore.getCurrentUserId();
+		if (userId == null) {
+			System.err.println("User ID not available");
+			Toast.showError(rootPane, "Error: User ID not available");
+			return;
+		}
+
+		String newUsername = usernameField.getText().trim();
+		String newPassword = newPasswordField.getText();
+		String confirmPassword = confirmPasswordField.getText();
+
+		if (newUsername.isEmpty() && newPassword.isEmpty()) {
+			Toast.showInfo(rootPane, "Please enter at least one change");
+			return;
+		}
+
+		if (!newPassword.isEmpty()) {
+			if (newPassword.length() < 6) {
+				Toast.showError(rootPane, "Password must be at least 6 characters");
+				return;
+			}
+			if (!newPassword.equals(confirmPassword)) {
+				Toast.showError(rootPane, "Passwords do not match");
+				return;
+			}
+		}
+
+		try {
+			if (!newUsername.isEmpty()) {
+				saveUsernameToDatabase(userId, newUsername);
+				SessionStore.setCurrentUsername(newUsername);
+			}
+
+			if (!newPassword.isEmpty()) {
+				String hashedPassword = de.blokus.network.utils.SecurityUtils.hashPassword(newPassword);
+				savePasswordToDatabase(userId, hashedPassword);
+				SessionStore.setCurrentPassword(newPassword);
+			}
+
+			// Clear the fields after successful save
+			usernameField.clear();
+			newPasswordField.clear();
+			confirmPasswordField.clear();
+			currentPasswordField.clear();
+
+			Toast.showSuccess(rootPane, "Changes saved successfully!");
+		} catch (Exception e) {
+			System.err.println("Error saving changes: " + e.getMessage());
+			Toast.showError(rootPane, "Error saving changes");
+		}
+	}
+
+	//@author sestreit
+	// Saves new username to database
+	private void saveUsernameToDatabase(int userId, String newUsername) {
+		try {
+			HttpClient client = HttpClient.newHttpClient();
+			String url = NetworkManager.getBaseUrl() + "/users/update-username/" + userId;
+
+			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+			userUpdate.setUsername(newUsername);
+
+			ObjectMapper mapper = new ObjectMapper();
+			String json = mapper.writeValueAsString(userUpdate);
+
+			String username = SessionStore.getCurrentUsername();
+			String password = SessionStore.getCurrentPassword();
+			String auth = username + ":" + password;
+			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+			String authHeader = "Basic " + encodedAuth;
+
+			HttpRequest req = HttpRequest.newBuilder()
+				.uri(URI.create(url))
+				.header("Content-Type", "application/json")
+				.header("Authorization", authHeader)
+				.POST(HttpRequest.BodyPublishers.ofString(json))
+				.build();
+
+			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+			if (resp.statusCode() == 200) {
+				System.out.println("✓ Username saved to database: " + newUsername);
+			} else {
+				System.err.println("Failed to save username: " + resp.statusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error saving username to database: " + e.getMessage());
+			e.printStackTrace();
+		}
+	}
+
+	//@author sestreit
+	// Saves new password to database
+	private void savePasswordToDatabase(int userId, String newPasswordHash) {
+		try {
+			HttpClient client = HttpClient.newHttpClient();
+			String url = NetworkManager.getBaseUrl() + "/users/update-password/" + userId;
+
+			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+			userUpdate.setPasswordHash(newPasswordHash);
+
+			ObjectMapper mapper = new ObjectMapper();
+			String json = mapper.writeValueAsString(userUpdate);
+
+			String username = SessionStore.getCurrentUsername();
+			String password = SessionStore.getCurrentPassword();
+			String auth = username + ":" + password;
+			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+			String authHeader = "Basic " + encodedAuth;
+
+			HttpRequest req = HttpRequest.newBuilder()
+				.uri(URI.create(url))
+				.header("Content-Type", "application/json")
+				.header("Authorization", authHeader)
+				.POST(HttpRequest.BodyPublishers.ofString(json))
+				.build();
+
+			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+			if (resp.statusCode() == 200) {
+				System.out.println("✓ Password saved to database");
+			} else {
+				System.err.println("Failed to save password: " + resp.statusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error saving password to database: " + e.getMessage());
+			e.printStackTrace();
+		}
+	}
+
+	//@author sestreit
+	// Clears all account information fields
+	@FXML
+	private void onCancelClicked() {
+		usernameField.clear();
+		currentPasswordField.clear();
+		newPasswordField.clear();
+		confirmPasswordField.clear();
+		currentPasswordTextField.clear();
+		newPasswordTextField.clear();
+		confirmPasswordTextField.clear();
 	}
 }

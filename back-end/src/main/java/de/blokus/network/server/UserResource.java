@@ -197,7 +197,43 @@ public class UserResource {
                        .build();
     }
 
-     //Delete user account   
+    //@author sestreit
+    // Update username for a user
+    @POST
+    @Path("/update-username/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updateUsername(@PathParam("userId") int userId, User userUpdate) throws Exception {
+        boolean updated = repository.updateUsername(userId, userUpdate.getUsername());
+        
+        if (updated) {
+            return Response.ok("{\"message\": \"Username updated successfully\"}").build();
+        }
+        
+        return Response.status(Response.Status.BAD_REQUEST)
+                       .entity("{\"error\": \"Failed to update username\"}")
+                       .build();
+    }
+
+    //@author sestreit
+    // Update password for a user
+    @POST
+    @Path("/update-password/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response updatePassword(@PathParam("userId") int userId, User userUpdate) throws Exception {
+        boolean updated = repository.updatePassword(userId, userUpdate.getPasswordHash());
+        
+        if (updated) {
+            return Response.ok("{\"message\": \"Password updated successfully\"}").build();
+        }
+        
+        return Response.status(Response.Status.BAD_REQUEST)
+                       .entity("{\"error\": \"Failed to update password\"}")
+                       .build();
+    }
+
+    //Delete user account   
     // @author sdyulger
     @DELETE
     @Path("/{userId}")

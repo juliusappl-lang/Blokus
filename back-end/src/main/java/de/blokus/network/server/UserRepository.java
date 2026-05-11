@@ -197,6 +197,43 @@ public class UserRepository {
         }
     }
 
+        //@author sestreit
+    // Updates username for a user
+    public boolean updateUsername(int userId, String newUsername) throws Exception {
+        String sql = "UPDATE users SET username = ? WHERE playerID = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, newUsername);
+            pstmt.setInt(2, userId);
+            
+            pstmt.execute();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Database Error updating username: " + e.getMessage());
+            return false;
+        }
+    }
+
+    //@author sestreit
+    // Updates password for a user
+    public boolean updatePassword(int userId, String newPasswordHash) throws Exception {
+        String sql = "UPDATE users SET passwordHash = ? WHERE playerID = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, newPasswordHash);
+            pstmt.setInt(2, userId);
+            
+            pstmt.execute();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Database Error updating password: " + e.getMessage());
+            return false;
+        }
+    }
 
 
 }
