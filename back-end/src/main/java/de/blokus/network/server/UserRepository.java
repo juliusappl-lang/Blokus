@@ -144,4 +144,34 @@ public class UserRepository {
             return false;
         }
     }
+    //@author sagarip
+    //Inersting USername and time stamp in the data bank
+    public boolean markAsLoggedIn(String username) throws Exception {
+        String sql = "INSERT OR IGNORE INTO active_logins(username, loginTime) VALUES(?, ?)";
+
+        try (Connection conn = DatabaseManager.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username.trim().toLowerCase());
+            pstmt.setLong(2, System.currentTimeMillis());
+
+            int rowsInserted = pstmt.executeUpdate();
+
+            return rowsInserted == 1;
+        }
+    }
+    //@author sagarip
+    //Deleting the row in the active user db if logged dout
+    public void logout(String username) throws Exception {
+        String sql = "DELETE FROM active_logins WHERE username = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username.trim().toLowerCase());
+            pstmt.executeUpdate();
+        }
+    }
+
+
 }

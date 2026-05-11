@@ -39,6 +39,9 @@ public class DatabaseManager {
     }
 
     public static void initialize() {
+        String activeLoginsSql = "CREATE TABLE IF NOT EXISTS active_logins (" +
+             "username TEXT PRIMARY KEY, " +
+             "loginTime INTEGER NOT NULL)";
         String sql = "CREATE TABLE IF NOT EXISTS users (" +
                      "playerID INTEGER PRIMARY KEY AUTOINCREMENT, " +
                      "username TEXT UNIQUE NOT NULL, " +
@@ -49,9 +52,12 @@ public class DatabaseManager {
                      ");";
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
+            stmt.execute(sql);
+            stmt.execute(activeLoginsSql);
             System.out.println("Database initialized successfully.");
         } catch (Exception e) {
             System.err.println("DB Initialization failed: " + e.getMessage());
         }
+
     }
 }

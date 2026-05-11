@@ -100,7 +100,7 @@ public class UserResource {
         
         //checks for active user (account) and returns message adn evaluate result 
         if (isMatch) {
-            if (!ActiveUserRegistry.markAsLoggedIn(existingUser.getUsername())) {
+            if (!repository.markAsLoggedIn(existingUser.getUsername())) {
                 return Response.status(Response.Status.CONFLICT)
                                .entity("{\"error\": \"User is already logged in\"}")
                                .build();
@@ -167,7 +167,13 @@ public class UserResource {
                     .build();
         }
 
-        ActiveUserRegistry.logout(user.getUsername());
+        try {
+            repository.logout(user.getUsername());
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                           .entity("{\"error\": \"Logout failed\"}")
+                           .build();
+        }
 
         return Response.ok("{\"message\": \"Logout successful\"}").build();
     }
