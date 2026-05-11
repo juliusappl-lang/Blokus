@@ -146,20 +146,34 @@ public class UserRepository {
     }
     //@author sagarip
     //Inersting USername and time stamp in the data bank
-    public boolean markAsLoggedIn(String username) throws Exception {
+    public boolean markAsLoggedIn(String username) {
         String sql = "INSERT OR IGNORE INTO active_logins(username, loginTime) VALUES(?, ?)";
 
         try (Connection conn = DatabaseManager.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, username.trim().toLowerCase());
+            String normalized = username.trim().toLowerCase();
+
+            pstmt.setString(1, normalized);
             pstmt.setLong(2, System.currentTimeMillis());
 
             int rowsInserted = pstmt.executeUpdate();
 
+            System.out.println("[ACTIVE LOGIN] username=" + normalized + ", rowsInserted=" + rowsInserted);
+
             return rowsInserted == 1;
+
+        } catch (SQLException e) {
+            System.err.println("[ACTIVE LOGIN ERROR] " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        } catch (Exception e) {
+            System.err.println("[ACTIVE LOGIN ERROR] " + e.getMessage());
+            e.printStackTrace();
+            return false;
         }
     }
+
     //@author sagarip
     //Deleting the row in the active user db if logged dout
     public void logout(String username) throws Exception {
