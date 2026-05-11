@@ -240,7 +240,7 @@ public class HomeController {
 	private void onLogoutClicked() {
 		try {
 			AuthService authService = new AuthService();
-			authService.logout();	
+			authService.logout();
 			SessionStore.clear();
 			Stage stage = SceneManager.getStage(profileButton);
 			SceneManager.switchTo(stage, "WelcomeView.fxml");
