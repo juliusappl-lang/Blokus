@@ -5,6 +5,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -93,11 +94,44 @@
                                     <Label styleClass="profile-settingsText-label" text="New Username:" />
                                     <TextField fx:id="usernameField" prefHeight="22.0" styleClass="profile-settings-field" />
                                     <Label styleClass="profile-settingsText-label" text="Current Password:" />
-                                    <TextField fx:id="currentPasswordField" prefHeight="22.0" styleClass="profile-settings-field" />
+                                    <StackPane alignment="CENTER_RIGHT">
+                                       <TextField fx:id="currentPasswordTextField" prefHeight="22.0" styleClass="profile-settings-field" visible="false" managed="false" />
+                                       <PasswordField fx:id="currentPasswordField" prefHeight="22.0" styleClass="profile-settings-field" />
+                                       <ImageView fx:id="currentPasswordEye" fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                          <image>
+                                             <Image url="@../../images/Password%20Eye.png" />
+                                          </image>
+                                          <StackPane.margin>
+                                             <Insets right="8.0" />
+                                          </StackPane.margin>
+                                       </ImageView>
+                                    </StackPane>
                                     <Label styleClass="profile-settingsText-label" text="New Password:" />
-                                    <TextField fx:id="newPasswordField" prefHeight="22.0" styleClass="profile-settings-field" />
+                                    <StackPane alignment="CENTER_RIGHT">
+                                       <TextField fx:id="newPasswordTextField" prefHeight="22.0" styleClass="profile-settings-field" visible="false" managed="false" />
+                                       <PasswordField fx:id="newPasswordField" prefHeight="22.0" styleClass="profile-settings-field" />
+                                       <ImageView fx:id="newPasswordEye" fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                          <image>
+                                             <Image url="@../../images/Password%20Eye.png" />
+                                          </image>
+                                          <StackPane.margin>
+                                             <Insets right="8.0" />
+                                          </StackPane.margin>
+                                       </ImageView>
+                                    </StackPane>
                                     <Label styleClass="profile-settingsText-label" text="Confirm Password:" />
-                                    <TextField fx:id="confirmPasswordField" prefHeight="22.0" styleClass="profile-settings-field" />
+                                    <StackPane alignment="CENTER_RIGHT">
+                                       <TextField fx:id="confirmPasswordTextField" prefHeight="22.0" styleClass="profile-settings-field" visible="false" managed="false" />
+                                       <PasswordField fx:id="confirmPasswordField" prefHeight="22.0" styleClass="profile-settings-field" />
+                                       <ImageView fx:id="confirmPasswordEye" fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                          <image>
+                                             <Image url="@../../images/Password%20Eye.png" />
+                                          </image>
+                                          <StackPane.margin>
+                                             <Insets right="8.0" />
+                                          </StackPane.margin>
+                                       </ImageView>
+                                    </StackPane>
                                     <HBox alignment="CENTER" prefHeight="35.0" prefWidth="200.0" spacing="12.0">
                                        <children>
                                           <Button fx:id="saveChangesButton" mnemonicParsing="false" prefHeight="32.0" prefWidth="110.0" styleClass="profile-saveChangesButton" text="Save" />

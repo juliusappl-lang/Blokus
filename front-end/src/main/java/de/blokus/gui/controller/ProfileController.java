@@ -25,6 +25,7 @@ import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
@@ -51,9 +52,15 @@ public class ProfileController {
 
     @FXML private Label accountTitleLabel;
     @FXML private TextField usernameField;
-    @FXML private TextField currentPasswordField;
-    @FXML private TextField newPasswordField;
-    @FXML private TextField confirmPasswordField;
+    @FXML private PasswordField currentPasswordField;
+    @FXML private TextField currentPasswordTextField;
+    @FXML private ImageView currentPasswordEye;
+    @FXML private PasswordField newPasswordField;
+    @FXML private TextField newPasswordTextField;
+    @FXML private ImageView newPasswordEye;
+    @FXML private PasswordField confirmPasswordField;
+    @FXML private TextField confirmPasswordTextField;
+    @FXML private ImageView confirmPasswordEye;
     @FXML private Button saveChangesButton;
     @FXML private Button cancelButton;
 
@@ -128,8 +135,12 @@ public class ProfileController {
 		 UiAnimations.clickButtonSound(saveChangesButton);
 
 	if (particleLayer != null && rootPane != null) {
-    BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
-}
+        BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
+    }
+
+        setupPasswordEye(currentPasswordField, currentPasswordTextField, currentPasswordEye);
+        setupPasswordEye(newPasswordField, newPasswordTextField, newPasswordEye);
+        setupPasswordEye(confirmPasswordField, confirmPasswordTextField, confirmPasswordEye);
 
 		Integer themeIndexOrNull = SessionStore.getCurrentThemeIndex();
 		int currentThemeIndex = (themeIndexOrNull != null) ? themeIndexOrNull : 1;
@@ -140,6 +151,34 @@ public class ProfileController {
 		
 		int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
 		updateAvatarImage(savedAvatarIndex);
+    }
+
+    // Configures the password eye icon to toggle password visibility when pressed and held.
+    private void setupPasswordEye(PasswordField passwordField, TextField textField, ImageView eyeIcon) {
+        if (passwordField == null || textField == null || eyeIcon == null) return;
+        
+        textField.textProperty().bindBidirectional(passwordField.textProperty());
+        
+        eyeIcon.setOnMousePressed(e -> {
+            passwordField.setVisible(false);
+            passwordField.setManaged(false);
+            textField.setVisible(true);
+            textField.setManaged(true);
+        });
+        
+        eyeIcon.setOnMouseReleased(e -> {
+            textField.setVisible(false);
+            textField.setManaged(false);
+            passwordField.setVisible(true);
+            passwordField.setManaged(true);
+        });
+
+        eyeIcon.setOnMouseExited(e -> {
+            textField.setVisible(false);
+            textField.setManaged(false);
+            passwordField.setVisible(true);
+            passwordField.setManaged(true);
+        });
     }
 
 	
