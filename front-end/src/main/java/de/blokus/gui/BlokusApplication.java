@@ -33,7 +33,15 @@ public class BlokusApplication extends Application {
     }
 
     public void stop(){
-        System.out.println("Application is closing");
+        try {
+            de.blokus.gui.service.AuthService authService = new de.blokus.gui.service.AuthService();
+            authService.logout();
+            de.blokus.gui.service.SessionStore.clear();
+            System.out.println("Application is closing");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Application is closing");
+        }
         System.exit(0);
     }
 
