@@ -279,4 +279,11 @@ public class GameController {
             skipPlayer();
         }
     }
+
+    //@author sdyulger
+    public void setCurrentPlayerIndex(int index){
+        if (index >= 0 && index < players.length){
+            this.currentPlayer = index;
+        }
+    }
 }
