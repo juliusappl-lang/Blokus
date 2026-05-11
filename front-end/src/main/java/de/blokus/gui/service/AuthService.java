@@ -60,7 +60,7 @@ public class AuthService {
         }
 
         if (response.statusCode() == 409) {
-            throw new AuthenticationException("This account is already logged in.");
+            throw new AuthenticationException("This account is already logged in on another device.");
         }
 
         if (response.statusCode() == 401) {

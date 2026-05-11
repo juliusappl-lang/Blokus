@@ -263,11 +263,14 @@ public class MainMenuController {
             } catch (AuthenticationException e) {
                 Platform.runLater(() -> {
                     System.out.println(e.getMessage());
+                    de.blokus.gui.Toast.showError(rootPane, e.getMessage());
                     shakeNode(loginPassword);
                 });
             } catch (IOException e) {
                 Platform.runLater(() -> {
                     e.printStackTrace();
+                    de.blokus.gui.Toast.showError(rootPane,
+                    "Server is unreachable or returned an invalid response.");
                     System.out.println("Server is unreachable or returned an invalid response.");
                 });
             } catch (InterruptedException e) {
