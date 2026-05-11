@@ -182,7 +182,7 @@ public class SettingsOverlay {
         setupBtnHover(backBtn, backNormal, backHover);
         backBtn.setOnAction(e -> dismiss(root, backdrop));
 
-        card.getChildren().addAll(title, sep, soundSection, buildSectionDivider(), resolutionSection, buildSectionDivider(), backBtn);
+        card.getChildren().addAll(title, sep, soundSection, buildSectionDivider(), resolutionSection, rulesBtn, buildSectionDivider(), backBtn);
         return card;
     }
 
