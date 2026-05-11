@@ -172,8 +172,23 @@ public class GameController {
     decreases the remaining piece counter in the player class  */
     public void updateScores() {
         for (Player player : players) {
-            player.setScore(remainingValueOfPieces(player));
             player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
+            
+            if (board instanceof de.blokus.trigon.TrigonBoard) {
+                int score = -remainingValueOfPieces(player);
+                
+                if (player.getNumberOfRemainingPieces() == 0) {
+                    score += 15;
+                    
+                    if (player.getLastPiecePlaced() != null && 
+                        player.getLastPiecePlaced().getShape().getValue() == 1) {
+                        score += 5;
+                    }
+                }
+                player.setScore(score);
+            } else {
+                player.setScore(remainingValueOfPieces(player));
+            }
         }
     }
     public void finalScore() {
@@ -189,11 +204,18 @@ public class GameController {
         } else {
             winner = players[0];
 
+            boolean isTrigon = board instanceof de.blokus.trigon.TrigonBoard;
             for (int i = 1; i < players.length; i++) {
-                if (players[i].getScore() < winner.getScore()) {
-                    winner = players[i];
+                if (isTrigon) {
+                    if (players[i].getScore() > winner.getScore()) {
+                        winner = players[i];
+                    }
+                } else {
+                    if (players[i].getScore() < winner.getScore()) {
+                        winner = players[i];
+                    }
                 }
-            }   
+            }
         }
         return winner;
     }
@@ -206,7 +228,12 @@ public class GameController {
             leaderboard.add(player);
         }
 
-        leaderboard.sort(null);
+        if (board instanceof de.blokus.trigon.TrigonBoard) {
+            leaderboard.sort((p1, p2) -> Integer.compare(p2.getScore(), p1.getScore()));
+        } else {
+            leaderboard.sort(null);
+        }
+        
         return leaderboard;
     }
     
