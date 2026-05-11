@@ -84,6 +84,8 @@ public class LobbyController {
     private int botCounter = 1;
     private boolean isPrivateLobby = false;
     private final Random random = new Random();
+    private boolean currentUserIsHost = false;
+
 
     private static final Color BLUE = Color.web("#339dff");
     private static final Color YELLOW = Color.web("#f0d000");
@@ -194,6 +196,8 @@ public class LobbyController {
 
         String currentUser = SessionStore.getCurrentUsername();
         boolean isHost = currentUser != null && currentUser.equals(lobby.getHostUsername());
+        currentUserIsHost = isHost;
+        applyHostPermissions(isHost);
 
         if (createButton != null) {
             if (isHost) {
@@ -212,6 +216,22 @@ public class LobbyController {
             }
         }
     }
+
+   // @author juliappl
+   // applysHostPermissions for the host, so that only the host can change game settings and start the game, while other players can only join and chat
+    private void applyHostPermissions(boolean isHost) {
+        if (gameNameField != null) gameNameField.setDisable(!isHost);
+        if (modeCombo != null) modeCombo.setDisable(!isHost);
+        if (botDifficultyCombo != null) botDifficultyCombo.setDisable(!isHost);
+        if (privacyButton != null) privacyButton.setDisable(!isHost);
+
+        for (HBox slot : new HBox[]{botSlot1Row, botSlot2Row, botSlot3Row}) {
+            if (slot != null) {
+                slot.setMouseTransparent(!isHost);
+            }
+        }
+    }
+
 
     //@author sagarip
     // Shows one player slot as joined or empty depending on the server player list
@@ -464,6 +484,11 @@ public class LobbyController {
     }
 
     private void toggleBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
+
+        if (!currentUserIsHost) {
+            return;
+        }
+
         if (nameLabel == null || statusLabel == null) return;
 
         String current = nameLabel.getText();
@@ -519,6 +544,19 @@ public class LobbyController {
 
     @FXML
     private void onBackClicked(ActionEvent event) {
+        String lobbyId = SessionStore.getCurrentLobbyId();
+
+        if (lobbyId != null && !lobbyId.isBlank()) {
+            try {
+                new AuthService().leaveLobby(lobbyId);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            SessionStore.clearGameContext();
+            LobbyDiscoveryService.stopBroadcastingLobby();
+        }
+
         animateExit(() -> {
             try {
                 Stage stage = (Stage) rootPane.getScene().getWindow();
@@ -533,6 +571,14 @@ public class LobbyController {
     private void onCreateClicked(ActionEvent event) {
         try {
             AuthService authService = new AuthService();
+
+            if (SessionStore.getCurrentLobbyId() != null && !currentUserIsHost) {
+                if (lobbySubtitleLabel != null) {
+                    lobbySubtitleLabel.setText("Only the host can start the game.");
+                }
+                return;
+            }
+
 
             if (SessionStore.getCurrentLobbyId() == null) {
                 if (gameNameField == null) return;
