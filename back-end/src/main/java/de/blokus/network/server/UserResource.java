@@ -10,6 +10,7 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.DELETE;
 
 import de.blokus.network.utils.SecurityUtils;
 import de.blokus.shared.User;
@@ -165,5 +166,21 @@ public class UserResource {
         return Response.status(Response.Status.BAD_REQUEST)
                        .entity("{\"error\": \"Failed to update theme\"}")
                        .build();
+    }
+
+     //Delete user account   
+    // @author sdyulger
+    @DELETE
+    @Path("/{userId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response deleteUser(@PathParam("userId") int userId) throws Exception {
+        System.out.println("Delete account requested for userId: " + userId);
+        boolean deleted = repository.deleteUser(userId);
+        if (deleted) {
+            return Response.ok("{\"message\": \"Account deleted successfully\"}").build();
+        }
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Failed to delete account\"}")
+                    .build();
     }
 }
