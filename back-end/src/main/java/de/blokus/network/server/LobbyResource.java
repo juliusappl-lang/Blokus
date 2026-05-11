@@ -102,7 +102,23 @@ public class LobbyResource {
     //@author sagarip 
     @POST
     @Path("/{lobbyId}/start")
-    public Response startGame(@PathParam("lobbyId") String lobbyId) {
+    public Response startGame(@PathParam("lobbyId") String lobbyId, JoinLobbyRequest request) {
+        Lobby lobby = manager.getLobby(lobbyId);
+
+        if (lobby == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"Lobby not found\"}")
+                    .build();
+        }
+
+        if (request == null
+                || request.getUsername() == null
+                || !request.getUsername().equals(lobby.getHostUsername())) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\":\"Only the host can start the game\"}")
+                    .build();
+        }
+
         GameSession gameSession = manager.startGame(lobbyId);
 
         if (gameSession == null) {
@@ -113,6 +129,9 @@ public class LobbyResource {
 
         return Response.ok(toGameStateResponse(gameSession)).build();
     }
+
+
+
 
     //@author sagarip 
     private GameStateResponse toGameStateResponse(GameSession gameSession) {
@@ -131,6 +150,32 @@ public class LobbyResource {
 
         return response;
     }
+
+    @POST
+    @Path("/leave")
+    public Response leaveLobby(JoinLobbyRequest request) {
+        if (request == null
+                || request.getLobbyId() == null
+                || request.getLobbyId().isBlank()
+                || request.getUsername() == null
+                || request.getUsername().isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\":\"Lobby code or username missing\"}")
+                    .build();
+        }
+
+        Lobby lobby = manager.leaveLobby(
+                request.getLobbyId().trim().toUpperCase(),
+                request.getUsername()
+        );
+
+        if (lobby == null) {
+            return Response.ok("{\"message\":\"Lobby left\"}").build();
+        }
+
+        return Response.ok(toResponse(lobby)).build();
+    }
+
 
 }
 

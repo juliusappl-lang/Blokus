@@ -295,7 +295,10 @@ public class AuthService {
                         .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/start"))
                         .header("Content-Type", "application/json")
                         .header("Authorization", getAuthorizationHeader())
-                        .POST(HttpRequest.BodyPublishers.ofString("{}"))
+                        .POST(HttpRequest.BodyPublishers.ofString("{"
+                            + "\"username\":\"" + escapeJson(SessionStore.getCurrentUsername()) + "\","
+                            + "\"lobbyId\":\"" + escapeJson(lobbyId) + "\""
+                            + "}"))
                         .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
@@ -394,7 +397,27 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
+    public void leaveLobby(String lobbyId) throws IOException, InterruptedException {
+        String username = SessionStore.getCurrentUsername();
 
-    
+        if (username == null || username.isBlank() || lobbyId == null || lobbyId.isBlank()) {
+            return;
+        }
+
+        String json = "{"
+                + "\"username\":\"" + escapeJson(username) + "\","
+                + "\"lobbyId\":\"" + escapeJson(lobbyId) + "\""
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/leave"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
 
 }

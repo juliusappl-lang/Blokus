@@ -71,4 +71,29 @@ public class Lobby {
     public List<String> CopyOfPlayersList() {
         return new ArrayList<>(players);
     }
+
+    public void setHostUsername(String hostUsername) {
+        this.hostUsername = hostUsername;
+    }
+
+    public boolean removePlayer(String username) {
+        return players.remove(username);
+    }
+
+    public boolean isEmpty() {
+        return players.isEmpty();
+    }
+    //@auhtor sagarip
+    //If Host leaves the first player in the list becomes host
+    public void assignNewHost() {
+        if (players.isEmpty()) {
+            hostUsername = null;
+            return;
+        }
+
+        if (hostUsername == null || !players.contains(hostUsername)) {
+            hostUsername = players.get(0);
+        }
+    }
+
 }
