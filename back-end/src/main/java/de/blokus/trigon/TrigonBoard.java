@@ -47,14 +47,14 @@ public class TrigonBoard extends AbstractBoard {
     public void initialize(){
         for(int i = 0;i < height;i++){
             for(int j = 0;j < width;j++){
-                board[i][j] = PlayerColor.OUT_OF_BOUNDS;
+                board[j][i] = PlayerColor.OUT_OF_BOUNDS;
             }
         }
 
         for(int i = 0;i < height;i++){
             int a = (width - fieldsInRows[i]) / 2; 
             for(int j = a;j < a + fieldsInRows[i];j++){
-                board[i][j] = null;
+                board[j][i] = null;
             }
         }  
     }
@@ -105,8 +105,8 @@ public class TrigonBoard extends AbstractBoard {
     @Override
     protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
         for(Point point : piece.getShape().getPointList()){
-            int px = x + point.getX();
-            int py = y + point.getY();
+            int px = x + point.getY(); // col offset
+            int py = y + point.getX(); // row offset
             for(int[] startPoint : START_POINTS){
                  if(px == startPoint[0] && py == startPoint[1]){
                     return true;
@@ -126,7 +126,7 @@ public class TrigonBoard extends AbstractBoard {
         TrigonBoard cloned = new TrigonBoard();
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
-                cloned.board[i][j] = this.board[i][j];
+                cloned.board[j][i] = this.board[j][i];
             }
         }
         return cloned;

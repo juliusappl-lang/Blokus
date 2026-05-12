@@ -48,8 +48,8 @@ public class Shape {
     public Shape mirror(){
         List<Point> mirroredPoints = new ArrayList<>();
         for (Point point : pointList) {
-            int newX = -point.getX();
-            int newY = point.getY();
+            int newX = point.getX();
+            int newY = -point.getY();
             mirroredPoints.add(new Point(newX, newY));
         }
         return normalizeBackToOrigin(mirroredPoints);

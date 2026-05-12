@@ -62,11 +62,10 @@ public abstract class AbstractBoard implements Board {
 
 	//@author sestreit
     //This method places the piece and marks it as places, it also tells that it's no longer the first move
-    @Override
     public void placePiece(Piece piece, int x, int y, Player player) {
         for (Point point : piece.getShape().getPointList()) {
-            int px = x + point.getX();
-            int py = y + point.getY();
+            int px = x + point.getY(); // x is col, add col offset (Y)
+            int py = y + point.getX(); // y is row, add row offset (X)
             board[px][py] = player.getColor();
         }
         piece.setPlaced(true);
@@ -91,8 +90,8 @@ public abstract class AbstractBoard implements Board {
         boolean hasCornerContact = false;
 
         for (Point point : piece.getShape().getPointList()) {
-            int px = x + point.getX();
-            int py = y + point.getY();
+            int px = x + point.getY(); // x is col, add col offset (Y)
+            int py = y + point.getX(); // y is row, add row offset (X)
 
             if (!isInsideBounds(px, py) || board[px][py] != null) {
                 return false;
@@ -243,8 +242,8 @@ public abstract class AbstractBoard implements Board {
 	protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
 		int[] start = getStartCoordinate(color);
 		for (Point point : piece.getShape().getPointList()) {
-			int px = x + point.getX();
-			int py = y + point.getY();
+			int px = x + point.getY(); // col
+			int py = y + point.getX(); // row
 			if (px == start[0] && py == start[1]) {
 				return true;
 			}

@@ -9,14 +9,15 @@ public class Piece {
     private PlayerColor color; 
     private boolean isPlaced; 
     private Shape shape;
+    private final Shape originalShape;
 
 
     //1x1 Pieces for now 
     public Piece(Shape shape, PlayerColor color) {
         this.shape = shape; 
+        this.originalShape = shape;
         this.color = color;
         this.isPlaced = false; 
-         
     }
 
     //@author sagarip
@@ -31,7 +32,11 @@ public class Piece {
 
     //@author sestreit
     public void setShape(Shape shape) {
-    this.shape = shape;
+        this.shape = shape;
+    }
+
+    public Shape getOriginalShape() {
+        return originalShape;
     }
 
     //@author sagarip
