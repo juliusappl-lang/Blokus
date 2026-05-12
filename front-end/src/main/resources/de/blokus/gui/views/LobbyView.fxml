@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane fx:id="rootPane" styleClass="lobby-root-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.LobbyController">
+<StackPane fx:id="rootPane" styleClass="lobby-root-pane" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.LobbyController">
     <children>
         <ImageView fx:id="backgroundImage" fitHeight="1138.0" fitWidth="2083.0" preserveRatio="false">
             <image>

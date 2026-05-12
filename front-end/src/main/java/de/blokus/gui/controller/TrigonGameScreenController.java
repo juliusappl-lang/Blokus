@@ -277,7 +277,7 @@ public class TrigonGameScreenController extends BaseGameController {
         if (piece != null) {
             Pane preview = createPiecePreview(piece,
                     rotations[currentPlayerIndex].getOrDefault(activeDragPieceId, 0),
-                    PLAYER_COLORS[currentPlayerIndex],
+                    PLAYER_COLORS()[currentPlayerIndex],
                     mirrors[currentPlayerIndex].getOrDefault(activeDragPieceId, false));
             Point2D local = dragLayer.sceneToLocal(sceneX, sceneY);
             if (local != null) {
@@ -403,7 +403,7 @@ public class TrigonGameScreenController extends BaseGameController {
         if (card == null || piece == null) return;
         int rot = rotations[currentPlayerIndex].getOrDefault(pieceId, 0);
         boolean mir = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
-        card.getChildren().set(0, createPiecePreview(piece, rot, PLAYER_COLORS[currentPlayerIndex], mir));
+        card.getChildren().set(0, createPiecePreview(piece, rot, PLAYER_COLORS()[currentPlayerIndex], mir));
     }
 
     /**
@@ -438,7 +438,7 @@ public class TrigonGameScreenController extends BaseGameController {
         card.getStyleClass().add("game-piece-card");
         card.setPadding(new Insets(10));
         card.setUserData(piece.id);
-        card.getChildren().add(createPiecePreview(piece, 0, PLAYER_COLORS[playerIndex], false));
+        card.getChildren().add(createPiecePreview(piece, 0, PLAYER_COLORS()[playerIndex], false));
 
         card.setOnMousePressed(event -> {
             if (!paletteNodes[currentPlayerIndex].containsKey(piece.id)) {
@@ -838,7 +838,7 @@ public class TrigonGameScreenController extends BaseGameController {
                 return;
         }
 
-        Color pieceColor = PLAYER_COLORS[currentPlayerIndex];
+        Color pieceColor = PLAYER_COLORS()[currentPlayerIndex];
         Color invalidColor = Color.web("#e74c3c");
         for (Point p : state.points) {
             int r = anchorRow + p.getX();
@@ -891,7 +891,7 @@ public class TrigonGameScreenController extends BaseGameController {
             if (piece == null)
                 continue;
             TrigonPieceShape state = piece.resolve(pp.rotation, pp.mirrored);
-            Color pColor = PLAYER_COLORS[pp.playerIndex];
+            Color pColor = PLAYER_COLORS()[pp.playerIndex];
             for (Point p : state.points) {
                 int r = pp.anchorRow + p.getX();
                 int c = pp.anchorCol + p.getY();
@@ -919,7 +919,7 @@ public class TrigonGameScreenController extends BaseGameController {
                 boolean tipUp = tipUpAt(true, r, c);
                 Polygon block = createTriangle(r, c, currentCellSize, tipUp);
                 block.getStyleClass().add("trigon-piece-block");
-                Color pColor = PLAYER_COLORS[Math.min(pi, 3)];
+                Color pColor = PLAYER_COLORS()[Math.min(pi, 3)];
                 block.setFill(pColor);
                 block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
                 block.setStrokeWidth(1.2);
@@ -956,8 +956,8 @@ public class TrigonGameScreenController extends BaseGameController {
         int next = currentPlayerIndex;
         int guard = 0;
         do {
-            next = (next + 1) % PLAYER_COLORS.length;
-            if (++guard > PLAYER_COLORS.length) { next = currentPlayerIndex; break; }
+            next = (next + 1) % PLAYER_COLORS().length;
+            if (++guard > PLAYER_COLORS().length) { next = currentPlayerIndex; break; }
         } while (!activeSlots[next]);
         currentPlayerIndex = next;
         refreshPaletteForCurrentPlayer();

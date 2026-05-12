@@ -44,12 +44,9 @@ abstract class BaseGameController {
 
     protected static final Logger LOGGER = Logger.getLogger(BaseGameController.class.getName());
 
-    protected static final Color[] PLAYER_COLORS = {
-            Color.web("#339dff"),
-            Color.web("#f0d000"),
-            Color.web("#e8304a"),
-            Color.web("#2ae88a")
-    };
+    protected static Color[] PLAYER_COLORS() {
+        return de.blokus.gui.ThemeManager.getPlayerColors();
+    }
 
 
     @FXML protected StackPane rootPane;
@@ -200,7 +197,7 @@ abstract class BaseGameController {
         if (turnLabel == null) return;
         String name = playerNames[currentPlayerIndex];
         turnLabel.setText((name != null ? name : "Player") + "'s turn");
-        turnLabel.setTextFill(PLAYER_COLORS[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
+        turnLabel.setTextFill(PLAYER_COLORS()[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
     }
 
     /**

@@ -25,6 +25,7 @@ public class BlokusApplication extends Application {
         scene.getStylesheets().add(
                 getClass().getResource("css/style.css").toExternalForm());
 
+        ThemeManager.bindScene(scene);
         primaryStage.setTitle("Blokus");
         primaryStage.setScene(scene);
         primaryStage.setMinWidth(800);
