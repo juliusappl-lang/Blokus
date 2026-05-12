@@ -14,7 +14,7 @@ import java.io.IOException;
  */
 public class SceneManager {
 
-    private static final String VIEWS_PATH = "views/";
+    private static final String VIEWS_PATH = "/de/blokus/gui/views/";
 
     /**
      * Load an FXML file and set it as the current scene root.
@@ -29,7 +29,7 @@ public class SceneManager {
         if (scene == null) {
             scene = new Scene(root, 1024, 768);
             scene.getStylesheets().add(
-                    SceneManager.class.getResource("css/style.css").toExternalForm());
+                    SceneManager.class.getResource("/de/blokus/gui/css/style.css").toExternalForm());
             stage.setScene(scene);
             ThemeManager.bindScene(scene);
         } else {

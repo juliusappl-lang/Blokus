@@ -65,7 +65,7 @@ public final class ThemeManager {
                 boundScene.getStylesheets().remove(1);
             }
             if (RETRO.equals(activeTheme)) {
-                String url = ThemeManager.class.getResource("css/theme-retro.css").toExternalForm();
+                String url = ThemeManager.class.getResource("/de/blokus/gui/css/theme-retro.css").toExternalForm();
                 boundScene.getStylesheets().add(url);
             }
 

@@ -55,8 +55,8 @@ public class TrigonShape extends Shape {
     public Shape mirror() {
         List<Point> mirroredPoints = new ArrayList<>();
         for (Point p : getPointList()) {
-            int newX = -p.getX();
-            int newY = p.getY();
+            int newX = p.getX();
+            int newY = -p.getY();
             mirroredPoints.add(new Point(newX, newY));
         }
         return normalizeBackToOrigin(mirroredPoints, !tipUpAtOrigin);
