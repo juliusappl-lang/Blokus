@@ -442,10 +442,13 @@ public class GameScreenController extends BaseGameController {
                 mirrors[currentPlayerIndex].remove(placedId);
                 renderGameState(response); turnLabel.setText("Move sent");
             } else {
-                renderGameState(response); turnLabel.setText(response.getMessage());
+                renderGameState(response); 
+                turnLabel.setText(response.getMessage());
+                de.blokus.gui.Toast.showError(rootPane, "Invalid move - " + response.getMessage());
             }
         } catch (Exception e) {
-            e.printStackTrace(); turnLabel.setText("Could not send move");
+            e.printStackTrace(); 
+            turnLabel.setText("Could not send move");
         }
     }
 
