@@ -295,7 +295,7 @@ public class MainMenuController {
                     if (beginnerCheckBox != null && beginnerCheckBox.isSelected()){
                         RulesOverlay.getInstance().show(rootPane);
                     }
-                });
+                }); 
 
             } catch (AuthenticationException e) {
                 Platform.runLater(() -> {

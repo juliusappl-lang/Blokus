@@ -69,7 +69,7 @@
 				  </VBox>
 			   </children>
 			</StackPane>
-
+ 
 			<Region prefHeight="4.0" />
 		 </children>
 		 <padding>
