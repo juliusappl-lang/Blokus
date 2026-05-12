@@ -105,7 +105,7 @@ public class TrigonGameScreenController extends BaseGameController {
         initBoard();
         initPiecePalette();
         initLeaderboard();
-        setupChat("System: Welcome to the lobby", "chat-message");
+        setupChat("System: Welcome to the lobby", "chat-message-game");
         installKeyboardControls();
         updateTurnLabel();
         updateScoreboardTurnHighlight();
@@ -860,6 +860,7 @@ public class TrigonGameScreenController extends BaseGameController {
                 ghost.setStroke(invalidColor.deriveColor(0, 1, 1.1, 0.90));
                 ghost.setStrokeWidth(1.5);
             }
+            ghost.getStyleClass().add("game-piece-block");
             ghostLayer.getChildren().add(ghost);
         }
     }
@@ -990,7 +991,7 @@ public class TrigonGameScreenController extends BaseGameController {
 
     /** @author juliappl */
     @FXML
-    private void onChatSendClicked() { sendChatMessage("chat-message"); }
+    private void onChatSendClicked() { sendChatMessage("chat-message-game"); }
 
     // Geometry helpers
 

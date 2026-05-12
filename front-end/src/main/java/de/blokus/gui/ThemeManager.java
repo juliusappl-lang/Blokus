@@ -71,6 +71,17 @@ public final class ThemeManager {
 
             if (boundScene.getRoot() != null) {
                 boundScene.getRoot().applyCss();
+
+                String imgName = RETRO.equals(activeTheme) ? "BackGround-Retro.png" : "BackGround.png";
+                java.net.URL imgUrl = ThemeManager.class.getResource("/de/blokus/images/" + imgName);
+                if (imgUrl != null) {
+                    javafx.scene.image.Image bg = new javafx.scene.image.Image(imgUrl.toExternalForm());
+                    for (javafx.scene.Node n : boundScene.getRoot().lookupAll("#backgroundImage")) {
+                        if (n instanceof javafx.scene.image.ImageView iv) {
+                            iv.setImage(bg);
+                        }
+                    }
+                }
             }
         };
         if (Platform.isFxApplicationThread()) {

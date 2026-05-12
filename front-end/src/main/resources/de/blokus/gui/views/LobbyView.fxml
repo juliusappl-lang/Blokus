@@ -42,19 +42,19 @@
                         </ImageView>
                         <VBox HBox.hgrow="ALWAYS" spacing="10.0">
                             <children>
-                                <TextField fx:id="gameNameField" promptText="Enter Lobby Name" styleClass="lobby-name-input" />
+                                <TextField fx:id="gameNameField" prefHeight="82.0" promptText="Enter Lobby Name" styleClass="lobby-name-input" />
                                 <Label fx:id="lobbySubtitleLabel" styleClass="lobby-subtitle-label" text="Create Lobby" />
                             </children>
                         </VBox>
-                  <VBox HBox.hgrow="ALWAYS">
+                  <VBox HBox.hgrow="ALWAYS" spacing="10.0">
                      <children>
-                        <Label fx:id="lobbyIdLabel" minWidth="-Infinity" prefHeight="82.0" styleClass="lobby-id-label" text="#Loading..." />
+                        <Label fx:id="lobbyIdLabel" minWidth="-Infinity" prefHeight="82.0" maxWidth="Infinity" styleClass="lobby-id-label" text="#Loading..." />
                      </children>
                   </VBox>
                         <Region prefHeight="128.0" prefWidth="39.0" HBox.hgrow="ALWAYS" />
                         <Button fx:id="backButton" mnemonicParsing="false" minWidth="-Infinity" onAction="#onBackClicked" prefHeight="125.0" prefWidth="127.0" styleClass="lobby-back-button">
                             <graphic>
-                                <ImageView fitHeight="67.0" fitWidth="70.0" preserveRatio="true">
+                                <ImageView fitHeight="95.0" fitWidth="95.0" preserveRatio="true">
                                     <image>
                                         <Image url="@../../images/ReturnBackLobby.png" />
                                     </image>

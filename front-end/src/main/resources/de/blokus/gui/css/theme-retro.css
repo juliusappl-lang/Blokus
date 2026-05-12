@@ -1,5 +1,3 @@
-
-
 .root {
     -fx-font-family: "Courier New";
 }
@@ -20,7 +18,8 @@
 .lobby-main-wrap,
 .join-content-box,
 .join-top-card,
-.join-list-card {
+.join-list-card,
+.game-piece-scroll-pane {
     -fx-background-color:
         linear-gradient(to bottom,
             rgba(0,255,80,0.08) 0%,
@@ -316,11 +315,28 @@
     -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.65), 10, 0.28, 0, 0);
 }
 
-.game-board-piece-block {
-    -fx-stroke: rgba(0,255,80,0.30);
+.game-board-grid, .trigon-board-grid {
+    -fx-background-color: transparent;
+}
+
+.game-board-cell {
+    -fx-background-color: rgba(0,0,0,0.70);
+    -fx-border-color: rgba(0,120,30,0.60);
+    -fx-border-width: 1.5;
+}
+
+.trigon-board-cell {
+    -fx-fill: rgba(0,0,0,0.70);
+    -fx-stroke: rgba(0,120,30,0.60);
     -fx-stroke-width: 1.5;
+}
+
+.game-board-piece-block, .game-piece-block, .trigon-piece-block {
+    -fx-stroke: #00ff50;
+    -fx-stroke-width: 2;
     -fx-arc-width: 0;
     -fx-arc-height: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.80), 12, 0.4, 0, 0);
 }
 
 .game-piece-scroll {
@@ -344,16 +360,38 @@
     -fx-border-width: 1.5;
     -fx-border-radius: 0;
     -fx-background-radius: 0;
+    -fx-font-size: 64px;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
+    -fx-cursor: hand;
+}
+
+.lobby-settings-button:hover {
+    -fx-background-color: rgba(0,255,80,0.25);
+    -fx-text-fill: #ff00c8;
+    -fx-border-color: #ff00c8;
+    -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.65), 12, 0.28, 0, 0);
 }
 
 .lobby-card-title,
 .lobby-subtitle-label,
-.lobby-id-label,
 .lobby-field-label,
 .lobby-player-count,
 .lobby-player-name {
     -fx-font-family: "Courier New";
     -fx-text-fill: #00ff50;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
+}
+
+.lobby-id-label {
+    -fx-font-family: "Courier New";
+    -fx-background-color: #000000;
+    -fx-border-color: #00ff50;
+    -fx-border-width: 1.5;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-text-fill: #00ff50;
+    -fx-padding: 0 16;
+    -fx-alignment: center-left;
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
 }
 
@@ -369,8 +407,24 @@
 }
 
 .lobby-back-button {
-    -fx-background-color: transparent;
+    -fx-font-family: "Courier New";
+    -fx-background-color: rgba(255,0,60,0.15);
+    -fx-border-color: #ff003c;
+    -fx-border-width: 2;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.55), 16, 0.24, 0, 0);
     -fx-cursor: hand;
+}
+
+.lobby-back-button:hover {
+    -fx-background-color: rgba(255,0,60,0.30);
+    -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.85), 24, 0.35, 0, 0);
+}
+
+/* This is the magic trick: it turns the dark image into bright white so it's perfectly visible on the black button! */
+.lobby-back-button ImageView {
+    -fx-effect: coloradjust(0, 0, 1.0, 0);
 }
 
 .lobby-glass-combo {
@@ -418,6 +472,7 @@
 
 .cg-input-field {
     -fx-font-family: "Courier New";
+    -fx-font-size: 27px;
     -fx-background-color: #000000;
     -fx-border-color: #00ff50;
     -fx-border-width: 1.5;
@@ -429,7 +484,15 @@
 
 .chat-message {
     -fx-font-family: "Courier New";
+    -fx-font-size: 27px;
     -fx-text-fill: #00ff50;
+}
+
+.chat-message-game {
+    -fx-font-family: "Courier New";
+    -fx-font-size: 14px;
+    -fx-text-fill: #00ff50;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.55), 6, 0.18, 0, 0);
 }
 
 
@@ -560,7 +623,7 @@
     -fx-font-family: "Courier New";
     -fx-background-color: transparent;
     -fx-text-fill: #00ff50;
-    -fx-font-size: 24px;
+    -fx-font-size: 46px;
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
     -fx-cursor: hand;
 }

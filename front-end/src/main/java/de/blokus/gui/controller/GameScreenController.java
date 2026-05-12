@@ -406,6 +406,7 @@ public class GameScreenController extends BaseGameController {
             Rectangle block = new Rectangle(currentCellSize, currentCellSize);
             block.setArcWidth(4); block.setArcHeight(4);
             block.setFill(pColor); block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0)); block.setStrokeWidth(1.2);
+            block.getStyleClass().add("game-piece-block");
             block.setTranslateX(toBoardPixelX(col)); block.setTranslateY(toBoardPixelY(row));
             placedPiecesLayer.getChildren().add(block);
             if (pi >= 0 && pi < 4) scores[pi]++;
@@ -578,6 +579,7 @@ public class GameScreenController extends BaseGameController {
                     } else {
                         ghost.setFill(Color.web("#e74c3c", 0.38)); ghost.setStroke(Color.web("#ff8176", 0.90)); ghost.setStrokeWidth(1.5);
                     }
+                    ghost.getStyleClass().add("game-piece-block");
                     ghost.setTranslateX(toBoardPixelX(bc)); ghost.setTranslateY(toBoardPixelY(br));
                     ghostLayer.getChildren().add(ghost);
                 }
@@ -603,6 +605,7 @@ public class GameScreenController extends BaseGameController {
                     Rectangle block = new Rectangle(currentCellSize, currentCellSize);
                     block.setArcWidth(4); block.setArcHeight(4);
                     block.setFill(pColor); block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0)); block.setStrokeWidth(1.2);
+                    block.getStyleClass().add("game-piece-block");
                     block.setTranslateX(toBoardPixelX(bc)); block.setTranslateY(toBoardPixelY(br));
                     placedPiecesLayer.getChildren().add(block);
                 }
