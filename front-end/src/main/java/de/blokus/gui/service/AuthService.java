@@ -506,6 +506,32 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
+    //@author sestreit
+    public LobbyResponse removeBotFromLobby(String lobbyId, String botName) throws IOException, InterruptedException {
+        String username = SessionStore.getCurrentUsername();
+
+        String json = "{"
+                + "\"username\":\"" + escapeJson(username) + "\","
+                + "\"lobbyId\":\"" + escapeJson(lobbyId) + "\","
+                + "\"botName\":\"" + escapeJson(botName) + "\""
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/bots/remove"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not remove bot: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), LobbyResponse.class);
+    }
 
 
 

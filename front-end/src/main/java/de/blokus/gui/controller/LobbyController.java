@@ -511,40 +511,53 @@ public class LobbyController {
 
     //@author sestreit
     private void toggleBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
-        if (!currentUserIsHost) return;
-        if (nameLabel == null || statusLabel == null) return;
+        if (!currentUserIsHost) {
+            return;
+        }
+
+        if (nameLabel == null || statusLabel == null){
+            return;
+        } 
 
         String current = nameLabel.getText();
-        if (current.equals("Unavailable")) return;
-
-        String difficulty = botDifficultyCombo != null &&
-            botDifficultyCombo.getSelectionModel().getSelectedItem() != null
-            ? botDifficultyCombo.getSelectionModel().getSelectedItem() : "Easy";
+        if (current.equals("Unavailable")){
+            return;
+        } 
 
         String lobbyId = SessionStore.getCurrentLobbyId();
 
-        if (current.startsWith("Bot") || (!current.equals("Empty Slot") && !current.equals("Unavailable"))) {
-            resetBotSlot(nameLabel, statusLabel, avatarImage);
-            botCounter = Math.max(1, botCounter - 1);
-        } else if (current.equals("Empty Slot")) {
-            String botName = "Bot " + botCounter++;
-            nameLabel.setText(botName + " (" + difficulty + ")");
-            statusLabel.setText("");
-            setAvatar(avatarImage, "Bot-Avatar.png");
-
-            new Thread(() -> {
-                try {
-                    new AuthService().addBotToLobby(lobbyId, botName);
-                } catch (Exception e) {
-                    System.err.println("Failed to add bot: " + e.getMessage());
-                    javafx.application.Platform.runLater(() -> {
-                        resetBotSlot(nameLabel, statusLabel, avatarImage);
-                        botCounter = Math.max(1, botCounter - 1);
-                    });
-                }
-            }).start();
+        if (lobbyId == null || lobbyId.isBlank()) {
+            return;
         }
-        updatePlayerCount();
+    
+        try {
+            AuthService authService = new AuthService();
+
+            if (current.startsWith("Bot")) {
+                LobbyResponse lobby = authService.removeBotFromLobby(lobbyId, current);
+                displayLobbyPlayers(lobby);
+                return;
+            }
+
+            if (current.equals("Empty Slot")) {
+                String difficulty = "Easy";
+
+                if (botDifficultyCombo != null
+                        && botDifficultyCombo.getSelectionModel().getSelectedItem() != null) {
+                    difficulty = botDifficultyCombo.getSelectionModel().getSelectedItem();
+                }
+
+                String botName = "Bot " + botCounter++ + " (" + difficulty + ")";
+                LobbyResponse lobby = authService.addBotToLobby(lobbyId, botName);
+                displayLobbyPlayers(lobby);
+            }        
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            if (lobbySubtitleLabel != null) {
+                lobbySubtitleLabel.setText("Could not update bot slot.");
+            }
+        }
     }
 
 

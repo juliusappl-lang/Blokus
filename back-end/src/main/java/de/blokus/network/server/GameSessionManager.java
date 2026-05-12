@@ -212,4 +212,29 @@ public class GameSessionManager {
         return lobby;
     }
 
+    //@author sestreit
+    public Lobby removeBotFromLobby(String lobbyId, String username, String botName) {
+        if (lobbyId == null || username == null || botName == null) {
+            return null;
+        }
+
+        Lobby lobby = lobbies.get(lobbyId.trim().toUpperCase());
+
+        if (lobby == null) {
+            return null;
+        }
+
+        if (!username.equals(lobby.getHostUsername())) {
+            return null;
+        }
+    
+        if (botName.startsWith("Bot")) {
+            lobby.getPlayers().remove(botName);
+        }
+    
+
+        lobby.setStatus("WAITING");
+        return lobby;
+    }   
+
 }
