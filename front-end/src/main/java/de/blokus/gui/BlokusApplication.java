@@ -15,15 +15,14 @@ public class BlokusApplication extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
 
-        NetworkManager.startLocalServer(); 
-        // Start background music
+        NetworkManager.startLocalServer();
         SoundManager.getInstance().playBackgroundMusic();
         Parent root = FXMLLoader.load(
-                getClass().getResource("views/WelcomeView.fxml"));
+                getClass().getResource("/de/blokus/gui/views/WelcomeView.fxml"));
 
         Scene scene = new Scene(root, 1024, 768);
         scene.getStylesheets().add(
-                getClass().getResource("css/style.css").toExternalForm());
+                getClass().getResource("/de/blokus/gui/css/style.css").toExternalForm());
 
         ThemeManager.bindScene(scene);
         primaryStage.setTitle("Blokus");
