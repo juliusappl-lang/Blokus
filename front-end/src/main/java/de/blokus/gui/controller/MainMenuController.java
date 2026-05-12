@@ -282,6 +282,11 @@ public class MainMenuController {
             return;
         }
 
+        if (password.length() < 6){
+            de.blokus.gui.Toast.showError(rootPane, "Password must be at least 6 characters.");
+            shakeNode(registerPassword);
+            return;
+        }
         System.out.println("Sending register request for: " + username);
 
         new Thread(() -> {
