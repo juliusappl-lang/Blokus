@@ -21,11 +21,7 @@ public final class BackgroundAnimations {
 
     private static final Random random = new Random();
 
-    private static final Color BLUE = Color.web("#339dff");
-    private static final Color YELLOW = Color.web("#f0d000");
-    private static final Color RED = Color.web("#e8304a");
-    private static final Color GREEN = Color.web("#2ae88a");
-    private static final Color[] COLORS = {BLUE, YELLOW, RED, GREEN};
+    private static Color[] COLORS() { return de.blokus.gui.ThemeManager.getPlayerColors(); }
 
     private static final int[][][] PIECE_SHAPES = {
         {{0,0},{1,0},{2,0},{3,0}},
@@ -56,7 +52,8 @@ public final class BackgroundAnimations {
     // Creates and animates a single falling piece with rotation, drift, and fade effects
     public static void spawnFallingPiece(Pane particleLayer, Pane rootPane) {
        int[][] shape = PIECE_SHAPES[random.nextInt(PIECE_SHAPES.length)];
-		Color color = COLORS[random.nextInt(COLORS.length)];
+		Color[] colors = COLORS();
+		Color color = colors[random.nextInt(colors.length)];
 		double cellSize = 6 + random.nextDouble() * 12;
 
 		javafx.scene.Group piece = new javafx.scene.Group();

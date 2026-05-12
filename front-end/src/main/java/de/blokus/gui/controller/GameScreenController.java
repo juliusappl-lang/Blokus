@@ -194,7 +194,7 @@ public class GameScreenController extends BaseGameController {
         if (shape != null) {
             Pane preview = createPiecePreview(shape,
                     rotations[currentPlayerIndex].getOrDefault(activeDragPieceId, 0),
-                    PLAYER_COLORS[currentPlayerIndex],
+                    PLAYER_COLORS()[currentPlayerIndex],
                     mirrors[currentPlayerIndex].getOrDefault(activeDragPieceId, false));
             javafx.geometry.Point2D local = dragLayer.sceneToLocal(sceneX, sceneY);
             if (local != null) {
@@ -271,7 +271,7 @@ public class GameScreenController extends BaseGameController {
         card.getStyleClass().add("game-piece-card");
         card.setPadding(new Insets(10));
         card.setUserData(id);
-        card.getChildren().add(createPiecePreview(shape, 0, PLAYER_COLORS[playerIndex], false));
+        card.getChildren().add(createPiecePreview(shape, 0, PLAYER_COLORS()[playerIndex], false));
         card.setOnMousePressed(event -> {
             if (!myTurn) { turnLabel.setText("Waiting for your turn"); event.consume(); return; }
             if (!paletteNodes[currentPlayerIndex].containsKey(id)) { event.consume(); return; }
@@ -283,7 +283,7 @@ public class GameScreenController extends BaseGameController {
         });
         Border normal  = new Border(new BorderStroke(Color.web("#ffffff", 0.25), BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)));
         Border hovered = new Border(new BorderStroke(Color.web("#ffffff", 0.60), BorderStrokeStyle.SOLID, new CornerRadii(6), new BorderWidths(1)));
-        DropShadow glow = new DropShadow(BlurType.GAUSSIAN, PLAYER_COLORS[playerIndex].deriveColor(0, 1, 1, 0.55), 12, 0.25, 0, 0);
+        DropShadow glow = new DropShadow(BlurType.GAUSSIAN, PLAYER_COLORS()[playerIndex].deriveColor(0, 1, 1, 0.55), 12, 0.25, 0, 0);
         card.setBorder(normal);
         card.setOnMouseEntered(e -> { card.setBorder(hovered); card.setEffect(glow); });
         card.setOnMouseExited(e -> { card.setBorder(normal); card.setEffect(null); });
@@ -402,7 +402,7 @@ public class GameScreenController extends BaseGameController {
             int row = cell.getRow(), col = cell.getCol(), pi = cell.getPlayerIndex();
             if (!isInsideBoard(row, col)) continue;
             occupied[row][col] = true;
-            Color pColor = PLAYER_COLORS[Math.min(pi, 3)];
+            Color pColor = PLAYER_COLORS()[Math.min(pi, 3)];
             Rectangle block = new Rectangle(currentCellSize, currentCellSize);
             block.setArcWidth(4); block.setArcHeight(4);
             block.setFill(pColor); block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0)); block.setStrokeWidth(1.2);
@@ -554,7 +554,7 @@ public class GameScreenController extends BaseGameController {
         if (card == null || shape == null) return;
         card.getChildren().clear();
         card.getChildren().add(createPiecePreview(shape,
-                rotations[currentPlayerIndex].getOrDefault(id, 0), PLAYER_COLORS[currentPlayerIndex],
+                rotations[currentPlayerIndex].getOrDefault(id, 0), PLAYER_COLORS()[currentPlayerIndex],
                 mirrors[currentPlayerIndex].getOrDefault(id, false)));
     }
 
@@ -570,7 +570,7 @@ public class GameScreenController extends BaseGameController {
                 int br = anchorRow + r, bc = anchorCol + c;
                 if (isInsideBoard(br, bc)) {
                     Rectangle ghost = new Rectangle(currentCellSize, currentCellSize);
-                    Color col = PLAYER_COLORS[currentPlayerIndex];
+                    Color col = PLAYER_COLORS()[currentPlayerIndex];
                     ghost.setArcWidth(6); ghost.setArcHeight(6);
                     if (valid) {
                         ghost.setFill(col.deriveColor(0, 1, 1, 0.42)); ghost.setStroke(col.deriveColor(0, 1, 1.3, 1.0)); ghost.setStrokeWidth(1.8);
@@ -594,7 +594,7 @@ public class GameScreenController extends BaseGameController {
             Shape shape = shapes.get(pp.pieceId);
             if (shape == null) continue;
             boolean[][] grid = shape.resolve(pp.rotation, pp.mirrored).toGrid();
-            Color pColor = PLAYER_COLORS[pp.playerIndex];
+            Color pColor = PLAYER_COLORS()[pp.playerIndex];
             for (int r = 0; r < grid.length; r++) {
                 for (int c = 0; c < grid[r].length; c++) {
                     if (!grid[r][c]) continue;
@@ -683,8 +683,8 @@ public class GameScreenController extends BaseGameController {
             turnLabel.setText("Waiting for " + current);
             confirmButton.setDisable(true); rotateButton.setDisable(true); mirrorButton.setDisable(true);
         }
-        if (currentPlayerIndex >= 0 && currentPlayerIndex < PLAYER_COLORS.length)
-            turnLabel.setTextFill(PLAYER_COLORS[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
+        if (currentPlayerIndex >= 0 && currentPlayerIndex < PLAYER_COLORS().length)
+            turnLabel.setTextFill(PLAYER_COLORS()[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
     }
 
     // @author sagarip

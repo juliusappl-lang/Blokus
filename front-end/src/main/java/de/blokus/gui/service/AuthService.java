@@ -55,7 +55,15 @@ public class AuthService {
             SessionStore.clearGameContext();
             AvatarSelectOverlay.setCurrentSelectedAvatarIndex(user.getAvatarIndex());
             SessionStore.setCurrentThemeIndex(user.getThemeIndex());
-            
+            int themeIndex = user.getThemeIndex();
+            de.blokus.gui.ThemeManager.apply(
+                switch (themeIndex) {
+                    case 2  -> "retro";
+                    case 3  -> "neon";
+                    default -> "classic";
+                }
+            );
+
             return;
         }
 
