@@ -1239,6 +1239,17 @@
 	-fx-font-size: 24px;
 }
 
+.lobby-round-combo {
+   -fx-background-color: rgba(255,255,255,0.28);
+   -fx-background-radius: 10;
+   -fx-border-radius: 10;
+   -fx-border-color: rgba(255,255,255,0.78);
+   -fx-border-width: 1;
+   -fx-pref-height: 30;
+   -fx-font-size: 14px;
+   -fx-padding: 2px 8px;
+}
+
 .lobby-settings-button {
 	-fx-text-fill: rgba(255, 255, 255, 0.96);
 	-fx-font-size: 80px;
@@ -1839,4 +1850,14 @@
     -fx-border-width: 1;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
+}
+
+/* Round transition subtitle — used on RoundTransitionView */
+.round-transition-subtitle {
+    -fx-font-size: 22px;
+    -fx-font-weight: 600;
+    -fx-text-fill: rgba(200, 230, 255, 0.88);
+    -fx-alignment: CENTER;
+    -fx-padding: 4 0 6 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.40), 6, 0.10, 0, 1);
 }

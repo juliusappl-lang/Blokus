@@ -434,7 +434,8 @@ public class GameScreenController extends BaseGameController {
         try {
             String placedId = pendingPieceId;
             int rotation = rotations[currentPlayerIndex].getOrDefault(placedId, 0);
-            GameStateResponse response = new AuthService().sendMove(gameId, pendingPieceId, pendingAnchorRow, pendingAnchorCol, rotation, buildPendingMoveCells());
+            boolean mirrored = mirrors[currentPlayerIndex].getOrDefault(placedId, false);
+            GameStateResponse response = new AuthService().sendMove(gameId, pendingPieceId, pendingAnchorRow, pendingAnchorCol, rotation, mirrored, buildPendingMoveCells());
             clearPendingPlacement(); clearGhostPreview(); dragLayer.getChildren().clear();
             if (response.isMoveAccepted()) {
                 StackPane usedCard = paletteNodes[currentPlayerIndex].remove(placedId);

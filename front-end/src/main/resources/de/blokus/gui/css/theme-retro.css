@@ -461,6 +461,7 @@
 .lobby-glass-combo .list-cell {
     -fx-text-fill: #00ff50;
     -fx-font-family: "Courier New";
+    -fx-font-size: 14px;
 }
 
 .lobby-glass-combo .list-view {
@@ -475,6 +476,41 @@
 }
 
 .lobby-glass-combo .list-cell:filled:selected {
+    -fx-background-color: rgba(0,255,80,0.60);
+    -fx-text-fill: #000000;
+}
+
+.lobby-round-combo {
+    -fx-font-family: "Courier New";
+    -fx-background-color: rgba(0,255,80,0.10);
+    -fx-border-color: #00ff50;
+    -fx-border-width: 1.5;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-text-fill: #00ff50;
+    -fx-font-size: 14px;
+    -fx-padding: 2px 8px;
+    -fx-pref-height: 30;
+}
+
+.lobby-round-combo .list-cell {
+    -fx-text-fill: #00ff50;
+    -fx-font-family: "Courier New";
+    -fx-font-size: 14px;
+}
+
+.lobby-round-combo .list-view {
+    -fx-background-color: #000000;
+    -fx-border-color: #00ff50;
+    -fx-border-width: 1.5;
+}
+
+.lobby-round-combo .list-cell:filled:hover {
+    -fx-background-color: rgba(0,255,80,0.30);
+    -fx-text-fill: #00ff50;
+}
+
+.lobby-round-combo .list-cell:filled:selected {
     -fx-background-color: rgba(0,255,80,0.60);
     -fx-text-fill: #000000;
 }
@@ -668,5 +704,17 @@
     -fx-font-family: "Courier New";
     -fx-text-fill: #00ff50;
 }
+
+/* ── Round Transition Screen – Retro overrides ─────────────────────────── */
+
+.round-transition-subtitle {
+    -fx-font-family: "Courier New";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #00ff50;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.70), 8, 0.30, 0, 0);
+}
+
+
 
 
