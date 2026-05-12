@@ -2,6 +2,10 @@
     -fx-font-family: "Courier New";
 }
 
+/* Retro Theme CSS for Blokus Game
+   @author juliappl
+ */
+
 
 .welcome-root {
     -fx-background-color: #050a05;
@@ -264,6 +268,11 @@
     -fx-background-radius: 0;
 }
 
+.game-board-host {
+    -fx-background-color: rgba(0, 10, 2, 0.70);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 30, 0.5, 0, 0);
+}
+
 .glass-panel {
     -fx-background-color: rgba(0, 8, 2, 0.92);
     -fx-border-color: rgba(0,255,80,0.45);
@@ -313,6 +322,19 @@
     -fx-text-fill: #ff00c8;
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.65), 10, 0.28, 0, 0);
+}
+
+.game-move-error-label {
+    -fx-font-family: "Courier New";
+    -fx-text-fill: #ff003c;
+    -fx-font-weight: bold;
+    -fx-padding: 8 12;
+    -fx-background-color: rgba(255,0,60,0.15);
+    -fx-border-color: #ff003c;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.40), 10, 0.20, 0, 0);
 }
 
 .game-board-grid, .trigon-board-grid {
@@ -646,3 +668,5 @@
     -fx-font-family: "Courier New";
     -fx-text-fill: #00ff50;
 }
+
+

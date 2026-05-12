@@ -99,7 +99,11 @@ public final class ConfirmDialog {
      */
     private static Button buildCancelButton(String text) {
         Button btn = new Button(text);
-        btn.getStyleClass().add("game-back-btn");
+        if ("Stay".equalsIgnoreCase(text)) {
+            btn.getStyleClass().add("game-Confirm-Button"); // Green-style
+        } else {
+            btn.getStyleClass().add("game-back-btn");
+        }
         btn.setStyle("-fx-font-size: 14px; -fx-padding: 10 26;");
         return btn;
     }
@@ -110,7 +114,11 @@ public final class ConfirmDialog {
      */
     private static Button buildConfirmButton(String text) {
         Button btn = new Button(text);
-        btn.getStyleClass().add("game-Confirm-Button");
+        if ("Leave".equalsIgnoreCase(text)) {
+            btn.getStyleClass().add("game-back-btn"); // Red-style
+        } else {
+            btn.getStyleClass().add("game-Confirm-Button");
+        }
         btn.setStyle("-fx-font-size: 14px; -fx-padding: 10 26;");
         return btn;
     }

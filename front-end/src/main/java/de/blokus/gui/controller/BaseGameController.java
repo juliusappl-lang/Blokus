@@ -82,7 +82,7 @@ abstract class BaseGameController {
     @FXML protected Pane ghostLayer;
     @FXML protected Pane placedPiecesLayer;
     @FXML protected Pane dragLayer;
-
+    @FXML protected Label moveErrorLabel;
 
     protected int currentPlayerIndex = 0;
     protected int[] scores = new int[4];
@@ -301,7 +301,7 @@ abstract class BaseGameController {
         de.blokus.gui.ConfirmDialog.show(
                 rootPane,
                 "Leave Game?",
-                "Are you sure you want to leave the game and return to the lobby?",
+                "Are you sure you want to leave the game and return to the home menu?",
                 "Leave",
                 "Stay",
                 () -> {
@@ -310,9 +310,9 @@ abstract class BaseGameController {
                     stopGameStatePolling();
                     Stage stage = SceneManager.getStage(rootPane);
                     try {
-                        SceneManager.switchTo(stage, "LobbyView.fxml");
+                        SceneManager.switchTo(stage, "HomeView.fxml");
                     } catch (IOException e) {
-                        LOGGER.log(Level.WARNING, "Failed to switch to LobbyView.fxml", e);
+                        LOGGER.log(Level.WARNING, "Failed to switch to HomeView.fxml", e);
                     }
                 });
     }

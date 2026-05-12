@@ -1819,3 +1819,24 @@
 	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.30), 4, 0.15, 0, 1);
 }
 
+.game-turn-label,
+.game-panel-title {
+    -fx-font-family: "Helvetica", "Arial", sans-serif;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 2, 2);
+}
+
+.game-move-error-label {
+    -fx-font-family: "Helvetica", "Arial", sans-serif;
+    -fx-text-fill: #ff4a4a;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 12 8 12;
+    -fx-background-color: rgba(255, 74, 74, 0.15);
+    -fx-border-color: #ff4a4a;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}

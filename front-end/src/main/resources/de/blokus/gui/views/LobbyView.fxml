@@ -43,7 +43,7 @@
                         <VBox HBox.hgrow="ALWAYS" spacing="10.0">
                             <children>
                                 <TextField fx:id="gameNameField" prefHeight="82.0" promptText="Enter Lobby Name" styleClass="lobby-name-input" />
-                                <Label fx:id="lobbySubtitleLabel" styleClass="lobby-subtitle-label" text="Create Lobby" />
+                                <Label fx:id="lobbySubtitleLabel" minWidth="-Infinity" styleClass="lobby-subtitle-label" text="Create Lobby" style="-fx-font-size: 24px;" />
                             </children>
                         </VBox>
                   <VBox HBox.hgrow="ALWAYS" spacing="10.0">
@@ -104,7 +104,7 @@
                                        </image>
                                     </ImageView>
                                     <Region prefHeight="40.0" prefWidth="9.0" />
-                                                <Label fx:id="playersTitleLabel" styleClass="lobby-card-title" text="Players (1/4)" />
+                                                <Label fx:id="playersTitleLabel" minWidth="-Infinity" styleClass="lobby-card-title" text="Players (1/4)" style="-fx-font-size: 32px;" />
                                                 <Region HBox.hgrow="ALWAYS" />
                                                 <Label fx:id="playerCountLabel" managed="false" styleClass="lobby-player-count" text="4 Players" visible="false" />
                                             </children>
