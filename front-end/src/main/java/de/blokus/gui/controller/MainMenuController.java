@@ -309,6 +309,7 @@ public class MainMenuController {
             } catch (AuthenticationException e) {
                 Platform.runLater(() -> {
                     System.out.println(e.getMessage());
+                    de.blokus.gui.Toast.showError(rootPane, e.getMessage());
                     shakeNode(registerUsername);
                 });
             } catch (IOException e) {
