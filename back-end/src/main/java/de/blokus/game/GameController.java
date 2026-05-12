@@ -276,7 +276,7 @@ public class GameController {
 
         boolean moved = makeMove(piece, decision.getX(), decision.getY());
         if (!moved) {
-            skipPlayer();
+            nextPlayer();
         }
     }
 

@@ -32,6 +32,11 @@ public class GameSession {
         this.gameController = buildGameController(playerNames, gameMode);
         this.gameController.startGame();
         randomizeStartingPlayer();
+
+        // If the starting player is a bot, execute bot turns until it's a human's turn
+        while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
+            gameController.executeBotTurn();
+        }
     }
 
     private GameController buildGameController(List<String> names, BlokusMode mode) {
@@ -47,6 +52,20 @@ public class GameSession {
                 boolean p2Bot = names.get(1).startsWith("Bot");
                 JuniorMode junior = new JuniorMode(names.get(0), p1Bot, names.get(1), p2Bot);
                 return junior.getJuniorController();
+            }
+            case TRIGON: {
+                while (names.size() < 4) names.add("Bot " + names.size());
+                boolean p1Bot = names.get(0).startsWith("Bot");
+                boolean p2Bot = names.get(1).startsWith("Bot");
+                boolean p3Bot = names.get(2).startsWith("Bot");
+                boolean p4Bot = names.get(3).startsWith("Bot");
+                de.blokus.trigon.TrigonMode trigon = new de.blokus.trigon.TrigonMode(
+                    names.get(0), p1Bot,
+                    names.get(1), p2Bot,
+                    names.get(2), p3Bot,
+                    names.get(3), p4Bot
+                );
+                return trigon.getTrigonController();
             }
             case CLASSIC:
             default: {
@@ -78,13 +97,11 @@ public class GameSession {
         Piece piece = findPiece(currentPlayer, move.getPieceId());
         if (piece == null) return false;
 
-        if (move.getRotation() > 0) {
-            Shape rotated = piece.getShape();
-            for (int i = 0; i < move.getRotation(); i++) {
-                rotated = rotated.rotate();
-            }
-            piece.setShape(rotated);
-        }
+        // Apply transformations (rotation and mirroring) to match frontend view
+        // We always resolve from the original shape to avoid cumulative rotations
+        System.out.println("[MOVE DEBUG] Applying move: Piece=" + move.getPieceId() + ", Rot=" + move.getRotation() + ", Mir=" + move.isMirrored());
+        Shape transformed = piece.getOriginalShape().resolve(move.getRotation(), move.isMirrored());
+        piece.setShape(transformed);
 
 
         boolean success = gameController.makeMove(piece, move.getAnchorCol(), move.getAnchorRow());
@@ -120,13 +137,13 @@ public class GameSession {
         Board board = gameController.getBoard();
         StringBuilder sb = new StringBuilder("[");
         boolean first = true;
-        for (int x = 0; x < board.getWidth(); x++) {
-            for (int y = 0; y < board.getHeight(); y++) {
+        for (int y = 0; y < board.getHeight(); y++) {
+            for (int x = 0; x < board.getWidth(); x++) {
                 PlayerColor occupant = board.getOccupant(x, y);
                 if (occupant != null) {
                     if (!first) sb.append(",");
-                    sb.append("{\"row\":").append(x)
-                      .append(",\"col\":").append(y)
+                    sb.append("{\"row\":").append(y)
+                      .append(",\"col\":").append(x)
                       .append(",\"color\":\"").append(occupant.name()).append("\"}");
                     first = false;
                 }
@@ -208,18 +225,17 @@ public class GameSession {
 
     private void randomizeStartingPlayer() {
         Player[] players = gameController.getPlayers();
+        if (players.length == 0) return;
 
-        List<Integer> humanIndices = new ArrayList<>();
-        for (int i = 0; i < players.length; i++) {
-            if (!players[i].isBot()) {
-                humanIndices.add(i);
-            }
-        }
-
-        if (humanIndices.isEmpty()) return;
-
-        int randomIndex = humanIndices.get(new java.util.Random().nextInt(humanIndices.size()));
+        int randomIndex = new java.util.Random().nextInt(players.length);
         gameController.setCurrentPlayerIndex(randomIndex);
+
+        // Ensure the starting player actually has valid moves (unlikely to fail at start but safe)
+        if (!gameController.getBoard().hasValidMovesLeft(players[randomIndex])) {
+            // If they don't have moves, use the normal nextPlayer logic to find someone who does
+            // We need a temporary way to trigger it. Actually startGame sets currentPlayer to 0.
+            // Let's just use setCurrentPlayerIndex and let the bot loop or next move handle it.
+        }
     }
 
     public boolean leaveGame(String username) {

@@ -15,6 +15,7 @@ public class GameMoveRequest {
     private int anchorCol;
     private List<PlacedCell> cells = new ArrayList<>();
     private int rotation;
+    private boolean mirrored;
 
     public GameMoveRequest() {
     }
@@ -47,6 +48,10 @@ public class GameMoveRequest {
         return rotation;
     }
 
+    public boolean isMirrored() {
+        return mirrored;
+    }
+
     public List<PlacedCell> getCells() {
         return cells;
     }
@@ -69,6 +74,10 @@ public class GameMoveRequest {
 
     public void setRotation(int rotation) {
         this.rotation = rotation;
+    }
+
+    public void setMirrored(boolean mirrored) {
+        this.mirrored = mirrored;
     }
     public void setAnchorRow(int anchorRow) {
         this.anchorRow = anchorRow;

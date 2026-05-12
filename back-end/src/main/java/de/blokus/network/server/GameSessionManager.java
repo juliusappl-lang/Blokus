@@ -71,10 +71,11 @@ public class GameSessionManager {
     }
 
     
+    // Remove any existing session for this lobby to ensure a clean start
     GameSession existingSession = getGameSessionByLobbyId(lobbyId);
-        if (existingSession != null) {
-            return existingSession;
-        }
+    if (existingSession != null) {
+        gameSessions.remove(existingSession.getGameId());
+    }
 
         List<String> playersForGame = lobby.CopyOfPlayersList();
         fillMissingPlayersWithBots(playersForGame, getMaxPlayersForMode(lobby.getGameMode()));

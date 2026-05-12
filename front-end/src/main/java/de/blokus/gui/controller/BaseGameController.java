@@ -273,7 +273,9 @@ abstract class BaseGameController {
     protected abstract void clearDragState();
 
     /**
-     * Ends the game and navigates to the EndGame screen.
+     * Ends the game and navigates to the next screen.
+     * In round mode: records result and either shows the transition screen or the final EndGame.
+     * In normal mode: goes straight to EndGame.
      *
      * @author juliappl
      */
@@ -284,10 +286,22 @@ abstract class BaseGameController {
         stopGameStatePolling();
         Stage stage = SceneManager.getStage(rootPane);
         try {
-            EndGameController.setFinalScores(playerNames, scores);
-            SceneManager.switchTo(stage, "EndGameView.fxml");
+            if (RoundSession.isActive()) {
+                RoundSession.recordRoundResult(scores);
+                de.blokus.gui.service.SessionStore.setCurrentGameId(null);
+                if (RoundSession.hasMoreRounds()) {
+                    SceneManager.switchTo(stage, "RoundTransitionView.fxml");
+                } else {
+                    EndGameController.setFinalScores(RoundSession.getPlayerNames(), RoundSession.getCumulativeScores());
+                    RoundSession.reset();
+                    SceneManager.switchTo(stage, "EndGameView.fxml");
+                }
+            } else {
+                EndGameController.setFinalScores(playerNames, scores);
+                SceneManager.switchTo(stage, "EndGameView.fxml");
+            }
         } catch (IOException e) {
-            LOGGER.log(Level.WARNING, "Failed to switch to EndGameView.fxml", e);
+            LOGGER.log(Level.WARNING, "Failed to switch scene after game end", e);
         }
     }
 
