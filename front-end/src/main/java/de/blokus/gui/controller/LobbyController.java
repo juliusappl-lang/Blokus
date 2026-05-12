@@ -1,5 +1,6 @@
 package de.blokus.gui.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -21,10 +22,12 @@ import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Region;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -42,43 +45,97 @@ public class LobbyController {
     private static final double REFERENCE_WIDTH = 1920.0;
     private static final double REFERENCE_HEIGHT = 1080.0;
 
-    @FXML private StackPane rootPane;
-    @FXML private ImageView backgroundImage;
-    @FXML private Pane vignetteLayer;
-    @FXML private Pane particleLayer;
-    @FXML private VBox mainContent;
-    @FXML private ImageView headerLogo;
-    @FXML private TextField gameNameField;
-    @FXML private ComboBox<String> modeCombo;
-    @FXML private ComboBox<String> botDifficultyCombo;
-    @FXML private Label playerCountLabel;
-    @FXML private Label lobbySubtitleLabel;
-    @FXML private Label lobbyIdLabel;
-    @FXML private Label playersTitleLabel; 
-    @FXML private Button backButton;
-    @FXML private Button createButton;
-    @FXML private Button privacyButton; 
-    @FXML private ImageView privacyIcon; 
-    @FXML private VBox playersList;
-    @FXML private ImageView hostAvatarImage;
-    @FXML private Label hostNameLabel;
-    @FXML private HBox botSlot1Row;
-    @FXML private ImageView bot1AvatarImage;
-    @FXML private Label bot1NameLabel;
-    @FXML private Label bot1MetaLabel;
-    @FXML private HBox botSlot2Row;
-    @FXML private ImageView bot2AvatarImage;
-    @FXML private Label bot2NameLabel;
-    @FXML private Label bot2MetaLabel;
-    @FXML private HBox botSlot3Row;
-    @FXML private ImageView bot3AvatarImage;
-    @FXML private Label bot3NameLabel;
-    @FXML private Label bot3MetaLabel;
-    @FXML private ScrollPane chatScrollPane;
-    @FXML private VBox chatMessagesBox;
-    @FXML private TextField chatInputField;
-    @FXML private Button chatSendButton;
-    @FXML private Button settingsButton;
+    @FXML
+    private StackPane rootPane;
+    @FXML
+    private ImageView backgroundImage;
+    @FXML
+    private Pane vignetteLayer;
+    @FXML
+    private Pane particleLayer;
+    @FXML
+    private VBox mainContent;
+    @FXML
+    private ImageView headerLogo;
+    @FXML
+    private TextField gameNameField;
+    @FXML
+    private ComboBox<String> modeCombo;
+    @FXML
+    private ComboBox<String> botDifficultyCombo;
+    @FXML
+    private Label playerCountLabel;
+    @FXML
+    private Label lobbySubtitleLabel;
+    @FXML
+    private Label lobbyIdLabel;
+    @FXML
+    private Label playersTitleLabel;
+    @FXML
+    private Button backButton;
+    @FXML
+    private Button createButton;
+    @FXML
+    private Button privacyButton;
+    @FXML
+    private ImageView privacyIcon;
+    @FXML
+    private VBox playersList;
+    @FXML
+    private ImageView hostAvatarImage;
+    @FXML
+    private Label hostNameLabel;
+    @FXML
+    private HBox botSlot1Row;
+    @FXML
+    private ImageView bot1AvatarImage;
+    @FXML
+    private Label bot1NameLabel;
+    @FXML
+    private Label bot1MetaLabel;
+    @FXML
+    private HBox botSlot2Row;
+    @FXML
+    private ImageView bot2AvatarImage;
+    @FXML
+    private Label bot2NameLabel;
+    @FXML
+    private Label bot2MetaLabel;
+    @FXML
+    private HBox botSlot3Row;
+    @FXML
+    private ImageView bot3AvatarImage;
+    @FXML
+    private Label bot3NameLabel;
+    @FXML
+    private Label bot3MetaLabel;
+    @FXML
+    private ScrollPane chatScrollPane;
+    @FXML
+    private VBox chatMessagesBox;
+    @FXML
+    private TextField chatInputField;
+    @FXML
+    private Button chatSendButton;
+    @FXML
+    private Button settingsButton;
+    @FXML
+    private CheckBox roundModeCheck;
+    @FXML
+    private VBox normalModeBox;
+    @FXML
+    private VBox roundModeSectionBox;
+    @FXML
+    private VBox roundRowsContainer;
+    @FXML
+    private ScrollPane roundRowsScrollPane;
+    @FXML
+    private Button addRoundButton;
+    @FXML
+    private Button removeRoundButton;
+
+    private final List<ComboBox<String>> roundVariantCombos = new ArrayList<>();
+    private static final List<String> ALL_MODES = List.of("Classic", "Junior", "Duo", "Trigon");
 
     private int maxPlayers = 4;
     private int botCounter = 1;
@@ -87,22 +144,20 @@ public class LobbyController {
     private boolean currentUserIsHost = false;
     private int lastSeenMessageCount = 0;
 
-
     private static final Color BLUE = Color.web("#339dff");
     private static final Color YELLOW = Color.web("#f0d000");
     private static final Color RED = Color.web("#e8304a");
     private static final Color GREEN = Color.web("#2ae88a");
-    private static final Color[] COLORS = {BLUE, YELLOW, RED, GREEN};
+    private static final Color[] COLORS = { BLUE, YELLOW, RED, GREEN };
 
     private static final int[][][] PIECE_SHAPES = {
-            {{0,0},{1,0},{2,0},{3,0}},
-            {{0,0},{1,0},{0,1},{1,1}},
-            {{0,0},{1,0},{2,0},{2,1}},
-            {{0,0},{1,0},{2,0},{1,1}},
-            {{0,0},{1,0},{1,1},{2,1}}
+            { { 0, 0 }, { 1, 0 }, { 2, 0 }, { 3, 0 } },
+            { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } },
+            { { 0, 0 }, { 1, 0 }, { 2, 0 }, { 2, 1 } },
+            { { 0, 0 }, { 1, 0 }, { 2, 0 }, { 1, 1 } },
+            { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 2, 1 } }
     };
     private Timeline lobbyRefreshTimeline;
-
 
     @FXML
     public void initialize() {
@@ -119,7 +174,7 @@ public class LobbyController {
         loadAndDisplayLobbyId();
     }
 
-    //@author sagarip
+    // @author sagarip
     // Starts an automatic refresh loop so the lobby always shows the newest players
     private void startLobbyRefresh() {
         String lobbyId = SessionStore.getCurrentLobbyId();
@@ -130,14 +185,13 @@ public class LobbyController {
 
         lobbyRefreshTimeline = new Timeline(
                 new KeyFrame(Duration.ZERO, e -> refreshLobbyFromServer()),
-                new KeyFrame(Duration.seconds(2), e -> refreshLobbyFromServer())
-        );
+                new KeyFrame(Duration.seconds(2), e -> refreshLobbyFromServer()));
 
         lobbyRefreshTimeline.setCycleCount(Timeline.INDEFINITE);
         lobbyRefreshTimeline.play();
     }
 
-    //@author sagarip
+    // @author sagarip
     // Loads the current lobby from the server in the background.
 
     private void refreshLobbyFromServer() {
@@ -165,7 +219,8 @@ public class LobbyController {
     }
 
     private void displayNewMessages(java.util.List<String> messages) {
-        if (messages == null || chatMessagesBox == null) return;
+        if (messages == null || chatMessagesBox == null)
+            return;
         for (int i = lastSeenMessageCount; i < messages.size(); i++) {
             Label msg = new Label(messages.get(i));
             msg.getStyleClass().add("chat-message");
@@ -179,7 +234,7 @@ public class LobbyController {
         }
     }
 
-    //@author sagarip
+    // @author sagarip
     // Updates the lobby screen with the real player names from the server
     private void displayLobbyPlayers(LobbyResponse lobby) {
         if (lobby == null || lobby.getPlayers() == null) {
@@ -203,11 +258,10 @@ public class LobbyController {
                 hostNameLabel.setText(lobby.getHostUsername() + " (Host)");
             }
         }
-        
+
         setPlayerSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage, players, 1);
         setPlayerSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage, players, 2);
         setPlayerSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage, players, 3);
-
 
         int playerAmount = players.size();
 
@@ -242,25 +296,32 @@ public class LobbyController {
         }
     }
 
-   // @author juliappl
-   // applysHostPermissions for the host, so that only the host can change game settings and start the game, while other players can only join and chat
+    /**
+    * ApplysHostPermissions for the host, so that only the host can change settings, mode, bots, usw.
+     *
+     * @author juliappl
+    */
     private void applyHostPermissions(boolean isHost) {
-        if (gameNameField != null) gameNameField.setDisable(!isHost);
-        if (modeCombo != null) modeCombo.setDisable(!isHost);
-        if (botDifficultyCombo != null) botDifficultyCombo.setDisable(!isHost);
-        if (privacyButton != null) privacyButton.setDisable(!isHost);
+        if (gameNameField != null)
+            gameNameField.setDisable(!isHost);
+        if (modeCombo != null)
+            modeCombo.setDisable(!isHost);
+        if (botDifficultyCombo != null)
+            botDifficultyCombo.setDisable(!isHost);
+        if (privacyButton != null)
+            privacyButton.setDisable(!isHost);
 
-        for (HBox slot : new HBox[]{botSlot1Row, botSlot2Row, botSlot3Row}) {
+        for (HBox slot : new HBox[] { botSlot1Row, botSlot2Row, botSlot3Row }) {
             if (slot != null) {
                 slot.setMouseTransparent(!isHost);
             }
         }
     }
 
-
-    //@author sagarip
+    // @author sagarip
     // Shows one player slot as joined or empty depending on the server player list
-    private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage, java.util.List<String> players, int index) {
+    private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage, java.util.List<String> players,
+            int index) {
         if (nameLabel == null || metaLabel == null) {
             return;
         }
@@ -281,8 +342,6 @@ public class LobbyController {
             setAvatar(avatarImage, null);
         }
     }
-
-
 
     private void setupBackground() {
         if (backgroundImage != null && rootPane != null) {
@@ -313,18 +372,15 @@ public class LobbyController {
             return;
         }
 
-        // Feste Referenzgröße setzen, damit Labels/Buttons immer Platz haben
         mainContent.setPrefWidth(REFERENCE_WIDTH);
         mainContent.setMaxWidth(REFERENCE_WIDTH);
         mainContent.setPrefHeight(REFERENCE_HEIGHT);
         mainContent.setMaxHeight(REFERENCE_HEIGHT);
 
-        // Nur noch visuell skalieren
-        double width  = Math.max(rootPane.getWidth(),  800);
+        double width = Math.max(rootPane.getWidth(), 800);
         double height = Math.max(rootPane.getHeight(), 600);
-        double scale  = Math.min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT);
+        double scale = Math.min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT);
         double clampedScale = Math.max(0.5, Math.min(scale, 1.5));
-
 
         mainContent.setScaleX(clampedScale);
         mainContent.setScaleY(clampedScale);
@@ -342,7 +398,7 @@ public class LobbyController {
 
     private void setupComboBoxes() {
         if (modeCombo != null) {
-            modeCombo.getItems().addAll("Classic","Junior", "Duo", "Trigon");
+            modeCombo.getItems().addAll("Classic", "Junior", "Duo", "Trigon");
             modeCombo.getSelectionModel().selectFirst();
             modeCombo.setOnAction(e -> updateGameMode());
         }
@@ -351,6 +407,10 @@ public class LobbyController {
             botDifficultyCombo.getItems().addAll("Easy", "Medium", "Hard");
             botDifficultyCombo.getSelectionModel().selectFirst();
         }
+
+        if (roundModeCheck != null)
+            roundModeCheck.setSelected(false);
+        setRoundModeVisible(false);
     }
 
     private void setupPlayerSlots() {
@@ -371,7 +431,7 @@ public class LobbyController {
     }
 
     private void setPlayerSlotsVisible(boolean visible) {
-        for (HBox slot : new HBox[]{botSlot1Row, botSlot2Row, botSlot3Row}) {
+        for (HBox slot : new HBox[] { botSlot1Row, botSlot2Row, botSlot3Row }) {
             if (slot != null) {
                 slot.setVisible(visible);
                 slot.setManaged(visible);
@@ -380,16 +440,27 @@ public class LobbyController {
     }
 
     private void setupButtons() {
-        if (backButton != null) UiAnimations.setupButtonHoverAnimation(backButton);
+        if (backButton != null)
+            UiAnimations.setupButtonHoverAnimation(backButton);
         UiAnimations.clickButtonSound(backButton);
-        if (createButton != null) UiAnimations.setupButtonHoverAnimation(createButton);
+        if (createButton != null)
+            UiAnimations.setupButtonHoverAnimation(createButton);
         UiAnimations.fancyButtonSound(createButton);
-        if (chatSendButton != null) UiAnimations.setupButtonHoverAnimation(chatSendButton);
+        if (chatSendButton != null)
+            UiAnimations.setupButtonHoverAnimation(chatSendButton);
         UiAnimations.clickButtonSound(chatSendButton);
-        if (settingsButton != null) UiAnimations.setupButtonHoverAnimation(settingsButton);
+        if (settingsButton != null)
+            UiAnimations.setupButtonHoverAnimation(settingsButton);
         UiAnimations.clickButtonSound(settingsButton);
-        if (privacyButton != null) UiAnimations.setupButtonHoverAnimation(privacyButton);
+        if (privacyButton != null)
+            UiAnimations.setupButtonHoverAnimation(privacyButton);
         UiAnimations.clickButtonSound(privacyButton);
+        if (addRoundButton != null)
+            UiAnimations.setupButtonHoverAnimation(addRoundButton);
+        UiAnimations.clickButtonSound(addRoundButton);
+        if (removeRoundButton != null)
+            UiAnimations.setupButtonHoverAnimation(removeRoundButton);
+        UiAnimations.clickButtonSound(removeRoundButton);
     }
 
     private void setupChat() {
@@ -412,15 +483,17 @@ public class LobbyController {
                             new KeyValue(mainContent.translateYProperty(), 30)),
                     new KeyFrame(Duration.millis(800),
                             new KeyValue(mainContent.opacityProperty(), 1, Interpolator.EASE_OUT),
-                            new KeyValue(mainContent.translateYProperty(), 0, Interpolator.EASE_OUT))
-            ).play();
+                            new KeyValue(mainContent.translateYProperty(), 0, Interpolator.EASE_OUT)))
+                    .play();
         }
     }
 
     private void updateGameMode() {
-        if (modeCombo == null) return;
+        if (modeCombo == null)
+            return;
         String mode = modeCombo.getSelectionModel().getSelectedItem();
-        if (mode == null) mode = "Classic";
+        if (mode == null)
+            mode = "Classic";
 
         switch (mode) {
             case "Junior":
@@ -450,8 +523,10 @@ public class LobbyController {
         setSlotEnabled(botSlot3Row, bot3NameLabel, bot3MetaLabel, bot3AvatarImage, 4);
     }
 
-    private void setSlotEnabled(HBox slotBox, Label nameLabel, Label statusLabel, ImageView avatarImage, int playerIndex) {
-        if (slotBox == null || nameLabel == null || statusLabel == null) return;
+    private void setSlotEnabled(HBox slotBox, Label nameLabel, Label statusLabel, ImageView avatarImage,
+            int playerIndex) {
+        if (slotBox == null || nameLabel == null || statusLabel == null)
+            return;
 
         boolean enabled = playerIndex <= maxPlayers;
         slotBox.setDisable(!enabled);
@@ -473,7 +548,8 @@ public class LobbyController {
     }
 
     private void setAvatar(ImageView view, String avatarName) {
-        if (view == null) return;
+        if (view == null)
+            return;
         if (avatarName == null || avatarName.isEmpty()) {
             view.setImage(null);
             return;
@@ -486,12 +562,104 @@ public class LobbyController {
     }
 
     private void resetBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
-        if (nameLabel != null) nameLabel.setText("Empty Slot");
-        if (statusLabel != null) statusLabel.setText("Click to add");
+        if (nameLabel != null)
+            nameLabel.setText("Empty Slot");
+        if (statusLabel != null)
+            statusLabel.setText("Click to add");
         setAvatar(avatarImage, null);
     }
 
- 
+    @FXML
+    private void onRoundModeToggled() {
+        boolean enabled = roundModeCheck != null && roundModeCheck.isSelected();
+        setRoundModeVisible(enabled);
+        if (enabled && roundVariantCombos.isEmpty()) {
+            addRoundRow("Classic");
+            addRoundRow("Classic");
+        }
+    }
+
+    @FXML
+    private void onAddRoundClicked() {
+        addRoundRow("Classic");
+    }
+
+    @FXML
+    private void onRemoveRoundClicked() {
+        if (roundVariantCombos.isEmpty())
+            return;
+        roundVariantCombos.remove(roundVariantCombos.size() - 1);
+        if (roundRowsContainer != null && !roundRowsContainer.getChildren().isEmpty()) {
+            roundRowsContainer.getChildren().remove(roundRowsContainer.getChildren().size() - 1);
+        }
+        relabelRoundRows();
+    }
+
+    private void addRoundRow(String defaultMode) {
+        if (roundRowsContainer == null)
+            return;
+        int roundNumber = roundVariantCombos.size() + 1;
+
+        HBox row = new HBox(8.0);
+        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+        Label roundLabel = new Label("Round " + roundNumber);
+        roundLabel.getStyleClass().add("lobby-field-label");
+        roundLabel.setStyle("-fx-font-size: 14px;");
+        roundLabel.setMinWidth(60);
+
+        ComboBox<String> variantCombo = new ComboBox<>();
+        variantCombo.getItems().addAll(ALL_MODES);
+        variantCombo.getSelectionModel().select(defaultMode);
+        variantCombo.getStyleClass().add("lobby-round-combo");
+        variantCombo.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(variantCombo, javafx.scene.layout.Priority.ALWAYS);
+
+        row.getChildren().addAll(roundLabel, variantCombo);
+        roundRowsContainer.getChildren().add(row);
+        roundVariantCombos.add(variantCombo);
+
+        if (roundRowsScrollPane != null) {
+            javafx.application.Platform.runLater(() -> roundRowsScrollPane.setVvalue(1.0));
+        }
+    }
+
+    private void relabelRoundRows() {
+        if (roundRowsContainer == null)
+            return;
+        List<javafx.scene.Node> rows = roundRowsContainer.getChildren();
+        for (int i = 0; i < rows.size(); i++) {
+            if (rows.get(i) instanceof HBox row) {
+                if (!row.getChildren().isEmpty() && row.getChildren().get(0) instanceof Label lbl) {
+                    lbl.setText("Round " + (i + 1));
+                }
+            }
+        }
+    }
+
+    private void setRoundModeVisible(boolean enabled) {
+        if (normalModeBox != null) {
+            normalModeBox.setVisible(!enabled);
+            normalModeBox.setManaged(!enabled);
+        }
+        if (roundModeSectionBox != null) {
+            roundModeSectionBox.setVisible(enabled);
+            roundModeSectionBox.setManaged(enabled);
+        }
+    }
+
+    private boolean isRoundModeEnabled() {
+        return roundModeCheck != null && roundModeCheck.isSelected();
+    }
+
+    private List<String> buildVariantList() {
+        List<String> result = new ArrayList<>();
+        for (ComboBox<String> combo : roundVariantCombos) {
+            String v = combo.getValue();
+            result.add(v != null ? v : "Classic");
+        }
+        return result;
+    }
 
     @FXML
     private void onBotSlot1Clicked(MouseEvent event) {
@@ -508,28 +676,27 @@ public class LobbyController {
         toggleBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
     }
 
-
-    //@author sestreit
+    // @author sestreit
     private void toggleBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
         if (!currentUserIsHost) {
             return;
         }
 
-        if (nameLabel == null || statusLabel == null){
+        if (nameLabel == null || statusLabel == null) {
             return;
-        } 
+        }
 
         String current = nameLabel.getText();
-        if (current.equals("Unavailable")){
+        if (current.equals("Unavailable")) {
             return;
-        } 
+        }
 
         String lobbyId = SessionStore.getCurrentLobbyId();
 
         if (lobbyId == null || lobbyId.isBlank()) {
             return;
         }
-    
+
         try {
             AuthService authService = new AuthService();
 
@@ -550,7 +717,7 @@ public class LobbyController {
                 String botName = "Bot " + botCounter++ + " (" + difficulty + ")";
                 LobbyResponse lobby = authService.addBotToLobby(lobbyId, botName);
                 displayLobbyPlayers(lobby);
-            }        
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -560,17 +727,19 @@ public class LobbyController {
         }
     }
 
-
-
     private boolean isOccupied(Label nameLabel) {
-        return nameLabel != null && (nameLabel.getText().startsWith("Bot") || (!nameLabel.getText().equals("Empty Slot") && !nameLabel.getText().equals("Unavailable")));
+        return nameLabel != null && (nameLabel.getText().startsWith("Bot")
+                || (!nameLabel.getText().equals("Empty Slot") && !nameLabel.getText().equals("Unavailable")));
     }
 
     private void updatePlayerCount() {
-        int count = 1; // Host
-        if (isOccupied(bot1NameLabel) && 2 <= maxPlayers) count++;
-        if (isOccupied(bot2NameLabel) && 3 <= maxPlayers) count++;
-        if (isOccupied(bot3NameLabel) && 4 <= maxPlayers) count++;
+        int count = 1;
+        if (isOccupied(bot1NameLabel) && 2 <= maxPlayers)
+            count++;
+        if (isOccupied(bot2NameLabel) && 3 <= maxPlayers)
+            count++;
+        if (isOccupied(bot3NameLabel) && 4 <= maxPlayers)
+            count++;
 
         if (playersTitleLabel != null) {
             playersTitleLabel.setText("Players (" + count + "/" + maxPlayers + ")");
@@ -630,9 +799,9 @@ public class LobbyController {
                 return;
             }
 
-
             if (SessionStore.getCurrentLobbyId() == null) {
-                if (gameNameField == null) return;
+                if (gameNameField == null)
+                    return;
 
                 String gameName = gameNameField.getText().trim();
                 if (gameName.isEmpty()) {
@@ -644,6 +813,7 @@ public class LobbyController {
 
                 LobbyResponse lobby = authService.createLobby(gameName, mode);
                 SessionStore.setCurrentLobbyId(lobby.getLobbyId());
+                currentUserIsHost = true;
                 LobbyDiscoveryService.startBroadcastingLobby(lobby.getLobbyId());
                 startLobbyRefresh();
                 refreshLobbyFromServer();
@@ -687,11 +857,25 @@ public class LobbyController {
             SessionStore.setActiveSlots(active);
             SessionStore.setPlayerCount(count);
 
+            final String[] finalNames = names;
             animateExit(() -> {
                 try {
                     Stage stage = (Stage) rootPane.getScene().getWindow();
-                    String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
-                    String targetView = "Trigon".equals(mode) ? "TrigonModeGameView.fxml" : "GameView.fxml";
+                    String targetView;
+                    if (isRoundModeEnabled()) {
+                        List<String> variants = buildVariantList();
+                        if (variants.isEmpty()) {
+                            String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem()
+                                    : "Classic";
+                            variants.add(mode != null ? mode : "Classic");
+                        }
+                        RoundSession.start(variants, finalNames);
+                        targetView = RoundSession.currentVariantFxml();
+                    } else {
+                        RoundSession.reset();
+                        String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
+                        targetView = "Trigon".equals(mode) ? "TrigonModeGameView.fxml" : "GameView.fxml";
+                    }
                     SceneManager.switchTo(stage, targetView);
                     stage.setFullScreen(true);
                 } catch (Exception ex) {
@@ -708,19 +892,22 @@ public class LobbyController {
         }
     }
 
-
     @FXML
     private void onChatSendClicked(ActionEvent event) {
-        if (chatInputField == null) return;
+        if (chatInputField == null)
+            return;
         String text = chatInputField.getText().trim();
-        if (text.isEmpty()) return;
+        if (text.isEmpty())
+            return;
         chatInputField.clear();
 
         String lobbyId = SessionStore.getCurrentLobbyId();
-        if (lobbyId == null || lobbyId.isBlank()) return;
+        if (lobbyId == null || lobbyId.isBlank())
+            return;
 
         String sender = SessionStore.getCurrentUsername();
-        if (sender == null || sender.isBlank()) sender = "You";
+        if (sender == null || sender.isBlank())
+            sender = "You";
 
         final String finalSender = sender;
         new Thread(() -> {
@@ -767,7 +954,8 @@ public class LobbyController {
     }
 
     private void shakeNode(javafx.scene.Node node) {
-        if (node == null) return;
+        if (node == null)
+            return;
         TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);
         shake.setByX(10);
@@ -801,8 +989,7 @@ public class LobbyController {
     private void startParticleAnimation() {
         if (particleLayer != null) {
             Timeline spawner = new Timeline(
-                    new KeyFrame(Duration.millis(1400), e -> spawnFallingPiece())
-            );
+                    new KeyFrame(Duration.millis(1400), e -> spawnFallingPiece()));
             spawner.setCycleCount(Timeline.INDEFINITE);
             spawner.play();
 
@@ -813,7 +1000,8 @@ public class LobbyController {
     }
 
     private void spawnFallingPiece() {
-        if (particleLayer == null || rootPane == null) return;
+        if (particleLayer == null || rootPane == null)
+            return;
 
         int[][] shape = PIECE_SHAPES[random.nextInt(PIECE_SHAPES.length)];
         Color color = COLORS[random.nextInt(COLORS.length)];
@@ -864,4 +1052,3 @@ public class LobbyController {
         anim.play();
     }
 }
-

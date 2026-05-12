@@ -338,7 +338,7 @@ public class AuthService {
     }
     //@auhtor sagarip
     //sends move to backend to refresh game state
-    public GameStateResponse sendMove(String gameId, String pieceId, int anchorRow, int anchorCol, int rotation, List<PlacedCell> cells)
+    public GameStateResponse sendMove(String gameId, String pieceId, int anchorRow, int anchorCol, int rotation, boolean mirrored, List<PlacedCell> cells)
             throws IOException, InterruptedException {
 
         String username = SessionStore.getCurrentUsername();
@@ -365,6 +365,7 @@ public class AuthService {
                 + "\"anchorRow\":" + anchorRow + ","
                 + "\"anchorCol\":" + anchorCol + ","
                 + "\"rotation\":" + rotation + ","
+                + "\"mirrored\":" + mirrored + ","
                 + "\"cells\":" + cellsJson
                 + "}";
 
