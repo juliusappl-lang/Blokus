@@ -39,6 +39,13 @@ public class UserResource {
                            .entity("{\"error\": \"User already exists\"}")
                            .build();
         }
+        if (inputUser.getPasswordHash() == null || inputUser.getPasswordHash().length() < 6){
+            return Response.status(Response.Status.BAD_REQUEST)
+                .entity("{\"error\": \"Password must be at least 6 characters\"}")
+                .build();
+        }
+            
+        
         //hash plaintext password before saving it to the database 
         String secureHash = SecurityUtils.hashPassword(inputUser.getPasswordHash());
         
