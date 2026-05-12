@@ -58,9 +58,12 @@
 					 <children>
 						<TextField fx:id="registerUsername" promptText="Username" styleClass="auth-input" />
 						<PasswordField fx:id="registerPassword" promptText="Password" styleClass="auth-input" />
-						<Label styleClass="auth-slider-label" text="Experience" />
-						<Slider fx:id="experienceSlider" blockIncrement="1.0" majorTickUnit="1.0" max="4.0" minorTickCount="0" showTickLabels="true" showTickMarks="true" snapToTicks="true" value="1.0" />
-						<Label fx:id="experienceLabel" styleClass="auth-slider-value" text="Beginner" />
+						<?import javafx.scene.control.CheckBox?>
+						<CheckBox fx:id="beginnerCheckBox" selected="true" styleClass="auth-checkbox">
+							<graphic>
+								<Label text="I'm a beginner — show me the rules after registering" styleClass="auth-slider-label" />
+							</graphic>
+						</CheckBox>
 						<Button fx:id="registerSubmit" mnemonicParsing="false" onAction="#onRegisterSubmit" prefHeight="50.0" prefWidth="260.0" styleClass="auth-submit-register" text="REGISTER" />
 					 </children>
 				  </VBox>

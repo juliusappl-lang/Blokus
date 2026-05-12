@@ -39,6 +39,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import de.blokus.gui.RulesOverlay;
 
 /**
  * Controller for the Main Menu / Auth screen.
@@ -47,6 +48,7 @@ import javafx.util.Duration;
 public class MainMenuController {
 
     // ── FXML nodes ──
+    @FXML private javafx.scene.control.CheckBox beginnerCheckBox;
     @FXML private StackPane rootPane;
     @FXML private ImageView backgroundImage;
     @FXML private Pane vignetteLayer;
@@ -63,8 +65,6 @@ public class MainMenuController {
     @FXML private PasswordField loginPassword, registerPassword;
     @FXML private Button loginSubmit, registerSubmit;
 
-    @FXML private Slider experienceSlider;
-    @FXML private Label experienceLabel;
 
     @FXML private Button settingsButton;
     @FXML private Button devSkipButton;
@@ -97,9 +97,6 @@ public class MainMenuController {
             {{0,0},{1,0},{1,1},{2,1},{2,2}},
     };
 
-    private static final String[] EXP_LABELS = {
-            "Newcomer", "Beginner", "Intermediate", "Advanced", "Expert"
-    };
 
     private boolean showingLogin = true;
     private final Random random = new Random();
@@ -119,11 +116,6 @@ public class MainMenuController {
         vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
         vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
 
-        // ── Experience slider ──
-        experienceSlider.valueProperty().addListener((obs, oldV, newV) -> {
-            int idx = Math.min(newV.intValue(), EXP_LABELS.length - 1);
-            experienceLabel.setText(EXP_LABELS[idx]);
-        });
 
         // ── Falling pieces ──
         startFallingPieces();
@@ -195,6 +187,7 @@ public class MainMenuController {
         tabLogin.getStyleClass().add("auth-tab-active");
         tabRegister.getStyleClass().remove("auth-tab-active");
         crossFade(registerForm, loginForm);
+
     }
 
     @FXML
@@ -287,7 +280,6 @@ public class MainMenuController {
 
         String username = registerUsername.getText().trim();
         String password = registerPassword.getText().trim();
-        int experienceIndex = (int) experienceSlider.getValue();
 
         if (username.isEmpty() || password.isEmpty()) {
             shakeNode(username.isEmpty() ? registerUsername : registerPassword);
@@ -304,6 +296,9 @@ public class MainMenuController {
                     onTabLoginClicked(null);
                     de.blokus.gui.Toast.showSuccess(rootPane,
                             "Account created — you can now log in!");
+                    if (beginnerCheckBox != null && beginnerCheckBox.isSelected()){
+                        RulesOverlay.getInstance().show(rootPane);
+                    }
                 });
 
             } catch (AuthenticationException e) {
