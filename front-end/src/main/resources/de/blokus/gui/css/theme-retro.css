@@ -422,9 +422,8 @@
     -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.85), 24, 0.35, 0, 0);
 }
 
-/* This is the magic trick: it turns the dark image into bright white so it's perfectly visible on the black button! */
 .lobby-back-button ImageView {
-    -fx-effect: coloradjust(0, 0, 1.0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.70), 8, 0.30, 0, 0);
 }
 
 .lobby-glass-combo {
