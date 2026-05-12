@@ -8,26 +8,11 @@ import java.util.ArrayList;
 
 //This class creates all Trigon shapes and contains the rotation and mirroring methods
 public class TrigonShape extends Shape {
-    private int value;
-    private List<Point> pointList;
-    private int idNumber;
     private final boolean tipUpAtOrigin;
-    
+
     public TrigonShape(int value, List<Point> pointList, int idNumber, boolean tipUpAtOrigin) {
         super(value, pointList, idNumber);
         this.tipUpAtOrigin = tipUpAtOrigin;
-    }
-
-    public int getValue() {
-        return value;
-    }
-
-    public List<Point> getPointList() {
-        return pointList;
-    }
-
-    public int getIdNumber() {
-        return idNumber;
     }
 
     public boolean isTipUpAtOrigin() {

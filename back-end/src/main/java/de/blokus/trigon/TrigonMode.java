@@ -3,6 +3,7 @@ package de.blokus.trigon;
 
 import java.util.Map;
 
+import de.blokus.ai.EasyBot;
 import de.blokus.game.GameController;
 import de.blokus.game.Shape;
 import de.blokus.game.Player;
@@ -40,6 +41,11 @@ public class TrigonMode {
         }
 
         trigonController = new GameController(this.board, this.players);
+        for (Player player : this.players) {
+            if (player.isBot()) {
+                player.setBotStrategy(new EasyBot());
+            }
+        }
     }
 
     public Player[] getPlayers(){
