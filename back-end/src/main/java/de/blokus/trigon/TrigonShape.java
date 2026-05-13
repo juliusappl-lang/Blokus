@@ -20,31 +20,84 @@ public class TrigonShape extends Shape {
     }
 
     //@author sestreit
-    //This method rotates the shape 60 degrees
+    /*
+     * Rotates the shape 60° counter-clockwise using true triangle-grid geometry.
+     * Each piece cell is mapped to its centroid in Cartesian space, rotated,
+     * then snapped back to the nearest triangle cell. This must match the
+     * frontend rotation exactly (TrigonGameScreenController.rotate) so that
+     * placements computed on either side describe the same shape.
+     */
     @Override
     public Shape rotate() {
-        List<Point> rotatedPoints = new ArrayList<>();
+        final double H = Math.sqrt(3) / 2.0;
+        final double COS60 = 0.5;
+        final double SIN60 = H;
+        boolean newTipUp = !tipUpAtOrigin;
+
+        List<Point> rotated = new ArrayList<>();
         for (Point p : getPointList()) {
-            int x = p.getX();
-            int y = p.getY();
-            int newX = x - y;
-            int newY = x; 
-            rotatedPoints.add(new Point(newX, newY));
+            int r = p.getX();
+            int c = p.getY();
+            boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpAtOrigin;
+            double x = c * 0.5;
+            double y = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
+            double xr = x * COS60 - y * SIN60;
+            double yr = x * SIN60 + y * COS60;
+            int[] rc = cartesianToCell(xr, yr, newTipUp);
+            rotated.add(new Point(rc[0], rc[1]));
         }
-        return normalizeBackToOrigin(rotatedPoints, !tipUpAtOrigin);
+        return normalizeBackToOrigin(rotated, newTipUp);
     }
-    
+
     //@author sestreit
-    //This method mirrors the shape horizontally
+    /*
+     * Mirrors the shape across the vertical axis (col -> -col), preserving
+     * triangle geometry. Uses the same pixel-centroid mapping as rotate() so
+     * the result remains edge-connected.
+     */
     @Override
     public Shape mirror() {
-        List<Point> mirroredPoints = new ArrayList<>();
+        final double H = Math.sqrt(3) / 2.0;
+        boolean newTipUp = tipUpAtOrigin;
+
+        List<Point> mirrored = new ArrayList<>();
         for (Point p : getPointList()) {
-            int newX = p.getX();
-            int newY = -p.getY();
-            mirroredPoints.add(new Point(newX, newY));
+            int r = p.getX();
+            int c = p.getY();
+            boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpAtOrigin;
+            double x = c * 0.5;
+            double y = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
+            double xm = -x;
+            double ym = y;
+            int[] rc = cartesianToCell(xm, ym, newTipUp);
+            mirrored.add(new Point(rc[0], rc[1]));
         }
-        return normalizeBackToOrigin(mirroredPoints, !tipUpAtOrigin);
+        return normalizeBackToOrigin(mirrored, newTipUp);
+    }
+
+    //@author sestreit
+    private static int[] cartesianToCell(double x, double y, boolean tipUpOrigin) {
+        final double H = Math.sqrt(3) / 2.0;
+        int bestRow = 0, bestCol = 0;
+        double bestDist = Double.POSITIVE_INFINITY;
+        int rGuess = (int) Math.round(y / H);
+        int cGuess = (int) Math.round(x / 0.5);
+        for (int dr = -2; dr <= 2; dr++) {
+            for (int dc = -3; dc <= 3; dc++) {
+                int r = rGuess + dr;
+                int c = cGuess + dc;
+                boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpOrigin;
+                double cx = c * 0.5;
+                double cy = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
+                double d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestRow = r;
+                    bestCol = c;
+                }
+            }
+        }
+        return new int[] { bestRow, bestCol };
     }
 
     /**
@@ -61,11 +114,16 @@ public class TrigonShape extends Shape {
     }
 
     //@author sestreit
-    //This method normalizes the shape back to origin
+    /*
+     * Shifts the point cloud so the minimum row and col are zero. If the shift
+     * (minX, minY) has odd parity sum, the origin cell's absolute tip changes,
+     * so newTipUpAtOrigin is flipped to keep every cell's absolute orientation
+     * identical. Must match frontend TrigonPieceShape.normalize exactly.
+     */
     private TrigonShape normalizeBackToOrigin(List<Point> pointList, boolean newTipUpAtOrigin) {
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;
-    
+
         for (Point point : pointList) {
             if (point.getX() < minX) {
                 minX = point.getX();
@@ -74,7 +132,7 @@ public class TrigonShape extends Shape {
                 minY = point.getY();
             }
         }
-    
+
         List<Point> normalizedPoints = new ArrayList<>();
         for (Point point : pointList) {
             int newX = point.getX() - minX;
@@ -82,7 +140,8 @@ public class TrigonShape extends Shape {
             normalizedPoints.add(new Point(newX, newY));
         }
 
-        return new TrigonShape(getValue(), normalizedPoints, getIdNumber(), newTipUpAtOrigin);
+        boolean adjustedTip = (((minX + minY) & 1) == 0) ? newTipUpAtOrigin : !newTipUpAtOrigin;
+        return new TrigonShape(getValue(), normalizedPoints, getIdNumber(), adjustedTip);
     }
 
     // ----- 1 Triangle -----
@@ -99,10 +158,12 @@ public class TrigonShape extends Shape {
 
     //@author sestreit
     //Two piece line, with 2 score points
+    // Points are (row, col) to match frontend convention and placePiece's
+    // board[anchorCol + p.y][anchorRow + p.x] addressing.
     public static TrigonShape createShape2(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         return new TrigonShape(2, pointList, 102, false);
     }
 
@@ -113,9 +174,9 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape3(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        return new TrigonShape(3, pointList, 103, false);  
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        return new TrigonShape(3, pointList, 103, false);
     }
 
     // ----- 4 Triangles -----
@@ -125,10 +186,10 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape4(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(3,0));
-        return new TrigonShape(4, pointList, 104, false);  
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
+        return new TrigonShape(4, pointList, 104, false);
     }
 
     //@author sestreit
@@ -139,10 +200,10 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape5(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));
-        return new TrigonShape(4, pointList, 105, false);  
+        pointList.add(new Point(0,2));
+        return new TrigonShape(4, pointList, 105, false);
     }
 
     //@author sestreit
@@ -153,9 +214,9 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape6(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
         return new TrigonShape(4, pointList, 106, true);
     }
 
@@ -166,11 +227,11 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape7(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(3,0));
-        pointList.add(new Point(4,0));
-        return new TrigonShape(5, pointList, 107, false);  
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(0,4));
+        return new TrigonShape(5, pointList, 107, false);
     }
 
      //@author sestreit
@@ -181,25 +242,25 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape8(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));          
-        pointList.add(new Point(3,0));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
         return new TrigonShape(5, pointList, 108, false);
     }
 
     //@author sestreit
     /*Five piece, with 5 score points
-        * * * 
+        * * *
         *   *
     */
     public static TrigonShape createShape9(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
         pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
         return new TrigonShape(5, pointList, 109, true);
     }
 
@@ -211,10 +272,10 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape10(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(3,0));          
-        pointList.add(new Point(3,1));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(1,3));
         return new TrigonShape(5, pointList, 110, false);
     }
 
@@ -225,11 +286,11 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape11(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(3,0));
-        pointList.add(new Point(4,0));
-        pointList.add(new Point(5,0));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(0,4));
+        pointList.add(new Point(0,5));
         return new TrigonShape(6, pointList, 111, false);
     }
 
@@ -241,11 +302,11 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape12(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));        
-        pointList.add(new Point(3,0));      
-        pointList.add(new Point(4,0));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(0,4));
         return new TrigonShape(6, pointList, 112, false);
     }
 
@@ -257,11 +318,11 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape13(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
         pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
         return new TrigonShape(6, pointList, 113, true);
     }
 
@@ -273,11 +334,11 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape14(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(3,0));
-        pointList.add(new Point(4,0));
-        pointList.add(new Point(4,1));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(0,4));
+        pointList.add(new Point(1,4));
         return new TrigonShape(6, pointList, 114, true);
     }
 
@@ -289,11 +350,11 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape15(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
-        pointList.add(new Point(3,0));
-        pointList.add(new Point(4,0));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(0,4));
         return new TrigonShape(6, pointList, 115, true);
     }
 
@@ -305,11 +366,11 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape16(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
         pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(3,0));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
         return new TrigonShape(6, pointList, 116, false);
     }
 
@@ -321,43 +382,43 @@ public class TrigonShape extends Shape {
     public static TrigonShape createShape17(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
-        pointList.add(new Point(3,0));
-        pointList.add(new Point(3,1));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(1,3));
         return new TrigonShape(6, pointList, 117, false);
     }
 
     //@author sestreit
     /*Six piece, with 6 score points
         * * * *
-          * *  
+          * *
     */
     public static TrigonShape createShape18(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
-        pointList.add(new Point(3,0));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
+        pointList.add(new Point(0,3));
         return new TrigonShape(6, pointList, 118, true);
     }
 
     //@author sestreit
-    /*Six piece, with 6 score points    
+    /*Six piece, with 6 score points
         * * *
         * * *
     */
     public static TrigonShape createShape19(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
         pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
         return new TrigonShape(6, pointList, 119, false);
     }
 
@@ -368,44 +429,44 @@ public class TrigonShape extends Shape {
     */
     public static TrigonShape createShape20(){
         List<Point> pointList = new ArrayList<>();
-        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 0));
         pointList.add(new Point(1, 1));
-        pointList.add(new Point(2, 0));
-        pointList.add(new Point(2, 1));
-        pointList.add(new Point(3, 0));
-        pointList.add(new Point(4, 0));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 2));
+        pointList.add(new Point(0, 3));
+        pointList.add(new Point(0, 4));
         return new TrigonShape(6, pointList, 120, true);
     }
 
     //@author sestreit
-    /*Six piece, with 6 score points    
+    /*Six piece, with 6 score points
         * * * *
               * *
     */
     public static TrigonShape createShape21(){
         List<Point> pointList = new ArrayList<>();
         pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(3,0));
-        pointList.add(new Point(3,1));
-        pointList.add(new Point(4,1));
+        pointList.add(new Point(0,1));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(0,3));
+        pointList.add(new Point(1,3));
+        pointList.add(new Point(1,4));
         return new TrigonShape(6, pointList, 121, false);
     }
 
     //@author sestreit
     /*Six piece, with 6 score points
-        * * * 
+        * * *
           * * *
     */
     public static TrigonShape createShape22(){
         List<Point> pointList = new ArrayList<>();
-        pointList.add(new Point(0,1));
         pointList.add(new Point(1,0));
+        pointList.add(new Point(0,1));
         pointList.add(new Point(1,1));
-        pointList.add(new Point(2,0));
-        pointList.add(new Point(2,1));
-        pointList.add(new Point(3,0));
+        pointList.add(new Point(0,2));
+        pointList.add(new Point(1,2));
+        pointList.add(new Point(0,3));
         return new TrigonShape(6, pointList, 122, true);
     }
 }

@@ -101,7 +101,116 @@ public class TrigonBoard extends AbstractBoard {
     }
 
     //@author sestreit
-    //This method checks if the piece covers a starting coordinate 
+    /*
+     * Trigon-specific orientation generation. Triangle pieces have 6 rotational
+     * orientations (60° each) plus mirror, for up to 12 distinct shapes.
+     * Generate all of them and deduplicate by their (normalized) point pattern.
+     * Filter out any disjoint variants so bots never pick a broken placement.
+     */
+    @Override
+    public java.util.List<de.blokus.game.Shape> getAllOrientations(de.blokus.game.Shape shape) {
+        java.util.List<de.blokus.game.Shape> result = new java.util.ArrayList<>();
+        if (!(shape instanceof TrigonShape)) {
+            return super.getAllOrientations(shape);
+        }
+        de.blokus.game.Shape current = shape;
+        for (int i = 0; i < 6; i++) {
+            addIfShapeAndNotPresent(result, current);
+            addIfShapeAndNotPresent(result, current.mirror());
+            current = current.rotate();
+        }
+        return result;
+    }
+
+    //@author sestreit
+    private void addIfShapeAndNotPresent(java.util.List<de.blokus.game.Shape> result, de.blokus.game.Shape s) {
+        if (!(s instanceof TrigonShape ts)) return;
+        if (!isShapeConnected(ts)) return;
+        String key = shapeKey(ts);
+        for (de.blokus.game.Shape existing : result) {
+            if (existing instanceof TrigonShape ets && shapeKey(ets).equals(key)) {
+                return;
+            }
+        }
+        result.add(s);
+    }
+
+    //@author sestreit
+    private String shapeKey(TrigonShape ts) {
+        java.util.List<int[]> rc = new java.util.ArrayList<>();
+        for (de.blokus.game.Point p : ts.getPointList()) {
+            rc.add(new int[] { p.getX(), p.getY() });
+        }
+        rc.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        StringBuilder sb = new StringBuilder();
+        sb.append(ts.isTipUpAtOrigin()).append('|');
+        for (int[] a : rc) sb.append(a[0]).append(',').append(a[1]).append(';');
+        return sb.toString();
+    }
+
+    //@author sestreit
+    /*
+     * Trigon-specific move validation: in addition to the standard checks,
+     * reject any placement whose shape's points are not edge-connected on the
+     * triangle grid. This catches geometrically broken rotated/mirrored
+     * variants that the orientation filter might miss.
+     */
+    @Override
+    public boolean isValidMove(Piece piece, int x, int y, de.blokus.game.Player player) {
+        if (piece != null && piece.getShape() instanceof TrigonShape ts) {
+            if (!isShapeConnected(ts)) {
+                return false;
+            }
+        }
+        return super.isValidMove(piece, x, y, player);
+    }
+
+    //@author sestreit
+    /*
+     * Returns true iff the shape's points form a single edge-connected
+     * component on the triangle grid. Triangle at piece coord (r, c) has
+     * tip-up iff ((r + c) % 2 == 0) == shape.tipUpAtOrigin.
+     * Tip-up shares edges with (r, c-1), (r, c+1), (r+1, c).
+     * Tip-down shares edges with (r, c-1), (r, c+1), (r-1, c).
+     */
+    private boolean isShapeConnected(TrigonShape ts) {
+        java.util.List<de.blokus.game.Point> pts = ts.getPointList();
+        int n = pts.size();
+        if (n <= 1) return true;
+
+        boolean tipUpOrigin = ts.isTipUpAtOrigin();
+        boolean[] visited = new boolean[n];
+        java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>();
+        q.add(0);
+        visited[0] = true;
+        int count = 1;
+        while (!q.isEmpty()) {
+            int i = q.poll();
+            int ri = pts.get(i).getX();
+            int ci = pts.get(i).getY();
+            boolean tipUp = (((ri + ci) % 2) == 0) == tipUpOrigin;
+            int[][] dirs = tipUp
+                    ? new int[][]{ {0, -1}, {0, 1}, {1, 0} }
+                    : new int[][]{ {0, -1}, {0, 1}, {-1, 0} };
+            for (int j = 0; j < n; j++) {
+                if (visited[j]) continue;
+                int rj = pts.get(j).getX();
+                int cj = pts.get(j).getY();
+                for (int[] d : dirs) {
+                    if (rj == ri + d[0] && cj == ci + d[1]) {
+                        visited[j] = true;
+                        count++;
+                        q.add(j);
+                        break;
+                    }
+                }
+            }
+        }
+        return count == n;
+    }
+
+    //@author sestreit
+    //This method checks if the piece covers a starting coordinate
     @Override
     protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
         for(Point point : piece.getShape().getPointList()){

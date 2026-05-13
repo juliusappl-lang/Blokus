@@ -547,13 +547,56 @@ public class TrigonGameScreenController extends BaseGameController {
                 rotations[localPlayerIndex].getOrDefault(pieceId, 0),
                 mirrors[localPlayerIndex].getOrDefault(pieceId, false));
 
+        if (state.tipUpAtOrigin != ((anchorRow + anchorCol) % 2 == 0))
+            return false;
+
         for (Point p : state.points) {
             int r = anchorRow + p.getX();
             int c = anchorCol + p.getY();
             if (!isInsideBoard(r, c) || occupied[r][c])
                 return false;
         }
+
+        if (!isPieceConnected(state, anchorRow, anchorCol))
+            return false;
         return true;
+    }
+
+    //@author sestreit
+    private boolean isPieceConnected(TrigonPieceShape state, int anchorRow, int anchorCol) {
+        int n = state.points.size();
+        if (n <= 1) return true;
+        int[][] cells = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            cells[i][0] = anchorRow + state.points.get(i).getX();
+            cells[i][1] = anchorCol + state.points.get(i).getY();
+        }
+        boolean[] visited = new boolean[n];
+        java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>();
+        q.add(0);
+        visited[0] = true;
+        int count = 1;
+        while (!q.isEmpty()) {
+            int i = q.poll();
+            int ri = cells[i][0], ci = cells[i][1];
+            boolean tipUp = ((ri + ci) % 2 == 0);
+            int[][] dirs = tipUp
+                    ? new int[][] { { 0, -1 }, { 0, 1 }, { 1, 0 } }
+                    : new int[][] { { 0, -1 }, { 0, 1 }, { -1, 0 } };
+            for (int j = 0; j < n; j++) {
+                if (visited[j]) continue;
+                int rj = cells[j][0], cj = cells[j][1];
+                for (int[] d : dirs) {
+                    if (rj == ri + d[0] && cj == ci + d[1]) {
+                        visited[j] = true;
+                        count++;
+                        q.add(j);
+                        break;
+                    }
+                }
+            }
+        }
+        return count == n;
     }
 
     /**
@@ -1357,20 +1400,75 @@ public class TrigonGameScreenController extends BaseGameController {
         
         //@author sestreit
         TrigonPieceShape rotate() {
+            // Triangle height / width = sqrt(3)/2; rotate by 60° CCW.
+            final double H = Math.sqrt(3) / 2.0;
+            final double COS60 = 0.5;
+            final double SIN60 = H;
+
             List<Point> rotated = new ArrayList<>(points.size());
+            boolean newTipUp = !tipUpAtOrigin;
             for (Point p : points) {
-                rotated.add(new Point(p.getX() - p.getY(), p.getX()));
+                int r = p.getX();
+                int c = p.getY();
+
+                boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpAtOrigin;
+
+                double x = c * 0.5;
+                double y = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
+                double xr = x * COS60 - y * SIN60;
+                double yr = x * SIN60 + y * COS60;
+
+                int[] rc = cartesianToCell(xr, yr, newTipUp);
+                rotated.add(new Point(rc[0], rc[1]));
             }
-            return normalize(id, rotated, !tipUpAtOrigin);
+            return normalize(id, rotated, newTipUp);
         }
 
         //@author sestreit
         TrigonPieceShape mirror() {
+            final double H = Math.sqrt(3) / 2.0;
             List<Point> mirrored = new ArrayList<>(points.size());
+
+            boolean newTipUp = tipUpAtOrigin;
             for (Point p : points) {
-                mirrored.add(new Point(p.getX(), -p.getY()));
+                int r = p.getX();
+                int c = p.getY();
+                boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpAtOrigin;
+                double x = c * 0.5;
+                double y = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
+                // Mirror across x = 0.
+                double xm = -x;
+                double ym = y;
+                int[] rc = cartesianToCell(xm, ym, newTipUp);
+                mirrored.add(new Point(rc[0], rc[1]));
             }
-            return normalize(id, mirrored, !tipUpAtOrigin);
+            return normalize(id, mirrored, newTipUp);
+        }
+
+        //@author sestreit
+        private static int[] cartesianToCell(double x, double y, boolean tipUpOrigin) {
+            final double H = Math.sqrt(3) / 2.0;
+
+            int bestRow = 0, bestCol = 0;
+            double bestDist = Double.POSITIVE_INFINITY;
+            int rGuess = (int) Math.round(y / H);
+            int cGuess = (int) Math.round(x / 0.5);
+            for (int dr = -2; dr <= 2; dr++) {
+                for (int dc = -3; dc <= 3; dc++) {
+                    int r = rGuess + dr;
+                    int c = cGuess + dc;
+                    boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpOrigin;
+                    double cx = c * 0.5;
+                    double cy = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
+                    double d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        bestRow = r;
+                        bestCol = c;
+                    }
+                }
+            }
+            return new int[] { bestRow, bestCol };
         }
 
         /**
@@ -1389,7 +1487,15 @@ public class TrigonGameScreenController extends BaseGameController {
             return s;
         }
 
-        //@author sestreit
+        /**
+         * Translates the point cloud so the minimum row and column become zero.
+         * The triangle parity of the new origin cell (0,0) depends on whether
+         * the shift (minRow, minCol) changes the absolute tip parity: it does
+         * iff (minRow + minCol) is odd. tipUpAtOrigin is flipped accordingly so
+         * every cell's absolute orientation is preserved.
+         *
+         * @author juliappl
+         */
         private static TrigonPieceShape normalize(String id, List<Point> pts, boolean tipUp) {
             int minRow = Integer.MAX_VALUE;
             int minCol = Integer.MAX_VALUE;
@@ -1404,7 +1510,8 @@ public class TrigonGameScreenController extends BaseGameController {
                 norm.add(new Point(p.getX() - minRow, p.getY() - minCol));
             }
 
-            return new TrigonPieceShape(id, norm, tipUp);
+            boolean newTipUp = (((minRow + minCol) & 1) == 0) ? tipUp : !tipUp;
+            return new TrigonPieceShape(id, norm, newTipUp);
         }
 
     }
