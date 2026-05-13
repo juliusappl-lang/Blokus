@@ -180,7 +180,45 @@ public class EndGameController {
     @FXML
     private void onBackHomeClicked() {
         SessionStore.clearGameContext();
-        navigateTo("HomeView.fxml");
+        boolean currentUserWon = !finalLeaderboard.isEmpty()
+                && isCurrentUser(finalLeaderboard.get(0).name());
+
+        if (currentUserWon && SessionStore.isLoggedIn()) {
+            Integer userId = SessionStore.getCurrentUserId();
+            String authHeader = "Basic " + java.util.Base64.getEncoder()
+                .encodeToString((SessionStore.getCurrentUsername() + ":"
+                            + SessionStore.getCurrentPassword()).getBytes());
+
+            new Thread(() -> {
+                try {
+                    java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+                    java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                        .uri(java.net.URI.create(
+                            de.blokus.network.server.NetworkManager.getBaseUrl()
+                            + "/users/increment-wins/" + userId))
+                        .header("Authorization", authHeader)
+                        .POST(java.net.http.HttpRequest.BodyPublishers.noBody())
+                        .build();
+
+                    java.net.http.HttpResponse<String> resp = client.send(
+                        req, java.net.http.HttpResponse.BodyHandlers.ofString());
+
+                    if (resp.statusCode() == 200) {
+                        System.out.println("✓ Win recorded for userId=" + userId);
+                    } else {
+                        System.err.println("Failed to record win: " + resp.statusCode());
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error recording win: " + e.getMessage());
+                } finally {
+                    // Navigate home whether the DB write succeeded or not
+                    javafx.application.Platform.runLater(() -> navigateTo("HomeView.fxml"));
+                }
+            }).start();
+
+        } else {
+            navigateTo("HomeView.fxml");
+        }
     }
 
     private void navigateTo(String fxmlFile) {
