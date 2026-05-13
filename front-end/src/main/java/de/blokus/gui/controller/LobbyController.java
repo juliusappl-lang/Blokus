@@ -138,7 +138,6 @@ public class LobbyController {
     private static final List<String> ALL_MODES = List.of("Classic", "Junior", "Duo", "Trigon");
 
     private int maxPlayers = 4;
-    private int botCounter = 1;
     private boolean isPrivateLobby = false;
     private final Random random = new Random();
     private boolean currentUserIsHost = false;
@@ -426,8 +425,7 @@ public class LobbyController {
         resetBotSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage);
         resetBotSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage);
         resetBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
-        botCounter = 1;
-
+        
         boolean lobbyExists = SessionStore.getCurrentLobbyId() != null && !SessionStore.getCurrentLobbyId().isBlank();
         setPlayerSlotsVisible(lobbyExists);
 
@@ -718,7 +716,7 @@ public class LobbyController {
                     difficulty = botDifficultyCombo.getSelectionModel().getSelectedItem();
                 }
 
-                String botName = "Bot " + botCounter++ + " (" + difficulty + ")";
+                String botName = "Bot " + nextAvailableBotNumber() + " (" + difficulty + ")";
                 LobbyResponse lobby = authService.addBotToLobby(lobbyId, botName);
                 displayLobbyPlayers(lobby);
             }
@@ -1107,4 +1105,55 @@ public class LobbyController {
             }
         });
     }
+
+    //@author sagarip
+    private int nextAvailableBotNumber() {
+        boolean[] usedBotNumbers = new boolean[4];
+
+        markBotNumberAsUsed(usedBotNumbers, bot1NameLabel);
+        markBotNumberAsUsed(usedBotNumbers, bot2NameLabel);
+        markBotNumberAsUsed(usedBotNumbers, bot3NameLabel);
+
+        for (int number = 1; number <= 3; number++) {
+            if (!usedBotNumbers[number]) {
+                return number;
+            }
+        }
+
+        return 3;
+    }
+
+    //@author sagarip
+    private void markBotNumberAsUsed(boolean[] usedBotNumbers, Label nameLabel) {
+        if (nameLabel == null || nameLabel.getText() == null) {
+            return;
+        }
+
+        String name = nameLabel.getText();
+
+        if (!name.startsWith("Bot ")) {
+            return;
+        }
+
+        int start = "Bot ".length();
+        int end = start;
+
+        while (end < name.length() && Character.isDigit(name.charAt(end))) {
+            end++;
+        }
+
+        if (end == start) {
+            return;
+        }
+
+        try {
+            int number = Integer.parseInt(name.substring(start, end));
+
+            if (number >= 1 && number <= 3) {
+                usedBotNumbers[number] = true;
+            }
+        } catch (NumberFormatException ignored) {
+        }
+    }
+
 }
