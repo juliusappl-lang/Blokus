@@ -850,6 +850,7 @@ public class LobbyController {
 
             GameStateResponse gameState = authService.startGame(SessionStore.getCurrentLobbyId());
             SessionStore.setCurrentGameId(gameState.getGameId());
+            SessionStore.setCurrentGameMode(gameState.getGameMode());
             LobbyDiscoveryService.stopBroadcastingLobby();
             System.out.println("Lobby discovery stopped.");
 
@@ -1072,6 +1073,8 @@ public class LobbyController {
         }
 
         SessionStore.setCurrentGameId(lobby.getGameId());
+        SessionStore.setCurrentGameMode(lobby.getGameMode() != null ? lobby.getGameMode().toString() : null);
+
         LobbyDiscoveryService.stopBroadcastingLobby();
 
         String[] names = new String[4];

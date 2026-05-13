@@ -187,18 +187,22 @@ public class GameSession {
 
     private Piece findPiece(Player player, String pieceId) {
         if (pieceId == null) return null;
+
         try {
-            int id = Integer.parseInt(pieceId);
-            for (Piece piece : player.getUnplacedPlayerPieceList()) {
-                if (piece.getShape().getIdNumber() == id) {
-                    return piece;
-                }
+            int index = Integer.parseInt(pieceId) - 1;
+            List<Piece> pieces = player.getPlayerPieceList();
+
+            if (index >= 0 && index < pieces.size()) {
+                Piece piece = pieces.get(index);
+                return piece.isPlaced() ? null : piece;
             }
         } catch (NumberFormatException e) {
             System.err.println("Invalid pieceId format: " + pieceId);
         }
+
         return null;
     }
+
 
     public String getBoardState() {
         Board board = gameController.getBoard();

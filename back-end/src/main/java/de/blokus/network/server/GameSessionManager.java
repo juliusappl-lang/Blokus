@@ -123,7 +123,7 @@ public class GameSessionManager {
             case DUO:
                 return 2;
             case JUNIOR:
-                return 4;
+                return 2;
             case CLASSIC:
                 return 4;
             default:

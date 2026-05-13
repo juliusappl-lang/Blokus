@@ -41,7 +41,8 @@ import javafx.util.Duration;
 
 public class GameScreenController extends BaseGameController {
 
-    private static final int BOARD_SIZE = 20;
+    private static final int MAX_BOARD_SIZE = 20;
+    private int boardSize = 20;
     private static final int PALETTE_CELL_SIZE = 28;
     private static final int GRID_GAP = 1;
     private static final int MIN_CELL_SIZE = 20;
@@ -52,7 +53,7 @@ public class GameScreenController extends BaseGameController {
     @FXML private ScrollPane piecePaletteScrollPane;
     @FXML private GridPane boardGrid;
 
-    private final boolean[][] occupied = new boolean[BOARD_SIZE][BOARD_SIZE];
+    private final boolean[][] occupied = new boolean[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
     private final Map<String, Shape> shapes = new LinkedHashMap<>();
     @SuppressWarnings("unchecked")
     private final Map<String, Integer>[] rotations = new HashMap[4];
@@ -78,6 +79,7 @@ public class GameScreenController extends BaseGameController {
     @FXML
     public void initialize() {
         loadLobbyConfig();
+        configureMode();
         bindBackground();
         initBoard();
         findLocalPlayerIndex();
@@ -93,6 +95,20 @@ public class GameScreenController extends BaseGameController {
             startGameStatePolling();
         });
     }
+    //@author sagarip
+    private void configureMode() {
+        if (isJuniorMode()) {
+            boardSize = 14;
+        } else {
+            boardSize = 20;
+        }
+    }
+
+    //@author sagarip
+    private boolean isJuniorMode() {
+        return "JUNIOR".equalsIgnoreCase(SessionStore.getCurrentGameMode());
+    }
+
 
     /** @author juliappl */
     private void loadLobbyConfig() {
@@ -136,8 +152,8 @@ public class GameScreenController extends BaseGameController {
     /** @author juliappl */
     private void rebuildBoardCells() {
         boardGrid.getChildren().clear();
-        for (int row = 0; row < BOARD_SIZE; row++)
-            for (int col = 0; col < BOARD_SIZE; col++)
+        for (int row = 0; row < boardSize; row++)
+            for (int col = 0; col < boardSize; col++)
                 boardGrid.add(createBoardCell(row, col), col, row);
     }
 
@@ -146,9 +162,9 @@ public class GameScreenController extends BaseGameController {
         StackPane cell = new StackPane();
         cell.getStyleClass().add("game-board-cell");
         if      (row == 0             && col == 0)             cell.getStyleClass().add("game-board-corner-blue");
-        else if (row == 0             && col == BOARD_SIZE - 1) cell.getStyleClass().add("game-board-corner-green");
-        else if (row == BOARD_SIZE - 1 && col == 0)             cell.getStyleClass().add("game-board-corner-red");
-        else if (row == BOARD_SIZE - 1 && col == BOARD_SIZE - 1) cell.getStyleClass().add("game-board-corner-yellow");
+        else if (row == 0             && col == boardSize - 1) cell.getStyleClass().add("game-board-corner-green");
+        else if (row == boardSize - 1 && col == 0)             cell.getStyleClass().add("game-board-corner-red");
+        else if (row == boardSize - 1 && col == boardSize - 1) cell.getStyleClass().add("game-board-corner-yellow");
         cell.setMinSize(currentCellSize, currentCellSize);
         cell.setPrefSize(currentCellSize, currentCellSize);
         cell.setMaxSize(currentCellSize, currentCellSize);
@@ -217,9 +233,9 @@ public class GameScreenController extends BaseGameController {
         Insets insets = boardHost.getInsets();
         if (insets != null) { hostWidth -= insets.getLeft() + insets.getRight(); hostHeight -= insets.getTop() + insets.getBottom(); }
         double gap = getBoardGapX();
-        double availW = hostWidth  - (getBoardInsetLeft(boardGrid) + getBoardInsetRight(boardGrid))  - (gap * (BOARD_SIZE - 1));
-        double availH = hostHeight - (getBoardInsetTop(boardGrid)  + getBoardInsetBottom(boardGrid)) - (gap * (BOARD_SIZE - 1));
-        int target = Math.max(MIN_CELL_SIZE, Math.min(MAX_CELL_SIZE, (int) Math.floor(Math.min(availW, availH)) / BOARD_SIZE));
+        double availW = hostWidth  - (getBoardInsetLeft(boardGrid) + getBoardInsetRight(boardGrid))  - (gap * (boardSize - 1));
+        double availH = hostHeight - (getBoardInsetTop(boardGrid)  + getBoardInsetBottom(boardGrid)) - (gap * (boardSize - 1));
+        int target = Math.max(MIN_CELL_SIZE, Math.min(MAX_CELL_SIZE, (int) Math.floor(Math.min(availW, availH)) / boardSize));
         if (target == currentCellSize) return;
         currentCellSize = target;
         rebuildBoardCells();
@@ -233,8 +249,8 @@ public class GameScreenController extends BaseGameController {
 
     /** @author juliappl */
     private void updateBoardLayersSize() {
-        double bw = getBoardInsetLeft(boardGrid) + getBoardInsetRight(boardGrid) + (BOARD_SIZE * currentCellSize) + ((BOARD_SIZE - 1.0) * getBoardGapX());
-        double bh = getBoardInsetTop(boardGrid) + getBoardInsetBottom(boardGrid) + (BOARD_SIZE * currentCellSize) + ((BOARD_SIZE - 1.0) * getBoardGapY());
+        double bw = getBoardInsetLeft(boardGrid) + getBoardInsetRight(boardGrid) + (boardSize * currentCellSize) + ((boardSize - 1.0) * getBoardGapX());
+        double bh = getBoardInsetTop(boardGrid) + getBoardInsetBottom(boardGrid) + (boardSize * currentCellSize) + ((boardSize - 1.0) * getBoardGapY());
         for (javafx.scene.layout.Region r : new javafx.scene.layout.Region[]{boardGrid, placedPiecesLayer, ghostLayer}) {
             r.setMinSize(0, 0); r.setPrefSize(bw, bh); r.setMaxSize(bw, bh);
         }
@@ -247,7 +263,12 @@ public class GameScreenController extends BaseGameController {
      * @author juliappl
      */
     private void initPiecePalette() {
-        Piece.createShapeMap().forEach((id, shape) -> shapes.put(String.valueOf(id), shape));
+        if (isJuniorMode()) {
+            Piece.createJuniorShapeMap().forEach((id, shape) -> shapes.put(String.valueOf(id), shape));
+        } else {
+            Piece.createShapeMap().forEach((id, shape) -> shapes.put(String.valueOf(id), shape));
+        }
+
         for (int p = 0; p < 4; p++) {
             paletteNodes[p] = new HashMap<>();
             rotations[p]    = new HashMap<>();
@@ -403,7 +424,7 @@ public class GameScreenController extends BaseGameController {
     // @author sagarip
     private void renderGameState(GameStateResponse response) {
         if (response == null || response.getOccupiedCells() == null) return;
-        for (int r = 0; r < BOARD_SIZE; r++) for (int c = 0; c < BOARD_SIZE; c++) occupied[r][c] = false;
+        for (int r = 0; r < boardSize; r++) for (int c = 0; c < boardSize; c++) occupied[r][c] = false;
         placedPieces.clear();
         placedPiecesLayer.getChildren().clear();
         for (int i = 0; i < 4; i++) scores[i] = 0;
@@ -478,7 +499,7 @@ public class GameScreenController extends BaseGameController {
         double x = local.getX() - getBoardInsetLeft(boardGrid), y = local.getY() - getBoardInsetTop(boardGrid);
         if (x < 0 || y < 0) { clearHover(); return; }
         int col = (int)(x / (currentCellSize + getBoardGapX())), row = (int)(y / (currentCellSize + getBoardGapY()));
-        if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE) {
+        if (row >= 0 && row < boardSize && col >= 0 && col < boardSize) {
             if (row != hoverRow || col != hoverCol) {
                 hoverRow = row; hoverCol = col;
                 int[] anchor = anchorFromHover(activeDragPieceId, row, col);
@@ -680,7 +701,7 @@ public class GameScreenController extends BaseGameController {
     private double toBoardPixelY(int row) { return getBoardInsetTop(boardGrid)  + row * (currentCellSize + getBoardGapY()); }
     private double getBoardGapX() { return boardGrid != null ? boardGrid.getHgap() : GRID_GAP; }
     private double getBoardGapY() { return boardGrid != null ? boardGrid.getVgap() : GRID_GAP; }
-    private boolean isInsideBoard(int row, int col) { return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE; }
+    private boolean isInsideBoard(int row, int col) { return row >= 0 && row < boardSize && col >= 0 && col < boardSize; }
 
 
     // @author sagarip

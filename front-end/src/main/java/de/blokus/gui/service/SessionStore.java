@@ -15,26 +15,18 @@ public final class SessionStore {
     private static String[] playerNames;
     private static boolean[] activeSlots;
     private static int playerCount;
-    
-    public static String getCurrentLobbyId() {
-        return currentLobbyId;
+    private static String currentGameMode;
+
+    private SessionStore() {
     }
 
-    public static void setCurrentLobbyId(String lobbyId) {
-        currentLobbyId = lobbyId;
+    public static String getCurrentLobbyId() {
+        return currentLobbyId;
     }
 
     public static String getCurrentGameId() {
         return currentGameId;
     }
-
-    public static void setCurrentGameId(String gameId) {
-        currentGameId = gameId;
-    }
-
-    private SessionStore() {
-    }
-
 
     public static String getCurrentUsername() {
         return currentUsername;
@@ -45,13 +37,45 @@ public final class SessionStore {
     }
 
     public static String getCurrentPassword() {
-        
         return currentPassword;
+    }
+
+    public static Integer getCurrentThemeIndex() {
+        return currentThemeIndex;
+    }
+
+    public static String getSessionToken() {
+        return sessionToken;
+    }
+
+    public static String[] getPlayerNames() {
+        return playerNames;
+    }
+
+    public static boolean[] getActiveSlots() {
+        return activeSlots;
+    }
+
+    public static int getPlayerCount() {
+        return playerCount;
+    }
+
+    public static String getCurrentGameMode() {
+        return currentGameMode;
+    }
+
+    public static void setCurrentLobbyId(String lobbyId) {
+        currentLobbyId = lobbyId;
+    }
+
+    public static void setCurrentGameId(String gameId) {
+        currentGameId = gameId;
     }
 
     public static void setCurrentPassword(String password) {
         currentPassword = password;
     }
+
     public static void setCurrentUserId(Integer userId) {
         currentUserId = userId;
     }
@@ -65,26 +89,26 @@ public final class SessionStore {
         currentThemeIndex = themeIndex;
     }
 
-    public static Integer getCurrentThemeIndex() {
-        return currentThemeIndex;
-    }
-
     public static void setSessionToken(String token) {
         sessionToken = token;
     }
 
-    public static String getSessionToken() {
-        return sessionToken;
+    public static void setPlayerCount(int count) {
+        playerCount = count;
     }
 
-    public static String[] getPlayerNames() { return playerNames; }
-    public static void setPlayerNames(String[] names) { playerNames = names; }
+    public static void setCurrentGameMode(String gameMode) {
+        currentGameMode = gameMode;
+    }
 
-    public static boolean[] getActiveSlots() { return activeSlots; }
-    public static void setActiveSlots(boolean[] slots) { activeSlots = slots; }
+    public static void setPlayerNames(String[] names) {
+        playerNames = names;
+    }
 
-    public static int getPlayerCount() { return playerCount; }
-    public static void setPlayerCount(int count) { playerCount = count; }
+    public static void setActiveSlots(boolean[] slots) {
+        activeSlots = slots;
+    }
+
 
     //@author sagarip
     //just to clear the game but not the whole lobby 
@@ -94,6 +118,7 @@ public final class SessionStore {
         playerNames = null;
         activeSlots = null;
         playerCount = 0;
+        currentGameMode = null;
     }
 
     //@author sagarip
