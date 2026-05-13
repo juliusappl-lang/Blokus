@@ -5,6 +5,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import de.blokus.shared.User;
 
@@ -235,5 +237,49 @@ public class UserRepository {
         }
     }
 
+    //@author sdyulger
+    public List<User> getLeaderboard(int limit) throws Exception {
+        String sql = "SELECT playerID, username, avatarIndex, allTimeWins " +
+                    "FROM users ORDER BY allTimeWins DESC LIMIT ?";
+
+        List<User> leaderboard = new ArrayList<>();
+
+        try (Connection conn = DatabaseManager.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, limit);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                User user = new User();
+                user.setPlayerID(rs.getInt("playerID"));
+                user.setUsername(rs.getString("username"));
+                user.setAvatarIndex(rs.getInt("avatarIndex"));
+                user.setAllTimeWins(rs.getInt("allTimeWins"));
+                leaderboard.add(user);
+            }
+        } catch (SQLException e) {
+            System.err.println("Database Error fetching leaderboard: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return leaderboard;
+    }
+
+    public boolean incrementWins(int userId) throws Exception {
+        String sql = "UPDATE users SET allTimeWins = allTimeWins + 1 WHERE playerID = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;
+
+        } catch (SQLException e) {
+            System.err.println("Database Error incrementing wins: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
 
 }
