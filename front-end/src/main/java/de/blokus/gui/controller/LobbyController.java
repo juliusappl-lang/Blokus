@@ -141,18 +141,22 @@ public class LobbyController {
         if (mode == null) {
             return "GameView.fxml";
         }
+
         if ("Trigon".equalsIgnoreCase(mode)) {
             return "TrigonModeGameView.fxml";
         }
 
-        // Junior soll NICHT mehr JuniorView.fxml benutzen.
-        // GameScreenController kann Junior schon über SessionStore.getCurrentGameMode().
         if ("Junior".equalsIgnoreCase(mode)) {
+            return "GameView.fxml";
+        }
+
+        if ("Duo".equalsIgnoreCase(mode)) {
             return "GameView.fxml";
         }
 
         return "GameView.fxml";
     }
+
 
 
 
