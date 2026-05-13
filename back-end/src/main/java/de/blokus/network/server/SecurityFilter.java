@@ -69,8 +69,8 @@ public class SecurityFilter implements ContainerRequestFilter {
         }
     }
 
-    public static void emptyCache(String username, String password){
-        cache.remove(username + ":" + password);
+    public static void emptyCache(String username){
+        cache.entrySet().removeIf(e -> e.getKey().startsWith(username + ":"));
     }
 
     //if pass or user invalid - error 401 - Postman issues (405 method not allowed)

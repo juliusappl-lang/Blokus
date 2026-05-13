@@ -176,6 +176,7 @@ public class UserResource {
 
         try {
             repository.logout(user.getUsername());
+            SecurityFilter.emptyCache(user.getUsername());
         } catch (Exception e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                            .entity("{\"error\": \"Logout failed\"}")
