@@ -183,22 +183,10 @@ public class GameScreenController extends BaseGameController {
         StackPane cell = new StackPane();
         cell.getStyleClass().add("game-board-cell");
 
-        if (isJuniorMode() || isDuoMode()) {
-            int owner = startPointOwner(row, col);
-            if (owner >= 0) {
-                Color markerColor = PLAYER_COLORS()[owner];
-                cell.setStyle("-fx-background-color: " + toCssRgba(markerColor, 0.72) + ";");
-            }
-        } else {
-            if (row == 0 && col == 0) {
-                cell.getStyleClass().add("game-board-corner-blue");
-            } else if (row == boardSize - 1 && col == boardSize - 1) {
-                cell.getStyleClass().add("game-board-corner-yellow");
-            } else if (row == 0 && col == boardSize - 1) {
-                cell.getStyleClass().add("game-board-corner-red");
-            } else if (row == boardSize - 1 && col == 0) {
-                cell.getStyleClass().add("game-board-corner-green");
-            }
+        int owner = startPointOwner(row, col);
+        if (owner >= 0) {
+            Color markerColor = PLAYER_COLORS()[owner];
+            cell.setStyle("-fx-background-color: " + toCssRgba(markerColor, 0.72) + ";");
         }
 
         cell.setMinSize(currentCellSize, currentCellSize);
@@ -208,6 +196,8 @@ public class GameScreenController extends BaseGameController {
         attachCellHandlers(cell, row, col);
         return cell;
     }
+
+
 
     private String toCssRgba(Color color, double opacity) {
         int red = (int) Math.round(color.getRed() * 255);
@@ -524,19 +514,21 @@ public class GameScreenController extends BaseGameController {
             }
         }
 
+       
         switch (playerIndex) {
             case 0:
-                return new int[] {0, 0};
+                return new int[] {0, 0};                         // BLUE left upper corner
             case 1:
-                return new int[] {boardSize - 1, boardSize - 1};
+                return new int[] {0, boardSize - 1};             // YELLOW right upper corner 
             case 2:
-                return new int[] {0, boardSize - 1};
+                return new int[] {boardSize - 1, boardSize - 1}; // RED bottom right
             case 3:
-                return new int[] {boardSize - 1, 0};
+                return new int[] {boardSize - 1, 0};             // GREEN bottom left
             default:
                 return null;
         }
     }
+
 
     private boolean touchesOwnEdge(int row, int col, int playerIndex) {
         int[][] dirs = {

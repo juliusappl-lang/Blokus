@@ -28,15 +28,16 @@ public class ClassicBoard extends AbstractBoard {
             case BLUE:
                 return new int[] { 0, 0 };
             case YELLOW:
-                return new int[] { width - 1, height - 1 };
+                return new int[] { width - 1, 0 }; 
             case RED:
-                return new int[] { width - 1, 0 };
+                return new int[] { width - 1, height - 1 };
             case GREEN:
                 return new int[] { 0, height - 1 };
             default:
                 throw new IllegalColorException("Unsupported color in Classic mode: " + color);
         }
     }
+
 
     @Override
     public AbstractBoard cloneBoard() {
