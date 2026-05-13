@@ -201,9 +201,7 @@ public class HomeController {
 	
 
 		if (particleLayer != null) BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
-		
-		// Populate test highscores
-		populateTestHighscores();
+
 	}
 
 	// Open settings overlay
