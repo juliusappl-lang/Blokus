@@ -26,7 +26,8 @@ public final class ThemeManager {
         Color.web("#b34040"),   // brick red
         Color.web("#5a9e5a")    // forest green
     };
-
+// Colors inspired by 80s neon aesthetics
+// author lohuber
     private static final Color[] COLORS_FUTURE = {
         Color.web("#00a8ff"),
         Color.web("#ff174d"),

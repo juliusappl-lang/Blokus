@@ -170,7 +170,7 @@
                                              <children>
                                                 <ImageView fx:id="themeRetroImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
                                                    <image>
-                                                      <Image url="@../../images/BackGround.png" />
+                                                      <Image url="@../../images/BackGround-Retro.png" />
                                                    </image>
                                                 </ImageView>
                                                 <Label fx:id="themeRetroLabel" styleClass="theme-card-label" text="Retro" />
@@ -185,7 +185,7 @@
                                              <children>
                                                 <ImageView fx:id="themeFutureImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
                                                    <image>
-                                                      <Image url="@../../images/BackGround.png" />
+                                                      <Image url="@../../images/BackGround-Future.png" />
                                                    </image>
                                                 </ImageView>
                                                 <Label fx:id="themeFutureLabel" styleClass="theme-card-label" text="Future" />
