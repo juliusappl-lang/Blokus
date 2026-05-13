@@ -230,7 +230,8 @@ public class SettingsOverlay {
         masterRow.getChildren().addAll(muteBtn, masterTitle, masterSlider, masterLabel);
 
         HBox musicRow   = buildSubSlider("🎵", "Music",   SoundManager.getInstance().getMusicVolume(), val -> SoundManager.getInstance().setMusicVolume(val));
-        HBox effectsRow = buildSubSlider("💥", "Effects", 60, val -> { /* Sound effects volume - logic comes later as requested */ });
+        HBox effectsRow = buildSubSlider("💥", "Effects", SoundManager.getInstance().getEffectsVolume(), val -> SoundManager.getInstance().setEffectsVolume(val));
+
 
         HBox innerDiv = new HBox();
         innerDiv.setPrefHeight(1);
