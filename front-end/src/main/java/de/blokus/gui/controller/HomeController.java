@@ -220,7 +220,16 @@ public class HomeController {
                 });
             }
 
-            javafx.application.Platform.runLater(() -> updateHighscoreList(playerData));
+            javafx.application.Platform.runLater(() -> {
+				String currentUsername = SessionStore.getCurrentUsername();
+				for (de.blokus.shared.User u : leaderboard) {
+					if (u.getUsername() != null && u.getUsername().equalsIgnoreCase(currentUsername)) {
+						addPersonalStatsHeader(u.getUsername(), u.getAllTimeWins(), u.getAvatarIndex());
+						break;
+					}
+				}
+				updateHighscoreList(playerData);
+			});
         } else {
             System.err.println("Leaderboard fetch failed: " + lbResp.statusCode());
         }
@@ -517,5 +526,72 @@ public class HomeController {
 		glowPulse.play();
 	}
 
+	//@author sdyulger
+	private void addPersonalStatsHeader(String username, int wins, int avatarIndex) {		
+		Label yourStatsLabel = new Label("YOUR STATS");
+		yourStatsLabel.getStyleClass().add("highscore-name");
+		yourStatsLabel.setMaxWidth(Double.MAX_VALUE);
+		yourStatsLabel.setAlignment(Pos.CENTER);
+
+		HBox hbox = new HBox();
+		hbox.setAlignment(Pos.CENTER_LEFT);
+		hbox.setPrefHeight(30.0);
+		hbox.setPrefWidth(610.0);
+		hbox.setSpacing(0);
+		hbox.getStyleClass().addAll("highscore-item", "endgame-row-you");
+
+		// Avatar
+		StackPane avatarStackPane = new StackPane();
+		avatarStackPane.setPrefHeight(62.0);
+		avatarStackPane.setPrefWidth(96.0); // same width as medal/rank slot
+		avatarStackPane.setAlignment(Pos.CENTER);
+
+		ImageView avatarImageView = new ImageView();
+		avatarImageView.setFitHeight(104.0);
+		avatarImageView.setFitWidth(104.0);
+		avatarImageView.setPreserveRatio(true);
+		Circle clip = new Circle(52.0);
+		clip.setCenterX(52.0);
+		clip.setCenterY(52.0);
+		avatarImageView.setClip(clip);
+
+		try {
+			String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
+			avatarImageView.setImage(new Image(
+				getClass().getResource("/de/blokus/images/" + avatarFile).toExternalForm()));
+		} catch (Exception e) {
+			System.err.println("Error loading personal avatar");
+		}
+
+		ImageView ringImageView = new ImageView();
+		ringImageView.setFitHeight(55.0);
+		ringImageView.setFitWidth(52.0);
+		ringImageView.setPreserveRatio(true);
+		try {
+			ringImageView.setImage(new Image(
+				getClass().getResource("/de/blokus/images/Ring-Avatar.png").toExternalForm()));
+		} catch (Exception e) {
+			System.err.println("Error loading ring image");
+		}
+
+		avatarStackPane.getChildren().addAll(avatarImageView, ringImageView);
+
+		Label nameLabel = new Label(username);
+		nameLabel.getStyleClass().add("highscore-name");
+
+		Label winsLabel = new Label(wins + " WINS");
+		winsLabel.getStyleClass().add("highscore-score");
+
+		hbox.getChildren().addAll(avatarStackPane, nameLabel, winsLabel);
+
+		// Divider
+		Label divider = new Label("─────────────── TOP PLAYERS ───────────────");
+		divider.getStyleClass().add("highscore-name");
+		divider.setMaxWidth(Double.MAX_VALUE);
+		divider.setAlignment(Pos.CENTER);
+		divider.setStyle("-fx-font-size: 10px; -fx-opacity: 0.5;");
+
+		highscoreVBox.getChildren().addAll(yourStatsLabel, hbox, divider);
+	}
 
 }
