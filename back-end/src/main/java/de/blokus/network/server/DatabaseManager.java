@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.Properties;
+import java.sql.PreparedStatement;
 
 public class DatabaseManager {
 
@@ -50,10 +51,17 @@ public class DatabaseManager {
                      "themeIndex INTEGER DEFAULT 1, " +
                      "allTimeWins INTEGER DEFAULT 0" +
                      ");";
+        String cleanUp = "DELETE FROM active_logins WHERE loginTime < ?";
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
             stmt.execute(activeLoginsSql);
             System.out.println("Database initialized successfully.");
+            long logoutTime = System.currentTimeMillis() - (2 * 60 * 60 * 1000);
+            try (PreparedStatement pstmt = conn.prepareStatement(cleanUp)){
+                pstmt.setLong(1, logoutTime);
+                pstmt.execute();
+                System.out.println("Inactive logins cleared");
+            }
         } catch (Exception e) {
             System.err.println("DB Initialization failed: " + e.getMessage());
         }
