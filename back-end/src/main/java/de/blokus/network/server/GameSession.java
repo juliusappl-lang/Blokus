@@ -121,7 +121,7 @@ public class GameSession {
 
         if (success) {
             if (gameController.isGameOver()) {
-            status = "FINISHED";
+                markFinished();
             }
             scheduleBotTurnsIfNeeded();
         }
@@ -153,7 +153,7 @@ public class GameSession {
 
         // Let any subsequent bot turns run through
         if (gameController.isGameOver()) {
-            status = "FINISHED";
+            markFinished();
         }
 
         scheduleBotTurnsIfNeeded();
@@ -326,13 +326,13 @@ public class GameSession {
             replacePlayerWithBot(leavingPlayer);
             replacePlayerName(username, leavingPlayer.getName());
 
-        if (gameController.isGameOver()) {
-            status = "FINISHED";
-        }
+            if (gameController.isGameOver()) {
+                markFinished();
+            }
 
-        scheduleBotTurnsIfNeeded();
+            scheduleBotTurnsIfNeeded();
 
-return true;
+            return true;
 
         }
 
@@ -342,7 +342,7 @@ return true;
             forcedWinner = winner.getName();
         }
 
-        status = "FINISHED";
+        markFinished();
         cancelTurnTimer();
         return true;
     }
@@ -352,7 +352,7 @@ return true;
      * Sets status to FINISHED and cancels timers.
      */
     public synchronized void forceEndGame() {
-        this.status = "FINISHED";
+        markFinished();
         cancelTurnTimer();
     }
 
@@ -434,7 +434,7 @@ return true;
     private void scheduleBotTurnsIfNeeded() {
         if (!"RUNNING".equals(status) || gameController.isGameOver()) {
             if (gameController.isGameOver()) {
-                status = "FINISHED";
+                markFinished();
             }
             return;
         }
@@ -463,7 +463,7 @@ return true;
 
         if (!"RUNNING".equals(status) || gameController.isGameOver()) {
             if (gameController.isGameOver()) {
-                status = "FINISHED";
+                markFinished();
             }
             return;
         }
@@ -476,12 +476,22 @@ return true;
         gameController.executeBotTurn();
 
         if (gameController.isGameOver()) {
-            status = "FINISHED";
+            markFinished();
             return;
         }
 
         scheduleBotTurnsIfNeeded();
     }
 
-}
+    private void markFinished() {
+        this.status = "FINISHED";
+        if (this.lobbyId != null) {
+            Lobby lobby = GameSessionManager.getAdmin().getLobby(this.lobbyId);
+            if (lobby != null) {
+                // Return to WAITING so RoundTransition screen doesn't auto-skip
+                lobby.setStatus("WAITING");
+            }
+        }
+    }
 
+}
