@@ -51,7 +51,7 @@ public class TrigonGameScreenController extends BaseGameController {
     };
 
     private static final int[][] START_POINTS = {
-            { 0, 17 }, { 8, 0 }, { 8, 34 }, { 9, 0 }, { 9, 34 }, { 17, 17 }
+            { 3, 17 }, { 6, 9 }, { 6, 25 }, { 11, 9 }, { 11, 25 }, { 14, 17 }
     };
 
     private static final Color CELL_COLOR_UP = Color.web("#1e2d4a", 0.88);
