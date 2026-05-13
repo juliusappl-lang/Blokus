@@ -347,6 +347,12 @@ public class HomeController {
 		hbox.setSpacing(0);
 		hbox.getStyleClass().add("highscore-item");
 
+		StackPane rankSlot = new StackPane();
+		rankSlot.setAlignment(Pos.CENTER);
+		rankSlot.setPrefSize(96.0, 62.0);
+		rankSlot.setMinSize(96.0, 62.0);
+		rankSlot.setMaxSize(96.0, 62.0);
+
 		if (place <= 3) {
 			ImageView placeImageView = new ImageView();
 			placeImageView.setFitHeight(62.0);
@@ -367,21 +373,17 @@ public class HomeController {
 				System.err.println("Error loading place image: " + placeImagePath);
 			}
 
-			hbox.getChildren().add(placeImageView);
+			rankSlot.getChildren().add(placeImageView);
 		} else {
 			Label placeLabel = new Label(String.valueOf(place));
 			placeLabel.getStyleClass().add("highscore-rank");
-			placeLabel.setPrefWidth(96.0);
-			placeLabel.setPrefHeight(62.0);
-			placeLabel.setMinWidth(96.0);
-			placeLabel.setMaxWidth(96.0);
-			placeLabel.setMinHeight(62.0);
-			placeLabel.setMaxHeight(62.0);
 			placeLabel.setAlignment(Pos.CENTER);
 			placeLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
 			placeLabel.setWrapText(false);
-			hbox.getChildren().add(placeLabel);
+			rankSlot.getChildren().add(placeLabel);
 		}
+
+		hbox.getChildren().add(rankSlot);
 
 		StackPane avatarStackPane = new StackPane();
 		avatarStackPane.setPrefHeight(62.0);
@@ -418,6 +420,7 @@ public class HomeController {
 
 		Label nameLabel = new Label(name);
 		nameLabel.getStyleClass().add("highscore-name");
+		HBox.setMargin(nameLabel, new Insets(0, 0, 0, 28.0));
 
 		Label winsLabel = new Label(wins + " WINS");
 		winsLabel.getStyleClass().add("highscore-score");
