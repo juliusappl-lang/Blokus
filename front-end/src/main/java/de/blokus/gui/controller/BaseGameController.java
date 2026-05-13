@@ -152,21 +152,41 @@ abstract class BaseGameController {
         rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (oldScene != null) {
                 oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+                oldScene.removeEventFilter(KeyEvent.KEY_TYPED, this::handleKeyTyped);
                 oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
                 oldScene.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
             }
             if (newScene != null) {
                 newScene.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+                newScene.addEventFilter(KeyEvent.KEY_TYPED, this::handleKeyTyped);
                 newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
                 newScene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
             }
         });
+
         if (rootPane.getScene() != null) {
             rootPane.getScene().addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+            rootPane.getScene().addEventFilter(KeyEvent.KEY_TYPED, this::handleKeyTyped);
             rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, this::handleMouseDragged);
             rootPane.getScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::handleMouseReleased);
         }
     }
+
+    private void handleKeyTyped(KeyEvent event) {
+        if (!hasPendingPlacement() && activeDragPieceId == null) {
+            return;
+        }
+
+        String character = event.getCharacter();
+
+        if ("r".equalsIgnoreCase(character)
+                || "m".equalsIgnoreCase(character)
+                || "\r".equals(character)
+                || "\n".equals(character)) {
+            event.consume();
+        }
+    }
+
 
     /** @author juliappl */
     private void handleKeyPressed(KeyEvent event) {

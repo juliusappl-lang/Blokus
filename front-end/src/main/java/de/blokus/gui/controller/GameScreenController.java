@@ -185,10 +185,9 @@ public class GameScreenController extends BaseGameController {
 
         if (isJuniorMode() || isDuoMode()) {
             int owner = startPointOwner(row, col);
-            if (owner == 0) {
-                cell.getStyleClass().add("game-board-corner-blue");
-            } else if (owner == 1) {
-                cell.getStyleClass().add("game-board-corner-yellow");
+            if (owner >= 0) {
+                Color markerColor = PLAYER_COLORS()[owner];
+                cell.setStyle("-fx-background-color: " + toCssRgba(markerColor, 0.72) + ";");
             }
         } else {
             if (row == 0 && col == 0) {
@@ -209,6 +208,15 @@ public class GameScreenController extends BaseGameController {
         attachCellHandlers(cell, row, col);
         return cell;
     }
+
+    private String toCssRgba(Color color, double opacity) {
+        int red = (int) Math.round(color.getRed() * 255);
+        int green = (int) Math.round(color.getGreen() * 255);
+        int blue = (int) Math.round(color.getBlue() * 255);
+
+        return "rgba(" + red + ", " + green + ", " + blue + ", " + opacity + ")";
+    }
+
 
     private int startPointOwner(int row, int col) {
         for (int i = 0; i < 4; i++) {
@@ -353,9 +361,17 @@ public class GameScreenController extends BaseGameController {
                 event.consume();
                 return;
             }
-            if (!paletteNodes[localPlayerIndex].containsKey(id)) { event.consume(); return; }
+
+            rootPane.requestFocus();
+
+            if (!paletteNodes[localPlayerIndex].containsKey(id)) {
+                event.consume();
+                return;
+            }
+
             selectedPieceId = activeDragPieceId = id;
-            lastMouseSceneX = event.getSceneX(); lastMouseSceneY = event.getSceneY();
+            lastMouseSceneX = event.getSceneX();
+            lastMouseSceneY = event.getSceneY();
             updateDragLayer(event.getSceneX(), event.getSceneY());
             turnLabel.setText("Dragging " + id + " (R rot, M mir)");
             event.consume();
