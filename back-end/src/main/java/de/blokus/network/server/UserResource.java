@@ -2,6 +2,8 @@
 
 package de.blokus.network.server;
 
+import java.util.List;
+
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -256,4 +258,35 @@ public class UserResource {
                     .entity("{\"error\": \"Failed to delete account\"}")
                     .build();
     }
+
+    // Returns top 5 players by allTimeWins for the home screen leaderboard
+    @GET
+    @Path("/leaderboard")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getLeaderboard() throws Exception {
+        List<User> leaderboard = repository.getLeaderboard(5);
+        if (leaderboard != null) {
+            return Response.ok(leaderboard).build();
+        }
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("{\"error\": \"Failed to fetch leaderboard\"}")
+                    .build();
+    }
+
+    // Increments wins for a player after a game ends
+    @POST
+    @Path("/increment-wins/{userId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response incrementWins(@PathParam("userId") int userId) throws Exception {
+        boolean updated = repository.incrementWins(userId);
+
+        if (updated) {
+            return Response.ok("{\"message\": \"Wins incremented successfully\"}").build();
+        }
+
+        return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\": \"Failed to increment wins\"}")
+                    .build();
+    }
+    
 }
