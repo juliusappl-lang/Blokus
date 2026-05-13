@@ -35,6 +35,10 @@ import javafx.scene.shape.Polygon;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 import javafx.util.Duration;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+
 
 public class TrigonGameScreenController extends BaseGameController {
 
@@ -45,6 +49,11 @@ public class TrigonGameScreenController extends BaseGameController {
     private static final int MAX_CELL_SIZE = 44;
     private static final int ROTATION_STEPS = 6;
     private static final double TRI_HEIGHT_FACTOR = Math.sqrt(3) / 2.0;
+    private Timeline gameStatePolling;
+    private Timeline timerCountdown;
+    private long lastKnownRemainingSeconds = 0;
+    private long lastResponseTimestampMs = 0;
+
 
     private static final int[] FIELDS_IN_ROWS = {
             19, 21, 23, 25, 27, 29, 31, 33, 35, 35, 33, 31, 29, 27, 25, 23, 21, 19
@@ -102,16 +111,22 @@ public class TrigonGameScreenController extends BaseGameController {
      */
     @FXML
     public void initialize() {
+        loadLobbyConfig();
         bindBackground();
         initBoard();
         findLocalPlayerIndex();
         initPiecePalette();
         initLeaderboard();
-        setupChat("System: Welcome to the lobby", "chat-message-game");
+        setupChat("System: Welcome to the game", "chat-message-game");
         installKeyboardControls();
         updateTurnLabel();
         updateScoreboardTurnHighlight();
         setupButtonAnimations();
+
+        Platform.runLater(() -> {
+            loadInitialGameStateFromBackend();
+            startGameStatePolling();
+        });
     }
 
     /**
@@ -532,9 +547,6 @@ public class TrigonGameScreenController extends BaseGameController {
                 rotations[localPlayerIndex].getOrDefault(pieceId, 0),
                 mirrors[localPlayerIndex].getOrDefault(pieceId, false));
 
-        if (tipUpAt(true, anchorRow, anchorCol) != state.tipUpAtOrigin)
-            return false;
-
         for (Point p : state.points) {
             int r = anchorRow + p.getX();
             int c = anchorCol + p.getY();
@@ -620,8 +632,9 @@ public class TrigonGameScreenController extends BaseGameController {
             boolean placed = placePiece(pendingPieceId, pendingAnchorRow, pendingAnchorCol);
             clearPendingPlacement();
             clearGhostPreview();
-            if (placed)
+            if (placed) {
                 turnLabel.setText("Move placed locally");
+            }
             return;
         }
 
@@ -629,20 +642,27 @@ public class TrigonGameScreenController extends BaseGameController {
             AuthService authService = new AuthService();
             String prevPendingId = pendingPieceId;
             GameStateResponse response = authService.sendMove(
-                    gameId, pendingPieceId, pendingAnchorRow, pendingAnchorCol,
+                    gameId,
+                    pendingPieceId,
+                    pendingAnchorRow,
+                    pendingAnchorCol,
                     rotations[localPlayerIndex].getOrDefault(pendingPieceId, 0),
                     mirrors[localPlayerIndex].getOrDefault(pendingPieceId, false),
-                    buildPendingMoveCells());
+                    buildPendingMoveCells()
+            );
             clearPendingPlacement();
             clearGhostPreview();
             if (response.isMoveAccepted()) {
                 StackPane usedCard = paletteNodes[currentPlayerIndex].remove(prevPendingId);
-                if (usedCard != null)
+                if (usedCard != null) {
                     piecePalette.getChildren().remove(usedCard);
+                }
                 renderGameState(response);
                 turnLabel.setText("Move sent");
             } else {
+                renderGameState(response);
                 turnLabel.setText(response.getMessage());
+                de.blokus.gui.Toast.showError(rootPane, "Invalid move - " + response.getMessage());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -1249,7 +1269,7 @@ public class TrigonGameScreenController extends BaseGameController {
         int newIdx = response.getCurrentPlayerIndex();
         currentPlayerIndex = (newIdx >= 0 && newIdx < 4) ? newIdx : 0;
         updateLeaderboard();
-        updateTurnLabel();
+        updateTurnLabelFromGameState(response);
         updateScoreboardTurnHighlight();
         updateTimerLabel(response.getRemainingTurnSeconds());
         refreshPaletteForLocalPlayer();
@@ -1318,50 +1338,23 @@ public class TrigonGameScreenController extends BaseGameController {
             return points.size();
         }
 
-        /**
-         * Returns a new shape rotated 60° CCW using triangular grid coordinates.
-         *
-         * @author juliappl
-         */
+        
+        //@author sestreit
         TrigonPieceShape rotate() {
             List<Point> rotated = new ArrayList<>(points.size());
             for (Point p : points) {
-                int r = p.getX(), c = p.getY();
-                int absR = r;
-                int absC = c + (tipUpAtOrigin ? 0 : 1);
-
-                int rPrime, cPrime;
-                if ((absR + absC) % 2 == 0) {
-                    rPrime = (absR + absC + 2) / 2;
-                    cPrime = (absC - 3 * absR) / 2;
-                } else {
-                    rPrime = (absR + absC + 1) / 2;
-                    cPrime = (absC - 3 * absR + 1) / 2;
-                }
-                rotated.add(new Point(rPrime, cPrime));
+                rotated.add(new Point(p.getX() - p.getY(), p.getX()));
             }
-            return normalize(id, rotated, true);
+            return normalize(id, rotated, !tipUpAtOrigin);
         }
 
-        /**
-         * Returns a new shape mirrored across the vertical axis using triangular grid
-         * coordinates.
-         *
-         * @author juliappl
-         */
+        //@author sestreit
         TrigonPieceShape mirror() {
             List<Point> mirrored = new ArrayList<>(points.size());
             for (Point p : points) {
-                int r = p.getX(), c = p.getY();
-                int absR = r;
-                int absC = c + (tipUpAtOrigin ? 0 : 1);
-
-                int rPrime = absR;
-                int cPrime = -absC - 2;
-
-                mirrored.add(new Point(rPrime, cPrime));
+                mirrored.add(new Point(p.getX(), -p.getY()));
             }
-            return normalize(id, mirrored, true);
+            return normalize(id, mirrored, !tipUpAtOrigin);
         }
 
         /**
@@ -1380,27 +1373,24 @@ public class TrigonGameScreenController extends BaseGameController {
             return s;
         }
 
-        /**
-         * Shifts all points so min(row) = 0 and min(col) = 0, then corrects
-         * tipUpAtOrigin if the shift changed the (row+col) parity of the origin cell.
-         *
-         * @author juliappl
-         */
+        //@author sestreit
         private static TrigonPieceShape normalize(String id, List<Point> pts, boolean tipUp) {
-            int minRow = Integer.MAX_VALUE, minCol = Integer.MAX_VALUE;
+            int minRow = Integer.MAX_VALUE;
+            int minCol = Integer.MAX_VALUE;
+
             for (Point p : pts) {
-                if (p.getX() < minRow)
-                    minRow = p.getX();
-                if (p.getY() < minCol)
-                    minCol = p.getY();
+                minRow = Math.min(minRow, p.getX());
+                minCol = Math.min(minCol, p.getY());
             }
+
             List<Point> norm = new ArrayList<>(pts.size());
-            for (Point p : pts)
+            for (Point p : pts) {
                 norm.add(new Point(p.getX() - minRow, p.getY() - minCol));
-            // If the shift (minRow + minCol) is odd, the (row+col) parity at origin flips.
-            boolean newTipUp = ((minRow + minCol) % 2 != 0) ? !tipUp : tipUp;
-            return new TrigonPieceShape(id, norm, newTipUp);
+            }
+
+            return new TrigonPieceShape(id, norm, tipUp);
         }
+
     }
 
     // Piece registration
@@ -1500,4 +1490,107 @@ public class TrigonGameScreenController extends BaseGameController {
             this.points = points;
         }
     }
+
+    //@author sestreit
+    private void loadLobbyConfig() {
+        activeSlots = SessionStore.getActiveSlots();
+        if (activeSlots == null){
+            activeSlots = new boolean[]{true, true, true, true};
+        }
+
+        playerNames = SessionStore.getPlayerNames();
+        if (playerNames == null){
+            playerNames = new String[]{"You", "Bot 1", "Bot 2", "Bot 3"};
+        }
+        
+        for (int i = 0; i < 4; i++) {
+            if (activeSlots[i] && playerNames[i] == null) {
+                playerNames[i] = (i == 0) ? "You" : "Bot " + i;
+            }
+            if (!activeSlots[i]){
+                playerNames[i] = null;
+            }
+        }
+    }
+    //@author sestreit
+    private void loadInitialGameStateFromBackend() {
+        String gameId = SessionStore.getCurrentGameId();
+        if (gameId == null || gameId.isBlank()){
+            return;
+        }
+
+        try {
+            renderGameState(new AuthService().getGameState(gameId));
+        } catch (Exception e) {
+            e.printStackTrace();
+            turnLabel.setText("Could not load game state");
+        }
+    }
+
+    //@author sestreit
+    private void updateTurnLabelFromGameState(GameStateResponse response) {
+        String me = SessionStore.getCurrentUsername();
+        String current = response.getCurrentPlayer();
+        boolean myTurn = current != null && current.equals(me);
+
+        if (myTurn) {
+            turnLabel.setText("Your turn");
+            confirmButton.setDisable(false);
+            rotateButton.setDisable(false);
+            mirrorButton.setDisable(false);
+        } else {
+            turnLabel.setText("Waiting for " + current);
+            confirmButton.setDisable(true);
+            rotateButton.setDisable(true);
+            mirrorButton.setDisable(true);
+        }
+
+        turnLabel.setTextFill(PLAYER_COLORS()[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
+        lastKnownRemainingSeconds = response.getRemainingTurnSeconds();
+        lastResponseTimestampMs = System.currentTimeMillis();
+        updateTimerLabel(lastKnownRemainingSeconds);
+    }
+
+    //@author sestreit
+    private void startGameStatePolling() {
+        String gameId = SessionStore.getCurrentGameId();
+        if (gameId == null || gameId.isBlank() || gameStatePolling != null){
+            return;
+        } 
+
+        gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            if (hasPendingPlacement() || activeDragPieceId != null) return;
+            try {
+                renderGameState(new AuthService().getGameState(gameId));
+            } catch (Exception ex) {
+                System.out.println("Could not refresh trigon state: " + ex.getMessage());
+            }
+        }));
+        gameStatePolling.setCycleCount(Animation.INDEFINITE);
+        gameStatePolling.play();
+
+        timerCountdown = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            if (lastKnownRemainingSeconds <= 0){
+                return;
+            }
+            long elapsed = (System.currentTimeMillis() - lastResponseTimestampMs) / 1000;
+            updateTimerLabel(Math.max(0, lastKnownRemainingSeconds - elapsed));
+        }));
+        timerCountdown.setCycleCount(Animation.INDEFINITE);
+        timerCountdown.play();
+    }
+
+    //@author sestreit
+    @Override
+    protected void stopGameStatePolling() {
+        if (gameStatePolling != null) {
+            gameStatePolling.stop();
+            gameStatePolling = null;
+        }
+        if (timerCountdown != null) {
+            timerCountdown.stop();
+            timerCountdown = null;
+        }
+    }
+
 }
