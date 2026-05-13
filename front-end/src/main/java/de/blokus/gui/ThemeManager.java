@@ -30,9 +30,9 @@ public final class ThemeManager {
 // author lohuber
     private static final Color[] COLORS_FUTURE = {
         Color.web("#00a8ff"),
+        Color.web("#ffe600"),
         Color.web("#ff174d"),
-        Color.web("#00ff72"),
-        Color.web("#ffe600")
+        Color.web("#00ff72")
     };
 
     private ThemeManager() {}
