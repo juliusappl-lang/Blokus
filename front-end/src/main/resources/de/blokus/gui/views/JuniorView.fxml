@@ -78,7 +78,7 @@
                                                 <Label fx:id="player1ScoreLabel" text="0" styleClass="game-score-value" />
                                             </children>
                                         </HBox>
-                                        <HBox fx:id="player2ScoreRow" styleClass="game-score-row game-player-yellow">
+                                        <HBox fx:id="player2ScoreRow" styleClass="game-score-row game-player-orange">
                                             <children>
                                                 <Label fx:id="player2NameLabel" text="Player 2" styleClass="game-score-name" />
                                                 <Region HBox.hgrow="ALWAYS" />

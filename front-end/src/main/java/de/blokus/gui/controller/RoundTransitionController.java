@@ -23,7 +23,13 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
+
 public class RoundTransitionController {
+    private Timeline lobbyPolling;
 
     @FXML private StackPane rootPane;
     @FXML private ImageView backgroundImage;
@@ -92,6 +98,70 @@ public class RoundTransitionController {
             UiAnimations.setupButtonHoverAnimation(quitButton);
             UiAnimations.clickButtonSound(quitButton);
         }
+
+        startLobbyPolling();
+        updateButtonVisibility();
+    }
+
+    private void updateButtonVisibility() {
+        String host = SessionStore.getHostUsername();
+        String current = SessionStore.getCurrentUsername();
+        boolean isHost = host != null && host.equals(current);
+
+        if (continueButton != null) {
+            if (isHost) {
+                continueButton.setText("Start Next Round");
+            } else {
+                continueButton.setText("Waiting for Host...");
+                continueButton.setDisable(true);
+            }
+        }
+    }
+
+    private void startLobbyPolling() {
+        String lobbyId = SessionStore.getCurrentLobbyId();
+        if (lobbyId == null || lobbyId.isBlank()) return;
+
+        lobbyPolling = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+            try {
+                AuthService auth = new AuthService();
+                de.blokus.shared.LobbyResponse lobby = auth.getLobby(lobbyId);
+                
+                // Sync latest names/slots from lobby during transition
+                List<String> players = lobby.getPlayers();
+                if (players != null && !players.isEmpty()) {
+                    String[] names = new String[4];
+                    boolean[] active = new boolean[4];
+                    for (int i = 0; i < 4 && i < players.size(); i++) {
+                        names[i] = players.get(i);
+                        active[i] = names[i] != null && !names[i].isBlank();
+                    }
+                    SessionStore.setPlayerNames(names);
+                    SessionStore.setActiveSlots(active);
+                    RoundSession.updatePlayerNames(names);
+                }
+
+                if ("RUNNING".equals(lobby.getStatus())) {
+                    String gameId = lobby.getGameId();
+                    if (gameId != null && !gameId.equals(SessionStore.getCurrentGameId())) {
+                        stopLobbyPolling();
+                        SessionStore.setCurrentGameId(gameId);
+                        javafx.application.Platform.runLater(this::navigateToNextRound);
+                    }
+                }
+            } catch (Exception ex) {
+                // Ignore
+            }
+        }));
+        lobbyPolling.setCycleCount(Animation.INDEFINITE);
+        lobbyPolling.play();
+    }
+
+    private void stopLobbyPolling() {
+        if (lobbyPolling != null) {
+            lobbyPolling.stop();
+            lobbyPolling = null;
+        }
     }
 
     /**
@@ -108,10 +178,13 @@ public class RoundTransitionController {
         record Entry(String name, int score, boolean isHuman) {}
         List<Entry> entries = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            boolean isActive = (active == null || i >= active.length) || active[i];
-            if (!isActive) continue;
             String name = (names != null && i < names.length && names[i] != null && !names[i].isBlank())
-                    ? names[i] : ("Player " + (i + 1));
+                    ? names[i] : null;
+
+            // A slot is active if the names array has a value at that index, or if the active array says so
+            boolean isActive = (active != null && i < active.length) ? active[i] : (name != null);
+            if (!isActive || name == null) continue;
+
             boolean isHuman = (i == 0)
                     || "You".equalsIgnoreCase(name)
                     || (currentUser != null && currentUser.equalsIgnoreCase(name));
@@ -195,6 +268,7 @@ public class RoundTransitionController {
     }
 
     private void navigateToNextRound() {
+        stopLobbyPolling();
         try {
             String nextFxml = RoundSession.currentVariantFxml();
             Stage stage = SceneManager.getStage(rootPane);

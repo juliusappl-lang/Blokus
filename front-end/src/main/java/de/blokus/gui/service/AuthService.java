@@ -553,4 +553,18 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
+
+    public void updateRoundVariants(String lobbyId, List<String> variants) throws IOException, InterruptedException {
+        ObjectMapper mapper = new ObjectMapper();
+        String json = mapper.writeValueAsString(variants);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/rounds"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
 }

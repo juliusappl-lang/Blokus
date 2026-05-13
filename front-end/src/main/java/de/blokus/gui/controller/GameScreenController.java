@@ -424,6 +424,20 @@ public class GameScreenController extends BaseGameController {
     // @author sagarip
     private void renderGameState(GameStateResponse response) {
         if (response == null || response.getOccupiedCells() == null) return;
+        
+        List<String> serverPlayers = response.getPlayers();
+        if (serverPlayers != null && !serverPlayers.isEmpty()) {
+            for (int i = 0; i < 4; i++) {
+                if (i < serverPlayers.size()) {
+                    playerNames[i] = serverPlayers.get(i);
+                    activeSlots[i] = playerNames[i] != null && !playerNames[i].isBlank();
+                }
+            }
+            // Sync SessionStore so EndGame screen knows about bots too
+            SessionStore.setPlayerNames(playerNames);
+            SessionStore.setActiveSlots(activeSlots);
+        }
+
         for (int r = 0; r < boardSize; r++) for (int c = 0; c < boardSize; c++) occupied[r][c] = false;
         placedPieces.clear();
         placedPiecesLayer.getChildren().clear();

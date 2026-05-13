@@ -18,8 +18,17 @@ public class LobbyResponse {
     private String gameId;
     private List<String> players = new ArrayList<>();
     private List<Integer> avatarIndices = new ArrayList<>();
+    private List<String> roundVariants = new ArrayList<>();
 
     public LobbyResponse() {
+    }
+
+    public List<String> getRoundVariants() {
+        return roundVariants;
+    }
+
+    public void setRoundVariants(List<String> roundVariants) {
+        this.roundVariants = roundVariants;
     }
 
     public String getGameId() {

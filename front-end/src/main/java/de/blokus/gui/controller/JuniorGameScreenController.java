@@ -114,6 +114,7 @@ public class JuniorGameScreenController {
     private int hoverCol = -1;
     private int currentCellSize = PALETTE_CELL_SIZE;
     private int currentPlayerIndex;
+    private int localPlayerIndex = -1;
 
     private ScaleTransition activeRowPulse;
     private HBox pulsingRow;
@@ -154,18 +155,28 @@ public class JuniorGameScreenController {
             sessionNames = SessionStore.getPlayerNames();
         } catch (Exception ignored) {}
 
+        String me = de.blokus.gui.service.SessionStore.getCurrentUsername();
         for (int i = 0; i < PLAYER_COUNT; i++) {
             String name = (sessionNames != null && i < sessionNames.length) ? sessionNames[i] : null;
             playerNames[i] = (name != null && !name.isBlank()) ? name : DEFAULT_PLAYER_NAMES[i];
+            
+            if (me != null && me.equalsIgnoreCase(playerNames[i])) {
+                localPlayerIndex = i;
+            }
         }
     }
 
     private void applyPlayerNamesToLeaderboard() {
+        String me = de.blokus.gui.service.SessionStore.getCurrentUsername();
         if (player1NameLabel != null) {
-            player1NameLabel.setText(playerNames[0]);
+            String name = playerNames[0];
+            if (me != null && me.equalsIgnoreCase(name)) name += " (You)";
+            player1NameLabel.setText(name);
         }
         if (player2NameLabel != null) {
-            player2NameLabel.setText(playerNames[1]);
+            String name = playerNames[1];
+            if (me != null && me.equalsIgnoreCase(name)) name += " (You)";
+            player2NameLabel.setText(name);
         }
     }
 
@@ -643,6 +654,11 @@ public class JuniorGameScreenController {
 
     @FXML
     private void onConfirmButtonClicked() {
+        if (localPlayerIndex != -1 && currentPlayerIndex != localPlayerIndex) {
+            turnLabel.setText("It's not your turn!");
+            return;
+        }
+
         if (!hasPendingPlacement()) {
             turnLabel.setText("Select and place a piece first");
             return;
@@ -714,6 +730,9 @@ public class JuniorGameScreenController {
 
     @FXML
     private void onRotateButtonClicked() {
+        if (localPlayerIndex != -1 && currentPlayerIndex != localPlayerIndex) {
+            return;
+        }
         rotatePendingPieceLeft90();
     }
 

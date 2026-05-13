@@ -109,6 +109,7 @@ public class LobbyResource {
         if (session != null) {
             lobbyR.setGameId(session.getGameId());
         }
+        lobbyR.setRoundVariants(lobby.getRoundVariants());
         
         return lobbyR; 
     }
@@ -268,6 +269,17 @@ public class LobbyResource {
                     .build();
         }
 
+        return Response.ok(toResponse(lobby)).build();
+    }
+
+    @POST
+    @Path("/{lobbyId}/rounds")
+    public Response updateRoundVariants(@PathParam("lobbyId") String lobbyId, List<String> variants) {
+        Lobby lobby = manager.getLobby(lobbyId);
+        if (lobby == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        lobby.setRoundVariants(variants);
         return Response.ok(toResponse(lobby)).build();
     }
 

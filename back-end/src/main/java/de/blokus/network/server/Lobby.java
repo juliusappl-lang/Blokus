@@ -15,6 +15,7 @@ public class Lobby {
     private BlokusMode gameMode;
     private String status;
     private final List<String> players;
+    private final List<String> roundVariants = new ArrayList<>();
     private final List<String> messages = Collections.synchronizedList(new ArrayList<>());
 
     public Lobby(String lobbyName, String hostUsername, BlokusMode gameMode) {
@@ -104,6 +105,17 @@ public class Lobby {
 
         if (hostUsername == null || !players.contains(hostUsername)) {
             hostUsername = players.get(0);
+        }
+    }
+
+    public List<String> getRoundVariants() {
+        return roundVariants;
+    }
+
+    public void setRoundVariants(List<String> variants) {
+        this.roundVariants.clear();
+        if (variants != null) {
+            this.roundVariants.addAll(variants);
         }
     }
 

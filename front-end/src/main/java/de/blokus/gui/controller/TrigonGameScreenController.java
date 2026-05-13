@@ -1242,6 +1242,20 @@ public class TrigonGameScreenController extends BaseGameController {
     private void renderGameState(GameStateResponse response) {
         if (response == null || response.getOccupiedCells() == null)
             return;
+
+        List<String> serverPlayers = response.getPlayers();
+        if (serverPlayers != null && !serverPlayers.isEmpty()) {
+            for (int i = 0; i < 4; i++) {
+                if (i < serverPlayers.size()) {
+                    playerNames[i] = serverPlayers.get(i);
+                    activeSlots[i] = playerNames[i] != null && !playerNames[i].isBlank();
+                }
+            }
+            // Sync SessionStore so EndGame screen knows about bots too
+            SessionStore.setPlayerNames(playerNames);
+            SessionStore.setActiveSlots(activeSlots);
+        }
+
         for (int row = 0; row < BOARD_ROWS; row++)
             for (int col = 0; col < BOARD_COLS; col++)
                 occupied[row][col] = false;

@@ -16,6 +16,7 @@ public final class SessionStore {
     private static boolean[] activeSlots;
     private static int playerCount;
     private static String currentGameMode;
+    private static String hostUsername;
 
     private SessionStore() {
     }
@@ -64,6 +65,10 @@ public final class SessionStore {
         return currentGameMode;
     }
 
+    public static String getHostUsername() {
+        return hostUsername;
+    }
+
     public static void setCurrentLobbyId(String lobbyId) {
         currentLobbyId = lobbyId;
     }
@@ -99,6 +104,10 @@ public final class SessionStore {
 
     public static void setCurrentGameMode(String gameMode) {
         currentGameMode = gameMode;
+    }
+
+    public static void setHostUsername(String host) {
+        hostUsername = host;
     }
 
     public static void setPlayerNames(String[] names) {

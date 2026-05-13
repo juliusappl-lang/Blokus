@@ -46,45 +46,72 @@ public class EndGameController {
 
     private static List<LeaderboardEntry> finalLeaderboard = defaultLeaderboard();
 
-    @FXML private StackPane rootPane;
-    @FXML private ImageView backgroundImage;
-    @FXML private Pane particleLayer;
-    @FXML private Button shareButton;
-    @FXML private Button homeButton;
-    @FXML private ImageView rank1Icon;
-    @FXML private ImageView rank2Icon;
-    @FXML private ImageView rank3Icon;
-    @FXML private HBox player1Row;
-    @FXML private HBox player2Row;
-    @FXML private HBox player3Row;
-    @FXML private HBox player4Row;
-    @FXML private Label player1NameLabel;
-    @FXML private Label player2NameLabel;
-    @FXML private Label player3NameLabel;
-    @FXML private Label player4NameLabel;
-    @FXML private Label player1ScoreLabel;
-    @FXML private Label player2ScoreLabel;
-    @FXML private Label player3ScoreLabel;
-    @FXML private Label player4ScoreLabel;
-    @FXML private ImageView player1AvatarImage;
-    @FXML private ImageView player2AvatarImage;
-    @FXML private ImageView player3AvatarImage;
-    @FXML private ImageView player4AvatarImage;
+    @FXML
+    private StackPane rootPane;
+    @FXML
+    private ImageView backgroundImage;
+    @FXML
+    private Pane particleLayer;
+    @FXML
+    private Button shareButton;
+    @FXML
+    private Button homeButton;
+    @FXML
+    private ImageView rank1Icon;
+    @FXML
+    private ImageView rank2Icon;
+    @FXML
+    private ImageView rank3Icon;
+    @FXML
+    private HBox player1Row;
+    @FXML
+    private HBox player2Row;
+    @FXML
+    private HBox player3Row;
+    @FXML
+    private HBox player4Row;
+    @FXML
+    private Label player1NameLabel;
+    @FXML
+    private Label player2NameLabel;
+    @FXML
+    private Label player3NameLabel;
+    @FXML
+    private Label player4NameLabel;
+    @FXML
+    private Label player1ScoreLabel;
+    @FXML
+    private Label player2ScoreLabel;
+    @FXML
+    private Label player3ScoreLabel;
+    @FXML
+    private Label player4ScoreLabel;
+    @FXML
+    private ImageView player1AvatarImage;
+    @FXML
+    private ImageView player2AvatarImage;
+    @FXML
+    private ImageView player3AvatarImage;
+    @FXML
+    private ImageView player4AvatarImage;
 
     public static void setFinalScores(String[] names, int[] scores) {
         boolean[] active = SessionStore.getActiveSlots();
         List<LeaderboardEntry> entries = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            // Skip slots that were not active in this game session.
-            if (active != null && i < active.length && !active[i]) continue;
             String name = (names != null && i < names.length && names[i] != null && !names[i].isEmpty())
                     ? names[i] : null;
-            if (name != null) {
+            
+            // A slot is active if either the active array says so, or if it has a name (like "Bot 1")
+            boolean isActive = (active != null && i < active.length) ? active[i] : (name != null);
+            
+            if (isActive && name != null) {
                 int score = (scores != null && i < scores.length) ? scores[i] : 0;
                 entries.add(new LeaderboardEntry(name, score));
             }
         }
-        if (entries.isEmpty()) entries = defaultLeaderboard();
+        if (entries.isEmpty())
+            entries = defaultLeaderboard();
         entries.sort(Comparator.comparingInt(LeaderboardEntry::score).reversed()
                 .thenComparing(LeaderboardEntry::name));
         finalLeaderboard = entries;
@@ -186,22 +213,22 @@ public class EndGameController {
         if (currentUserWon && SessionStore.isLoggedIn()) {
             Integer userId = SessionStore.getCurrentUserId();
             String authHeader = "Basic " + java.util.Base64.getEncoder()
-                .encodeToString((SessionStore.getCurrentUsername() + ":"
+                    .encodeToString((SessionStore.getCurrentUsername() + ":"
                             + SessionStore.getCurrentPassword()).getBytes());
 
             new Thread(() -> {
                 try {
                     java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
                     java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
-                        .uri(java.net.URI.create(
-                            de.blokus.network.server.NetworkManager.getBaseUrl()
-                            + "/users/increment-wins/" + userId))
-                        .header("Authorization", authHeader)
-                        .POST(java.net.http.HttpRequest.BodyPublishers.noBody())
-                        .build();
+                            .uri(java.net.URI.create(
+                                    de.blokus.network.server.NetworkManager.getBaseUrl()
+                                            + "/users/increment-wins/" + userId))
+                            .header("Authorization", authHeader)
+                            .POST(java.net.http.HttpRequest.BodyPublishers.noBody())
+                            .build();
 
                     java.net.http.HttpResponse<String> resp = client.send(
-                        req, java.net.http.HttpResponse.BodyHandlers.ofString());
+                            req, java.net.http.HttpResponse.BodyHandlers.ofString());
 
                     if (resp.statusCode() == 200) {
                         System.out.println("✓ Win recorded for userId=" + userId);
@@ -242,7 +269,7 @@ public class EndGameController {
     }
 
     private void applyRow(int rankIndex, List<LeaderboardEntry> entries, Label nameLabel, Label scoreLabel,
-                          ImageView rankIconView, HBox rowBox, ImageView avatarView) {
+            ImageView rankIconView, HBox rowBox, ImageView avatarView) {
         if (rowBox != null) {
             rowBox.getStyleClass().remove("endgame-row-you");
             rowBox.setVisible(true);
@@ -251,7 +278,10 @@ public class EndGameController {
 
         if (rankIndex >= entries.size()) {
             // Hide the row completely — only show as many rows as there are players.
-            if (rowBox != null) { rowBox.setVisible(false); rowBox.setManaged(false); }
+            if (rowBox != null) {
+                rowBox.setVisible(false);
+                rowBox.setManaged(false);
+            }
             return;
         }
 
@@ -264,7 +294,8 @@ public class EndGameController {
         if (rowBox != null && isHumanPlayer && !rowBox.getStyleClass().contains("endgame-row-you")) {
             rowBox.getStyleClass().add("endgame-row-you");
         }
-        if (rankIconView != null) rankIconView.setImage(rankIconFor(rankIndex));
+        if (rankIconView != null)
+            rankIconView.setImage(rankIconFor(rankIndex));
 
         // Use the player's selected avatar for the human player, Bot-Avatar for bots.
         if (isHumanPlayer) {
@@ -280,22 +311,32 @@ public class EndGameController {
     // literal "You" fallback, and the host slot from SessionStore.
     // @author juliappl
     private boolean isCurrentUser(String entryName) {
-        if (entryName == null) return false;
-        if ("You".equalsIgnoreCase(entryName)) return true;
+        if (entryName == null)
+            return false;
 
         String currentUser = SessionStore.getCurrentUsername();
-        if (currentUser != null && currentUser.equalsIgnoreCase(entryName)) return true;
+        if (currentUser != null) {
+            return currentUser.equalsIgnoreCase(entryName);
+        }
+
+        if ("You".equalsIgnoreCase(entryName))
+            return true;
 
         String[] names = SessionStore.getPlayerNames();
-        if (names != null && names.length > 0 && names[0] != null
-                && names[0].equalsIgnoreCase(entryName)) return true;
+        if (names != null && names.length > 0 && names[0] != null) {
+            // In offline mode, the first player is usually the human
+            return names[0].equalsIgnoreCase(entryName);
+        }
 
         return false;
     }
 
-    /** Loads an image from /de/blokus/images/ and sets it on the given ImageView. */
+    /**
+     * Loads an image from /de/blokus/images/ and sets it on the given ImageView.
+     */
     private void setAvatar(ImageView view, String filename) {
-        if (view == null || filename == null) return;
+        if (view == null || filename == null)
+            return;
         if (!AvatarSelectOverlay.setAvatarImage(view, filename, 80.0)) {
             System.out.println("Warning: Avatar image not found: " + filename);
         }
@@ -345,7 +386,7 @@ public class EndGameController {
     }
 
     private static List<LeaderboardEntry> defaultLeaderboard() {
-        String[] names  = SessionStore.getPlayerNames();
+        String[] names = SessionStore.getPlayerNames();
         boolean[] active = SessionStore.getActiveSlots();
         // If session data is available, only include active slots.
         if (names != null && active != null) {
@@ -355,7 +396,8 @@ public class EndGameController {
                     fallback.add(new LeaderboardEntry(names[i], 0));
                 }
             }
-            if (!fallback.isEmpty()) return fallback;
+            if (!fallback.isEmpty())
+                return fallback;
         }
         // Hard fallback when no session data exists (e.g. direct scene jump in dev).
         List<LeaderboardEntry> fallback = new ArrayList<>();
@@ -366,5 +408,6 @@ public class EndGameController {
         return fallback;
     }
 
-    private record LeaderboardEntry(String name, int score) {}
+    private record LeaderboardEntry(String name, int score) {
+    }
 }

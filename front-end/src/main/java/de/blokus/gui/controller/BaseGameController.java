@@ -253,9 +253,35 @@ abstract class BaseGameController {
      * @author juliappl
      */
     protected void updateLeaderboard() {
-        Label[] labels = { youScoreLabel, bot1ScoreLabel, bot2ScoreLabel, bot3ScoreLabel };
-        for (int i = 0; i < labels.length; i++)
-            if (labels[i] != null) labels[i].setText(String.valueOf(scores[i]));
+        Label[] scoreLabels = { youScoreLabel, bot1ScoreLabel, bot2ScoreLabel, bot3ScoreLabel };
+        Label[] nameLabels = { youNameLabel, bot1NameLabel, bot2NameLabel, bot3NameLabel };
+        HBox[] rows = { youScoreRow, bot1ScoreRow, bot2ScoreRow, bot3ScoreRow };
+
+        for (int i = 0; i < 4; i++) {
+            boolean isActive = (activeSlots != null && i < activeSlots.length) ? activeSlots[i] : (playerNames[i] != null && !playerNames[i].isBlank());
+            if (isActive && i < playerNames.length && playerNames[i] != null && !playerNames[i].isBlank()) {
+                if (rows[i] != null) {
+                    rows[i].setVisible(true);
+                    rows[i].setManaged(true);
+                }
+                if (nameLabels[i] != null) {
+                    String name = playerNames[i];
+                    if (i == localPlayerIndex) {
+                        nameLabels[i].setText(name + " (You)");
+                    } else {
+                        nameLabels[i].setText(name);
+                    }
+                }
+                if (scoreLabels[i] != null) {
+                    scoreLabels[i].setText(String.valueOf(scores[i]));
+                }
+            } else {
+                if (rows[i] != null) {
+                    rows[i].setVisible(false);
+                    rows[i].setManaged(false);
+                }
+            }
+        }
     }
 
     //@author sestreit
@@ -293,17 +319,30 @@ abstract class BaseGameController {
      */
     protected void findLocalPlayerIndex() {
         String me = de.blokus.gui.service.SessionStore.getCurrentUsername();
+        String[] storedNames = de.blokus.gui.service.SessionStore.getPlayerNames();
+        if (storedNames != null) {
+            this.playerNames = storedNames;
+        }
+        boolean[] storedActive = de.blokus.gui.service.SessionStore.getActiveSlots();
+        if (storedActive != null) {
+            this.activeSlots = storedActive;
+        }
+
         if (me == null) {
             localPlayerIndex = 0;
+            updateLeaderboard();
             return;
         }
         for (int i = 0; i < playerNames.length; i++) {
-            if (me.equalsIgnoreCase(playerNames[i])) {
+            if (playerNames[i] != null && me.equalsIgnoreCase(playerNames[i])) {
                 localPlayerIndex = i;
+                updateLeaderboard();
+                updateScoreboardTurnHighlight();
                 return;
             }
         }
         localPlayerIndex = 0;
+        updateLeaderboard();
     }
 
     /**

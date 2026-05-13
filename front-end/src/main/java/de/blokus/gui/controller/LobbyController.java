@@ -1,5 +1,6 @@
 package de.blokus.gui.controller;
- // author lohuber
+
+// author lohuber
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -256,7 +257,17 @@ public class LobbyController {
             return;
         }
 
-        java.util.List<String> players = lobby.getPlayers();
+        java.util.List<String> playersList = lobby.getPlayers();
+        String[] namesArr = new String[4];
+        boolean[] activeArr = new boolean[4];
+        for (int i = 0; i < 4 && i < playersList.size(); i++) {
+            namesArr[i] = playersList.get(i);
+            activeArr[i] = namesArr[i] != null && !namesArr[i].isBlank();
+        }
+        SessionStore.setPlayerNames(namesArr);
+        SessionStore.setActiveSlots(activeArr);
+
+        java.util.List<String> players = playersList;
 
         if (lobbyIdLabel != null) {
             lobbyIdLabel.setText("#" + lobby.getLobbyId());
@@ -296,6 +307,7 @@ public class LobbyController {
         String currentUser = SessionStore.getCurrentUsername();
         boolean isHost = currentUser != null && currentUser.equals(lobby.getHostUsername());
         currentUserIsHost = isHost;
+        SessionStore.setHostUsername(lobby.getHostUsername());
         applyHostPermissions(isHost);
 
         if (createButton != null) {
@@ -314,13 +326,33 @@ public class LobbyController {
                 lobbySubtitleLabel.setText("Waiting for host to start...");
             }
         }
+
+        if (!isHost && lobby.getRoundVariants() != null && !lobby.getRoundVariants().isEmpty()) {
+            if (roundModeCheck != null)
+                roundModeCheck.setSelected(true);
+            setRoundModeVisible(true);
+
+            if (roundVariantCombos.size() != lobby.getRoundVariants().size()) {
+                roundVariantCombos.clear();
+                if (roundRowsContainer != null)
+                    roundRowsContainer.getChildren().clear();
+                for (String v : lobby.getRoundVariants()) {
+                    addRoundRow(v);
+                }
+            }
+        } else if (!isHost) {
+            if (roundModeCheck != null)
+                roundModeCheck.setSelected(false);
+            setRoundModeVisible(false);
+        }
     }
 
     /**
-    * ApplysHostPermissions for the host, so that only the host can change settings, mode, bots, usw.
+     * ApplysHostPermissions for the host, so that only the host can change
+     * settings, mode, bots, usw.
      *
      * @author juliappl
-    */
+     */
     private void applyHostPermissions(boolean isHost) {
         if (gameNameField != null)
             gameNameField.setDisable(!isHost);
@@ -444,7 +476,7 @@ public class LobbyController {
         resetBotSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage);
         resetBotSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage);
         resetBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
-        
+
         boolean lobbyExists = SessionStore.getCurrentLobbyId() != null && !SessionStore.getCurrentLobbyId().isBlank();
         setPlayerSlotsVisible(lobbyExists);
 
@@ -596,11 +628,13 @@ public class LobbyController {
             addRoundRow("Classic");
             addRoundRow("Classic");
         }
+        syncRoundSettingsToServer();
     }
 
     @FXML
     private void onAddRoundClicked() {
         addRoundRow("Classic");
+        syncRoundSettingsToServer();
     }
 
     @FXML
@@ -612,6 +646,24 @@ public class LobbyController {
             roundRowsContainer.getChildren().remove(roundRowsContainer.getChildren().size() - 1);
         }
         relabelRoundRows();
+        syncRoundSettingsToServer();
+    }
+
+    private void syncRoundSettingsToServer() {
+        if (!currentUserIsHost)
+            return;
+        String lobbyId = SessionStore.getCurrentLobbyId();
+        if (lobbyId == null || lobbyId.isBlank())
+            return;
+
+        List<String> variants = isRoundModeEnabled() ? buildVariantList() : new ArrayList<>();
+        new Thread(() -> {
+            try {
+                new AuthService().updateRoundVariants(lobbyId, variants);
+            } catch (Exception e) {
+                System.err.println("Could not sync round settings: " + e.getMessage());
+            }
+        }).start();
     }
 
     private void addRoundRow(String defaultMode) {
@@ -632,6 +684,7 @@ public class LobbyController {
         variantCombo.getSelectionModel().select(defaultMode);
         variantCombo.getStyleClass().add("lobby-round-combo");
         variantCombo.setMaxWidth(Double.MAX_VALUE);
+        variantCombo.setOnAction(e -> syncRoundSettingsToServer());
         HBox.setHgrow(variantCombo, javafx.scene.layout.Priority.ALWAYS);
 
         row.getChildren().addAll(roundLabel, variantCombo);
@@ -1104,9 +1157,15 @@ public class LobbyController {
             try {
                 Stage stage = (Stage) rootPane.getScene().getWindow();
                 String targetView;
-                
-                if (isRoundModeEnabled()) {
-                    List<String> variants = buildVariantList();
+
+                boolean roundMode = (lobby.getRoundVariants() != null && !lobby.getRoundVariants().isEmpty())
+                        || isRoundModeEnabled();
+
+                if (roundMode) {
+                    List<String> variants = lobby.getRoundVariants();
+                    if (variants == null || variants.isEmpty()) {
+                        variants = buildVariantList();
+                    }
                     if (variants.isEmpty()) {
                         String mode = lobby.getGameMode() != null ? lobby.getGameMode().toString() : "Classic";
                         variants.add(mode);
@@ -1126,7 +1185,7 @@ public class LobbyController {
         });
     }
 
-    //@author sagarip
+    // @author sagarip
     private int nextAvailableBotNumber() {
         boolean[] usedBotNumbers = new boolean[4];
 
@@ -1143,7 +1202,7 @@ public class LobbyController {
         return 3;
     }
 
-    //@author sagarip
+    // @author sagarip
     private void markBotNumberAsUsed(boolean[] usedBotNumbers, Label nameLabel) {
         if (nameLabel == null || nameLabel.getText() == null) {
             return;
