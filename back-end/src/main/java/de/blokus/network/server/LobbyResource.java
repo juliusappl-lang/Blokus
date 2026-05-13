@@ -1,9 +1,7 @@
 package de.blokus.network.server;
 
-import de.blokus.shared.CreateLobbyRequest;
-import de.blokus.shared.GameStateResponse;
-import de.blokus.shared.JoinLobbyRequest;
-import de.blokus.shared.LobbyResponse;
+import java.util.List;
+
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -12,7 +10,11 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.List;
+
+import de.blokus.shared.CreateLobbyRequest;
+import de.blokus.shared.GameStateResponse;
+import de.blokus.shared.JoinLobbyRequest;
+import de.blokus.shared.LobbyResponse;
 
 
 
@@ -83,6 +85,25 @@ public class LobbyResource {
         lobbyR.setGameMode(lobby.getGameMode());
         lobbyR.setStatus(lobby.getStatus());
         lobbyR.setPlayers(lobby.getPlayers());
+        
+        java.util.List<Integer> avatars = new java.util.ArrayList<>();
+        UserRepository userRepo = UserRepository.getDatabaseInstance();
+        List<String> players = lobby.getPlayers();
+        if (players != null) {
+            for (String playerName : players) {
+                if (playerName != null && playerName.startsWith("Bot")) {
+                    avatars.add(0);
+                } else {
+                    try {
+                        de.blokus.shared.User u = userRepo.findByUsername(playerName);
+                        avatars.add(u != null ? u.getAvatarIndex() : 1);
+                    } catch (Exception e) {
+                        avatars.add(1);
+                    }
+                }
+            }
+        }
+        lobbyR.setAvatarIndices(avatars);
 
         GameSession session = manager.getGameSessionByLobbyId(lobby.getLobbyId());
         if (session != null) {

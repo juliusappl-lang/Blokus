@@ -141,7 +141,7 @@
                                                 <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <StackPane minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
-                                                            <ImageView fx:id="hostAvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fx:id="hostAvatarImage" fitHeight="53.0" fitWidth="53.0" preserveRatio="true" StackPane.alignment="CENTER"/>
                                                             <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
                                                                 <image>
                                                                     <Image url="@../../images/Ring-Avatar.png" />
@@ -162,7 +162,7 @@
                                                 <HBox fx:id="botSlot1Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot1Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <StackPane  minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
-                                                            <ImageView fx:id="bot1AvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fx:id="bot1AvatarImage" fitHeight="53.0" fitWidth="53.0" preserveRatio="true" StackPane.alignment="CENTER"/>
                                                             <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
                                                                 <image>
                                                                     <Image url="@../../images/Ring-Avatar.png" />
@@ -178,7 +178,7 @@
                                                 <HBox fx:id="botSlot2Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot2Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <StackPane  minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
-                                                            <ImageView fx:id="bot2AvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fx:id="bot2AvatarImage" fitHeight="53.0" fitWidth="53.0" preserveRatio="true" StackPane.alignment="CENTER"/>
                                                             <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
                                                                 <image>
                                                                     <Image url="@../../images/Ring-Avatar.png" />
@@ -194,7 +194,7 @@
                                                 <HBox fx:id="botSlot3Row" alignment="CENTER_LEFT" onMouseClicked="#onBotSlot3Clicked" spacing="16.0" styleClass="game-piece-scroll">
                                                     <children>
                                                         <StackPane minHeight="68.0" minWidth="68.0" prefHeight="68.0" prefWidth="68.0" maxHeight="68.0" maxWidth="68.0" alignment="CENTER">
-                                                            <ImageView fx:id="bot3AvatarImage" fitHeight="90.0" fitWidth="160.0" preserveRatio="true" StackPane.alignment="CENTER"/>
+                                                            <ImageView fx:id="bot3AvatarImage" fitHeight="53.0" fitWidth="53.0" preserveRatio="true" StackPane.alignment="CENTER"/>
                                                             <ImageView fitHeight="68.0" fitWidth="68.0" preserveRatio="true">
                                                                 <image>
                                                                     <Image url="@../../images/Ring-Avatar.png" />

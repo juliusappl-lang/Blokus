@@ -144,9 +144,7 @@ public class RoundTransitionController {
 
     private void setAvatar(ImageView view, String filename) {
         if (view == null || filename == null) return;
-        try {
-            view.setImage(new Image(getClass().getResource("/de/blokus/images/" + filename).toExternalForm()));
-        } catch (Exception e) {
+        if (!AvatarSelectOverlay.setAvatarImage(view, filename, 80.0)) {
             System.out.println("Warning: Avatar image not found: " + filename);
         }
     }

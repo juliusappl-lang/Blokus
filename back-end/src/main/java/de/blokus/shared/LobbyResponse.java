@@ -1,8 +1,9 @@
 package de.blokus.shared;
 
-import de.blokus.modes.BlokusMode;
 import java.util.ArrayList;
 import java.util.List;
+
+import de.blokus.modes.BlokusMode;
 
 
 //@author sagarip 
@@ -16,6 +17,7 @@ public class LobbyResponse {
     private String status;
     private String gameId;
     private List<String> players = new ArrayList<>();
+    private List<Integer> avatarIndices = new ArrayList<>();
 
     public LobbyResponse() {
     }
@@ -76,6 +78,13 @@ public class LobbyResponse {
     public void setLobbyName(String lobbyName) {
         this.lobbyName = lobbyName;
     }
+    
+    public List<Integer> getAvatarIndices() {
+        return avatarIndices;
+    }
 
+    public void setAvatarIndices(List<Integer> avatarIndices) {
+        this.avatarIndices = avatarIndices;
+    }
     
 }

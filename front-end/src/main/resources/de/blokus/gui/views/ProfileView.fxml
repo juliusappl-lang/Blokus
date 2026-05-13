@@ -73,12 +73,12 @@
                                                 <Image url="@../../images/Ring-Avatar.png" />
                                              </image>
                                           </ImageView>
-                                          <ImageView fx:id="avatarImage" fitHeight="308.0" fitWidth="308.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="avatarImage" fitHeight="113.0" fitWidth="113.0" pickOnBounds="true" preserveRatio="true">
                                              <clip>
-                                                <Circle centerX="154.0" centerY="154.0" radius="154.0" />
+                                                <Circle centerX="56.5" centerY="56.5" radius="56.5" />
                                              </clip>
-                                             <image>
-                                                <Image url="@../../images/1-Avatar.png" />
+                                              <image>
+                                                 <Image url="@../../images/avatar-1-transparent.png" />
                                              </image>
                                           </ImageView>
                                        </children>

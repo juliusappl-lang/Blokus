@@ -274,9 +274,14 @@ public class LobbyController {
             }
         }
 
-        setPlayerSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage, players, 1);
-        setPlayerSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage, players, 2);
-        setPlayerSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage, players, 3);
+        java.util.List<Integer> avatars = lobby.getAvatarIndices();
+        if (hostAvatarImage != null && avatars != null && !avatars.isEmpty()) {
+            setAvatar(hostAvatarImage, AvatarSelectOverlay.getAvatarFilename(avatars.get(0)));
+        }
+
+        setPlayerSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage, players, avatars, 1);
+        setPlayerSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage, players, avatars, 2);
+        setPlayerSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage, players, avatars, 3);
 
         int playerAmount = players.size();
 
@@ -335,8 +340,8 @@ public class LobbyController {
 
     // @author sagarip
     // Shows one player slot as joined or empty depending on the server player list
-    private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage, java.util.List<String> players,
-            int index) {
+    private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage,
+            java.util.List<String> players, java.util.List<Integer> avatars, int index) {
         if (nameLabel == null || metaLabel == null) {
             return;
         }
@@ -348,6 +353,8 @@ public class LobbyController {
 
             if (playerName != null && playerName.startsWith("Bot")) {
                 setAvatar(avatarImage, "Bot-Avatar.png");
+            } else if (avatars != null && index < avatars.size()) {
+                setAvatar(avatarImage, AvatarSelectOverlay.getAvatarFilename(avatars.get(index)));
             } else {
                 setAvatar(avatarImage, "Player-Icon.png");
             }
@@ -432,7 +439,7 @@ public class LobbyController {
         if (hostNameLabel != null) {
             hostNameLabel.setText("You (Host)");
             int dbAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
-            setAvatar(hostAvatarImage, dbAvatarIndex + "-Avatar.png");
+            setAvatar(hostAvatarImage, AvatarSelectOverlay.getAvatarFilename(dbAvatarIndex));
         }
         resetBotSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage);
         resetBotSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage);
@@ -565,12 +572,10 @@ public class LobbyController {
         if (view == null)
             return;
         if (avatarName == null || avatarName.isEmpty()) {
-            view.setImage(null);
+            AvatarSelectOverlay.setAvatarImage(view, null, 68.0);
             return;
         }
-        try {
-            view.setImage(new Image(getClass().getResource("/de/blokus/images/" + avatarName).toExternalForm()));
-        } catch (Exception e) {
+        if (!AvatarSelectOverlay.setAvatarImage(view, avatarName, 68.0)) {
             System.out.println("Warning: Avatar image not found: " + avatarName);
         }
     }

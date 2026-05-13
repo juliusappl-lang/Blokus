@@ -80,10 +80,13 @@
                      </image>
                   </ImageView>
                   <StackPane layoutX="142.0" layoutY="432.0" prefHeight="133.0" prefWidth="133.0" minHeight="133.0" minWidth="133.0"  maxHeight="133.0"  maxWidth="133.0"  alignment="CENTER">
-                  <ImageView fx:id="profileAvatarImage" fitHeight="320.0" fitWidth="300.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="CENTER">
-                     <image>
-                        <Image url="@../../images/1-Avatar.png" />
-                     </image>
+                  <ImageView fx:id="profileAvatarImage" fitHeight="104.0" fitWidth="104.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="CENTER">
+                     <clip>
+                        <Circle centerX="52.0" centerY="52.0" radius="52.0" />
+                     </clip>
+                      <image>
+                         <Image url="@../../images/avatar-1-transparent.png" />
+                      </image>
                   </ImageView>
                   </StackPane>
                   <Button fx:id="profileButton" layoutX="54.0" layoutY="568.0" mnemonicParsing="false" onAction="#onProfileClicked" prefHeight="72.0" prefWidth="310.0" styleClass="home-acc-button" text="Manage Account" />

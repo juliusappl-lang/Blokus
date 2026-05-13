@@ -184,7 +184,7 @@ public class AuthService {
                     lobby.getHostUsername(),
                     lobby.getStatus(),
                     playersFormatted,
-                    "1" // Placeholder for avatar
+                   (lobby.getAvatarIndices() != null && !lobby.getAvatarIndices().isEmpty()) ? String.valueOf(lobby.getAvatarIndices().get(0)) : "1"
                 });
             }
         } catch (Exception e) {

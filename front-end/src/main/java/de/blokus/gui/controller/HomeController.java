@@ -311,8 +311,7 @@ public class HomeController {
 		try {
 			if (profileAvatarImage != null) {
 				String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
-				Image image = new Image(getClass().getResource("/de/blokus/images/" + avatarFile).toExternalForm());
-				profileAvatarImage.setImage(image);
+				AvatarSelectOverlay.setAvatarImage(profileAvatarImage, avatarFile, 133.0);
 			}
 		} catch (Exception e) {
 			System.err.println("Error loading avatar with index: " + avatarIndex);
@@ -391,20 +390,14 @@ public class HomeController {
 		avatarStackPane.setPickOnBounds(false);
 
 		ImageView avatarImageView = new ImageView();
-		avatarImageView.setFitHeight(104.0);
-		avatarImageView.setFitWidth(104.0);
 		avatarImageView.setPickOnBounds(true);
-		avatarImageView.setPreserveRatio(true);
-
-		Circle avatarClip = new Circle(52.0);
-		avatarClip.setCenterX(52.0);
-		avatarClip.setCenterY(52.0);
-		avatarImageView.setClip(avatarClip);
+		AvatarSelectOverlay.fitAvatarIntoRing(avatarImageView, 55.0);
 
 		try {
 			String avatarFilename = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
-			String avatarPath = getClass().getResource("/de/blokus/images/" + avatarFilename).toExternalForm();
-			avatarImageView.setImage(new Image(avatarPath));
+			if (!AvatarSelectOverlay.setAvatarImage(avatarImageView, avatarFilename, 55.0)) {
+				System.err.println("Error loading avatar image for index: " + avatarIndex);
+			}
 		} catch (Exception e) {
 			System.err.println("Error loading avatar image for index: " + avatarIndex);
 		}

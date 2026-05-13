@@ -3,7 +3,6 @@ package de.blokus.gui.controller;
 // @author lohuber
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,7 +12,6 @@ import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
 import de.blokus.gui.service.LobbyDiscoveryService;
-import de.blokus.gui.service.SessionStore;
 import de.blokus.network.server.NetworkManager;
 import de.blokus.shared.LobbyResponse;
 import javafx.animation.Interpolator;
@@ -33,7 +31,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -190,7 +187,7 @@ public class JoinGameController {
                     lobby.getHostUsername(),
                     lobby.getStatus(),
                     getPlayersText(lobby),
-                    1
+                    (lobby.getAvatarIndices() != null && !lobby.getAvatarIndices().isEmpty()) ? lobby.getAvatarIndices().get(0) : 1
             ));
 
             System.out.println("Discovered lobby " + lobby.getLobbyId() + " on host " + hostIp);
@@ -294,19 +291,13 @@ public class JoinGameController {
         ringView.setStyle("-fx-image: url('de/blokus/images/Ring-Avatar.png');");
 
         ImageView avatarView = new ImageView();
-        avatarView.setFitHeight(110.0);
-        avatarView.setFitWidth(110.0);
-        avatarView.setPreserveRatio(true);
+        avatarView.setPickOnBounds(true);
+        AvatarSelectOverlay.fitAvatarIntoRing(avatarView, 55.0);
 
         String avatarFilename = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
         if (avatarFilename != null) {
-            avatarView.setImage(new Image(getClass().getResourceAsStream("/de/blokus/images/" + avatarFilename)));
+            AvatarSelectOverlay.setAvatarImage(avatarView, avatarFilename, 55.0);
         }
-
-        Circle clip = new Circle(55.0);
-        clip.setCenterX(55.0);
-        clip.setCenterY(58.0);
-        avatarView.setClip(clip);
 
         stackPane.getChildren().addAll(ringView, avatarView);
 

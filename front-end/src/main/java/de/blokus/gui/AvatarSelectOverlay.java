@@ -20,6 +20,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 
 /**
@@ -31,6 +32,7 @@ public class AvatarSelectOverlay {
     private static int currentSelectedAvatarIndex = 1;
     private static final Preferences PREFS = Preferences.userNodeForPackage(AvatarSelectOverlay.class);
     private static final String AVATAR_KEY = "selectedAvatarIndex";
+    private static final double AVATAR_RING_FILL = 0.78;
     
     private static class Avatar {
         int index;
@@ -43,13 +45,26 @@ public class AvatarSelectOverlay {
     }
     
     private static final Avatar[] AVATARS = {
-        new Avatar(1, "1-Avatar.png"),
-        new Avatar(2, "2-Avatar.png"),
-        new Avatar(3, "3-Avatar.png"),
-        new Avatar(4, "4-Avatar.png"),
-        new Avatar(5, "5-Avatar.png"),
-        new Avatar(6, "6-Avatar.png")
+        new Avatar(1, "avatar-1-transparent.png"),
+        new Avatar(2, "avatar-2-transparent.png"),
+        new Avatar(3, "avatar-3-transparent.png"),
+        new Avatar(4, "avatar-4-transparent.png"),
+        new Avatar(5, "avatar-5-transparent.png"),
+        new Avatar(6, "avatar-6-transparent.png")
     };
+
+    private static String themedFilename(int index) {
+        String theme = ThemeManager.getActiveTheme();
+        String prefix;
+        if (ThemeManager.RETRO.equals(theme)) {
+            prefix = "retro-";
+        } else if (ThemeManager.FUTURE.equals(theme)) {
+            prefix = "future-";
+        } else {
+            prefix = "";
+        }
+        return prefix + "avatar-" + index + "-transparent.png";
+    }
 
     private AvatarSelectOverlay() {
         currentSelectedAvatarIndex = PREFS.getInt(AVATAR_KEY, 1);
@@ -72,12 +87,56 @@ public class AvatarSelectOverlay {
         return currentSelectedAvatarIndex;
     }
     
-    /** Returns avatar filename mapped to given index. */
+    /** Returns avatar filename mapped to given index, theme-aware. */
     public static String getAvatarFilename(int index) {
         for (Avatar avatar : AVATARS) {
-            if (avatar.index == index) return avatar.filename;
+            if (avatar.index == index) {
+                return themedFilename(avatar.index);
+            }
         }
-        return "1-Avatar.png";
+        return themedFilename(1);
+    }
+
+    /** Sizes an avatar so 512px transparent images stay inside the visible ring. */
+    public static void fitAvatarIntoRing(ImageView avatarView, double ringSize) {
+        if (avatarView == null || ringSize <= 0) return;
+
+        double avatarSize = ringSize * AVATAR_RING_FILL;
+        avatarView.setFitWidth(avatarSize);
+        avatarView.setFitHeight(avatarSize);
+        avatarView.setPreserveRatio(true);
+        avatarView.setSmooth(true);
+        avatarView.setScaleX(1.0);
+        avatarView.setScaleY(1.0);
+        avatarView.setTranslateX(0);
+        avatarView.setTranslateY(0);
+
+        Circle clip = new Circle(avatarSize / 2.0);
+        clip.setCenterX(avatarSize / 2.0);
+        clip.setCenterY(avatarSize / 2.0);
+        avatarView.setClip(clip);
+    }
+
+    /** Loads an avatar image and applies the standard ring-safe sizing. */
+    public static boolean setAvatarImage(ImageView avatarView, String filename, double ringSize) {
+        if (avatarView == null) return false;
+        fitAvatarIntoRing(avatarView, ringSize);
+
+        if (filename == null || filename.isBlank()) {
+            avatarView.setImage(null);
+            return true;
+        }
+
+        try {
+            java.net.URL url = AvatarSelectOverlay.class.getResource("/de/blokus/images/" + filename);
+            if (url == null) {
+                return false;
+            }
+            avatarView.setImage(new Image(url.toExternalForm()));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Displays the avatar selection overlay popup. */
@@ -232,12 +291,8 @@ public class AvatarSelectOverlay {
         container.setClip(clip);
 
         try {
-            ImageView avatarImg = new ImageView(new Image(getClass().getResource("/de/blokus/images/" + avatar.filename).toExternalForm()));
-            avatarImg.setFitHeight(180);
-            avatarImg.setFitWidth(180);
-            avatarImg.setPreserveRatio(true);
-            avatarImg.setScaleX(2.5);
-            avatarImg.setScaleY(2.5);
+            ImageView avatarImg = new ImageView(new Image(getClass().getResource("/de/blokus/images/" + themedFilename(avatar.index)).toExternalForm()));
+            fitAvatarIntoRing(avatarImg, 170);
             container.getChildren().add(avatarImg);
         } catch (Exception e) {
             Label placeholder = new Label("?");

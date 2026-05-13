@@ -296,9 +296,7 @@ public class EndGameController {
     /** Loads an image from /de/blokus/images/ and sets it on the given ImageView. */
     private void setAvatar(ImageView view, String filename) {
         if (view == null || filename == null) return;
-        try {
-            view.setImage(new Image(getClass().getResource("/de/blokus/images/" + filename).toExternalForm()));
-        } catch (Exception e) {
+        if (!AvatarSelectOverlay.setAvatarImage(view, filename, 80.0)) {
             System.out.println("Warning: Avatar image not found: " + filename);
         }
     }
@@ -370,4 +368,3 @@ public class EndGameController {
 
     private record LeaderboardEntry(String name, int score) {}
 }
-

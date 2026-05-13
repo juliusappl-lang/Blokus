@@ -330,8 +330,7 @@ public class ProfileController {
 	private void updateAvatarImage(int avatarIndex) {
 		try {
 			String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
-			Image image = new Image(getClass().getResource("/de/blokus/images/" + avatarFile).toExternalForm());
-			avatarImage.setImage(image);
+			AvatarSelectOverlay.setAvatarImage(avatarImage, avatarFile, 145.0);
 			AvatarSelectOverlay.setCurrentSelectedAvatarIndex(avatarIndex);
         
 			
