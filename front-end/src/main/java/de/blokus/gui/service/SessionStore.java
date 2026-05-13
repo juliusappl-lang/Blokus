@@ -103,6 +103,7 @@ public final class SessionStore {
         currentUserId = null;
         sessionToken = null;
         currentPassword = null;
+        currentThemeIndex = null;
         clearGameContext();
     }
     public static boolean isLoggedIn() {

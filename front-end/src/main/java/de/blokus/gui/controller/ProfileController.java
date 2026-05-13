@@ -211,6 +211,7 @@ public class ProfileController {
 	private void selectThemeCard(String themeKey) {
 		currentSelectedThemeName = themeKey;
 		de.blokus.gui.ThemeManager.apply(themeKey);
+		SessionStore.setCurrentThemeIndex(themeNameToIndex(themeKey));
 		if (themeClassicCard == null || themeRetroCard == null || themeFutureCard == null) {
 			return;
 		}
