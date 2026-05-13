@@ -283,5 +283,42 @@ public class LobbyResource {
         return Response.ok(toResponse(lobby)).build();
     }
 
-}
+    //@author sestreit
+    @POST
+    @Path("/{lobbyId}/mode")
+    public Response updateLobbyMode(@PathParam("lobbyId") String lobbyId, CreateLobbyRequest request) {
+        Lobby lobby = manager.getLobby(lobbyId);
 
+        if (lobby == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"Lobby not found\"}")
+                    .build();
+        }
+
+        if (request == null
+                || request.getHostUsername() == null
+                || !request.getHostUsername().equals(lobby.getHostUsername())) {
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity("{\"error\":\"Only the host can change the mode\"}")
+                    .build();
+        }
+
+        if (!"WAITING".equals(lobby.getStatus())) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\":\"Game already started\"}")
+                    .build();
+        }
+
+        if (request.getGameMode() == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\":\"Game mode missing\"}")
+                    .build();
+        }
+
+        lobby.setGameMode(request.getGameMode());
+
+        return Response.ok(toResponse(lobby)).build();
+    }
+
+
+}

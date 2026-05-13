@@ -567,4 +567,35 @@ public class AuthService {
 
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
+
+    //@author sestreit
+    public LobbyResponse updateLobbyMode(String lobbyId, String mode) throws IOException, InterruptedException {
+        String username = SessionStore.getCurrentUsername();
+
+        if (username == null || username.isBlank()) {
+            throw new IOException("No user logged in. Cannot update lobby mode.");
+        }
+
+        String json = "{"
+                + "\"hostUsername\":\"" + escapeJson(username) + "\","
+                + "\"gameMode\":\"" + escapeJson(mode.toUpperCase()) + "\""
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/mode"))
+                .header("Content-Type", "application/json")
+                .header("Authorization", getAuthorizationHeader())
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Could not update lobby mode: " + response.statusCode());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readValue(response.body(), LobbyResponse.class);
+    }
+
 }

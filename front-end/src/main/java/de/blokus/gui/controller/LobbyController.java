@@ -574,6 +574,19 @@ public class LobbyController {
 
         updateSlotAvailability();
         updatePlayerCount();
+
+        String lobbyId = SessionStore.getCurrentLobbyId();
+        if (currentUserIsHost && lobbyId != null && !lobbyId.isBlank()) {
+            try {
+                new AuthService().updateLobbyMode(lobbyId, mode);
+                SessionStore.setCurrentGameMode(mode.toUpperCase());
+            } catch (Exception e) {
+                e.printStackTrace();
+                if (lobbySubtitleLabel != null) {
+                    lobbySubtitleLabel.setText("Could not update game mode.");
+                }
+            }
+        }
     }
 
     private void updateSlotAvailability() {
@@ -950,11 +963,11 @@ public class LobbyController {
                         }
                         RoundSession.start(variants, finalNames);
                         targetView = RoundSession.currentVariantFxml();
-                    } else {
-                        RoundSession.reset();
-                        String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
-                        targetView = resolveModeFxml(mode);
-                    }
+                        } else {
+                            RoundSession.reset();
+                            String mode = gameState.getGameMode() != null ? gameState.getGameMode() : "Classic";
+                            targetView = resolveModeFxml(mode);
+                        }
                     SceneManager.switchTo(stage, targetView);
                     stage.setFullScreen(true);
                 } catch (Exception ex) {

@@ -118,5 +118,8 @@ public class Lobby {
             this.roundVariants.addAll(variants);
         }
     }
+    public void setGameMode(BlokusMode gameMode) {
+        this.gameMode = gameMode;
+    }
 
 }
