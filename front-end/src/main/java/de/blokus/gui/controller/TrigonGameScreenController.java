@@ -920,32 +920,30 @@ public class TrigonGameScreenController extends BaseGameController {
     private void renderPlacedPieces() {
         placedPiecesLayer.getChildren().clear();
 
-        // Draw pieces from local placements.
-        for (PlacedPiece pp : placedPieces) {
-            TrigonPieceShape piece = pieces.get(pp.pieceId);
-            if (piece == null)
-                continue;
-            TrigonPieceShape state = piece.resolve(pp.rotation, pp.mirrored);
-            Color pColor = PLAYER_COLORS()[pp.playerIndex];
-            for (Point p : state.points) {
-                int r = pp.anchorRow + p.getX();
-                int c = pp.anchorCol + p.getY();
-                if (!isInsideBoard(r, c))
+        if (!placedPieces.isEmpty()) {
+            for (PlacedPiece pp : placedPieces) {
+                TrigonPieceShape piece = pieces.get(pp.pieceId);
+                if (piece == null)
                     continue;
-                boolean tipUp = tipUpAt(true, r, c);
-                Polygon block = createTriangle(r, c, currentCellSize, tipUp);
-                block.getStyleClass().add("trigon-piece-block");
-                block.setFill(pColor);
-                block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
-                block.setStrokeWidth(1.2);
-                block.setStrokeLineJoin(StrokeLineJoin.ROUND);
-                block.setStrokeLineCap(StrokeLineCap.ROUND);
-                placedPiecesLayer.getChildren().add(block);
+                TrigonPieceShape state = piece.resolve(pp.rotation, pp.mirrored);
+                Color pColor = PLAYER_COLORS()[pp.playerIndex];
+                for (Point p : state.points) {
+                    int r = pp.anchorRow + p.getX();
+                    int c = pp.anchorCol + p.getY();
+                    if (!isInsideBoard(r, c))
+                        continue;
+                    boolean tipUp = tipUpAt(true, r, c);
+                    Polygon block = createTriangle(r, c, currentCellSize, tipUp);
+                    block.getStyleClass().add("trigon-piece-block");
+                    block.setFill(pColor);
+                    block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
+                    block.setStrokeWidth(1.2);
+                    block.setStrokeLineJoin(StrokeLineJoin.ROUND);
+                    block.setStrokeLineCap(StrokeLineCap.ROUND);
+                    placedPiecesLayer.getChildren().add(block);
+                }
             }
-        }
-
-
-        if (placedPieces.isEmpty() && serverCells != null) {
+        } else if (serverCells != null) {
             for (PlacedCell cell : serverCells) {
                 int r = cell.getRow(), c = cell.getCol(), pi = cell.getPlayerIndex();
                 if (!isInsideBoard(r, c))
@@ -1400,37 +1398,37 @@ public class TrigonGameScreenController extends BaseGameController {
      * Coordinates are (row, col) in the piece's local 2D grid.
      * tipUpAtOrigin defines whether the cell at (0,0) is tip-up.
      *
-     * @author juliappl
+     * @author juliappl and @author sestreit
      */
     private void registerPieces() {
         // 1 triangle
-        addPiece("101", true, 0, 0);
+        addPiece("101", false, 0, 0);
         // 2 triangles
-        addPiece("102", true, 0, 0, 0, 1);
+        addPiece("102", false, 0, 0,  1, 0);
         // 3 triangles
-        addPiece("103", true, 0, 0, 0, 1, 0, 2);
+        addPiece("103", false, 0, 0,  1, 0,  2, 0);
         // 4 triangles
-        addPiece("104", true, 0, 0, 0, 1, 0, 2, 0, 3);
-        addPiece("105", false, 0, 1, 1, 0, 1, 1, 1, 2);
-        addPiece("106", true, 0, 2, 1, 0, 1, 1, 1, 2);
+        addPiece("104", false, 0, 0,  1, 0,  2, 0,  3, 0);
+        addPiece("105", false, 0, 0,  1, 0,  1, 1,  2, 0);
+        addPiece("106", true,  0, 0,  1, 0,  2, 0,  2, 1);
         // 5 triangles
-        addPiece("107", true, 0, 0, 0, 1, 0, 2, 0, 3, 0, 4);
-        addPiece("108", false, 0, 1, 1, 0, 1, 1, 1, 2, 1, 3);
-        addPiece("109", true, 0, 0, 0, 2, 1, 0, 1, 1, 1, 2);
-        addPiece("110", false, 0, 3, 1, 0, 1, 1, 1, 2, 1, 3);
+        addPiece("107", false, 0, 0,  1, 0,  2, 0,  3, 0,  4, 0);
+        addPiece("108", false, 0, 0,  1, 0,  1, 1,  2, 0,  3, 0);
+        addPiece("109", true,  0, 0,  0, 1,  1, 0,  2, 0,  2, 1);
+        addPiece("110", false, 0, 0,  1, 0,  2, 0,  3, 0,  3, 1);
         // 6 triangles
-        addPiece("111", true, 0, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0, 5);
-        addPiece("112", false, 0, 1, 1, 0, 1, 1, 1, 2, 1, 3, 1, 4);
-        addPiece("113", true, 0, 0, 0, 1, 0, 2, 1, 0, 1, 1, 1, 2);
-        addPiece("114", true, 0, 4, 1, 0, 1, 1, 1, 2, 1, 3, 1, 4);
-        addPiece("115", true, 0, 2, 1, 0, 1, 1, 1, 2, 1, 3, 1, 4);
-        addPiece("116", false, 0, 0, 0, 1, 1, 0, 1, 1, 1, 2, 1, 3);
-        addPiece("117", false, 0, 2, 0, 3, 1, 0, 1, 1, 1, 2, 1, 3);
-        addPiece("118", true, 0, 1, 0, 2, 1, 0, 1, 1, 1, 2, 1, 3);
-        addPiece("119", false, 0, 0, 0, 1, 0, 2, 1, 0, 1, 1, 1, 2);
-        addPiece("120", true, 0, 0, 0, 1, 0, 2, 1, 2, 1, 3, 1, 4);
-        addPiece("121", false, 0, 3, 0, 4, 1, 0, 1, 1, 1, 2, 1, 3);
-        addPiece("122", true, 0, 0, 0, 1, 0, 2, 1, 1, 1, 2, 1, 3);
+        addPiece("111", false, 0, 0,  1, 0,  2, 0,  3, 0,  4, 0,  5, 0);
+        addPiece("112", false, 0, 0,  1, 0,  1, 1,  2, 0,  3, 0,  4, 0);
+        addPiece("113", true,  0, 0,  0, 1,  1, 0,  1, 1,  2, 0,  2, 1);
+        addPiece("114", true,  0, 0,  1, 0,  2, 0,  3, 0,  4, 0,  4, 1);
+        addPiece("115", true,  0, 0,  1, 0,  2, 0,  2, 1,  3, 0,  4, 0);
+        addPiece("116", false, 0, 0,  0, 1,  1, 0,  1, 1,  2, 0,  3, 0);
+        addPiece("117", false, 0, 0,  1, 0,  2, 0,  2, 1,  3, 0,  3, 1);
+        addPiece("118", true,  0, 0,  1, 0,  1, 1,  2, 0,  2, 1,  3, 0);
+        addPiece("119", false, 0, 0,  0, 1,  1, 0,  1, 1,  2, 0,  2, 1);
+        addPiece("120", true,  0, 1,  1, 1,  2, 0,  2, 1,  3, 0,  4, 0);
+        addPiece("121", false, 0, 0,  1, 0,  2, 0,  3, 0,  3, 1,  4, 1);
+        addPiece("122", true,  0, 1,  1, 0,  1, 1,  2, 0,  2, 1,  3, 0);
     }
 
     /**
