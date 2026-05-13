@@ -76,6 +76,7 @@ public class GameScreenController extends BaseGameController {
         loadLobbyConfig();
         bindBackground();
         initBoard();
+        findLocalPlayerIndex();
         initPiecePalette();
         initLeaderboard();
         setupChat("System: Welcome to the game", "chat-message-game");
@@ -252,17 +253,17 @@ public class GameScreenController extends BaseGameController {
                 rotations[p].put(e.getKey(), 0);
             }
         }
-        refreshPaletteForCurrentPlayer();
+        refreshPaletteForLocalPlayer();
         if (piecePalette != null && piecePaletteScrollPane != null)
             piecePalette.prefWrapLengthProperty().bind(piecePaletteScrollPane.widthProperty().subtract(24));
     }
 
     /** @author juliappl */
-    private void refreshPaletteForCurrentPlayer() {
+    private void refreshPaletteForLocalPlayer() {
         piecePalette.getChildren().clear();
-        List<String> ids = new ArrayList<>(paletteNodes[currentPlayerIndex].keySet());
+        List<String> ids = new ArrayList<>(paletteNodes[localPlayerIndex].keySet());
         ids.sort((a, b) -> Integer.compare(Integer.parseInt(a), Integer.parseInt(b)));
-        ids.forEach(id -> piecePalette.getChildren().add(paletteNodes[currentPlayerIndex].get(id)));
+        ids.forEach(id -> piecePalette.getChildren().add(paletteNodes[localPlayerIndex].get(id)));
     }
 
     /** @author juliappl */
@@ -273,8 +274,12 @@ public class GameScreenController extends BaseGameController {
         card.setUserData(id);
         card.getChildren().add(createPiecePreview(shape, 0, PLAYER_COLORS()[playerIndex], false));
         card.setOnMousePressed(event -> {
-            if (!myTurn) { turnLabel.setText("Waiting for your turn"); event.consume(); return; }
-            if (!paletteNodes[currentPlayerIndex].containsKey(id)) { event.consume(); return; }
+            if (currentPlayerIndex != localPlayerIndex) {
+                turnLabel.setText("Wait for your turn");
+                event.consume();
+                return;
+            }
+            if (!paletteNodes[localPlayerIndex].containsKey(id)) { event.consume(); return; }
             selectedPieceId = activeDragPieceId = id;
             lastMouseSceneX = event.getSceneX(); lastMouseSceneY = event.getSceneY();
             updateDragLayer(event.getSceneX(), event.getSceneY());
@@ -343,8 +348,8 @@ public class GameScreenController extends BaseGameController {
         Shape shape = shapes.get(pieceId);
         if (shape == null) return null;
         return shape.resolve(
-                rotations[currentPlayerIndex].getOrDefault(pieceId, 0),
-                mirrors[currentPlayerIndex].getOrDefault(pieceId, false)).toGrid();
+                rotations[localPlayerIndex].getOrDefault(pieceId, 0),
+                mirrors[localPlayerIndex].getOrDefault(pieceId, false)).toGrid();
     }
 
     /** @author juliappl */
@@ -417,7 +422,7 @@ public class GameScreenController extends BaseGameController {
         updateLeaderboard();
         updateTurnLabelFromGameState(response);
         updateScoreboardTurnHighlight();
-        refreshPaletteForCurrentPlayer();
+        refreshPaletteForLocalPlayer();
     }
 
     // @author sagarip / @author juliappl
@@ -433,8 +438,8 @@ public class GameScreenController extends BaseGameController {
         }
         try {
             String placedId = pendingPieceId;
-            int rotation = rotations[currentPlayerIndex].getOrDefault(placedId, 0);
-            boolean mirrored = mirrors[currentPlayerIndex].getOrDefault(placedId, false);
+            int rotation = rotations[localPlayerIndex].getOrDefault(placedId, 0);
+            boolean mirrored = mirrors[localPlayerIndex].getOrDefault(placedId, false);
             GameStateResponse response = new AuthService().sendMove(gameId, pendingPieceId, pendingAnchorRow, pendingAnchorCol, rotation, mirrored, buildPendingMoveCells());
             clearPendingPlacement(); clearGhostPreview(); dragLayer.getChildren().clear();
             if (response.isMoveAccepted()) {
@@ -491,7 +496,7 @@ public class GameScreenController extends BaseGameController {
     @Override
     protected void handleMouseReleased(javafx.scene.input.MouseEvent event) {
         if (activeDragPieceId == null) return;
-        if (!paletteNodes[currentPlayerIndex].containsKey(activeDragPieceId) && !activeDragPieceId.equals(pendingPieceId)) {
+        if (!paletteNodes[localPlayerIndex].containsKey(activeDragPieceId) && !activeDragPieceId.equals(pendingPieceId)) {
             activeDragPieceId = null; hoverRow = -1; hoverCol = -1; dragLayer.getChildren().clear();
             if (hasPendingPlacement()) showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true); else clearGhostPreview();
             return;
@@ -556,8 +561,8 @@ public class GameScreenController extends BaseGameController {
         if (card == null || shape == null) return;
         card.getChildren().clear();
         card.getChildren().add(createPiecePreview(shape,
-                rotations[currentPlayerIndex].getOrDefault(id, 0), PLAYER_COLORS()[currentPlayerIndex],
-                mirrors[currentPlayerIndex].getOrDefault(id, false)));
+                rotations[localPlayerIndex].getOrDefault(id, 0), PLAYER_COLORS()[localPlayerIndex],
+                mirrors[localPlayerIndex].getOrDefault(id, false)));
     }
 
 
@@ -572,7 +577,7 @@ public class GameScreenController extends BaseGameController {
                 int br = anchorRow + r, bc = anchorCol + c;
                 if (isInsideBoard(br, bc)) {
                     Rectangle ghost = new Rectangle(currentCellSize, currentCellSize);
-                    Color col = PLAYER_COLORS()[currentPlayerIndex];
+                    Color col = PLAYER_COLORS()[localPlayerIndex];
                     ghost.setArcWidth(6); ghost.setArcHeight(6);
                     if (valid) {
                         ghost.setFill(col.deriveColor(0, 1, 1, 0.42)); ghost.setStroke(col.deriveColor(0, 1, 1.3, 1.0)); ghost.setStrokeWidth(1.8);
@@ -645,7 +650,7 @@ public class GameScreenController extends BaseGameController {
         int next = currentPlayerIndex, guard = 0;
         do { next = (next + 1) % 4; if (++guard > 4) { next = currentPlayerIndex; break; } } while (!activeSlots[next]);
         currentPlayerIndex = next;
-        refreshPaletteForCurrentPlayer(); updateTurnLabel(); updateScoreboardTurnHighlight();
+        refreshPaletteForLocalPlayer(); updateTurnLabel(); updateScoreboardTurnHighlight();
     }
 
     /** @author juliappl */
@@ -654,7 +659,13 @@ public class GameScreenController extends BaseGameController {
         HBox[]  rows  = { youScoreRow,  bot1ScoreRow,  bot2ScoreRow,  bot3ScoreRow  };
         for (int i = 0; i < 4; i++) {
             if (names[i] != null) names[i].setText(playerNames[i]);
-            if (rows[i]  != null) { rows[i].setVisible(activeSlots[i]); rows[i].setManaged(activeSlots[i]); }
+            if (rows[i]  != null) {
+                rows[i].setVisible(activeSlots[i]);
+                rows[i].setManaged(activeSlots[i]);
+                // Add color dot
+                rows[i].getChildren().add(0, createColorDot(i));
+                HBox.setMargin(rows[i].getChildren().get(0), new Insets(0, 10, 0, 0));
+            }
         }
         updateLeaderboard();
     }
@@ -722,7 +733,7 @@ public class GameScreenController extends BaseGameController {
         if (grid == null) return cells;
         for (int r = 0; r < grid.length; r++)
             for (int c = 0; c < grid[r].length; c++)
-                if (grid[r][c]) cells.add(new PlacedCell(pendingAnchorRow + r, pendingAnchorCol + c, currentPlayerIndex));
+                if (grid[r][c]) cells.add(new PlacedCell(pendingAnchorRow + r, pendingAnchorCol + c, localPlayerIndex));
         return cells;
     }
 

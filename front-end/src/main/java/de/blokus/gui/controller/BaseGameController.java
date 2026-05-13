@@ -85,6 +85,7 @@ abstract class BaseGameController {
     @FXML protected Pane dragLayer;
     @FXML protected Label moveErrorLabel;
 
+    protected int localPlayerIndex = 0;
     protected int currentPlayerIndex = 0;
     protected int[] scores = new int[4];
     protected String[] playerNames = { "You", "Bot 1", "Bot 2", "Bot 3" };
@@ -284,6 +285,46 @@ abstract class BaseGameController {
             "-fx-font-weight: 700;"
         );
     }
+    /**
+     * Determines the local player's index based on the current username.
+     * Defaults to 0 if not found or offline.
+     *
+     * @author juliappl
+     */
+    protected void findLocalPlayerIndex() {
+        String me = de.blokus.gui.service.SessionStore.getCurrentUsername();
+        if (me == null) {
+            localPlayerIndex = 0;
+            return;
+        }
+        for (int i = 0; i < playerNames.length; i++) {
+            if (me.equalsIgnoreCase(playerNames[i])) {
+                localPlayerIndex = i;
+                return;
+            }
+        }
+        localPlayerIndex = 0;
+    }
+
+    /**
+     * Creates a small colored circle to indicate a player's color in the leaderboard.
+     *
+     * @author juliappl
+     */
+    protected javafx.scene.shape.Circle createColorDot(int playerIndex) {
+        javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(6);
+        dot.setFill(PLAYER_COLORS()[playerIndex]);
+        dot.setStroke(PLAYER_COLORS()[playerIndex].deriveColor(0, 1, 1.4, 0.6));
+        dot.setStrokeWidth(1.5);
+        // Add a small glow
+        dot.setEffect(new javafx.scene.effect.DropShadow(
+                javafx.scene.effect.BlurType.GAUSSIAN,
+                PLAYER_COLORS()[playerIndex].deriveColor(0, 1, 1.2, 0.4),
+                4, 0.2, 0, 0
+        ));
+        return dot;
+    }
+
 
     /** @author juliappl */
     protected boolean hasPendingPlacement() {
