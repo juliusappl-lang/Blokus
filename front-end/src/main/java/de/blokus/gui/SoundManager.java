@@ -19,6 +19,7 @@ public class SoundManager {
     private MediaPlayer backgroundMusicPlayer;
     private String currentTrackPath;
     private double musicVolume = 0.75;
+    private double effectsVolume = 0.75;
     private double masterVolume = 0.70;
     private boolean muted = false;
 
@@ -107,6 +108,10 @@ public class SoundManager {
         updateVolume();
     }
 
+    public void setEffectsVolume(double volume) {
+        this.effectsVolume = volume / 100.0;
+    }
+
     public void setMuted(boolean muted) {
         this.muted = muted;
         updateVolume();
@@ -125,6 +130,14 @@ public class SoundManager {
 
     public double getMusicVolume() {
         return musicVolume * 100;
+    }
+
+    public double getEffectsVolume() {
+        return effectsVolume * 100;
+    }
+
+    public double getFinalEffectsVolume() {
+        return muted ? 0 : masterVolume * effectsVolume;
     }
 
     public boolean isMuted() {

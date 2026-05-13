@@ -28,6 +28,7 @@ public class GameSession {
     private String status;
     private final GameController gameController;
     private String forcedWinner;
+    private static final long BOT_MOVE_DELAY_MS = 2000;
 
     private final ScheduledExecutorService timerExecutor =
             Executors.newSingleThreadScheduledExecutor(r -> {
@@ -36,6 +37,7 @@ public class GameSession {
                 return t;
             });
     private ScheduledFuture<?> turnTimerFuture;
+    private ScheduledFuture<?> botTurnFuture;
     private volatile long turnStartTime = System.currentTimeMillis();
 
     public GameSession(String lobbyId, BlokusMode gameMode, List<String> playerNames) {
@@ -47,13 +49,7 @@ public class GameSession {
         this.gameController = buildGameController(playerNames, gameMode);
         this.gameController.startGame();
         randomizeStartingPlayer();
-
-        // If the starting player is a bot, execute bot turns until it's a human's turn
-        while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
-            gameController.executeBotTurn();
-        }
-
-        resetTurnTimer();
+        scheduleBotTurnsIfNeeded();
     }
 
     private GameController buildGameController(List<String> names, BlokusMode mode) {
@@ -124,14 +120,12 @@ public class GameSession {
         boolean success = gameController.makeMove(piece, move.getAnchorCol(), move.getAnchorRow());
 
         if (success) {
-            while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
-                gameController.executeBotTurn();
-            }
             if (gameController.isGameOver()) {
-                status = "FINISHED";
+            status = "FINISHED";
             }
-            resetTurnTimer();
+            scheduleBotTurnsIfNeeded();
         }
+   
 
         return success;
     }
@@ -158,14 +152,12 @@ public class GameSession {
         }
 
         // Let any subsequent bot turns run through
-        while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
-            gameController.executeBotTurn();
-        }
         if (gameController.isGameOver()) {
             status = "FINISHED";
         }
 
-        resetTurnTimer();
+        scheduleBotTurnsIfNeeded();
+
     }
 
     //@author sestreit
@@ -330,15 +322,14 @@ public class GameSession {
             replacePlayerWithBot(leavingPlayer);
             replacePlayerName(username, leavingPlayer.getName());
 
-            while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
-                gameController.executeBotTurn();
-            }
+        if (gameController.isGameOver()) {
+            status = "FINISHED";
+        }
 
-            if (gameController.isGameOver()) {
-                status = "FINISHED";
-            }
+        scheduleBotTurnsIfNeeded();
 
-            return true;
+return true;
+
         }
 
         Player winner = findOnlyRemainingHuman(username);
@@ -358,8 +349,14 @@ public class GameSession {
             turnTimerFuture.cancel(false);
             turnTimerFuture = null;
         }
+        if (botTurnFuture != null) {
+            botTurnFuture.cancel(false);
+            botTurnFuture = null;
+        }
         timerExecutor.shutdownNow();
     }
+
+
 
     private Player findPlayerByName(String username) {
         for (Player player : gameController.getPlayers()) {
@@ -420,5 +417,58 @@ public class GameSession {
         }
     }
 
+    //@author sagarip
+    private void scheduleBotTurnsIfNeeded() {
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) {
+            if (gameController.isGameOver()) {
+                status = "FINISHED";
+            }
+            return;
+        }
+
+        if (!gameController.getCurrentPlayer().isBot()) {
+            resetTurnTimer();
+            return;
+        }
+
+        if (turnTimerFuture != null) {
+            turnTimerFuture.cancel(false);
+            turnTimerFuture = null;
+        }
+
+        if (botTurnFuture != null && !botTurnFuture.isDone()) {
+            return;
+        }
+
+        botTurnFuture = timerExecutor.schedule(this::executeScheduledBotTurn,
+                BOT_MOVE_DELAY_MS, TimeUnit.MILLISECONDS);
+    }
+
+    //@author sagarip
+    private synchronized void executeScheduledBotTurn() {
+        botTurnFuture = null;
+
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) {
+            if (gameController.isGameOver()) {
+                status = "FINISHED";
+            }
+            return;
+        }
+
+        if (!gameController.getCurrentPlayer().isBot()) {
+            resetTurnTimer();
+            return;
+        }
+
+        gameController.executeBotTurn();
+
+        if (gameController.isGameOver()) {
+            status = "FINISHED";
+            return;
+        }
+
+        scheduleBotTurnsIfNeeded();
+    }
 
 }
+

@@ -2,17 +2,19 @@ package de.blokus;
 
 // @author lohuber
 
+import de.blokus.gui.ThemeManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
-import javafx.event.ActionEvent;
 import javafx.scene.Node;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.media.AudioClip;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
+import de.blokus.gui.SoundManager;
 import javafx.util.Duration;
 
 public final class UiAnimations {
@@ -69,33 +71,56 @@ public final class UiAnimations {
 
     private static final AudioClip FANCY_SOUND = loadSound("/de/blokus/sounds/fancy-button.mp3");
     private static final AudioClip CLICK_SOUND = loadSound("/de/blokus/sounds/universal-button.mp3");
+    private static final AudioClip RETRO_FANCY_SOUND = loadSound("/de/blokus/sounds/retro-fancy-button.mp3");
+    private static final AudioClip RETRO_CLICK_SOUND = loadSound("/de/blokus/sounds/retro-universal-button.mp3");
 
     private static AudioClip loadSound(String path) {
-    try {
-        return new AudioClip(UiAnimations.class.getResource(path).toExternalForm());
-    } catch (Exception e) {
-        System.out.println("Sound not found: " + path);
-        return null;
+        try {
+            return new AudioClip(UiAnimations.class.getResource(path).toExternalForm());
+        } catch (Exception e) {
+            System.out.println("Sound not found: " + path);
+            return null;
+        }
     }
-}
+
+    /**
+     * Pre-decodes all button AudioClips by playing them once at volume 0.
+     * Call this once during app startup to eliminate first-play MP3 decode latency.
+     */
+    public static void warmUpSounds() {
+        AudioClip[] clips = { FANCY_SOUND, CLICK_SOUND, RETRO_FANCY_SOUND, RETRO_CLICK_SOUND };
+        for (AudioClip clip : clips) {
+            if (clip != null) {
+                clip.setVolume(0.0);
+                clip.play();
+            }
+        }
+    }
 
     public static void clickButtonSound(ButtonBase button) {
     if (button == null) return;
-
-    button.addEventHandler(ActionEvent.ACTION, e -> {
-        if (CLICK_SOUND != null) {
-            CLICK_SOUND.play();
-          
+    if (!button.getStyleClass().contains("universal-button")) {
+        button.getStyleClass().add("universal-button");
+    }
+    button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
+        AudioClip sound = ThemeManager.RETRO.equals(ThemeManager.getActiveTheme()) ? RETRO_CLICK_SOUND : CLICK_SOUND;
+        if (sound != null) {
+            sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
+            sound.play();
         }
     });
 }
 
     public static void fancyButtonSound(ButtonBase button) {
     if (button == null) return;
-
-    button.addEventHandler(ActionEvent.ACTION, e -> {
-        if (FANCY_SOUND != null) {
-            FANCY_SOUND.play();
+    if (!button.getStyleClass().contains("fancybutton")) {
+        button.getStyleClass().add("fancybutton");
+    }
+    button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
+        AudioClip sound = ThemeManager.RETRO.equals(ThemeManager.getActiveTheme()) ? RETRO_FANCY_SOUND : FANCY_SOUND;
+        if (sound != null) {
+            sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
+            sound.play();
         }
     });
 }

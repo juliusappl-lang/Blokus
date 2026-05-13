@@ -184,6 +184,9 @@ public class HomeController {
 							javafx.application.Platform.runLater(() -> {
 								AvatarSelectOverlay.setCurrentSelectedAvatarIndex(avatarIndex);
 								updateProfileAvatarImage(avatarIndex);
+								SessionStore.setCurrentThemeIndex(themeIndex);
+								String themeName = indexToThemeName(themeIndex);
+								de.blokus.gui.ThemeManager.apply(themeName);
 								System.out.println("✓ Loaded from database: avatarIndex=" + avatarIndex + ", themeIndex=" + themeIndex);
 							});
 						} catch (Exception e) {
@@ -202,6 +205,14 @@ public class HomeController {
 
 		if (particleLayer != null) BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
 
+	}
+	
+	private static String indexToThemeName(int index){
+		return switch(index){
+			case 2 -> "Retro";
+			case 3 -> "Future";
+			default -> "Classic";
+		};
 	}
 
 	// Open settings overlay

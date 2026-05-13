@@ -1,5 +1,6 @@
 package de.blokus.gui;
 
+import de.blokus.UiAnimations;
 import de.blokus.network.server.NetworkManager;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -34,6 +35,9 @@ public class BlokusApplication extends Application {
         primaryStage.setMinWidth(800);
         primaryStage.setMinHeight(600);
         primaryStage.show();
+
+        // Pre-decode all button AudioClips at volume 0 so first real click is instant
+        UiAnimations.warmUpSounds();
     }
 
     public void stop(){
