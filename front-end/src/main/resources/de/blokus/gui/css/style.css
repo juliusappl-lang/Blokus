@@ -1383,6 +1383,15 @@
 	-fx-text-fill: rgba(3, 11, 49, 0.92);
 }
 
+.profile-username-display {
+	-fx-font-size: 18px;
+	-fx-font-weight: 700;
+	-fx-text-fill: rgba(3, 11, 49, 0.92);
+	-fx-padding: 0 8 0 8;
+	-fx-text-alignment: center;
+	-fx-alignment: center;
+}
+
 .profile-changeAvatarButton,
 .profile-backToMenuButton {
 	-fx-background-color:

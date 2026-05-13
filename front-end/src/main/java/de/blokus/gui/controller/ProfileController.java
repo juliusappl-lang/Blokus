@@ -47,6 +47,7 @@ public class ProfileController {
     @FXML private VBox contentCard;
 
     @FXML private ImageView avatarImage;
+    @FXML private Label usernameDisplayLabel;
     @FXML private Button changeAvatarButton;
     @FXML private Button deleteAccountButton;
     @FXML private Button backToMenuButton;
@@ -142,6 +143,8 @@ public class ProfileController {
         setupPasswordEye(currentPasswordField, currentPasswordTextField, currentPasswordEye);
         setupPasswordEye(newPasswordField, newPasswordTextField, newPasswordEye);
         setupPasswordEye(confirmPasswordField, confirmPasswordTextField, confirmPasswordEye);
+
+        updateUsernameDisplay();
 
 		Integer themeIndexOrNull = SessionStore.getCurrentThemeIndex();
 		int currentThemeIndex = (themeIndexOrNull != null) ? themeIndexOrNull : 1;
@@ -486,6 +489,7 @@ public class ProfileController {
 			if (!newUsername.isEmpty()) {
 				saveUsernameToDatabase(userId, newUsername);
 				SessionStore.setCurrentUsername(newUsername);
+				updateUsernameDisplay();
 			}
 
 			if (!newPassword.isEmpty()) {
@@ -594,5 +598,16 @@ public class ProfileController {
 		currentPasswordTextField.clear();
 		newPasswordTextField.clear();
 		confirmPasswordTextField.clear();
+	}
+
+	//@author sestreit
+	// Refreshes the username label shown above the avatar with the current
+	// session's username. Called on init and after a successful username save.
+	private void updateUsernameDisplay() {
+		if (usernameDisplayLabel == null){
+			return;
+		}
+		String name = SessionStore.getCurrentUsername();
+		usernameDisplayLabel.setText(name == null || name.isBlank() ? "" : name);
 	}
 }

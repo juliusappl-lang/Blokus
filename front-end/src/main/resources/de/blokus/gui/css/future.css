@@ -127,6 +127,7 @@
 .auth-slider-value,
 .profile-section-title,
 .profile-settingsText-label,
+.profile-username-display,
 .theme-card-label,
 .join-list-title,
 .join-header-label,
@@ -150,6 +151,14 @@
 .trigon-root-pane .game-score-value {
     -fx-text-fill: rgba(242, 254, 255, 0.98);
     -fx-effect: dropshadow(gaussian, rgba(0, 243, 255, 0.22), 8, 0.18, 0, 0);
+}
+
+.profile-username-display {
+    -fx-font-size: 18px;
+    -fx-font-weight: 700;
+    -fx-padding: 0 8 0 8;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
 }
 
 .lobby-name-input,

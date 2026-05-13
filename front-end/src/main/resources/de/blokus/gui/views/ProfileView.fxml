@@ -66,6 +66,7 @@
                            <children>
                               <VBox alignment="TOP_CENTER" prefHeight="330.0" prefWidth="220.0" spacing="10.0">
                                  <children>
+                                    <Label fx:id="usernameDisplayLabel" alignment="CENTER" maxWidth="220.0" styleClass="profile-username-display" text="" />
                                     <StackPane alignment="CENTER" maxHeight="280.0" maxWidth="220.0" minHeight="154.0" minWidth="220.0" pickOnBounds="false" prefHeight="154.0" prefWidth="220.0">
                                        <children>
                                           <ImageView fitHeight="145.0" fitWidth="220.0" pickOnBounds="true" preserveRatio="true">
