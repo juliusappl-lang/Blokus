@@ -72,7 +72,7 @@ public class UserRepository {
     // Fetches only avatar and theme preferences for a user by userId
     // author: lohuber
     public User getUserPreferencesById(int userId) throws Exception{
-        String sql = "SELECT playerID, username, avatarIndex, themeIndex FROM users WHERE playerID = ?";
+        String sql = "SELECT playerID, username, avatarIndex, themeIndex, allTimeWins FROM users WHERE playerID = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -86,6 +86,7 @@ public class UserRepository {
                 user.setUsername(rs.getString("username"));
                 user.setAvatarIndex(rs.getInt("avatarIndex"));
                 user.setThemeIndex(rs.getInt("themeIndex"));
+                user.setAllTimeWins(rs.getInt("allTimeWins"));
                 return user;
             }
         } catch (SQLException e) {
