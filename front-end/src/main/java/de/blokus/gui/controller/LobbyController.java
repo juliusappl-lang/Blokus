@@ -1,5 +1,5 @@
 package de.blokus.gui.controller;
-
+ // author lohuber
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -27,7 +27,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Region;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -136,6 +135,19 @@ public class LobbyController {
 
     private final List<ComboBox<String>> roundVariantCombos = new ArrayList<>();
     private static final List<String> ALL_MODES = List.of("Classic", "Junior", "Duo", "Trigon");
+
+    static String resolveModeFxml(String mode) {
+        if (mode == null) {
+            return "GameView.fxml";
+        }
+        if ("Trigon".equalsIgnoreCase(mode)) {
+            return "TrigonModeGameView.fxml";
+        }
+        if ("Junior".equalsIgnoreCase(mode)) {
+            return "JuniorView.fxml";
+        }
+        return "GameView.fxml";
+    }
 
     private int maxPlayers = 4;
     private boolean isPrivateLobby = false;
@@ -876,7 +888,7 @@ public class LobbyController {
                     } else {
                         RoundSession.reset();
                         String mode = modeCombo != null ? modeCombo.getSelectionModel().getSelectedItem() : "Classic";
-                        targetView = "Trigon".equals(mode) ? "TrigonModeGameView.fxml" : "GameView.fxml";
+                        targetView = resolveModeFxml(mode);
                     }
                     SceneManager.switchTo(stage, targetView);
                     stage.setFullScreen(true);
@@ -1096,7 +1108,7 @@ public class LobbyController {
                 } else {
                     RoundSession.reset();
                     String mode = lobby.getGameMode() != null ? lobby.getGameMode().toString() : "Classic";
-                    targetView = "Trigon".equalsIgnoreCase(mode) ? "TrigonModeGameView.fxml" : "GameView.fxml";
+                    targetView = resolveModeFxml(mode);
                 }
                 SceneManager.switchTo(stage, targetView);
                 stage.setFullScreen(true);

@@ -54,9 +54,7 @@ public final class RoundSession {
      */
     public static String currentVariantFxml() {
         if (currentRound >= variantSequence.size()) return "GameView.fxml";
-        return "Trigon".equals(variantSequence.get(currentRound))
-                ? "TrigonModeGameView.fxml"
-                : "GameView.fxml";
+        return LobbyController.resolveModeFxml(variantSequence.get(currentRound));
     }
 
     /**
