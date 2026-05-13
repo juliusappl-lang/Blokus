@@ -71,6 +71,10 @@ public class GameScreenController extends BaseGameController {
     private boolean myTurn = true;
     private Timeline gameStatePolling;
 
+    private long lastKnownRemainingSeconds = 0;
+    private long lastResponseTimestampMs   = 0;
+    private Timeline timerCountdown;
+
     @FXML
     public void initialize() {
         loadLobbyConfig();
@@ -701,10 +705,12 @@ public class GameScreenController extends BaseGameController {
         if (currentPlayerIndex >= 0 && currentPlayerIndex < PLAYER_COLORS().length)
             turnLabel.setTextFill(PLAYER_COLORS()[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
 
-        updateTimerLabel(response.getRemainingTurnSeconds());
+        lastKnownRemainingSeconds = response.getRemainingTurnSeconds();
+        lastResponseTimestampMs   = System.currentTimeMillis();
+        updateTimerLabel(lastKnownRemainingSeconds);
     }
 
-    // @author sagarip
+    // @author sagarip and @author sestreit
     private void startGameStatePolling() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
@@ -717,12 +723,22 @@ public class GameScreenController extends BaseGameController {
         }));
         gameStatePolling.setCycleCount(Animation.INDEFINITE);
         gameStatePolling.play();
+
+        timerCountdown = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            if (lastKnownRemainingSeconds <= 0) return;
+            long elapsed = (System.currentTimeMillis() - lastResponseTimestampMs) / 1000;
+            long display = Math.max(0, lastKnownRemainingSeconds - elapsed);
+            updateTimerLabel(display);
+        }));
+        timerCountdown.setCycleCount(Animation.INDEFINITE);
+        timerCountdown.play();
     }
 
     // @author sagarip
     @Override
     protected void stopGameStatePolling() {
         if (gameStatePolling != null) { gameStatePolling.stop(); gameStatePolling = null; }
+        if (timerCountdown  != null) { timerCountdown.stop();  timerCountdown  = null; }
     }
 
     // @author sagarip
