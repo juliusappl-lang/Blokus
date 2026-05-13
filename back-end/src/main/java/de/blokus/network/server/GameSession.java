@@ -57,47 +57,66 @@ public class GameSession {
             case DUO: {
                 boolean p1Bot = names.get(0).startsWith("Bot");
                 boolean p2Bot = names.get(1).startsWith("Bot");
-                DuoMode duo = new DuoMode(names.get(0), p1Bot, names.get(1), p2Bot);
+
+                DuoMode duo = new DuoMode(
+                    names.get(0), p1Bot,
+                    names.get(1), p2Bot
+                );
+
                 return duo.getDuoController();
             }
+
             case JUNIOR: {
                 boolean p1Bot = names.get(0).startsWith("Bot");
                 boolean p2Bot = names.get(1).startsWith("Bot");
-                JuniorMode junior = new JuniorMode(names.get(0), p1Bot, names.get(1), p2Bot);
+
+                JuniorMode junior = new JuniorMode(
+                    names.get(0), p1Bot,
+                    names.get(1), p2Bot
+                );
+
                 return junior.getJuniorController();
             }
+
             case TRIGON: {
                 while (names.size() < 4) names.add("Bot " + names.size());
+
                 boolean p1Bot = names.get(0).startsWith("Bot");
                 boolean p2Bot = names.get(1).startsWith("Bot");
                 boolean p3Bot = names.get(2).startsWith("Bot");
                 boolean p4Bot = names.get(3).startsWith("Bot");
+
                 de.blokus.trigon.TrigonMode trigon = new de.blokus.trigon.TrigonMode(
                     names.get(0), p1Bot,
                     names.get(1), p2Bot,
                     names.get(2), p3Bot,
                     names.get(3), p4Bot
                 );
+
                 return trigon.getTrigonController();
             }
+
             case CLASSIC:
             default: {
-                // fill up to 4 players
                 while (names.size() < 4) names.add("Bot " + names.size());
+
                 boolean p1Bot = names.get(0).startsWith("Bot");
                 boolean p2Bot = names.get(1).startsWith("Bot");
                 boolean p3Bot = names.get(2).startsWith("Bot");
                 boolean p4Bot = names.get(3).startsWith("Bot");
+
                 ClassicMode classic = new ClassicMode(
                     names.get(0), p1Bot,
                     names.get(1), p2Bot,
                     names.get(2), p3Bot,
                     names.get(3), p4Bot
                 );
+
                 return classic.getClassicController();
             }
         }
     }
+
 
     public synchronized boolean applyMove(GameMoveRequest move) {
         if (!"RUNNING".equals(status) || move == null) return false;

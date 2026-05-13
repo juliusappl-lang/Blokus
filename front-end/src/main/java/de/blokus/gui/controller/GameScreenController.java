@@ -53,7 +53,9 @@ public class GameScreenController extends BaseGameController {
     @FXML private ScrollPane piecePaletteScrollPane;
     @FXML private GridPane boardGrid;
 
+
     private final boolean[][] occupied = new boolean[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
+    private final int[][] occupiedBy = new int[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
     private final Map<String, Shape> shapes = new LinkedHashMap<>();
     @SuppressWarnings("unchecked")
     private final Map<String, Integer>[] rotations = new HashMap[4];
@@ -78,6 +80,7 @@ public class GameScreenController extends BaseGameController {
 
     @FXML
     public void initialize() {
+        resetOccupiedArrays();
         loadLobbyConfig();
         configureMode();
         bindBackground();
@@ -96,17 +99,35 @@ public class GameScreenController extends BaseGameController {
         });
     }
     //@author sagarip
+    private void resetOccupiedArrays() {
+        for (int row = 0; row < MAX_BOARD_SIZE; row++) {
+            for (int col = 0; col < MAX_BOARD_SIZE; col++) {
+                occupied[row][col] = false;
+                occupiedBy[row][col] = -1;
+            }
+        }
+    }
+
+    //@author sagarip
     private void configureMode() {
-        if (isJuniorMode()) {
+        if (isJuniorMode() || isDuoMode()) {
             boardSize = 14;
         } else {
             boardSize = 20;
         }
     }
-
-    //@author sagarip
+     //@author sagarip
     private boolean isJuniorMode() {
         return "JUNIOR".equalsIgnoreCase(SessionStore.getCurrentGameMode());
+    }
+
+     //@author sagarip
+    private boolean isDuoMode() {
+        return "DUO".equalsIgnoreCase(SessionStore.getCurrentGameMode());
+    }
+    //@author sagarip
+    private boolean isClassicMode() {
+        return "CLASSIC".equalsIgnoreCase(SessionStore.getCurrentGameMode());
     }
 
 
@@ -161,16 +182,44 @@ public class GameScreenController extends BaseGameController {
     private StackPane createBoardCell(int row, int col) {
         StackPane cell = new StackPane();
         cell.getStyleClass().add("game-board-cell");
-        if      (row == 0             && col == 0)             cell.getStyleClass().add("game-board-corner-blue");
-        else if (row == 0             && col == boardSize - 1) cell.getStyleClass().add("game-board-corner-green");
-        else if (row == boardSize - 1 && col == 0)             cell.getStyleClass().add("game-board-corner-red");
-        else if (row == boardSize - 1 && col == boardSize - 1) cell.getStyleClass().add("game-board-corner-yellow");
+
+        if (isJuniorMode() || isDuoMode()) {
+            int owner = startPointOwner(row, col);
+            if (owner == 0) {
+                cell.getStyleClass().add("game-board-corner-blue");
+            } else if (owner == 1) {
+                cell.getStyleClass().add("game-board-corner-yellow");
+            }
+        } else {
+            if (row == 0 && col == 0) {
+                cell.getStyleClass().add("game-board-corner-blue");
+            } else if (row == boardSize - 1 && col == boardSize - 1) {
+                cell.getStyleClass().add("game-board-corner-yellow");
+            } else if (row == 0 && col == boardSize - 1) {
+                cell.getStyleClass().add("game-board-corner-red");
+            } else if (row == boardSize - 1 && col == 0) {
+                cell.getStyleClass().add("game-board-corner-green");
+            }
+        }
+
         cell.setMinSize(currentCellSize, currentCellSize);
         cell.setPrefSize(currentCellSize, currentCellSize);
         cell.setMaxSize(currentCellSize, currentCellSize);
+
         attachCellHandlers(cell, row, col);
         return cell;
     }
+
+    private int startPointOwner(int row, int col) {
+        for (int i = 0; i < 4; i++) {
+            int[] start = startPointForPlayer(i);
+            if (start != null && start[0] == row && start[1] == col) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
 
     /** @author juliappl */
     private void attachCellHandlers(StackPane cell, int row, int col) {
@@ -379,16 +428,141 @@ public class GameScreenController extends BaseGameController {
 
     /** @author juliappl */
     private boolean canPlace(String pieceId, int anchorRow, int anchorCol) {
-        if (pieceId == null || !shapes.containsKey(pieceId)) return false;
-        if (!paletteNodes[currentPlayerIndex].containsKey(pieceId) && !pieceId.equals(pendingPieceId)) return false;
+        if (pieceId == null || !shapes.containsKey(pieceId)) {
+            return false;
+        }
+
+        if (!paletteNodes[currentPlayerIndex].containsKey(pieceId) && !pieceId.equals(pendingPieceId)) {
+            return false;
+        }
+
         boolean[][] grid = resolvedGrid(pieceId);
-        if (grid == null) return false;
-        for (int r = 0; r < grid.length; r++)
-            for (int c = 0; c < grid[r].length; c++)
-                if (grid[r][c] && (!isInsideBoard(anchorRow + r, anchorCol + c) || occupied[anchorRow + r][anchorCol + c]))
+        if (grid == null) {
+            return false;
+        }
+
+        boolean firstMove = !playerHasAnyCell(currentPlayerIndex);
+        boolean coversStart = false;
+        boolean hasOwnCornerContact = false;
+
+        int[] start = startPointForPlayer(currentPlayerIndex);
+
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[r].length; c++) {
+                if (!grid[r][c]) {
+                    continue;
+                }
+
+                int boardRow = anchorRow + r;
+                int boardCol = anchorCol + c;
+
+                if (!isInsideBoard(boardRow, boardCol)) {
                     return false;
-        return true;
+                }
+
+                if (occupied[boardRow][boardCol]) {
+                    return false;
+                }
+
+                if (touchesOwnEdge(boardRow, boardCol, currentPlayerIndex)) {
+                    return false;
+                }
+
+                if (touchesOwnCorner(boardRow, boardCol, currentPlayerIndex)) {
+                    hasOwnCornerContact = true;
+                }
+
+                if (start != null && boardRow == start[0] && boardCol == start[1]) {
+                    coversStart = true;
+                }
+            }
+        }
+
+        if (firstMove) {
+            return coversStart;
+        }
+
+        return hasOwnCornerContact;
     }
+
+    private boolean playerHasAnyCell(int playerIndex) {
+        for (int row = 0; row < boardSize; row++) {
+            for (int col = 0; col < boardSize; col++) {
+                if (occupiedBy[row][col] == playerIndex) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private int[] startPointForPlayer(int playerIndex) {
+        if (isJuniorMode() || isDuoMode()) {
+            switch (playerIndex) {
+                case 0:
+                    return new int[] {4, 4};
+                case 1:
+                    return new int[] {9, 9};
+                default:
+                    return null;
+            }
+        }
+
+        switch (playerIndex) {
+            case 0:
+                return new int[] {0, 0};
+            case 1:
+                return new int[] {boardSize - 1, boardSize - 1};
+            case 2:
+                return new int[] {0, boardSize - 1};
+            case 3:
+                return new int[] {boardSize - 1, 0};
+            default:
+                return null;
+        }
+    }
+
+    private boolean touchesOwnEdge(int row, int col, int playerIndex) {
+        int[][] dirs = {
+                {1, 0},
+                {-1, 0},
+                {0, 1},
+                {0, -1}
+        };
+
+        for (int[] dir : dirs) {
+            int nr = row + dir[0];
+            int nc = col + dir[1];
+
+            if (isInsideBoard(nr, nc) && occupiedBy[nr][nc] == playerIndex) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean touchesOwnCorner(int row, int col, int playerIndex) {
+        int[][] dirs = {
+                {1, 1},
+                {1, -1},
+                {-1, 1},
+                {-1, -1}
+        };
+
+        for (int[] dir : dirs) {
+            int nr = row + dir[0];
+            int nc = col + dir[1];
+
+            if (isInsideBoard(nr, nc) && occupiedBy[nr][nc] == playerIndex) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
 
     /** @author juliappl */
     private boolean placePiece(String pieceId, int anchorRow, int anchorCol) {
@@ -424,7 +598,7 @@ public class GameScreenController extends BaseGameController {
     // @author sagarip
     private void renderGameState(GameStateResponse response) {
         if (response == null || response.getOccupiedCells() == null) return;
-        
+
         List<String> serverPlayers = response.getPlayers();
         if (serverPlayers != null && !serverPlayers.isEmpty()) {
             for (int i = 0; i < 4; i++) {
@@ -433,31 +607,63 @@ public class GameScreenController extends BaseGameController {
                     activeSlots[i] = playerNames[i] != null && !playerNames[i].isBlank();
                 }
             }
-            // Sync SessionStore so EndGame screen knows about bots too
+
             SessionStore.setPlayerNames(playerNames);
             SessionStore.setActiveSlots(activeSlots);
         }
 
-        for (int r = 0; r < boardSize; r++) for (int c = 0; c < boardSize; c++) occupied[r][c] = false;
+        for (int row = 0; row < boardSize; row++) {
+            for (int col = 0; col < boardSize; col++) {
+                occupied[row][col] = false;
+                occupiedBy[row][col] = -1;
+            }
+        }
+
         placedPieces.clear();
         placedPiecesLayer.getChildren().clear();
-        for (int i = 0; i < 4; i++) scores[i] = 0;
-        for (PlacedCell cell : response.getOccupiedCells()) {
-            int row = cell.getRow(), col = cell.getCol(), pi = cell.getPlayerIndex();
-            if (!isInsideBoard(row, col)) continue;
-            occupied[row][col] = true;
-            Color pColor = PLAYER_COLORS()[Math.min(pi, 3)];
-            Rectangle block = new Rectangle(currentCellSize, currentCellSize);
-            block.setArcWidth(4); block.setArcHeight(4);
-            block.setFill(pColor); block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0)); block.setStrokeWidth(1.2);
-            block.getStyleClass().add("game-piece-block");
-            block.setTranslateX(toBoardPixelX(col)); block.setTranslateY(toBoardPixelY(row));
-            placedPiecesLayer.getChildren().add(block);
-            if (pi >= 0 && pi < 4) scores[pi]++;
+
+        for (int i = 0; i < 4; i++) {
+            scores[i] = 0;
         }
+
+    
+        for (PlacedCell cell : response.getOccupiedCells()) {
+            int row = cell.getRow();
+            int col = cell.getCol();
+            int pi = cell.getPlayerIndex();
+
+            if (!isInsideBoard(row, col)) {
+                continue;
+            }
+
+            occupied[row][col] = true;
+            occupiedBy[row][col] = pi;
+
+            int colorIndex = Math.max(0, Math.min(pi, PLAYER_COLORS().length - 1));
+            Color pColor = PLAYER_COLORS()[colorIndex];
+
+            Rectangle block = new Rectangle(currentCellSize, currentCellSize);
+            block.setArcWidth(4);
+            block.setArcHeight(4);
+            block.setFill(pColor);
+            block.setStroke(pColor.deriveColor(0, 1, 0.45, 1.0));
+            block.setStrokeWidth(1.2);
+            block.getStyleClass().add("game-piece-block");
+            block.setTranslateX(toBoardPixelX(col));
+            block.setTranslateY(toBoardPixelY(row));
+
+            placedPiecesLayer.getChildren().add(block);
+
+            if (pi >= 0 && pi < 4) {
+                scores[pi]++;
+            }
+        }
+
         clearDragState();
+
         int idx = response.getCurrentPlayerIndex();
         currentPlayerIndex = (idx >= 0 && idx < 4) ? idx : 0;
+
         updateLeaderboard();
         updateTurnLabelFromGameState(response);
         updateScoreboardTurnHighlight();
@@ -467,6 +673,7 @@ public class GameScreenController extends BaseGameController {
             triggerGameEndTransition();
         }
     }
+
 
     // @author sagarip / @author juliappl
     @Override @FXML
@@ -665,13 +872,29 @@ public class GameScreenController extends BaseGameController {
     /** @author juliappl */
     private void applyPlacementToOccupied(PlacedPiece pp, boolean set) {
         Shape shape = shapes.get(pp.pieceId);
-        if (shape == null) return;
+        if (shape == null) {
+            return;
+        }
+
         boolean[][] grid = shape.resolve(pp.rotation, pp.mirrored).toGrid();
-        for (int r = 0; r < grid.length; r++)
-            for (int c = 0; c < grid[r].length; c++)
-                if (grid[r][c] && isInsideBoard(pp.anchorRow + r, pp.anchorCol + c))
-                    occupied[pp.anchorRow + r][pp.anchorCol + c] = set;
+
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[r].length; c++) {
+                if (!grid[r][c]) {
+                    continue;
+                }
+
+                int boardRow = pp.anchorRow + r;
+                int boardCol = pp.anchorCol + c;
+
+                if (isInsideBoard(boardRow, boardCol)) {
+                    occupied[boardRow][boardCol] = set;
+                    occupiedBy[boardRow][boardCol] = set ? pp.playerIndex : -1;
+                }
+            }
+        }
     }
+
 
     private int countCells(boolean[][] grid) {
         if (grid == null) return 0;
