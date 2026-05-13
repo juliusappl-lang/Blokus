@@ -86,18 +86,16 @@ public class AvatarSelectOverlay {
 
         Pane backdrop = new Pane();
         backdrop.setId("avatarBackdrop");
-        backdrop.setStyle("-fx-background-color: rgba(10, 20, 35, 0.58)");
+        backdrop.getStyleClass().add("avatar-backdrop");
         backdrop.prefWidthProperty().bind(root.widthProperty());
         backdrop.prefHeightProperty().bind(root.heightProperty());
         backdrop.setOnMouseClicked(e -> dismiss(root, backdrop));
 
 
         VBox card = buildCard(root, backdrop, currentSelectedAvatarIndex, listener);
-        card.setMaxWidth(480);
+        card.getStyleClass().add("avatar-card");
+        card.setMaxWidth(520);
         card.setMaxHeight(740);
-        card.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(32,90,160,0.35), rgba(18,50,110,0.25)); " +
-                "-fx-background-radius: 24; -fx-border-radius: 24; -fx-border-color: rgba(180, 210, 245, 0.62); " +
-                "-fx-border-width: 2; -fx-effect: dropshadow(three-pass-box, rgba(5, 14, 26, 0.92), 80, 0.32, 0, 32);");
         card.setId("avatarCard");
         StackPane.setAlignment(card, Pos.CENTER);
 
@@ -163,18 +161,17 @@ public class AvatarSelectOverlay {
     /** Builds card UI with title, avatar grid, and buttons. */
     private VBox buildCard(StackPane root, Pane backdrop, int currentAvatarIndex, AvatarSelectionListener listener) {
         VBox card = new VBox(24);
-        card.setStyle("-fx-padding: 40;");
+        card.getStyleClass().add("avatar-card-content");
         card.setAlignment(Pos.TOP_CENTER);
 
         Label title = new Label("Select Avatar");
-        title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: rgba(240, 250, 255, 0.98); " +
-                "-fx-effect: dropshadow(gaussian, rgba(60, 120, 200, 0.35), 8, 0.18, 0, 2);");
+        title.getStyleClass().add("avatar-title");
 
         GridPane grid = new GridPane();
         grid.setHgap(26);
         grid.setVgap(26);
         grid.setAlignment(Pos.CENTER);
-        grid.setStyle("-fx-padding: 14; -fx-background-color: transparent;");
+        grid.getStyleClass().add("avatar-grid");
 
         int[] selectedIndex = {currentAvatarIndex};
         java.util.List<StackPane> avatarBoxes = new java.util.ArrayList<>();
@@ -193,30 +190,18 @@ public class AvatarSelectOverlay {
         }
 
         ScrollPane scroll = new ScrollPane(grid);
-        scroll.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(25,65,130,0.45), rgba(15,40,90,0.35)); " +
-                "-fx-padding: 0; -fx-border-color: transparent; -fx-border-width: 0; " +
-                "-fx-border-radius: 12; -fx-background-radius: 12;");
+        scroll.getStyleClass().add("avatar-scroll-pane");
         scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scroll.setPrefHeight(580);
-
-        scroll.skinProperty().addListener((obs, oldSkin, newSkin) -> {
-            if (newSkin != null) {
-                javafx.scene.Node viewport = scroll.lookup(".viewport");
-                if (viewport != null) {
-                    viewport.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(25,65,130,0.45), rgba(15,40,90,0.35));");
-                }
-            }
-        });
 
         VBox buttonContainer = new VBox(16);
         buttonContainer.setAlignment(Pos.CENTER);
-        buttonContainer.setStyle("-fx-padding: 10 0 0 0; -fx-background-color: transparent; -fx-border-width: 0;");
+        buttonContainer.getStyleClass().add("avatar-button-container");
 
         Button confirmBtn = new Button("Confirm");
-        confirmBtn.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10 28; -fx-background-radius: 14; " +
-                "-fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%); " +
-                "-fx-text-fill: #1a2b3d; -fx-border-color: rgba(255,248,220,0.82); -fx-border-width: 0; " +
-                "-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.50), 20, 0.18, 0, 6); -fx-cursor: hand;");
+        confirmBtn.getStyleClass().add("avatar-confirm-button");
         confirmBtn.setOnAction(e -> {
             currentSelectedAvatarIndex = selectedIndex[0];
             PREFS.putInt(AVATAR_KEY, selectedIndex[0]);
@@ -225,10 +210,7 @@ public class AvatarSelectOverlay {
         });
 
         Button closeBtn = new Button("Cancel");
-        closeBtn.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10 28; -fx-background-radius: 14; " +
-                "-fx-background-color: linear-gradient(to bottom, rgba(245,252,255,0.26) 0%, rgba(194,218,239,0.20) 100%); " +
-                "-fx-text-fill: rgba(255, 255, 255, 0.96); -fx-border-color: transparent; -fx-border-width: 0; " +
-                "-fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 16, 0.14, 0, 4); -fx-cursor: hand;");
+        closeBtn.getStyleClass().add("avatar-cancel-button");
         closeBtn.setOnAction(e -> dismiss(root, backdrop));
 
         buttonContainer.getChildren().addAll(confirmBtn, closeBtn);
@@ -242,9 +224,7 @@ public class AvatarSelectOverlay {
         container.setPrefSize(190, 190);
         container.setMinSize(190, 190);
         container.setMaxSize(190, 190);
-        container.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(70,130,180,0.22), rgba(50,100,150,0.12)); " +
-                "-fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: rgba(150,180,220,0.35); " +
-                "-fx-border-width: 1; -fx-cursor: hand;");
+        container.getStyleClass().add("avatar-option");
         
         javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(190, 190);
         clip.setArcWidth(20);
@@ -266,25 +246,17 @@ public class AvatarSelectOverlay {
         }
 
         if (avatar.index == selectedIndex[0]) {
-            container.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(120,200,120,0.45), rgba(80,160,80,0.25)); " +
-                    "-fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: rgba(150,255,150,0.88); " +
-                    "-fx-border-width: 2; -fx-effect: dropshadow(three-pass-box, rgba(100,200,100,0.35), 16, 0.24, 0, 0); " +
-                    "-fx-cursor: hand;");
+            container.getStyleClass().add("avatar-option-selected");
         }
 
         container.setOnMouseClicked(e -> {
             selectedIndex[0] = avatar.index;
 
             for (StackPane box : allBoxes) {
-                box.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(70,130,180,0.22), rgba(50,100,150,0.12)); " +
-                        "-fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: rgba(150,180,220,0.35); " +
-                        "-fx-border-width: 1; -fx-cursor: hand;");
+                box.getStyleClass().remove("avatar-option-selected");
             }
 
-            container.setStyle("-fx-background-color: linear-gradient(to bottom right, rgba(120,200,120,0.45), rgba(80,160,80,0.25)); " +
-                    "-fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: rgba(150,255,150,0.88); " +
-                    "-fx-border-width: 2; -fx-effect: dropshadow(three-pass-box, rgba(100,200,100,0.35), 16, 0.24, 0, 0); " +
-                    "-fx-cursor: hand;");
+            container.getStyleClass().add("avatar-option-selected");
         });
 
         return container;

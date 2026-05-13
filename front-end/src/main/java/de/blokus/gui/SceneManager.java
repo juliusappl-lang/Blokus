@@ -16,12 +16,15 @@ public class SceneManager {
 
     private static final String VIEWS_PATH = "/de/blokus/gui/views/";
 
+    private static String currentFXML = "";
+
     /**
      * Load an FXML file and set it as the current scene root.
      *
      * @author juliappl
      */
     public static void switchTo(Stage stage, String fxmlFile) throws IOException {
+        currentFXML = fxmlFile;
         Parent root = FXMLLoader.load(
                 SceneManager.class.getResource(VIEWS_PATH + fxmlFile));
 
@@ -36,6 +39,14 @@ public class SceneManager {
             scene.setRoot(root);
             ThemeManager.applyToScene();
         }
+
+        updateMusic();
+    }
+
+    public static void updateMusic() {
+        String fxml = currentFXML.toLowerCase();
+        boolean isGame = fxml.contains("gameview") || fxml.contains("trigon") || fxml.contains("transition");
+        SoundManager.getInstance().updateBackgroundMusic(ThemeManager.getActiveTheme(), isGame);
     }
 
     /**

@@ -53,6 +53,7 @@ public final class ThemeManager {
     public static void apply(String themeKey) {
         activeTheme = (themeKey != null) ? themeKey : CLASSIC;
         applyToScene();
+        SceneManager.updateMusic();
     }
 
     public static String getActiveTheme() {

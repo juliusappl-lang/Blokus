@@ -710,6 +710,23 @@
     -fx-text-fill: #00ff50;
 }
 
+.highscore-rank {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-translate-x: 0;
+}
+
+.highscore-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-translate-x: 10px;
+}
+
+.highscore-score {
+    -fx-font-size: 20px;
+    -fx-translate-x: 30px;
+}
+
 /* ── Round Transition Screen – Retro overrides ─────────────────────────── */
 
 .round-transition-subtitle {
@@ -718,6 +735,81 @@
     -fx-font-weight: bold;
     -fx-text-fill: #00ff50;
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.70), 8, 0.30, 0, 0);
+}
+
+/* ---------- AvatarSelectOverlay – Retro Overrides ---------- */
+
+.avatar-backdrop {
+    -fx-background-color: rgba(0, 12, 4, 0.85);
+}
+
+.avatar-card {
+    -fx-background-color:
+        linear-gradient(to bottom,
+            rgba(0,255,80,0.08) 0%,
+            rgba(0,200,60,0.04) 50%,
+            rgba(0,255,80,0.08) 100%),
+        rgba(0, 18, 4, 0.94);
+    -fx-border-color: #00ff50;
+    -fx-border-width: 2;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.55), 40, 0.20, 0, 0);
+}
+
+.avatar-title {
+    -fx-font-family: "Courier New";
+    -fx-text-fill: #00ff50;
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.80), 12, 0.30, 0, 0);
+}
+
+.avatar-scroll-pane {
+    -fx-background-color: rgba(0,10,2,0.80);
+    -fx-background: transparent;
+    -fx-border-color: rgba(0,255,80,0.35);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+}
+
+.avatar-option {
+    -fx-background-color: rgba(0,15,5,0.60);
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: rgba(0,255,80,0.30);
+    -fx-border-width: 1.5;
+}
+
+.avatar-option-selected {
+    -fx-background-color: rgba(0,255,80,0.15);
+    -fx-border-color: #ff00c8;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.65), 14, 0.25, 0, 0);
+}
+
+.avatar-confirm-button {
+    -fx-font-family: "Courier New";
+    -fx-background-color: #00ff50;
+    -fx-text-fill: #000000;
+    -fx-font-weight: bold;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: #00ff50;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.65), 18, 0.26, 0, 0);
+}
+
+.avatar-cancel-button {
+    -fx-font-family: "Courier New";
+    -fx-background-color: #000000;
+    -fx-text-fill: #ff003c;
+    -fx-border-color: #ff003c;
+    -fx-border-width: 2;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.55), 16, 0.24, 0, 0);
 }
 
 

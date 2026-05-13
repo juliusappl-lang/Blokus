@@ -27,17 +27,10 @@ public class BlokusApplication extends Application {
             }
         }));
         NetworkManager.startLocalServer();
-        SoundManager.getInstance().playBackgroundMusic();
-        Parent root = FXMLLoader.load(
-                getClass().getResource("/de/blokus/gui/views/WelcomeView.fxml"));
 
-        Scene scene = new Scene(root, 1024, 768);
-        scene.getStylesheets().add(
-                getClass().getResource("/de/blokus/gui/css/style.css").toExternalForm());
+        SceneManager.switchTo(primaryStage, "WelcomeView.fxml");
 
-        ThemeManager.bindScene(scene);
         primaryStage.setTitle("Blokus");
-        primaryStage.setScene(scene);
         primaryStage.setMinWidth(800);
         primaryStage.setMinHeight(600);
         primaryStage.show();

@@ -1,7 +1,6 @@
 package de.blokus.gui;
 
 import java.net.URL;
-
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
@@ -12,13 +11,18 @@ public class SoundManager {
 
     private static SoundManager instance;
 
+    // Track URLs
+    private static final String MUSIC_DEFAULT = "/de/blokus/sounds/Blokus.mp3";
+    private static final String MUSIC_RETRO_LOBBY = "/de/blokus/sounds/Blokus-Retro-Lobby.mp3";
+    private static final String MUSIC_RETRO_GAME = "/de/blokus/sounds/Blokus-Retro-Game.mp3";
+
     private MediaPlayer backgroundMusicPlayer;
+    private String currentTrackPath;
     private double musicVolume = 0.75;
     private double masterVolume = 0.70;
     private boolean muted = false;
 
     private SoundManager() {
-        loadBackgroundMusic();
     }
 
     public static SoundManager getInstance() {
@@ -28,19 +32,53 @@ public class SoundManager {
         return instance;
     }
 
-    private void loadBackgroundMusic() {
+    /**
+     * Updates the background music based on the active theme and current view.
+     * 
+     * @param themeKey   The active theme key (e.g., ThemeManager.RETRO)
+     * @param isGameView True if the current view is a game view, false otherwise.
+     */
+    public void updateBackgroundMusic(String themeKey, boolean isGameView) {
+        String trackPath = MUSIC_DEFAULT;
+
+        if (ThemeManager.RETRO.equals(themeKey)) {
+            if (isGameView) {
+                trackPath = MUSIC_RETRO_GAME;
+            } else {
+                trackPath = MUSIC_RETRO_LOBBY;
+            }
+        }
+
+        playTrack(trackPath);
+    }
+
+    private void playTrack(String trackPath) {
+        if (trackPath.equals(currentTrackPath)) {
+            if (backgroundMusicPlayer != null && backgroundMusicPlayer.getStatus() != MediaPlayer.Status.PLAYING) {
+                backgroundMusicPlayer.play();
+            }
+            return;
+        }
+
+        if (backgroundMusicPlayer != null) {
+            backgroundMusicPlayer.stop();
+            backgroundMusicPlayer.dispose();
+        }
+
+        currentTrackPath = trackPath;
         try {
-            URL resource = getClass().getResource("/de/blokus/sounds/Blokus.mp3");
+            URL resource = getClass().getResource(trackPath);
             if (resource == null) {
-                System.err.println("Could not find background music file: Blokus.mp3");
+                System.err.println("Could not find music file: " + trackPath);
                 return;
             }
             Media media = new Media(resource.toExternalForm());
             backgroundMusicPlayer = new MediaPlayer(media);
             backgroundMusicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
             updateVolume();
+            backgroundMusicPlayer.play();
         } catch (Exception e) {
-            System.err.println("Error loading background music: " + e.getMessage());
+            System.err.println("Error loading music: " + trackPath + " - " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -48,6 +86,8 @@ public class SoundManager {
     public void playBackgroundMusic() {
         if (backgroundMusicPlayer != null && backgroundMusicPlayer.getStatus() != MediaPlayer.Status.PLAYING) {
             backgroundMusicPlayer.play();
+        } else if (backgroundMusicPlayer == null && currentTrackPath != null) {
+            playTrack(currentTrackPath);
         }
     }
 

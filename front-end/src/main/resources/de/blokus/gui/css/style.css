@@ -469,6 +469,21 @@
 	-fx-padding: 0 8 0 8;
 }
 
+.highscore-rank {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: rgba(231, 241, 252, 0.96);
+    -fx-translate-x: -25px;
+}
+
+.highscore-name {
+    -fx-translate-x: -10px;
+}
+
+.highscore-score {
+    -fx-translate-x: 10px;
+}
+
 .highscore-item ImageView {
 	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.36), 10, 0.12, 0, 3);
 }
@@ -1867,4 +1882,93 @@
     -fx-alignment: CENTER;
     -fx-padding: 4 0 6 0;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.40), 6, 0.10, 0, 1);
+}
+
+/* ---------- AvatarSelectOverlay ---------- */
+
+.avatar-backdrop {
+    -fx-background-color: rgba(10, 20, 35, 0.58);
+}
+
+.avatar-card {
+    -fx-background-color: linear-gradient(to bottom right, rgba(32,90,160,0.35), rgba(18,50,110,0.25));
+    -fx-background-radius: 24;
+    -fx-border-radius: 24;
+    -fx-border-color: rgba(180, 210, 245, 0.62);
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(three-pass-box, rgba(5, 14, 26, 0.92), 80, 0.32, 0, 32);
+}
+
+.avatar-card-content {
+    -fx-padding: 40;
+}
+
+.avatar-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: rgba(240, 250, 255, 0.98);
+    -fx-effect: dropshadow(gaussian, rgba(60, 120, 200, 0.35), 8, 0.18, 0, 2);
+}
+
+.avatar-grid {
+    -fx-padding: 14;
+    -fx-background-color: transparent;
+}
+
+.avatar-scroll-pane {
+    -fx-background-color: linear-gradient(to bottom right, rgba(25,65,130,0.45), rgba(15,40,90,0.35));
+    -fx-background: transparent;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.avatar-scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.avatar-option {
+    -fx-background-color: linear-gradient(to bottom right, rgba(70,130,180,0.22), rgba(50,100,150,0.12));
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(150,180,220,0.35);
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+}
+
+.avatar-option-selected {
+    -fx-background-color: linear-gradient(to bottom right, rgba(120,200,120,0.45), rgba(80,160,80,0.25));
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(150,255,150,0.88);
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(three-pass-box, rgba(100,200,100,0.35), 16, 0.24, 0, 0);
+}
+
+.avatar-confirm-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 28;
+    -fx-background-radius: 14;
+    -fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%);
+    -fx-text-fill: #1a2b3d;
+    -fx-border-color: rgba(255,248,220,0.82);
+    -fx-border-width: 0;
+    -fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.50), 20, 0.18, 0, 6);
+    -fx-cursor: hand;
+}
+
+.avatar-cancel-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 28;
+    -fx-background-radius: 14;
+    -fx-background-color: linear-gradient(to bottom, rgba(245,252,255,0.26) 0%, rgba(194,218,239,0.20) 100%);
+    -fx-text-fill: rgba(255, 255, 255, 0.96);
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 16, 0.14, 0, 4);
+    -fx-cursor: hand;
 }
