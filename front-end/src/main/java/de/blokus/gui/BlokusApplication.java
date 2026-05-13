@@ -15,6 +15,17 @@ public class BlokusApplication extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
 
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try{
+                String username = de.blokus.gui.service.SessionStore.getCurrentUsername();
+                if (username != null && !username.isBlank()){
+                    new de.blokus.gui.service.AuthService().logout();
+                    System.out.println("Logged out: " + username);
+                }
+            } catch (Exception e){
+                System.err.println("Logout failed: " + e.getMessage());
+            }
+        }));
         NetworkManager.startLocalServer();
         SoundManager.getInstance().playBackgroundMusic();
         Parent root = FXMLLoader.load(
