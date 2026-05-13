@@ -8,6 +8,7 @@ public final class ThemeManager {
 
     public static final String CLASSIC = "classic";
     public static final String RETRO   = "retro";
+    public static final String FUTURE  = "future";
 
     private static String activeTheme = CLASSIC;
     private static Scene  boundScene  = null;
@@ -24,6 +25,13 @@ public final class ThemeManager {
         Color.web("#c8913a"),   // amber
         Color.web("#b34040"),   // brick red
         Color.web("#5a9e5a")    // forest green
+    };
+
+    private static final Color[] COLORS_FUTURE = {
+        Color.web("#00a8ff"),
+        Color.web("#ff174d"),
+        Color.web("#00ff72"),
+        Color.web("#ffe600")
     };
 
     private ThemeManager() {}
@@ -51,7 +59,9 @@ public final class ThemeManager {
     }
 
     public static Color[] getPlayerColors() {
-        return RETRO.equals(activeTheme) ? COLORS_RETRO : COLORS_CLASSIC;
+        if (RETRO.equals(activeTheme)) return COLORS_RETRO;
+        if (FUTURE.equals(activeTheme)) return COLORS_FUTURE;
+        return COLORS_CLASSIC;
     }
 
     /** Re-applies the current theme stylesheet to the bound scene.
@@ -67,18 +77,27 @@ public final class ThemeManager {
             if (RETRO.equals(activeTheme)) {
                 String url = ThemeManager.class.getResource("/de/blokus/gui/css/theme-retro.css").toExternalForm();
                 boundScene.getStylesheets().add(url);
+            } else if (FUTURE.equals(activeTheme)) {
+                String url = ThemeManager.class.getResource("css/future.css").toExternalForm();
+                boundScene.getStylesheets().add(url);
             }
 
             if (boundScene.getRoot() != null) {
                 boundScene.getRoot().applyCss();
 
-                String imgName = RETRO.equals(activeTheme) ? "BackGround-Retro.png" : "BackGround.png";
+                String imgName = RETRO.equals(activeTheme)
+                        ? "BackGround-Retro.png"
+                        : FUTURE.equals(activeTheme)
+                                ? "Background-Future.png"
+                                : "BackGround.png";
                 java.net.URL imgUrl = ThemeManager.class.getResource("/de/blokus/images/" + imgName);
                 if (imgUrl != null) {
                     javafx.scene.image.Image bg = new javafx.scene.image.Image(imgUrl.toExternalForm());
-                    for (javafx.scene.Node n : boundScene.getRoot().lookupAll("#backgroundImage")) {
-                        if (n instanceof javafx.scene.image.ImageView iv) {
-                            iv.setImage(bg);
+                    for (String selector : new String[] { "#backgroundImage", "#backgroundimage" }) {
+                        for (javafx.scene.Node n : boundScene.getRoot().lookupAll(selector)) {
+                            if (n instanceof javafx.scene.image.ImageView iv) {
+                                iv.setImage(bg);
+                            }
                         }
                     }
                 }

@@ -179,19 +179,19 @@
                                           <Label fx:id="themeRetroCheckmark" managed="false" styleClass="theme-card-checkmark" text="✓" visible="false" StackPane.alignment="TOP_RIGHT" />
                                        </children>
                                     </StackPane>
-                                    <StackPane fx:id="themeNeonCard" onMouseClicked="#onThemeNeonClicked" styleClass="theme-card">
+                                    <StackPane fx:id="themeFutureCard" onMouseClicked="#onThemeFutureClicked" styleClass="theme-card">
                                        <children>
                                           <VBox alignment="TOP_CENTER" spacing="6.0">
                                              <children>
-                                                <ImageView fx:id="themeNeonImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
+                                                <ImageView fx:id="themeFutureImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
                                                    <image>
                                                       <Image url="@../../images/BackGround.png" />
                                                    </image>
                                                 </ImageView>
-                                                <Label fx:id="themeNeonLabel" styleClass="theme-card-label" text="Neon" />
+                                                <Label fx:id="themeFutureLabel" styleClass="theme-card-label" text="Future" />
                                              </children>
                                           </VBox>
-                                          <Label fx:id="themeNeonCheckmark" managed="false" styleClass="theme-card-checkmark" text="✓" visible="false" StackPane.alignment="TOP_RIGHT" />
+                                          <Label fx:id="themeFutureCheckmark" managed="false" styleClass="theme-card-checkmark" text="✓" visible="false" StackPane.alignment="TOP_RIGHT" />
                                        </children>
                                     </StackPane>
                                  </children>

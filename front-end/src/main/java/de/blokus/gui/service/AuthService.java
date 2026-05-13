@@ -59,7 +59,7 @@ public class AuthService {
             de.blokus.gui.ThemeManager.apply(
                 switch (themeIndex) {
                     case 2  -> "retro";
-                    case 3  -> "neon";
+                    case 3  -> "future";
                     default -> "classic";
                 }
             );

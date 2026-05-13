@@ -69,16 +69,16 @@ public class ProfileController {
     @FXML private Label themeClassicLabel;
     @FXML private ImageView themeRetroImage;
     @FXML private Label themeRetroLabel;
-    @FXML private ImageView themeNeonImage;
-    @FXML private Label themeNeonLabel;
+    @FXML private ImageView themeFutureImage;
+    @FXML private Label themeFutureLabel;
 
 	@FXML private StackPane themeClassicCard;
 	@FXML private StackPane themeRetroCard;
-	@FXML private StackPane themeNeonCard;
+	@FXML private StackPane themeFutureCard;
 
 	@FXML private Label themeClassicCheckmark;
 	@FXML private Label themeRetroCheckmark;
-	@FXML private Label themeNeonCheckmark;
+	@FXML private Label themeFutureCheckmark;
 
 	private String currentSelectedThemeName = "classic";
 
@@ -198,12 +198,11 @@ public class ProfileController {
 		selectThemeCard("retro");
 	}
 
-
-	//Sets the theme to 'neon' when the user clicks the Neon theme card.
+	//Sets the theme to 'future' when the user clicks the Future theme card.
 	// Theme is saved to database when user navigates back to Home.
 	@FXML
-	private void onThemeNeonClicked() {
-		selectThemeCard("neon");
+	private void onThemeFutureClicked() {
+		selectThemeCard("future");
 	}
 
 	
@@ -212,20 +211,20 @@ public class ProfileController {
 	private void selectThemeCard(String themeKey) {
 		currentSelectedThemeName = themeKey;
 		de.blokus.gui.ThemeManager.apply(themeKey);
-		if (themeClassicCard == null || themeRetroCard == null || themeNeonCard == null) {
+		if (themeClassicCard == null || themeRetroCard == null || themeFutureCard == null) {
 			return;
 		}
 
 		themeClassicCard.getStyleClass().remove("theme-card-selected");
 		themeRetroCard.getStyleClass().remove("theme-card-selected");
-		themeNeonCard.getStyleClass().remove("theme-card-selected");
+		themeFutureCard.getStyleClass().remove("theme-card-selected");
 
 		themeClassicCheckmark.setVisible(false);
 		themeClassicCheckmark.setManaged(false);
 		themeRetroCheckmark.setVisible(false);
 		themeRetroCheckmark.setManaged(false);
-		themeNeonCheckmark.setVisible(false);
-		themeNeonCheckmark.setManaged(false);
+		themeFutureCheckmark.setVisible(false);
+		themeFutureCheckmark.setManaged(false);
 
 		switch (themeKey) {
 			case "retro" -> {
@@ -233,10 +232,10 @@ public class ProfileController {
 				themeRetroCheckmark.setVisible(true);
 				themeRetroCheckmark.setManaged(true);
 			}
-			case "neon" -> {
-				themeNeonCard.getStyleClass().add("theme-card-selected");
-				themeNeonCheckmark.setVisible(true);
-				themeNeonCheckmark.setManaged(true);
+			case "future" -> {
+				themeFutureCard.getStyleClass().add("theme-card-selected");
+				themeFutureCheckmark.setVisible(true);
+				themeFutureCheckmark.setManaged(true);
 			}
 			default -> {
 				themeClassicCard.getStyleClass().add("theme-card-selected");
@@ -248,12 +247,12 @@ public class ProfileController {
 
 	
 	// Converts theme name string to database theme index.
-	 // Maps: classic -> 1, magic -> 2, neon -> 3.
+	 // Maps: classic -> 1, retro -> 2, future -> 3.
 	private int themeNameToIndex(String themeName) {
 		return switch (themeName) {
 			case "classic" -> 1;
 			case "retro"   -> 2;
-			case "neon"    -> 3;
+			case "future"  -> 3;
 			default        -> 1;
 		};
 	}
@@ -262,7 +261,7 @@ public class ProfileController {
 		return switch (themeIndex) {
 			case 1  -> "classic";
 			case 2  -> "retro";
-			case 3  -> "neon";
+			case 3  -> "future";
 			default -> "classic";
 		};
 	}
