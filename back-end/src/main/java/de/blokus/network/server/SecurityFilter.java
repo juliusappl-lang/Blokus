@@ -8,11 +8,15 @@ import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
 import java.util.Base64;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Provider
 public class SecurityFilter implements ContainerRequestFilter {
 
     private final UserRepository repository = UserRepository.getDatabaseInstance();
+
+    private static final Map<String, User> cache = new ConcurrentHashMap<>();
 
     @Override
     public void filter(ContainerRequestContext requestContext) {
@@ -47,15 +51,28 @@ public class SecurityFilter implements ContainerRequestFilter {
 
             String username = values[0];
             String password = values[1];
+
+            String cacheKey = username + ":" + password;
+            if (cache.containsKey(cacheKey)){
+                return;
+            }
+
             User user = repository.findByUsername(username);
             if (user == null || !SecurityUtils.verifyPassword(password, user.getPasswordHash())) {
                 abortWithUnauthorized(requestContext);
                 return;
             }
+
+            cache.put(cacheKey, user);
         } catch (Exception e) {
             abortWithUnauthorized(requestContext);
         }
     }
+
+    public static void emptyCache(String username, String password){
+        cache.remove(username + ":" + password);
+    }
+
     //if pass or user invalid - error 401 - Postman issues (405 method not allowed)
     private void abortWithUnauthorized(ContainerRequestContext requestContext) {
         requestContext.abortWith(
