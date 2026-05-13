@@ -51,14 +51,16 @@ public class DatabaseManager {
                      "themeIndex INTEGER DEFAULT 1, " +
                      "allTimeWins INTEGER DEFAULT 0" +
                      ");";
+        
+        long serverStartTime = System.currentTimeMillis();
         String cleanUp = "DELETE FROM active_logins WHERE loginTime < ?";
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
             stmt.execute(activeLoginsSql);
             System.out.println("Database initialized successfully.");
-            long logoutTime = System.currentTimeMillis() - (2 * 60 * 60 * 1000);
+            
             try (PreparedStatement pstmt = conn.prepareStatement(cleanUp)){
-                pstmt.setLong(1, logoutTime);
+                pstmt.setLong(1, serverStartTime);
                 pstmt.execute();
                 System.out.println("Inactive logins cleared");
             }
