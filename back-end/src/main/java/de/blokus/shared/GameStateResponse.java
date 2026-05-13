@@ -16,6 +16,7 @@ public class GameStateResponse {
     private String currentPlayer;
     private List<String> players = new ArrayList<>();
     private List<PlacedCell> occupiedCells = new ArrayList<>();
+    private long remainingTurnSeconds;
 
     public boolean isMoveAccepted() {
         return moveAccepted;
@@ -112,5 +113,14 @@ public class GameStateResponse {
 
     public void setOccupiedCells(List<PlacedCell> occupiedCells) {
         this.occupiedCells = occupiedCells;
+    }
+    //@author sestreit
+    public long getRemainingTurnSeconds() {
+        return remainingTurnSeconds;
+    }
+
+    //@author sestreit
+    public void setRemainingTurnSeconds(long remainingTurnSeconds) {
+        this.remainingTurnSeconds = remainingTurnSeconds;
     }
 }

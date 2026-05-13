@@ -61,6 +61,7 @@ public class GameResource {
         response.setMoveAccepted(moveAccepted);
         response.setGameOver(session.isFinished());
         response.setMessage(message);
+        response.setRemainingTurnSeconds(session.getRemainingTurnSeconds());
 
         if (!session.isFinished()) {
             de.blokus.game.Player current = session.getGameController().getCurrentPlayer();

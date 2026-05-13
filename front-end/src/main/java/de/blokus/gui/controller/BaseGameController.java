@@ -53,6 +53,7 @@ abstract class BaseGameController {
     @FXML protected ImageView backgroundImage;
     @FXML protected Pane vignetteLayer;
     @FXML protected Label turnLabel;
+    @FXML protected Label timerLabel;
 
     @FXML protected Label youScoreLabel;
     @FXML protected Label bot1ScoreLabel;
@@ -256,6 +257,33 @@ abstract class BaseGameController {
             if (labels[i] != null) labels[i].setText(String.valueOf(scores[i]));
     }
 
+    //@author sestreit
+    /* Updates the timer label to show the remaining seconds for the current turn.
+     * The label changes colour: green (≥30 s), yellow (10–29 s), red (< 10 s).
+     * Pass 0 to hide the label (e.g. during a bot turn or when the game is over)
+     */
+    protected void updateTimerLabel(long remainingSeconds) {
+        if (timerLabel == null) return;
+        if (remainingSeconds <= 0) {
+            timerLabel.setText("");
+            timerLabel.setStyle("");
+            return;
+        }
+        timerLabel.setText("⏱ " + remainingSeconds + "s");
+        String color;
+        if (remainingSeconds >= 30) {
+            color = "#4ade80"; // green
+        } else if (remainingSeconds >= 10) {
+            color = "#facc15"; // yellow
+        } else {
+            color = "#f87171"; // red
+        }
+        timerLabel.setStyle(
+            "-fx-text-fill: " + color + ";" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: 700;"
+        );
+    }
 
     /** @author juliappl */
     protected boolean hasPendingPlacement() {

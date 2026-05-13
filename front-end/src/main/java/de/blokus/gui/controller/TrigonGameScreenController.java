@@ -1239,6 +1239,7 @@ public class TrigonGameScreenController extends BaseGameController {
         updateTurnLabel();
         updateScoreboardTurnHighlight();
         refreshPaletteForCurrentPlayer();
+        updateTimerLabel(response.getRemainingTurnSeconds());
     }
 
     /**

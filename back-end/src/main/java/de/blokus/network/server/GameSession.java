@@ -12,16 +12,31 @@ import de.blokus.shared.PlacedCell;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import de.blokus.ai.EasyBot;
 
 public class GameSession {
+    private static final long TURN_TIMEOUT_SECONDS = 60;
+
     private final String gameId;
     private final String lobbyId;
     private final BlokusMode gameMode;
     private final List<String> playerNames;
     private String status;
     private final GameController gameController;
-    private String forcedWinner; 
+    private String forcedWinner;
+
+    private final ScheduledExecutorService timerExecutor =
+            Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "turn-timer");
+                t.setDaemon(true);
+                return t;
+            });
+    private ScheduledFuture<?> turnTimerFuture;
+    private volatile long turnStartTime = System.currentTimeMillis();
 
     public GameSession(String lobbyId, BlokusMode gameMode, List<String> playerNames) {
         this.gameId = UUID.randomUUID().toString();
@@ -37,6 +52,8 @@ public class GameSession {
         while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
             gameController.executeBotTurn();
         }
+
+        resetTurnTimer();
     }
 
     private GameController buildGameController(List<String> names, BlokusMode mode) {
@@ -86,12 +103,12 @@ public class GameSession {
         }
     }
 
-    public boolean applyMove(GameMoveRequest move) {
+    public synchronized boolean applyMove(GameMoveRequest move) {
         if (!"RUNNING".equals(status) || move == null) return false;
 
         Player currentPlayer = gameController.getCurrentPlayer();
 
-        
+
         if (!currentPlayer.getName().equals(move.getUsername())) return false;
 
         Piece piece = findPiece(currentPlayer, move.getPieceId());
@@ -113,9 +130,67 @@ public class GameSession {
             if (gameController.isGameOver()) {
                 status = "FINISHED";
             }
+            resetTurnTimer();
         }
 
         return success;
+    }
+
+    //@author sestreit
+    // Called by the turn timer when a human player's 60 s have elapsed. 
+    private synchronized void executeTimeoutMove() {
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) return;
+        Player current = gameController.getCurrentPlayer();
+        if (current.isBot()) return; // safety check
+
+        System.out.println("[TIMER] Turn timeout for player: " + current.getName() + " – EasyBot takes over");
+
+        EasyBot bot = new EasyBot();
+        if (!(gameController.getBoard() instanceof de.blokus.game.AbstractBoard abstractBoard)) return;
+
+        de.blokus.ai.Move decision = bot.findNextMove(current, abstractBoard);
+        if (decision != null) {
+            Piece piece = decision.getPiece();
+            if (piece != null && decision.getShape() != null) piece.setShape(decision.getShape());
+            if (piece != null) gameController.makeMove(piece, decision.getX(), decision.getY());
+        } else {
+            gameController.skipPlayer();
+        }
+
+        // Let any subsequent bot turns run through
+        while (!gameController.isGameOver() && gameController.getCurrentPlayer().isBot()) {
+            gameController.executeBotTurn();
+        }
+        if (gameController.isGameOver()) {
+            status = "FINISHED";
+        }
+
+        resetTurnTimer();
+    }
+
+    //@author sestreit
+    /* Cancels any running turn timer and starts a fresh 60-second countdown
+     * for the current player (only when the current player is human).
+     */
+    private void resetTurnTimer() {
+        turnStartTime = System.currentTimeMillis();
+        if (turnTimerFuture != null) {
+            turnTimerFuture.cancel(false);
+            turnTimerFuture = null;
+        }
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) return;
+        if (gameController.getCurrentPlayer().isBot()) return;
+        turnTimerFuture = timerExecutor.schedule(this::executeTimeoutMove,
+                TURN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+    }
+
+    //@author sestreit
+    // Returns the seconds remaining in the current player's turn (0 if not applicable). 
+    public long getRemainingTurnSeconds() {
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) return 0;
+        if (gameController.getCurrentPlayer().isBot()) return 0;
+        long elapsed = (System.currentTimeMillis() - turnStartTime) / 1000;
+        return Math.max(0, TURN_TIMEOUT_SECONDS - elapsed);
     }
 
     private Piece findPiece(Player player, String pieceId) {
@@ -273,7 +348,17 @@ public class GameSession {
         }
 
         status = "FINISHED";
+        cancelTurnTimer();
         return true;
+    }
+
+    //@author sestreit
+    private void cancelTurnTimer() {
+        if (turnTimerFuture != null) {
+            turnTimerFuture.cancel(false);
+            turnTimerFuture = null;
+        }
+        timerExecutor.shutdownNow();
     }
 
     private Player findPlayerByName(String username) {

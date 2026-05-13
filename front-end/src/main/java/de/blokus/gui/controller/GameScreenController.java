@@ -689,6 +689,8 @@ public class GameScreenController extends BaseGameController {
         }
         if (currentPlayerIndex >= 0 && currentPlayerIndex < PLAYER_COLORS().length)
             turnLabel.setTextFill(PLAYER_COLORS()[currentPlayerIndex].deriveColor(0, 1, 1.2, 1));
+
+        updateTimerLabel(response.getRemainingTurnSeconds());
     }
 
     // @author sagarip

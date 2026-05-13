@@ -858,6 +858,13 @@
 	-fx-font-weight: bold;
 	-fx-padding: 0 12 0 0;
 	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.62), 5, 0.12, 0, 1);
+}
+
+.game-timer-label {
+	-fx-text-fill: #4ade80;
+	-fx-font-size: 13px;
+	-fx-font-weight: 700;
+	-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.50), 4, 0.10, 0, 1);
 }/* --- Final floating three-card layout overrides --- */
 .game-no-overlay {
     -fx-background-color: transparent;
