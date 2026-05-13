@@ -1404,31 +1404,31 @@ public class TrigonGameScreenController extends BaseGameController {
         // 1 triangle
         addPiece("101", false, 0, 0);
         // 2 triangles
-        addPiece("102", false, 0, 0,  1, 0);
+        addPiece("102", false, 0, 0,  0, 1);
         // 3 triangles
-        addPiece("103", false, 0, 0,  1, 0,  2, 0);
+        addPiece("103", false, 0, 0,  0, 1,  0, 2);
         // 4 triangles
-        addPiece("104", false, 0, 0,  1, 0,  2, 0,  3, 0);
-        addPiece("105", false, 0, 0,  1, 0,  1, 1,  2, 0);
-        addPiece("106", true,  0, 0,  1, 0,  2, 0,  2, 1);
+        addPiece("104", false, 0, 0,  0, 1,  0, 2,  0, 3);
+        addPiece("105", false, 0, 0,  0, 1,  1, 1,  0, 2);
+        addPiece("106", true,  0, 0,  0, 1,  0, 2,  1, 2);
         // 5 triangles
-        addPiece("107", false, 0, 0,  1, 0,  2, 0,  3, 0,  4, 0);
-        addPiece("108", false, 0, 0,  1, 0,  1, 1,  2, 0,  3, 0);
-        addPiece("109", true,  0, 0,  0, 1,  1, 0,  2, 0,  2, 1);
-        addPiece("110", false, 0, 0,  1, 0,  2, 0,  3, 0,  3, 1);
+        addPiece("107", false, 0, 0,  0, 1,  0, 2,  0, 3,  0, 4);
+        addPiece("108", false, 0, 0,  0, 1,  1, 1,  0, 2,  0, 3);
+        addPiece("109", true,  0, 0,  1, 0,  0, 1,  0, 2,  1, 2);
+        addPiece("110", false, 0, 0,  0, 1,  0, 2,  0, 3,  1, 3);
         // 6 triangles
-        addPiece("111", false, 0, 0,  1, 0,  2, 0,  3, 0,  4, 0,  5, 0);
-        addPiece("112", false, 0, 0,  1, 0,  1, 1,  2, 0,  3, 0,  4, 0);
-        addPiece("113", true,  0, 0,  0, 1,  1, 0,  1, 1,  2, 0,  2, 1);
-        addPiece("114", true,  0, 0,  1, 0,  2, 0,  3, 0,  4, 0,  4, 1);
-        addPiece("115", true,  0, 0,  1, 0,  2, 0,  2, 1,  3, 0,  4, 0);
-        addPiece("116", false, 0, 0,  0, 1,  1, 0,  1, 1,  2, 0,  3, 0);
-        addPiece("117", false, 0, 0,  1, 0,  2, 0,  2, 1,  3, 0,  3, 1);
-        addPiece("118", true,  0, 0,  1, 0,  1, 1,  2, 0,  2, 1,  3, 0);
-        addPiece("119", false, 0, 0,  0, 1,  1, 0,  1, 1,  2, 0,  2, 1);
-        addPiece("120", true,  0, 1,  1, 1,  2, 0,  2, 1,  3, 0,  4, 0);
-        addPiece("121", false, 0, 0,  1, 0,  2, 0,  3, 0,  3, 1,  4, 1);
-        addPiece("122", true,  0, 1,  1, 0,  1, 1,  2, 0,  2, 1,  3, 0);
+        addPiece("111", false, 0, 0,  0, 1,  0, 2,  0, 3,  0, 4,  0, 5);
+        addPiece("112", false, 0, 0,  0, 1,  1, 1,  0, 2,  0, 3,  0, 4);
+        addPiece("113", true,  0, 0,  1, 0,  0, 1,  1, 1,  0, 2,  1, 2);
+        addPiece("114", true,  0, 0,  0, 1,  0, 2,  0, 3,  0, 4,  1, 4);
+        addPiece("115", true,  0, 0,  0, 1,  0, 2,  1, 2,  0, 3,  0, 4);
+        addPiece("116", false, 0, 0,  1, 0,  0, 1,  1, 1,  0, 2,  0, 3);
+        addPiece("117", false, 0, 0,  0, 1,  0, 2,  1, 2,  0, 3,  1, 3);
+        addPiece("118", true,  0, 0,  0, 1,  1, 1,  0, 2,  1, 2,  0, 3);
+        addPiece("119", false, 0, 0,  1, 0,  0, 1,  1, 1,  0, 2,  1, 2);
+        addPiece("120", true,  1, 0,  1, 1,  0, 2,  1, 2,  0, 3,  0, 4);
+        addPiece("121", false, 0, 0,  0, 1,  0, 2,  0, 3,  1, 3,  1, 4);
+        addPiece("122", true,  1, 0,  0, 1,  1, 1,  0, 2,  1, 2,  0, 3);
     }
 
     /**
