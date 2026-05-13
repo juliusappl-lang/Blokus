@@ -350,6 +350,25 @@ abstract class BaseGameController {
      */
     @FXML
     protected void onEndGameClicked() {
+        String gameId = de.blokus.gui.service.SessionStore.getCurrentGameId();
+        if (gameId != null && !gameId.isBlank()) {
+            try {
+                // If in a multiplayer session, notify the server first.
+                // The polling will then pick up the FINISHED status and trigger the transition for everyone.
+                new de.blokus.gui.service.AuthService().endGame(gameId);
+                return;
+            } catch (Exception e) {
+                LOGGER.log(Level.WARNING, "Failed to end game on server", e);
+                // Fallback to local end if server call fails
+            }
+        }
+        triggerGameEndTransition();
+    }
+
+    /**
+     * Performs the actual UI transition to the endgame or next round screen.
+     */
+    protected void triggerGameEndTransition() {
         clearDragState();
         stopPulse();
         stopGameStatePolling();

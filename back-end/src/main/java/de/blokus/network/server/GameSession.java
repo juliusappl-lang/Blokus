@@ -347,6 +347,15 @@ return true;
         return true;
     }
 
+    /**
+     * Forces the game to end immediately for debug/skip purposes.
+     * Sets status to FINISHED and cancels timers.
+     */
+    public synchronized void forceEndGame() {
+        this.status = "FINISHED";
+        cancelTurnTimer();
+    }
+
     //@author sestreit
     private void cancelTurnTimer() {
         if (turnTimerFuture != null) {

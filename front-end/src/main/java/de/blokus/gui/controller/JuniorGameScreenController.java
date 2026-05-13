@@ -107,6 +107,7 @@ public class JuniorGameScreenController {
     private final int[] playerScores = new int[PLAYER_COUNT];
     private final boolean[] firstMoveDone = new boolean[PLAYER_COUNT];
     private final boolean[] lastTurnPassed = new boolean[PLAYER_COUNT];
+    private Timeline gameStatePolling;
 
     private String activeDragPieceId;
     private int hoverRow = -1;
@@ -138,6 +139,7 @@ public class JuniorGameScreenController {
         updateTurnLabel();
         updateScoreboardTurnHighlight();
         startTurnCountdown();
+        startGameStatePolling();
         UiAnimations.setupButtonHoverAnimation(backToLobbyButton);
         UiAnimations.setupButtonHoverAnimation(endGameButton);
         UiAnimations.setupButtonHoverAnimation(rotateButton);
@@ -921,10 +923,23 @@ public class JuniorGameScreenController {
 
     private void finishGame() {
         stopTurnCountdown();
+        stopGameStatePolling();
         Stage stage = SceneManager.getStage(rootPane);
         try {
-            EndGameController.setFinalScores(playerNames, playerScores);
-            SceneManager.switchTo(stage, "EndGameView.fxml");
+            if (RoundSession.isActive()) {
+                RoundSession.recordRoundResult(playerScores);
+                de.blokus.gui.service.SessionStore.setCurrentGameId(null);
+                if (RoundSession.hasMoreRounds()) {
+                    SceneManager.switchTo(stage, "RoundTransitionView.fxml");
+                } else {
+                    EndGameController.setFinalScores(RoundSession.getPlayerNames(), RoundSession.getCumulativeScores());
+                    RoundSession.reset();
+                    SceneManager.switchTo(stage, "EndGameView.fxml");
+                }
+            } else {
+                EndGameController.setFinalScores(playerNames, playerScores);
+                SceneManager.switchTo(stage, "EndGameView.fxml");
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -932,6 +947,15 @@ public class JuniorGameScreenController {
 
     @FXML
     private void onEndGameClicked() {
+        String gameId = de.blokus.gui.service.SessionStore.getCurrentGameId();
+        if (gameId != null && !gameId.isBlank()) {
+            try {
+                new de.blokus.gui.service.AuthService().endGame(gameId);
+                return;
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
         finishGame();
     }
 
@@ -1012,6 +1036,31 @@ public class JuniorGameScreenController {
         private PieceTemplate(String id, boolean[][] shape) {
             this.id = id;
             this.shape = shape;
+        }
+    }
+
+    private void startGameStatePolling() {
+        String gameId = de.blokus.gui.service.SessionStore.getCurrentGameId();
+        if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
+
+        gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+            try {
+                de.blokus.shared.GameStateResponse resp = new de.blokus.gui.service.AuthService().getGameState(gameId);
+                if (resp != null && resp.isGameOver()) {
+                    finishGame();
+                }
+            } catch (Exception ex) {
+                // Ignore polling errors
+            }
+        }));
+        gameStatePolling.setCycleCount(Animation.INDEFINITE);
+        gameStatePolling.play();
+    }
+
+    private void stopGameStatePolling() {
+        if (gameStatePolling != null) {
+            gameStatePolling.stop();
+            gameStatePolling = null;
         }
     }
 }

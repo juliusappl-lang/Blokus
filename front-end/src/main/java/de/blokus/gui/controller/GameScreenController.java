@@ -448,6 +448,10 @@ public class GameScreenController extends BaseGameController {
         updateTurnLabelFromGameState(response);
         updateScoreboardTurnHighlight();
         refreshPaletteForLocalPlayer();
+
+        if (response.isGameOver()) {
+            triggerGameEndTransition();
+        }
     }
 
     // @author sagarip / @author juliappl

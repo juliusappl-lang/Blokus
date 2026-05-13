@@ -101,5 +101,20 @@ public class GameResource {
 
         return Response.ok(toGameStateResponse(session, true, "Player left game")).build();
     }
+    @POST
+    @Path("/{gameId}/end")
+    public Response endGame(@PathParam("gameId") String gameId) {
+        GameSession session = manager.getGameSession(gameId);
+
+        if (session == null) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"Game not found\"}")
+                    .build();
+        }
+
+        session.forceEndGame();
+
+        return Response.ok(toGameStateResponse(session, true, "Game ended by user")).build();
+    }
 
 }
