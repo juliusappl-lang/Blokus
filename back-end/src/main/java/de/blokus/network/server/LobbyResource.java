@@ -83,6 +83,11 @@ public class LobbyResource {
         lobbyR.setGameMode(lobby.getGameMode());
         lobbyR.setStatus(lobby.getStatus());
         lobbyR.setPlayers(lobby.getPlayers());
+
+        GameSession session = manager.getGameSessionByLobbyId(lobby.getLobbyId());
+        if (session != null) {
+            lobbyR.setGameId(session.getGameId());
+        }
         
         return lobbyR; 
     }

@@ -14,9 +14,18 @@ public class LobbyResponse {
     private String hostUsername;
     private BlokusMode gameMode;
     private String status;
+    private String gameId;
     private List<String> players = new ArrayList<>();
 
     public LobbyResponse() {
+    }
+
+    public String getGameId() {
+        return gameId;
+    }
+
+    public void setGameId(String gameId) {
+        this.gameId = gameId;
     }
 
     public String getLobbyId() {

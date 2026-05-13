@@ -210,6 +210,10 @@ public class LobbyController {
                 javafx.application.Platform.runLater(() -> {
                     displayLobbyPlayers(lobby);
                     displayNewMessages(messages);
+
+                    if ("RUNNING".equals(lobby.getStatus()) && !currentUserIsHost) {
+                        handleRemoteGameStart(lobby);
+                    }
                 });
 
             } catch (Exception e) {
@@ -1050,5 +1054,57 @@ public class LobbyController {
         ParallelTransition anim = new ParallelTransition(fall, tumble, fadeOut);
         anim.setOnFinished(e -> particleLayer.getChildren().remove(piece));
         anim.play();
+    }
+
+    private void handleRemoteGameStart(LobbyResponse lobby) {
+        if (lobbyRefreshTimeline != null) {
+            lobbyRefreshTimeline.stop();
+        }
+
+        SessionStore.setCurrentGameId(lobby.getGameId());
+        LobbyDiscoveryService.stopBroadcastingLobby();
+
+        String[] names = new String[4];
+        boolean[] active = new boolean[4];
+        int count = 0;
+        List<String> players = lobby.getPlayers();
+        if (players != null) {
+            for (int i = 0; i < names.length && i < players.size(); i++) {
+                names[i] = players.get(i);
+                active[i] = names[i] != null && !names[i].isBlank();
+                if (active[i]) {
+                    count++;
+                }
+            }
+        }
+        SessionStore.setPlayerNames(names);
+        SessionStore.setActiveSlots(active);
+        SessionStore.setPlayerCount(count);
+
+        final String[] finalNames = names;
+        animateExit(() -> {
+            try {
+                Stage stage = (Stage) rootPane.getScene().getWindow();
+                String targetView;
+                
+                if (isRoundModeEnabled()) {
+                    List<String> variants = buildVariantList();
+                    if (variants.isEmpty()) {
+                        String mode = lobby.getGameMode() != null ? lobby.getGameMode().toString() : "Classic";
+                        variants.add(mode);
+                    }
+                    RoundSession.start(variants, finalNames);
+                    targetView = RoundSession.currentVariantFxml();
+                } else {
+                    RoundSession.reset();
+                    String mode = lobby.getGameMode() != null ? lobby.getGameMode().toString() : "Classic";
+                    targetView = "Trigon".equalsIgnoreCase(mode) ? "TrigonModeGameView.fxml" : "GameView.fxml";
+                }
+                SceneManager.switchTo(stage, targetView);
+                stage.setFullScreen(true);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
     }
 }
