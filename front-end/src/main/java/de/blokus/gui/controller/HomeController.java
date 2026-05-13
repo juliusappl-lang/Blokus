@@ -221,6 +221,7 @@ public class HomeController {
             }
 
             javafx.application.Platform.runLater(() -> {
+				updateHighscoreList(playerData);
 				String currentUsername = SessionStore.getCurrentUsername();
 				for (de.blokus.shared.User u : leaderboard) {
 					if (u.getUsername() != null && u.getUsername().equalsIgnoreCase(currentUsername)) {
@@ -228,7 +229,6 @@ public class HomeController {
 						break;
 					}
 				}
-				updateHighscoreList(playerData);
 			});
         } else {
             System.err.println("Leaderboard fetch failed: " + lbResp.statusCode());
@@ -591,7 +591,9 @@ public class HomeController {
 		divider.setAlignment(Pos.CENTER);
 		divider.setStyle("-fx-font-size: 10px; -fx-opacity: 0.5;");
 
-		highscoreVBox.getChildren().addAll(yourStatsLabel, hbox, divider);
+		highscoreVBox.getChildren().add(0, divider);
+		highscoreVBox.getChildren().add(0, hbox);
+		highscoreVBox.getChildren().add(0, yourStatsLabel);
 	}
 
 }
