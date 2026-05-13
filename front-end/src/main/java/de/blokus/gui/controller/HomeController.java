@@ -164,12 +164,16 @@ public class HomeController {
 				try {
 					Integer userId = SessionStore.getCurrentUserId();
 					if (userId == null) return;
+					String authHeader = "Basic " + java.util.Base64.getEncoder()
+					.encodeToString((SessionStore.getCurrentUsername() + ":"
+                           + SessionStore.getCurrentPassword()).getBytes());
 
 					HttpClient client = HttpClient.newHttpClient();
 					String url = NetworkManager.getBaseUrl() + "/users/preferences/" + userId;
 
 					HttpRequest req = HttpRequest.newBuilder()
 						.uri(URI.create(url))
+						.header("Authorization", authHeader)
 						.GET()
 						.build();
 
@@ -193,7 +197,35 @@ public class HomeController {
 							System.err.println("Failed to parse preferences JSON: " + e.getMessage());
 						}
 					}
-				} catch (Exception e) {
+					 HttpRequest lbReq = HttpRequest.newBuilder()
+            .uri(URI.create(NetworkManager.getBaseUrl() + "/users/leaderboard"))
+            .header("Authorization", authHeader)
+            .GET()
+            .build();
+
+        HttpResponse<String> lbResp = client.send(lbReq, HttpResponse.BodyHandlers.ofString());
+        if (lbResp.statusCode() == 200) {
+            ObjectMapper mapper = new ObjectMapper();
+            List<de.blokus.shared.User> leaderboard = mapper.readValue(
+                lbResp.body(),
+                mapper.getTypeFactory().constructCollectionType(List.class, de.blokus.shared.User.class)
+            );
+
+            List<Object[]> playerData = new ArrayList<>();
+            for (de.blokus.shared.User u : leaderboard) {
+                playerData.add(new Object[]{
+                    u.getUsername(),
+                    u.getAllTimeWins(),
+                    u.getAvatarIndex()
+                });
+            }
+
+            javafx.application.Platform.runLater(() -> updateHighscoreList(playerData));
+        } else {
+            System.err.println("Leaderboard fetch failed: " + lbResp.statusCode());
+        }
+
+		} catch (Exception e) {
 					System.err.println("Error fetching user preferences: " + e.getMessage());
 				}
 			}).start();
@@ -209,9 +241,9 @@ public class HomeController {
 	
 	private static String indexToThemeName(int index){
 		return switch(index){
-			case 2 -> "Retro";
-			case 3 -> "Future";
-			default -> "Classic";
+			case 2 -> "retro";
+			case 3 -> "future";
+			default -> "classic";
 		};
 	}
 
@@ -256,7 +288,6 @@ public class HomeController {
 		} catch (IOException e) {
 			e.printStackTrace();
 		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}
