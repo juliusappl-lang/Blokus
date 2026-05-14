@@ -96,6 +96,7 @@ public class EndGameController {
     private ImageView player4AvatarImage;
 
     public static void setFinalScores(String[] names, int[] scores) {
+        winRecordedForCurrentEnd = false;
         boolean[] active = SessionStore.getActiveSlots();
         List<LeaderboardEntry> entries = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
@@ -136,6 +137,57 @@ public class EndGameController {
         UiAnimations.clickButtonSound(shareButton);
         UiAnimations.setupButtonHoverAnimation(homeButton);
         UiAnimations.clickButtonSound(homeButton);
+
+        recordWinIfApplicable();
+    }
+
+    //@author sestreit
+    /**
+     * If the currently logged-in user finished first, increments their
+     * allTimeWins counter in the database via POST /users/increment-wins/{userId}.
+     * Runs in a background thread so we never block the JavaFX thread; idempotent
+     * because we guard with a static flag per game-end transition.
+     */
+    private static boolean winRecordedForCurrentEnd = false;
+    private void recordWinIfApplicable() {
+        if (winRecordedForCurrentEnd) return;
+        if (finalLeaderboard == null || finalLeaderboard.isEmpty()) return;
+        if (!isCurrentUser(finalLeaderboard.get(0).name())) return;
+        if (!SessionStore.isLoggedIn()) return;
+        Integer userId = SessionStore.getCurrentUserId();
+        if (userId == null) return;
+        winRecordedForCurrentEnd = true;
+
+        String authHeader = "Basic " + java.util.Base64.getEncoder()
+                .encodeToString((SessionStore.getCurrentUsername() + ":"
+                        + SessionStore.getCurrentPassword()).getBytes());
+        new Thread(() -> {
+            try {
+                java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+                String url = de.blokus.network.server.NetworkManager.getBaseUrl()
+                        + "/users/increment-wins/" + userId;
+                java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                        .uri(java.net.URI.create(url))
+                        .header("Authorization", authHeader)
+                        .POST(java.net.http.HttpRequest.BodyPublishers.noBody())
+                        .build();
+                java.net.http.HttpResponse<String> resp = client.send(
+                        req, java.net.http.HttpResponse.BodyHandlers.ofString());
+                if (resp.statusCode() == 200) {
+                    System.out.println("[WIN] recorded for userId=" + userId
+                            + " username='" + SessionStore.getCurrentUsername() + "'");
+                } else {
+                    System.err.println("[WIN] increment failed userId=" + userId
+                            + " status=" + resp.statusCode()
+                            + " body=" + resp.body());
+                    winRecordedForCurrentEnd = false;
+                }
+            } catch (Exception e) {
+                System.err.println("[WIN] increment threw: " + e.getMessage());
+                e.printStackTrace();
+                winRecordedForCurrentEnd = false;
+            }
+        }, "win-recorder").start();
     }
 
     @FXML
@@ -206,46 +258,9 @@ public class EndGameController {
 
     @FXML
     private void onBackHomeClicked() {
+        recordWinIfApplicable();
         SessionStore.clearGameContext();
-        boolean currentUserWon = !finalLeaderboard.isEmpty()
-                && isCurrentUser(finalLeaderboard.get(0).name());
-
-        if (currentUserWon && SessionStore.isLoggedIn()) {
-            Integer userId = SessionStore.getCurrentUserId();
-            String authHeader = "Basic " + java.util.Base64.getEncoder()
-                    .encodeToString((SessionStore.getCurrentUsername() + ":"
-                            + SessionStore.getCurrentPassword()).getBytes());
-
-            new Thread(() -> {
-                try {
-                    java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
-                    java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
-                            .uri(java.net.URI.create(
-                                    de.blokus.network.server.NetworkManager.getBaseUrl()
-                                            + "/users/increment-wins/" + userId))
-                            .header("Authorization", authHeader)
-                            .POST(java.net.http.HttpRequest.BodyPublishers.noBody())
-                            .build();
-
-                    java.net.http.HttpResponse<String> resp = client.send(
-                            req, java.net.http.HttpResponse.BodyHandlers.ofString());
-
-                    if (resp.statusCode() == 200) {
-                        System.out.println("✓ Win recorded for userId=" + userId);
-                    } else {
-                        System.err.println("Failed to record win: " + resp.statusCode());
-                    }
-                } catch (Exception e) {
-                    System.err.println("Error recording win: " + e.getMessage());
-                } finally {
-                    // Navigate home whether the DB write succeeded or not
-                    javafx.application.Platform.runLater(() -> navigateTo("HomeView.fxml"));
-                }
-            }).start();
-
-        } else {
-            navigateTo("HomeView.fxml");
-        }
+        navigateTo("HomeView.fxml");
     }
 
     private void navigateTo(String fxmlFile) {

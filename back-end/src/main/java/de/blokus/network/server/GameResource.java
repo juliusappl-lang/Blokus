@@ -3,7 +3,6 @@ package de.blokus.network.server;
 
 import de.blokus.shared.GameMoveRequest;
 import de.blokus.shared.GameStateResponse;
-import de.blokus.shared.PlayerStats;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -70,11 +69,6 @@ public class GameResource {
 
         if (session.isFinished() && session.getWinner() != null) {
             response.setMessage("Game over! Winner: " + session.getWinner());
-            try {
-                PlayerStats.getInstance().incrementWins(session.getWinner());
-            } catch (Exception e) {
-                System.err.println("Failed to update winner stats: " + e.getMessage());
-            }
         }
 
         return response;

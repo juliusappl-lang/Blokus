@@ -31,11 +31,12 @@ public class PlayerStats {
     }
 
     public boolean incrementWins(String username) throws Exception{
-        String sql = "UPDATE users SET allTimeWins = allTimeWins + 1 WHERE username = ? ";
+        if (username == null || username.isBlank()) return false;
+        String sql = "UPDATE users SET allTimeWins = COALESCE(allTimeWins, 0) + 1 WHERE username = ?";
         try (Connection con = DatabaseManager.getConnection();
         PreparedStatement pstmt  = con.prepareStatement(sql)){
             pstmt.setString(1, username);
-            pstmt.executeUpdate();
+            pstmt.execute();
             return true;
         } catch (SQLException e){
             e.printStackTrace();

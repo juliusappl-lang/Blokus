@@ -267,17 +267,21 @@ public class UserRepository {
     }
 
     public boolean incrementWins(int userId) throws Exception {
-        String sql = "UPDATE users SET allTimeWins = allTimeWins + 1 WHERE playerID = ?";
+        String sql = "UPDATE users SET allTimeWins = COALESCE(allTimeWins, 0) + 1 WHERE playerID = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, userId);
-            int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;
+            pstmt.execute();
+            System.out.println("[WIN-DB] incrementWins userId=" + userId + " executed.");
+            return true;
 
         } catch (SQLException e) {
-            System.err.println("Database Error incrementing wins: " + e.getMessage());
+            System.err.println("[WIN-DB] incrementWins userId=" + userId
+                    + " threw SQLException: " + e.getMessage()
+                    + " | SQLState=" + e.getSQLState()
+                    + " | errorCode=" + e.getErrorCode());
             e.printStackTrace();
             return false;
         }
