@@ -39,7 +39,6 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -527,7 +526,7 @@ public class HomeController {
 	}
 
 	//@author sdyulger
-	private void addPersonalStatsHeader(String username, int wins, int avatarIndex) {		
+	private void addPersonalStatsHeader(String username, int wins, int avatarIndex) {
 		Label yourStatsLabel = new Label("YOUR STATS");
 		yourStatsLabel.getStyleClass().add("highscore-name");
 		yourStatsLabel.setMaxWidth(Double.MAX_VALUE);
@@ -540,32 +539,29 @@ public class HomeController {
 		hbox.setSpacing(0);
 		hbox.getStyleClass().addAll("highscore-item", "endgame-row-you");
 
-		// Avatar
+
 		StackPane avatarStackPane = new StackPane();
 		avatarStackPane.setPrefHeight(62.0);
-		avatarStackPane.setPrefWidth(96.0); // same width as medal/rank slot
+		avatarStackPane.setPrefWidth(96.0);
 		avatarStackPane.setAlignment(Pos.CENTER);
+		avatarStackPane.setPickOnBounds(false);
 
 		ImageView avatarImageView = new ImageView();
-		avatarImageView.setFitHeight(104.0);
-		avatarImageView.setFitWidth(104.0);
-		avatarImageView.setPreserveRatio(true);
-		Circle clip = new Circle(52.0);
-		clip.setCenterX(52.0);
-		clip.setCenterY(52.0);
-		avatarImageView.setClip(clip);
-
+		avatarImageView.setPickOnBounds(true);
+		AvatarSelectOverlay.fitAvatarIntoRing(avatarImageView, 55.0);
 		try {
-			String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
-			avatarImageView.setImage(new Image(
-				getClass().getResource("/de/blokus/images/" + avatarFile).toExternalForm()));
+			String avatarFilename = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
+			if (!AvatarSelectOverlay.setAvatarImage(avatarImageView, avatarFilename, 55.0)) {
+				System.err.println("Error loading personal avatar for index: " + avatarIndex);
+			}
 		} catch (Exception e) {
-			System.err.println("Error loading personal avatar");
+			System.err.println("Error loading personal avatar for index: " + avatarIndex);
 		}
 
 		ImageView ringImageView = new ImageView();
 		ringImageView.setFitHeight(55.0);
 		ringImageView.setFitWidth(52.0);
+		ringImageView.setPickOnBounds(true);
 		ringImageView.setPreserveRatio(true);
 		try {
 			ringImageView.setImage(new Image(
@@ -578,6 +574,7 @@ public class HomeController {
 
 		Label nameLabel = new Label(username);
 		nameLabel.getStyleClass().add("highscore-name");
+		HBox.setMargin(nameLabel, new Insets(0, 0, 0, 28.0));
 
 		Label winsLabel = new Label(wins + " WINS");
 		winsLabel.getStyleClass().add("highscore-score");
