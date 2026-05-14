@@ -68,7 +68,7 @@
                   <Button fx:id="joinGameButton" layoutX="60.0" layoutY="331.0" onAction="#onJoinGameClicked" prefHeight="64.0" prefWidth="298.0" styleClass="home-secondary-button" text="Join Game" />
                   <Button fx:id="createGameButton" layoutX="60.0" layoutY="245.0" onAction="#onCreateGameClicked" prefHeight="72.0" prefWidth="298.0" styleClass="home-primary-button" text="Create Game" />
                   <Button fx:id="logoutButton" layoutX="134.0" layoutY="650.0" onAction="#onLogoutClicked" prefHeight="72.0" prefWidth="234.0" styleClass="home-danger-button" text="Logout" />
-                  <ImageView fx:id="homeLogo" fitHeight="312.0" fitWidth="469.0" layoutX="273.0" layoutY="-37.0" preserveRatio="true" styleClass="main-auth-logo">
+                  <ImageView fx:id="homeLogo" fitHeight="312.0" fitWidth="469.0" layoutX="273.0" layoutY="17.0" preserveRatio="true" styleClass="main-auth-logo">
                      <image>
                         <Image url="@../../images/Logo.png" />
                      </image>

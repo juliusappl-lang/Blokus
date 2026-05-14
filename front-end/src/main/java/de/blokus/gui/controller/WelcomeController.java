@@ -95,7 +95,7 @@ public class WelcomeController {
 
         mainCard.setCache(true);
         mainCard.setCacheHint(CacheHint.SPEED);
-        titleLogo.setCache(true);
+        titleLogo.setCache(false);
         titleLogo.setCacheHint(CacheHint.SPEED);
         particleLayer.setCache(true);
         particleLayer.setCacheHint(CacheHint.SPEED);
