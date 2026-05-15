@@ -219,16 +219,29 @@ public class HomeController {
                 });
             }
 
+            de.blokus.shared.User selfUser = null;
+            try {
+                ObjectMapper selfMapper = new ObjectMapper();
+                selfUser = selfMapper.readValue(resp.body(), de.blokus.shared.User.class);
+            } catch (Exception ignore) { }
+            final de.blokus.shared.User selfFinal = selfUser;
             javafx.application.Platform.runLater(() -> {
-				updateHighscoreList(playerData);
-				String currentUsername = SessionStore.getCurrentUsername();
-				for (de.blokus.shared.User u : leaderboard) {
-					if (u.getUsername() != null && u.getUsername().equalsIgnoreCase(currentUsername)) {
-						addPersonalStatsHeader(u.getUsername(), u.getAllTimeWins(), u.getAvatarIndex());
-						break;
-					}
-				}
-			});
+                updateHighscoreList(playerData);
+                String currentUsername = SessionStore.getCurrentUsername();
+                if (selfFinal != null) {
+                    addPersonalStatsHeader(
+                            selfFinal.getUsername() != null ? selfFinal.getUsername() : currentUsername,
+                            selfFinal.getAllTimeWins(),
+                            selfFinal.getAvatarIndex());
+                } else {
+                    for (de.blokus.shared.User u : leaderboard) {
+                        if (u.getUsername() != null && u.getUsername().equalsIgnoreCase(currentUsername)) {
+                            addPersonalStatsHeader(u.getUsername(), u.getAllTimeWins(), u.getAvatarIndex());
+                            break;
+                        }
+                    }
+                }
+            });
         } else {
             System.err.println("Leaderboard fetch failed: " + lbResp.statusCode());
         }
