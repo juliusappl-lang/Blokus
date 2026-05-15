@@ -331,11 +331,12 @@ public class JoinGameController {
         }
 
         String normalizedLobbyId = lobbyId.trim().toUpperCase();
-        String hostIp = discoveredLobbyHosts.getOrDefault(normalizedLobbyId, "localhost");
+        String hostIp = discoveredLobbyHosts.get(normalizedLobbyId);
+        if (hostIp != null){
+            NetworkManager.setRemoteHost(hostIp);
+        }
 
         try {
-            NetworkManager.setRemoteHost(hostIp);
-
             AuthService authService = new AuthService();
             authService.joinLobby(normalizedLobbyId);
             LobbyDiscoveryService.stopListeningForLobbies();
