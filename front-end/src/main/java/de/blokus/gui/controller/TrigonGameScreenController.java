@@ -869,7 +869,7 @@ public class TrigonGameScreenController extends BaseGameController {
             return;
 
         int prevRotation = rotations[localPlayerIndex].getOrDefault(pieceId, 0);
-        int nextRotation = Math.floorMod(prevRotation - 1, ROTATION_STEPS);
+        int nextRotation = Math.floorMod(prevRotation + 1, ROTATION_STEPS);
         rotations[localPlayerIndex].put(pieceId, nextRotation);
 
         if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
@@ -1400,29 +1400,25 @@ public class TrigonGameScreenController extends BaseGameController {
         
         //@author sestreit
         TrigonPieceShape rotate() {
-            // Triangle height / width = sqrt(3)/2; rotate by 60° CCW.
-            final double H = Math.sqrt(3) / 2.0;
-            final double COS60 = 0.5;
-            final double SIN60 = H;
+            List<RotatedCell> rotatedCells = new ArrayList<>(points.size());
 
-            List<Point> rotated = new ArrayList<>(points.size());
-            boolean newTipUp = !tipUpAtOrigin;
             for (Point p : points) {
-                int r = p.getX();
-                int c = p.getY();
+                int row = p.getX();
+                int col = p.getY() + (tipUpAtOrigin ? 0 : 1);
 
-                boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpAtOrigin;
+                boolean tipUp = ((row + col) & 1) == 0;
+                int[][] vertices = triangleVertices(row, col, tipUp);
 
-                double x = c * 0.5;
-                double y = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
-                double xr = x * COS60 - y * SIN60;
-                double yr = x * SIN60 + y * COS60;
+                for (int[] vertex : vertices) {
+                    rotateVertexCounterClockwise(vertex);
+                }
 
-                int[] rc = cartesianToCell(xr, yr, newTipUp);
-                rotated.add(new Point(rc[0], rc[1]));
+                rotatedCells.add(cellFromVertices(vertices));
             }
-            return normalize(id, rotated, newTipUp);
-        }
+
+            return normalizeCells(id, rotatedCells);
+    }
+
 
         //@author sestreit
         TrigonPieceShape mirror() {
@@ -1470,6 +1466,90 @@ public class TrigonGameScreenController extends BaseGameController {
             }
             return new int[] { bestRow, bestCol };
         }
+
+        private static int[][] triangleVertices(int row, int col, boolean tipUp) {
+            if (tipUp) {
+                return new int[][] {
+                        { col, row + 1 },
+                        { col + 1, row },
+                        { col + 2, row + 1 }
+                };
+            }
+            return new int[][] {
+                    { col, row },
+                    { col + 2, row },      
+                    { col + 1, row + 1 }
+                };
+            }
+
+        private static void rotateVertexCounterClockwise(int[] vertex) {
+            int i = (vertex[0] + vertex[1] - 1) / 2;
+            int j = vertex[1];
+
+            int rotatedI = i - j;
+            int rotatedJ = i;
+
+            vertex[0] = 1 + (2 * rotatedI) - rotatedJ;
+            vertex[1] = rotatedJ;
+        }
+
+        private static RotatedCell cellFromVertices(int[][] vertices) {
+            int minX = Integer.MAX_VALUE;
+            int minY = Integer.MAX_VALUE;
+            int minYCount = 0;
+
+            for (int[] vertex : vertices) {
+                minX = Math.min(minX, vertex[0]);
+
+                if (vertex[1] < minY) {
+                    minY = vertex[1];
+                    minYCount = 1;
+                } else if (vertex[1] == minY) {
+                    minYCount++;
+                }
+            }
+
+            return new RotatedCell(minY, minX, minYCount == 1);
+        }
+
+        private static TrigonPieceShape normalizeCells(String id, List<RotatedCell> cells) {
+            int minRow = Integer.MAX_VALUE;
+            int minCol = Integer.MAX_VALUE;
+
+            for (RotatedCell cell : cells) {
+                minRow = Math.min(minRow, cell.row);
+                minCol = Math.min(minCol, cell.col);
+            }
+
+            List<Point> normalized = new ArrayList<>(cells.size());
+
+            for (RotatedCell cell : cells) {
+                normalized.add(new Point(cell.row - minRow, cell.col - minCol));
+            }
+
+            RotatedCell first = cells.get(0);
+            int normalizedRow = first.row - minRow;
+            int normalizedCol = first.col - minCol;
+
+            boolean newTipUpAtOrigin = (((normalizedRow + normalizedCol) & 1) == 0)
+                    ? first.tipUp
+                    : !first.tipUp;
+
+            return new TrigonPieceShape(id, normalized, newTipUpAtOrigin);
+        }
+
+        private static final class RotatedCell {
+            final int row;
+            final int col;
+            final boolean tipUp;
+
+            RotatedCell(int row, int col, boolean tipUp) {
+                this.row = row;
+                this.col = col;
+                this.tipUp = tipUp;
+            }
+        }
+
 
         /**
          * Returns this shape with the given rotation step and optional mirror applied.

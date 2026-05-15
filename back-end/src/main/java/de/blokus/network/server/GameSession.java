@@ -208,7 +208,10 @@ public class GameSession {
         if (pieceId == null) return null;
 
         try {
-            int index = Integer.parseInt(pieceId) - 1;
+            int numericId = Integer.parseInt(pieceId);
+            int index = gameMode == BlokusMode.TRIGON
+                    ? numericId - 101
+                    : numericId - 1;
             List<Piece> pieces = player.getPlayerPieceList();
 
             if (index >= 0 && index < pieces.size()) {
