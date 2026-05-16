@@ -990,7 +990,7 @@ public class GameScreenController extends BaseGameController {
     private void startGameStatePolling() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
-        gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+        gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
             if (hasPendingPlacement() || activeDragPieceId != null) return;
             String id = SessionStore.getCurrentGameId();
             if (id == null || id.isBlank()) return;
