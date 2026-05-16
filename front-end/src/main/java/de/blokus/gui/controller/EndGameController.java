@@ -319,13 +319,26 @@ public class EndGameController {
         if (rankIconView != null)
             rankIconView.setImage(rankIconFor(rankIndex));
 
-        // Use the player's selected avatar for the human player, Bot-Avatar for bots.
-        if (isHumanPlayer) {
-            int avatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
-            setAvatar(avatarView, AvatarSelectOverlay.getAvatarFilename(avatarIndex));
-        } else {
-            setAvatar(avatarView, "Bot-Avatar.png");
+        setAvatar(avatarView, avatarFileFor(entry.name(), isHumanPlayer));
+    }
+
+    private String avatarFileFor(String entryName, boolean isHumanPlayer) {
+        if (entryName != null && entryName.startsWith("Bot")) {
+            return "Bot-Avatar.png";
         }
+        String[] names = SessionStore.getPlayerNames();
+        int[] avatars = SessionStore.getPlayerAvatars();
+        if (names != null && avatars != null) {
+            for (int i = 0; i < names.length && i < avatars.length; i++) {
+                if (entryName != null && entryName.equalsIgnoreCase(names[i]) && avatars[i] >= 0) {
+                    return AvatarSelectOverlay.getAvatarFilename(avatars[i]);
+                }
+            }
+        }
+        if (isHumanPlayer) {
+            return AvatarSelectOverlay.getAvatarFilename(AvatarSelectOverlay.getCurrentSelectedAvatarIndex());
+        }
+        return "Bot-Avatar.png";
     }
 
     // Returns true when the given leaderboard entry name belongs to the human

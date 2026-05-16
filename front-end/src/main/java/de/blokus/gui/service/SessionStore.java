@@ -13,6 +13,7 @@ public final class SessionStore {
     private static String currentPassword;
     private static Integer currentThemeIndex;
     private static String[] playerNames;
+    private static int[] playerAvatars;
     private static boolean[] activeSlots;
     private static int playerCount;
     private static String currentGameMode;
@@ -114,6 +115,14 @@ public final class SessionStore {
         playerNames = names;
     }
 
+    public static int[] getPlayerAvatars() {
+        return playerAvatars;
+    }
+
+    public static void setPlayerAvatars(int[] avatars) {
+        playerAvatars = avatars;
+    }
+
     public static void setActiveSlots(boolean[] slots) {
         activeSlots = slots;
     }
@@ -125,6 +134,7 @@ public final class SessionStore {
         currentLobbyId = null;
         currentGameId = null;
         playerNames = null;
+        playerAvatars = null;
         activeSlots = null;
         playerCount = 0;
         currentGameMode = null;

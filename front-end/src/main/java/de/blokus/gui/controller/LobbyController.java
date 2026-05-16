@@ -257,14 +257,19 @@ public class LobbyController {
         }
 
         java.util.List<String> playersList = lobby.getPlayers();
+        java.util.List<Integer> avatarsList = lobby.getAvatarIndices();
         String[] namesArr = new String[4];
         boolean[] activeArr = new boolean[4];
+        int[] avatarsArr = new int[4];
         for (int i = 0; i < 4 && i < playersList.size(); i++) {
             namesArr[i] = playersList.get(i);
             activeArr[i] = namesArr[i] != null && !namesArr[i].isBlank();
+            avatarsArr[i] = (avatarsList != null && i < avatarsList.size() && avatarsList.get(i) != null)
+                    ? avatarsList.get(i) : -1;
         }
         SessionStore.setPlayerNames(namesArr);
         SessionStore.setActiveSlots(activeArr);
+        SessionStore.setPlayerAvatars(avatarsArr);
 
         java.util.List<String> players = playersList;
 

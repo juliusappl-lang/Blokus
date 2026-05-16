@@ -202,15 +202,31 @@ public class RoundTransitionController {
                 if (scoreLabels[i] != null) scoreLabels[i].setText(e.score() + " px");
                 if (rows[i] != null) { rows[i].setVisible(true); rows[i].setManaged(true); }
                 if (avatars[i] != null) {
-                    String avatarFile = e.isHuman()
-                            ? AvatarSelectOverlay.getAvatarFilename(AvatarSelectOverlay.getCurrentSelectedAvatarIndex())
-                            : "Bot-Avatar.png";
-                    setAvatar(avatars[i], avatarFile);
+                    setAvatar(avatars[i], avatarFileFor(e.name(), e.isHuman()));
                 }
             } else {
                 if (rows[i] != null) { rows[i].setVisible(false); rows[i].setManaged(false); }
             }
         }
+    }
+
+    private String avatarFileFor(String entryName, boolean isHuman) {
+        if (entryName != null && entryName.startsWith("Bot")) {
+            return "Bot-Avatar.png";
+        }
+        String[] names = SessionStore.getPlayerNames();
+        int[] avatarIdx = SessionStore.getPlayerAvatars();
+        if (names != null && avatarIdx != null) {
+            for (int i = 0; i < names.length && i < avatarIdx.length; i++) {
+                if (entryName != null && entryName.equalsIgnoreCase(names[i]) && avatarIdx[i] >= 0) {
+                    return AvatarSelectOverlay.getAvatarFilename(avatarIdx[i]);
+                }
+            }
+        }
+        if (isHuman) {
+            return AvatarSelectOverlay.getAvatarFilename(AvatarSelectOverlay.getCurrentSelectedAvatarIndex());
+        }
+        return "Bot-Avatar.png";
     }
 
     private void setAvatar(ImageView view, String filename) {
