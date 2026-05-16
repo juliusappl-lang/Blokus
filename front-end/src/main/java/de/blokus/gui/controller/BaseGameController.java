@@ -5,9 +5,10 @@ package de.blokus.gui.controller;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
+import de.blokus.gui.service.SessionStore;
+import de.blokus.gui.service.AuthService;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
@@ -469,6 +470,17 @@ abstract class BaseGameController {
                     clearDragState();
                     stopPulse();
                     stopGameStatePolling();
+
+                    String gameId = SessionStore.getCurrentGameId();
+                    if (gameId != null && !gameId.isBlank()) {
+                        try {
+                            AuthService authService = new AuthService();
+                            authService.leaveGame(gameId);
+                        } catch (Exception e) {
+                            LOGGER.log(Level.WARNING, "Failed to leave game on server", e);
+                        }
+                    }
+
                     Stage stage = SceneManager.getStage(rootPane);
                     try {
                         SceneManager.switchTo(stage, "HomeView.fxml");
