@@ -289,9 +289,9 @@ public class LobbyController {
 
         if (hostNameLabel != null) {
             if (!players.isEmpty()) {
-                hostNameLabel.setText(players.get(0) + " (Host)");
+                hostNameLabel.setText(players.get(0) );
             } else {
-                hostNameLabel.setText(lobby.getHostUsername() + " (Host)");
+                hostNameLabel.setText(lobby.getHostUsername() );
             }
         }
 
@@ -508,7 +508,7 @@ public class LobbyController {
 
     private void setupPlayerSlots() {
         if (hostNameLabel != null) {
-            hostNameLabel.setText("You (Host)");
+            hostNameLabel.setText("You");
             int dbAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
             setAvatar(hostAvatarImage, AvatarSelectOverlay.getAvatarFilename(dbAvatarIndex));
         }
