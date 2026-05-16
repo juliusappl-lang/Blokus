@@ -61,7 +61,7 @@ private AbstractBoard board;
         board.placePiece(bluePiece, 1, 1, bluePlayer);
 
         assertEquals(PlayerColor.BLUE, board.getOccupant(1, 1));
-        assertEquals(PlayerColor.BLUE, board.getOccupant(1, 2));
+        assertEquals(PlayerColor.BLUE, board.getOccupant(2, 1));
         assertNull(board.getOccupant(0, 0));
 
         assertTrue(bluePiece.isPlaced());
@@ -90,10 +90,10 @@ private AbstractBoard board;
     void touchesOwnEdge_withAdjacentPiece_returnsTrue() {
         board.placePiece(bluePiece, 2, 2, bluePlayer);
 
-        assertTrue(board.touchesOwnEdge(3, 2, PlayerColor.BLUE));
-        assertTrue(board.touchesOwnEdge(2, 4, PlayerColor.BLUE));
-        
-        assertFalse(board.touchesOwnEdge(1, 1, PlayerColor.BLUE));
+        assertTrue(board.touchesOwnEdge(4, 2, PlayerColor.BLUE));
+        assertTrue(board.touchesOwnEdge(2, 3, PlayerColor.BLUE));
+
+        assertFalse(board.touchesOwnEdge(0, 0, PlayerColor.BLUE));
     }
 
     @Test
@@ -101,8 +101,8 @@ private AbstractBoard board;
         board.placePiece(bluePiece, 2, 2, bluePlayer);
 
         assertTrue(board.touchesOwnCorner(1, 1, PlayerColor.BLUE));
-        assertTrue(board.touchesOwnCorner(3, 3, PlayerColor.BLUE));
-        
+        assertTrue(board.touchesOwnCorner(4, 3, PlayerColor.BLUE));
+
         assertFalse(board.touchesOwnCorner(2, 4, PlayerColor.BLUE));
     }
 }
