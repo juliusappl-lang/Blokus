@@ -48,7 +48,7 @@ public class GameSession {
         this.status = "RUNNING";
         this.gameController = buildGameController(playerNames, gameMode);
         this.gameController.startGame();
-        randomizeStartingPlayer();
+        hostStartsFirst();
         scheduleBotTurnsIfNeeded();
     }
 
@@ -316,19 +316,8 @@ public class GameSession {
         return gameController;
     }
 
-    private void randomizeStartingPlayer() {
-        Player[] players = gameController.getPlayers();
-        if (players.length == 0) return;
-
-        int randomIndex = new java.util.Random().nextInt(players.length);
-        gameController.setCurrentPlayerIndex(randomIndex);
-
-        // Ensure the starting player actually has valid moves (unlikely to fail at start but safe)
-        if (!gameController.getBoard().hasValidMovesLeft(players[randomIndex])) {
-            // If they don't have moves, use the normal nextPlayer logic to find someone who does
-            // We need a temporary way to trigger it. Actually startGame sets currentPlayer to 0.
-            // Let's just use setCurrentPlayerIndex and let the bot loop or next move handle it.
-        }
+    private void hostStartsFirst(){
+        gameController.setCurrentPlayerIndex(0);
     }
 
     public boolean leaveGame(String username) {
