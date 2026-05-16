@@ -18,23 +18,27 @@ public class GameController {
         this.players = players; 
     }
 
-
+    //@author sagarip
     public Board getBoard() {
         return board;
     }
 
+    //@author sagarip
     public Player[] getPlayers() {
         return players;
     }
 
+    //@author sagarip
     public Player getCurrentPlayer() {
         return players[currentPlayer];
     }
 
+    //@author sagarip
     public boolean isGameOver() {
         return finished; 
     }
 
+    //@author sagarip
     public int getRound() {
         return round;
     }
@@ -191,6 +195,8 @@ public class GameController {
             }
         }
     }
+
+    //@author sagarip
     public void finalScore() {
         updateScores();
 

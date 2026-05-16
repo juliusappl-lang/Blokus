@@ -25,7 +25,8 @@ public class UserResource {
     private final UserRepository repository = UserRepository.getDatabaseInstance();
 
    //Register new account
-   
+   //@author sagarip
+   //@author sdyulger
     @POST
     @Path("/register") //define url for register - /api/users/register
     @Consumes(MediaType.APPLICATION_JSON) //server gets json data from client
@@ -66,7 +67,7 @@ public class UserResource {
                        .build();
     }
 
-        //login check
+    //login check
     @POST
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
