@@ -43,7 +43,6 @@
 .game-scoreboard,
 .game-right-box,
 .join-content-box,
-.section-box,
 .lobby-card,
 .home-card,
 .endgame-card,
@@ -60,6 +59,13 @@
     -fx-border-color: rgba(0, 243, 255, 0.34);
     -fx-border-width: 1.2;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.58), 36, 0.18, 0, 12);
+}
+.section-box {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-width: 0 0 2 0;
+    -fx-border-color: transparent transparent rgba(0, 243, 255, 0.70) transparent;
+    -fx-padding: 0 0 10 0;
 }
 
 .theme-card,
@@ -161,7 +167,11 @@
     -fx-alignment: center;
 }
 
-.lobby-name-input,
+.lobby-name-input{
+    -fx-text-fill: rgba(239, 255, 255, 0.98);
+    -fx-prompt-text-fill: rgba(184, 236, 245, 0.70);
+    -fx-border-color: transparent transparent rgba(0, 243, 255, 0.52) transparent;
+}
 .lobby-id-label {
     -fx-text-fill: rgba(239, 255, 255, 0.98);
     -fx-border-color: transparent transparent rgba(0, 243, 255, 0.52) transparent;
@@ -243,7 +253,7 @@
         linear-gradient(to bottom, #dffcff 0%, #00f3ff 44%, #006dff 100%),
         linear-gradient(to bottom, rgba(255,255,255,0.38), rgba(255,255,255,0.02));
     -fx-border-color: rgba(224, 255, 255, 0.96);
-    -fx-effect: dropshadow(gaussian, rgba(0, 243, 255, 0.82), 36, 0.36, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(0, 243, 255, 0.55), 18, 0.18, 0, 0);
 }
 
 .register-button,
@@ -256,7 +266,7 @@
         linear-gradient(to bottom, #ffd1fb 0%, #ff2bd6 42%, #8a00ff 100%),
         linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0.02));
     -fx-border-color: rgba(255, 207, 251, 0.92);
-    -fx-effect: dropshadow(gaussian, rgba(255, 43, 214, 0.78), 36, 0.34, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(255, 43, 214, 0.55), 18, 0.18, 0, 0);
 }
 
 .home-primary-button,
@@ -270,7 +280,7 @@
         linear-gradient(to bottom, #ecff7a 0%, #35ff9f 44%, #00d27a 100%),
         linear-gradient(to bottom, rgba(255,255,255,0.36), rgba(255,255,255,0.02));
     -fx-border-color: rgba(236, 255, 122, 0.94);
-    -fx-effect: dropshadow(gaussian, rgba(53, 255, 159, 0.78), 36, 0.34, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(53, 255, 159, 0.55), 18, 0.18, 0, 0);
 }
 
 .home-secondary-button,
@@ -288,7 +298,7 @@
         linear-gradient(to bottom, #9de6ff 0%, #3775ff 44%, #5200ff 100%),
         linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0.02));
     -fx-border-color: rgba(180, 232, 255, 0.90);
-    -fx-effect: dropshadow(gaussian, rgba(55, 117, 255, 0.74), 36, 0.34, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(55, 117, 255, 0.55), 18, 0.18, 0, 0);
 }
 
 .game-Mirror-Button,
@@ -300,7 +310,7 @@
         linear-gradient(to bottom, #fff36a 0%, #ffb300 44%, #ff4d00 100%),
         linear-gradient(to bottom, rgba(255,255,255,0.36), rgba(255,255,255,0.02));
     -fx-border-color: rgba(255, 244, 158, 0.94);
-    -fx-effect: dropshadow(gaussian, rgba(255, 179, 0, 0.76), 36, 0.34, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(255, 179, 0, 0.55), 18, 0.18, 0, 0);
 }
 
 .home-danger-button,
@@ -320,7 +330,7 @@
         linear-gradient(to bottom, #ff8ab8 0%, #ff005d 44%, #8c002a 100%),
         linear-gradient(to bottom, rgba(255,255,255,0.32), rgba(255,255,255,0.02));
     -fx-border-color: rgba(255, 190, 210, 0.92);
-    -fx-effect: dropshadow(gaussian, rgba(255, 0, 93, 0.78), 36, 0.34, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(255, 0, 93, 0.55), 18, 0.18, 0, 0);
 }
 
 .welcome-button:hover,
@@ -366,8 +376,6 @@
 .button-share-glass:hover,
 .button-continue-glass:hover {
     -fx-border-color: rgba(255, 255, 255, 0.92);
-    -fx-scale-x: 1.015;
-    -fx-scale-y: 1.015;
 }
 
 .welcome-button:pressed,
@@ -417,6 +425,10 @@
         linear-gradient(to bottom right, rgba(0, 243, 255, 0.28), rgba(255, 43, 214, 0.14)),
         rgba(4, 12, 22, 0.86);
     -fx-border-color: rgba(236, 255, 122, 0.92);
+}
+.theme-card-selected .theme-card-label {
+    -fx-text-fill: rgba(242, 254, 255, 0.98);
+    -fx-effect: dropshadow(gaussian, rgba(0, 243, 255, 0.35), 8, 0.18, 0, 0);
 }
 
 .theme-card-checkmark {
@@ -503,7 +515,7 @@
     -fx-arc-width: 8;
     -fx-arc-height: 8;
     -fx-smooth: true;
-    -fx-effect: dropshadow(gaussian, rgba(0, 243, 255, 0.92), 30, 0.64, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.50), 22, 0.40, 0, 0);
 }
 
 .game-piece-card:hover .game-piece-block,

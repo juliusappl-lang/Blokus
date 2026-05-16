@@ -612,6 +612,7 @@
     -fx-font-family: "Courier New";
     -fx-text-fill: #00ff50;
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
+    -fx-font-size: 17px;
 }
 
 .profile-username-display {
