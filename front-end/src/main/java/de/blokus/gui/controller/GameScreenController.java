@@ -631,7 +631,7 @@ public class GameScreenController extends BaseGameController {
             scores[i] = 0;
         }
 
-    
+
         for (PlacedCell cell : response.getOccupiedCells()) {
             int row = cell.getRow();
             int col = cell.getCol();
@@ -665,6 +665,15 @@ public class GameScreenController extends BaseGameController {
         }
 
         clearDragState();
+        List<Integer> serverScores = response.getPlayerScores();
+        if (serverScores != null && !serverScores.isEmpty()) {
+            for (int i = 0; i < 4 && i < serverScores.size(); i++) {
+                Integer s = serverScores.get(i);
+                if (s != null) {
+                    scores[i] = s;
+                }
+            }
+        }
 
         int idx = response.getCurrentPlayerIndex();
         currentPlayerIndex = (idx >= 0 && idx < 4) ? idx : 0;

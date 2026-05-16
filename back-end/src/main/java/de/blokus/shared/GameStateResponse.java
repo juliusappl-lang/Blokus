@@ -15,6 +15,7 @@ public class GameStateResponse {
     private String gameMode;
     private String currentPlayer;
     private List<String> players = new ArrayList<>();
+    private List<Integer> playerScores = new ArrayList<>();
     private List<PlacedCell> occupiedCells = new ArrayList<>();
     private long remainingTurnSeconds;
 
@@ -109,6 +110,14 @@ public class GameStateResponse {
 
     public void setPlayers(List<String> players) {
         this.players = players;
+    }
+
+    public List<Integer> getPlayerScores() {
+        return playerScores;
+    }
+
+    public void setPlayerScores(List<Integer> playerScores) {
+        this.playerScores = playerScores;
     }
 
     public void setOccupiedCells(List<PlacedCell> occupiedCells) {

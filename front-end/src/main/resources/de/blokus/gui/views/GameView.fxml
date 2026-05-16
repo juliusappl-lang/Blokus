@@ -72,7 +72,7 @@
                             <children>
                                 <VBox alignment="TOP_CENTER" prefHeight="185.0" prefWidth="288.0" spacing="10.0" styleClass="game-scoreboard" VBox.vgrow="NEVER">
                                     <children>
-                                      <Label styleClass="game-panel-title" text="Live Leaderboard" />
+                                      <Label styleClass="game-panel-title" text="Live Scoreboard" />
                                         <HBox fx:id="youScoreRow" styleClass="game-score-row game-player-blue">
                                             <children>
                                                 <Label fx:id="youNameLabel" styleClass="game-score-name" text="You" />

@@ -307,7 +307,17 @@ public class GameSession {
         return gameMode;
     }
     public List<String> getPlayers(){
-        return playerNames; 
+        return playerNames;
+    }
+
+    //@author sestreit
+    public List<Integer> getPlayerScores() {
+        Player[] players = gameController.getPlayers();
+        List<Integer> scores = new ArrayList<>(players.length);
+        for (Player p : players) {
+            scores.add(p.getScore());
+        }
+        return scores;
     }
     public String getStatus(){
         return status; 

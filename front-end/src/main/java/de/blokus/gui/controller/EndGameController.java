@@ -113,8 +113,15 @@ public class EndGameController {
         }
         if (entries.isEmpty())
             entries = defaultLeaderboard();
-        entries.sort(Comparator.comparingInt(LeaderboardEntry::score).reversed()
-                .thenComparing(LeaderboardEntry::name));
+        String mode = SessionStore.getCurrentGameMode();
+        boolean lowestWins = !"TRIGON".equalsIgnoreCase(mode);
+        if (lowestWins) {
+            entries.sort(Comparator.comparingInt(LeaderboardEntry::score)
+                    .thenComparing(LeaderboardEntry::name));
+        } else {
+            entries.sort(Comparator.comparingInt(LeaderboardEntry::score).reversed()
+                    .thenComparing(LeaderboardEntry::name));
+        }
         finalLeaderboard = entries;
     }
 

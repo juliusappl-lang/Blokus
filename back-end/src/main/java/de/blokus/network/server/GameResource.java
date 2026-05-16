@@ -54,6 +54,7 @@ public class GameResource {
         response.setStatus(session.getStatus());
         response.setGameMode(session.getGameMode().toString());
         response.setPlayers(session.getPlayers());
+        response.setPlayerScores(session.getPlayerScores());
         response.setCurrentPlayerIndex(session.getCurrentPlayerIndex());
         response.setCurrentPlayer(session.getCurrentPlayer());
         response.setOccupiedCells(session.getOccupiedCells());

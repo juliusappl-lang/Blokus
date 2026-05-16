@@ -59,6 +59,7 @@ public class JuniorGameScreenController {
     private static final int MAX_CELL_SIZE = 72;
     private static final int ROTATION_STEPS = 4;
     private static final int PLAYER_COUNT = 2;
+    private static final int JUNIOR_STARTING_SCORE = 72;
     private static final long TURN_SECONDS = 60;
     private static final Color[] PLAYER_COLORS = {
             Color.web("#2ae88a"), 
@@ -159,7 +160,8 @@ public class JuniorGameScreenController {
         for (int i = 0; i < PLAYER_COUNT; i++) {
             String name = (sessionNames != null && i < sessionNames.length) ? sessionNames[i] : null;
             playerNames[i] = (name != null && !name.isBlank()) ? name : DEFAULT_PLAYER_NAMES[i];
-            
+            playerScores[i] = JUNIOR_STARTING_SCORE;
+
             if (me != null && me.equalsIgnoreCase(playerNames[i])) {
                 localPlayerIndex = i;
             }
@@ -615,7 +617,7 @@ public class JuniorGameScreenController {
                 int boardCol = anchorCol + col;
                 occupied[boardRow][boardCol] = true;
                 placedCells.add(new int[]{boardRow, boardCol, currentPlayerIndex});
-                playerScores[currentPlayerIndex]++;
+                playerScores[currentPlayerIndex]--;
             }
         }
 
