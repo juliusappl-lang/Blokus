@@ -77,14 +77,6 @@ public class GameSessionManager {
         List<String> playersForGame = lobby.CopyOfPlayersList();
         fillMissingPlayersWithBots(playersForGame, getMaxPlayersForMode(lobby.getGameMode()));
 
-        if(playersForGame.size() > 1){
-            List<String> nonHosts = new ArrayList<>(playersForGame.subList(1, playersForGame.size()));
-            java.util.Collections.shuffle(nonHosts);
-            for (int i = 0; i < nonHosts.size(); i++){
-                playersForGame.set(i+1, nonHosts.get(i));
-            }
-        }
-
         GameSession gameSession = new GameSession(
                 lobby.getLobbyId(),
                 lobby.getGameMode(),
