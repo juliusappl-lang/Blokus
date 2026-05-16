@@ -26,6 +26,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -125,6 +126,11 @@ public class LobbyController {
     private Button roundModeButton;
 
     private final List<String> roundVariants = new ArrayList<>();
+    private int currentPlayerCount = 1;
+
+    private static boolean isTwoPlayerMode(String mode) {
+        return "Junior".equalsIgnoreCase(mode) || "Duo".equalsIgnoreCase(mode);
+    }
 
     static String resolveModeFxml(String mode) {
         if (mode == null) {
@@ -299,6 +305,8 @@ public class LobbyController {
         setPlayerSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage, players, avatars, 3);
 
         int playerAmount = players.size();
+        currentPlayerCount = playerAmount;
+        refreshModeComboAvailability();
 
         if (playersTitleLabel != null) {
             playersTitleLabel.setText("Players (" + playerAmount + "/" + maxPlayers + ")");
@@ -340,6 +348,24 @@ public class LobbyController {
             }
             updateRoundModeButtonLabel();
             updateNormalModeVisibility();
+
+            if (modeCombo != null && lobby.getGameMode() != null) {
+                String serverMode = normalizeMode(lobby.getGameMode().toString());
+                String selected = modeCombo.getSelectionModel().getSelectedItem();
+                if (!serverMode.equalsIgnoreCase(selected)) {
+                    modeCombo.getSelectionModel().select(serverMode);
+                }
+            }
+        }
+    }
+
+    private static String normalizeMode(String raw) {
+        if (raw == null) return "Classic";
+        switch (raw.toUpperCase()) {
+            case "JUNIOR": return "Junior";
+            case "DUO":    return "Duo";
+            case "TRIGON": return "Trigon";
+            default:        return "Classic";
         }
     }
 
@@ -453,6 +479,22 @@ public class LobbyController {
             modeCombo.getItems().addAll("Classic", "Junior", "Duo", "Trigon");
             modeCombo.getSelectionModel().selectFirst();
             modeCombo.setOnAction(e -> updateGameMode());
+            modeCombo.setCellFactory(lv -> new ListCell<>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                        setDisable(false);
+                        setOpacity(1.0);
+                    } else {
+                        setText(item);
+                        boolean disabled = currentPlayerCount > 2 && isTwoPlayerMode(item);
+                        setDisable(disabled);
+                        setOpacity(disabled ? 0.4 : 1.0);
+                    }
+                }
+            });
         }
 
         if (botDifficultyCombo != null) {
@@ -667,6 +709,19 @@ public class LobbyController {
         }).start();
     }
 
+    private void refreshModeComboAvailability() {
+        if (modeCombo == null) return;
+        String selected = modeCombo.getSelectionModel().getSelectedItem();
+        if (currentPlayerCount > 2 && isTwoPlayerMode(selected)) {
+            modeCombo.getSelectionModel().select("Classic");
+        }
+        // Force rendered list cells to re-evaluate by reinstalling the cell factory
+        javafx.util.Callback<javafx.scene.control.ListView<String>, javafx.scene.control.ListCell<String>> factory =
+                modeCombo.getCellFactory();
+        modeCombo.setCellFactory(null);
+        modeCombo.setCellFactory(factory);
+    }
+
     private void updateRoundModeButtonLabel() {
         if (roundModeButton == null)
             return;
@@ -772,6 +827,9 @@ public class LobbyController {
             count++;
         if (isOccupied(bot3NameLabel) && 4 <= maxPlayers)
             count++;
+
+        currentPlayerCount = count;
+        refreshModeComboAvailability();
 
         if (playersTitleLabel != null) {
             playersTitleLabel.setText("Players (" + count + "/" + maxPlayers + ")");
