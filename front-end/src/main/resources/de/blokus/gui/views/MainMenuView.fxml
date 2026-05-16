@@ -85,12 +85,6 @@
 			<Insets bottom="22.0" left="22.0" />
 		 </StackPane.margin>
 	  </Button>
-
-	  <Button fx:id="devSkipButton" mnemonicParsing="false" onAction="#onDevSkipClicked" styleClass="dev-skip-button" text="Skip to Home" StackPane.alignment="BOTTOM_RIGHT">
-		 <StackPane.margin>
-			<Insets bottom="20.0" right="22.0" />
-		 </StackPane.margin>
-	  </Button>
    </children>
 </StackPane>
 

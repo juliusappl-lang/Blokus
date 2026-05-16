@@ -126,7 +126,6 @@
                                                                 </image>
                                                             </ImageView>
                                                         </StackPane>
-                                                        <Label fx:id="hostNameLabel" styleClass="lobby-player-name" text="You" />
                                           <ImageView fitHeight="50.0" fitWidth="33.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
                                                 <Image url="@../../images/Host-Icon.png" />

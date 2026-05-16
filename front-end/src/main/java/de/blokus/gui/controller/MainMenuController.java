@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.Random;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.RulesOverlay;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.exception.AuthenticationException;
 import de.blokus.gui.service.AuthService;
@@ -37,7 +38,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import de.blokus.gui.RulesOverlay;
 
 /**
  * Controller for the Main Menu / Auth screen.
@@ -65,7 +65,7 @@ public class MainMenuController {
 
 
     @FXML private Button settingsButton;
-    @FXML private Button devSkipButton;
+  
 
     
     private final AuthService authService = new AuthService();
@@ -160,14 +160,7 @@ public class MainMenuController {
             tabRegister.getStyleClass().remove("auth-tab-active");
         }
 
-        // ── Dev skip button: fade in + hover ──
-        devSkipButton.setOpacity(0);
-        FadeTransition devFade = new FadeTransition(Duration.millis(1000), devSkipButton);
-        devFade.setToValue(1);
-        devFade.setDelay(Duration.millis(1200));
-        devFade.play();
-        UiAnimations.setupButtonHoverAnimation(devSkipButton);
-        UiAnimations.clickButtonSound(devSkipButton);
+       
     }
 
     // ═══════════════════════════════════════════════════════
@@ -325,25 +318,6 @@ public class MainMenuController {
     @FXML
     private void onSettingsClicked(ActionEvent event) {
         de.blokus.gui.SettingsOverlay.getInstance().show(rootPane);
-    }
-
-    @FXML
-    private void onDevSkipClicked(ActionEvent event) {
-        ScaleTransition zoom = new ScaleTransition(Duration.millis(350), contentCard);
-        zoom.setToX(0.92);
-        zoom.setToY(0.92);
-        zoom.setInterpolator(Interpolator.EASE_IN);
-        FadeTransition fade = new FadeTransition(Duration.millis(350), contentCard);
-        fade.setToValue(0);
-        fade.setInterpolator(Interpolator.EASE_IN);
-        ParallelTransition exit = new ParallelTransition(zoom, fade);
-        exit.setOnFinished(e -> {
-            try {
-                Stage stage = SceneManager.getStage(contentCard);
-                SceneManager.switchTo(stage, "HomeView.fxml");
-            } catch (Exception ex) { ex.printStackTrace(); }
-        });
-        exit.play();
     }
 
     // ═══════════════════════════════════════════════════════
