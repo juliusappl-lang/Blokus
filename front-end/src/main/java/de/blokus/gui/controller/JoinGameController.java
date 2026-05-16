@@ -275,13 +275,15 @@ public class JoinGameController {
     private HBox createHostBox(String hostName, int avatarIndex) {
         HBox hostBox = new HBox();
         hostBox.setAlignment(Pos.CENTER_LEFT);
-        hostBox.setSpacing(-15.0);
+        hostBox.setSpacing(10.0);
         hostBox.setStyle("-fx-padding: 0;");
 
         StackPane stackPane = new StackPane();
         stackPane.setAlignment(Pos.CENTER);
-        stackPane.setPrefHeight(70.0);
-        stackPane.setPrefWidth(70.0);
+        stackPane.setPrefHeight(55.0);
+        stackPane.setPrefWidth(55.0);
+        stackPane.setMinWidth(55.0);
+        stackPane.setMaxWidth(55.0);
         stackPane.setPickOnBounds(false);
 
         ImageView ringView = new ImageView();
@@ -303,6 +305,9 @@ public class JoinGameController {
 
         Label hostLabel = new Label(hostName);
         hostLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
+        hostLabel.setWrapText(false);
+        hostLabel.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(hostLabel, javafx.scene.layout.Priority.ALWAYS);
 
         hostBox.getChildren().addAll(stackPane, hostLabel);
         return hostBox;
