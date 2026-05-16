@@ -133,7 +133,6 @@
                                              </image>
                                           </ImageView>
                                                         <Region HBox.hgrow="ALWAYS" />
-                                                        <Label styleClass="cg-status-ready" text="Ready" />
                                                     </children>
                                                 </HBox>
 
