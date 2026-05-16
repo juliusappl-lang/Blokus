@@ -115,12 +115,11 @@ public class HomeController {
 		UiAnimations.setupButtonHoverAnimation(settingsButton);
 		UiAnimations.clickButtonSound(settingsButton);
 		UiAnimations.setupButtonHoverAnimation(createGameButton);
-		UiAnimations.clickButtonSound(createGameButton);
+		UiAnimations.fancyButtonSound(createGameButton);
 		UiAnimations.setupButtonHoverAnimation(joinGameButton);
 		UiAnimations.clickButtonSound(joinGameButton);
 
 		UiAnimations.animateFromBottom(createGameButton);
-		UiAnimations.clickButtonSound(createGameButton);
 		UiAnimations.animateFromBottom(joinGameButton);
 		UiAnimations.clickButtonSound(joinGameButton);
 		UiAnimations.animateFromBottom(settingsButton);

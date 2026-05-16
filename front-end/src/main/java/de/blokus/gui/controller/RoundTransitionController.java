@@ -13,7 +13,9 @@ import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
 import de.blokus.gui.service.SessionStore;
 import de.blokus.shared.GameStateResponse;
-import javafx.scene.image.Image;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -22,10 +24,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.util.Duration;
 
 public class RoundTransitionController {
@@ -150,7 +148,7 @@ public class RoundTransitionController {
                     }
                 }
             } catch (Exception ex) {
-                // Ignore
+                
             }
         }));
         lobbyPolling.setCycleCount(Animation.INDEFINITE);

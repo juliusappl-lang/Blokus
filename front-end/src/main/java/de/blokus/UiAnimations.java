@@ -73,6 +73,8 @@ public final class UiAnimations {
     private static final AudioClip CLICK_SOUND = loadSound("/de/blokus/sounds/universal-button.mp3");
     private static final AudioClip RETRO_FANCY_SOUND = loadSound("/de/blokus/sounds/retro-fancy-button.mp3");
     private static final AudioClip RETRO_CLICK_SOUND = loadSound("/de/blokus/sounds/retro-universal-button.mp3");
+    private static final AudioClip FUTURE_FANCY_SOUND = loadSound("/de/blokus/sounds/future-fancy-Button.mp3");
+    private static final AudioClip FUTURE_CLICK_SOUND = loadSound("/de/blokus/sounds/future-universal-button.mp3");
 
     private static AudioClip loadSound(String path) {
         try {
@@ -88,7 +90,14 @@ public final class UiAnimations {
      * Call this once during app startup to eliminate first-play MP3 decode latency.
      */
     public static void warmUpSounds() {
-        AudioClip[] clips = { FANCY_SOUND, CLICK_SOUND, RETRO_FANCY_SOUND, RETRO_CLICK_SOUND };
+        AudioClip[] clips = {
+                FANCY_SOUND,
+                CLICK_SOUND,
+                RETRO_FANCY_SOUND,
+                RETRO_CLICK_SOUND,
+                FUTURE_FANCY_SOUND,
+                FUTURE_CLICK_SOUND
+        };
         for (AudioClip clip : clips) {
             if (clip != null) {
                 clip.setVolume(0.0);
@@ -98,30 +107,50 @@ public final class UiAnimations {
     }
 
     public static void clickButtonSound(ButtonBase button) {
-    if (button == null) return;
-    if (!button.getStyleClass().contains("universal-button")) {
-        button.getStyleClass().add("universal-button");
-    }
-    button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
-        AudioClip sound = ThemeManager.RETRO.equals(ThemeManager.getActiveTheme()) ? RETRO_CLICK_SOUND : CLICK_SOUND;
-        if (sound != null) {
-            sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
-            sound.play();
+        if (button == null) return;
+        if (!button.getStyleClass().contains("universal-button")) {
+            button.getStyleClass().add("universal-button");
         }
-    });
-}
+        button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
+            AudioClip sound = getClickSound();
+            if (sound != null) {
+                sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
+                sound.play();
+            }
+        });
+    }
 
     public static void fancyButtonSound(ButtonBase button) {
-    if (button == null) return;
-    if (!button.getStyleClass().contains("fancybutton")) {
-        button.getStyleClass().add("fancybutton");
-    }
-    button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
-        AudioClip sound = ThemeManager.RETRO.equals(ThemeManager.getActiveTheme()) ? RETRO_FANCY_SOUND : FANCY_SOUND;
-        if (sound != null) {
-            sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
-            sound.play();
+        if (button == null) return;
+        if (!button.getStyleClass().contains("fancybutton")) {
+            button.getStyleClass().add("fancybutton");
         }
-    });
-}
+        button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
+            AudioClip sound = getFancySound();
+            if (sound != null) {
+                sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
+                sound.play();
+            }
+        });
+    }
+
+    private static AudioClip getClickSound() {
+        if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
+            return RETRO_CLICK_SOUND;
+        }
+        if (ThemeManager.FUTURE.equals(ThemeManager.getActiveTheme())) {
+            return FUTURE_CLICK_SOUND;
+        }
+        return CLICK_SOUND;
+    }
+
+    private static AudioClip getFancySound() {
+        if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
+            return RETRO_FANCY_SOUND;
+        }
+        if (ThemeManager.FUTURE.equals(ThemeManager.getActiveTheme())) {
+            return FUTURE_FANCY_SOUND;
+        }
+        return FANCY_SOUND;
+    }
 }
