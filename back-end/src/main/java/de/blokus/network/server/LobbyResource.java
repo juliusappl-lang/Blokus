@@ -84,11 +84,15 @@ public class LobbyResource {
         lobbyR.setHostUsername(lobby.getHostUsername());
         lobbyR.setGameMode(lobby.getGameMode());
         lobbyR.setStatus(lobby.getStatus());
-        lobbyR.setPlayers(lobby.getPlayers());
+        GameSession session = manager.getGameSessionByLobbyId(lobby.getLobbyId());
+        List<String> responsePlayers = session != null && "RUNNING".equals(lobby.getStatus())
+                ? session.getPlayers()
+                : lobby.getPlayers();
+        lobbyR.setPlayers(responsePlayers);
         
         java.util.List<Integer> avatars = new java.util.ArrayList<>();
         UserRepository userRepo = UserRepository.getDatabaseInstance();
-        List<String> players = lobby.getPlayers();
+        List<String> players = responsePlayers;
         if (players != null) {
             for (String playerName : players) {
                 if (playerName != null && playerName.startsWith("Bot")) {
@@ -105,7 +109,6 @@ public class LobbyResource {
         }
         lobbyR.setAvatarIndices(avatars);
 
-        GameSession session = manager.getGameSessionByLobbyId(lobby.getLobbyId());
         if (session != null) {
             lobbyR.setGameId(session.getGameId());
         }
