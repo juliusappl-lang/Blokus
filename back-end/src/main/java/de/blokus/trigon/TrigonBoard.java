@@ -1,7 +1,6 @@
 //@author sestreit
 package de.blokus.trigon;
 
-import de.blokus.exceptions.IllegalColorException;
 import de.blokus.game.AbstractBoard;
 import de.blokus.game.Piece;
 import de.blokus.game.PlayerColor;

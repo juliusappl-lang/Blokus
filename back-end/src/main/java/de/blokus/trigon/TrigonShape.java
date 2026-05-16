@@ -72,31 +72,6 @@ public class TrigonShape extends Shape {
         vertex[0] = -vertex[0];
     }
 
-
-    //@author sestreit
-    private static int[] cartesianToCell(double x, double y, boolean tipUpOrigin) {
-        final double H = Math.sqrt(3) / 2.0;
-        int bestRow = 0, bestCol = 0;
-        double bestDist = Double.POSITIVE_INFINITY;
-        int rGuess = (int) Math.round(y / H);
-        int cGuess = (int) Math.round(x / 0.5);
-        for (int dr = -2; dr <= 2; dr++) {
-            for (int dc = -3; dc <= 3; dc++) {
-                int r = rGuess + dr;
-                int c = cGuess + dc;
-                boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpOrigin;
-                double cx = c * 0.5;
-                double cy = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
-                double d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestRow = r;
-                    bestCol = c;
-                }
-            }
-        }
-        return new int[] { bestRow, bestCol };
-    }
     private static int[][] triangleVertices(int row, int col, boolean tipUp) {
         if (tipUp) {
             return new int[][] {
@@ -187,37 +162,6 @@ public class TrigonShape extends Shape {
         int steps = Math.floorMod(rotationSteps, 6);
         for (int i = 0; i < steps; i++) s = (TrigonShape) s.rotate();
         return s;
-    }
-
-    //@author sestreit
-    /*
-     * Shifts the point cloud so the minimum row and col are zero. If the shift
-     * (minX, minY) has odd parity sum, the origin cell's absolute tip changes,
-     * so newTipUpAtOrigin is flipped to keep every cell's absolute orientation
-     * identical. Must match frontend TrigonPieceShape.normalize exactly.
-     */
-    private TrigonShape normalizeBackToOrigin(List<Point> pointList, boolean newTipUpAtOrigin) {
-        int minX = Integer.MAX_VALUE;
-        int minY = Integer.MAX_VALUE;
-
-        for (Point point : pointList) {
-            if (point.getX() < minX) {
-                minX = point.getX();
-            }
-            if (point.getY() < minY) {
-                minY = point.getY();
-            }
-        }
-
-        List<Point> normalizedPoints = new ArrayList<>();
-        for (Point point : pointList) {
-            int newX = point.getX() - minX;
-            int newY = point.getY() - minY;
-            normalizedPoints.add(new Point(newX, newY));
-        }
-
-        boolean adjustedTip = (((minX + minY) & 1) == 0) ? newTipUpAtOrigin : !newTipUpAtOrigin;
-        return new TrigonShape(getValue(), normalizedPoints, getIdNumber(), adjustedTip);
     }
 
     // ----- 1 Triangle -----

@@ -9,9 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
 import de.blokus.gui.SceneManager;
@@ -348,16 +346,6 @@ public class HomeController {
 		for (int i = 0; i < 3; i++) BackgroundAnimations.spawnFallingPiece(particleLayer, rootPane);
 	}
 
-	/** Populates highscore list with test data for demonstration. */
-	private void populateTestHighscores() {
-		// Add test players with avatar indices (will be sorted by points)
-		addHighscorePlayer(1, "Louis", 9850, 1);
-		addHighscorePlayer(2, "Julia", 8720, 2);
-		addHighscorePlayer(3, "Sam", 7650, 3);
-		addHighscorePlayer(4, "Alex", 6200, 4);
-		addHighscorePlayer(5, "Max", 5180, 5);
-	}
-
 	// Create a single highscore row for a player
 	public void addHighscorePlayer(int place, String name, int wins, int avatarIndex) {
 		HBox hbox = new HBox();
@@ -451,7 +439,6 @@ public class HomeController {
 	}
 
 	// Populate highscore list with players sorted by points
-	@SuppressWarnings("unchecked")
 	public void updateHighscoreList(List<?> playerDataList) {
 		highscoreVBox.getChildren().clear();
 

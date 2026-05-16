@@ -125,10 +125,7 @@ public class GameScreenController extends BaseGameController {
     private boolean isDuoMode() {
         return "DUO".equalsIgnoreCase(SessionStore.getCurrentGameMode());
     }
-    //@author sagarip
-    private boolean isClassicMode() {
-        return "CLASSIC".equalsIgnoreCase(SessionStore.getCurrentGameMode());
-    }
+
 
 
     /** @author juliappl */

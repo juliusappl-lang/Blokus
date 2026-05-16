@@ -3,9 +3,6 @@ package de.blokus.gui;
 import de.blokus.UiAnimations;
 import de.blokus.network.server.NetworkManager;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 /**

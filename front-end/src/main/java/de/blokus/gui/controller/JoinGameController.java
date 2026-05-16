@@ -308,14 +308,6 @@ public class JoinGameController {
         return hostBox;
     }
 
-    
-    // Populate the lobby list with hardcoded entries used for UI testing
-    private void populateTestLobbies() {
-        addLobbyEntry("test-lobby-1","LouisGame", "Classic", "Louis", "In Lobby", "2/4", 1);
-        addLobbyEntry("test-lobby-2","TeamBattle", "Duo", "Julia", "Open", "1/2", 2);
-        addLobbyEntry("test-lobby-3","Trigon Fun", "Trigon", "Sam", "In Lobby", "4/4", 3);
-    }
-
     /** Clears all lobby entries. */
     public void clearLobbyList() {
         if (lobbyListVBox != null) {
