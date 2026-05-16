@@ -13,29 +13,30 @@ public class GameSessionManager {
     private final Map<String, Lobby> lobbies;
     private final Map<String, GameSession> gameSessions;
 
+    //@author sagarip
     private GameSessionManager() {
         this.lobbies = new ConcurrentHashMap<>();
         this.gameSessions = new ConcurrentHashMap<>();
     }
-
+    //@author sagarip
     public static GameSessionManager getAdmin() {
         return ADMIN;
     }
-
+    //@author sagarip
     public List<Lobby> getAllLobbies() {
         return new ArrayList<>(lobbies.values());
     }
-
+    //@author sagarip
     public Lobby createLobby(String hostUsername, String lobbyName, BlokusMode gameMode) {
         Lobby lobby = new Lobby(lobbyName, hostUsername, gameMode);
         lobbies.put(lobby.getLobbyId(), lobby);
         return lobby;
     }
-
+    //@author sagarip
     public Lobby getLobby(String lobbyId) {
         return lobbies.get(lobbyId);
     }
-
+    //@author sagarip
     public Lobby joinLobby(String lobbyId, String username) {
         if(lobbyId == null || username == null){
             return null;
@@ -89,7 +90,7 @@ public class GameSessionManager {
         return gameSession;
     }
 
-        //@author sagarip
+    //@author sagarip
     //add bots if needed
     private void fillMissingPlayersWithBots(List<String> players, int maxPlayers) {
         int botNumber = 1;
@@ -158,10 +159,12 @@ public class GameSessionManager {
         return lobby;
     }
 
+    //@author sagarip
     public GameSession getGameSession(String gameId) {
         return gameSessions.get(gameId);
     }
 
+    //@author sagarip
     public GameSession getGameSessionByLobbyId(String lobbyId) {
         for (GameSession session : gameSessions.values()) {
             if (session.getLobbyId().equals(lobbyId)) {
@@ -172,6 +175,7 @@ public class GameSessionManager {
         return null;
     }
 
+    //@author sagarip
     public List<GameSession> getAllGameSessions() {
         return new ArrayList<>(gameSessions.values());
     }

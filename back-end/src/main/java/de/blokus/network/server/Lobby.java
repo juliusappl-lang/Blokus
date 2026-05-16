@@ -28,6 +28,7 @@ public class Lobby {
         this.players.add(hostUsername);
     }
 
+    //@author sagarip
     // Generate a random 4-letter uppercase Lobby ID using Math.random()
     private static String generateRandomLobbyId() {
         String letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -39,59 +40,72 @@ public class Lobby {
         return id.toString();
     }
 
+    //@author sagarip
     public String getLobbyId() {
         return lobbyId;
     }
 
+    //@author sagarip
     public String getLobbyName() {
         return lobbyName;
     }
 
+    //@author sagarip
     public String getHostUsername() {
         return hostUsername;
     }
 
+    //@author sagarip
     public BlokusMode getGameMode() {
         return gameMode;
     }
 
-
+    //@author sagarip
     public String getStatus() {
         return status;
     }
 
+    //@author sagarip
     public void setStatus(String status) {
         this.status = status;
     }
 
+    //@author sagarip
     public List<String> getPlayers() {
         return players;
     }
 
+     //@author sagarip   
     public int getPlayerSize() {
         return players.size();
     }
 
+    //@author sagarip
     public List<String> CopyOfPlayersList() {
         return new ArrayList<>(players);
     }
 
+    //@author sagarip
     public void setHostUsername(String hostUsername) {
         this.hostUsername = hostUsername;
     }
 
+    //@author sagarip
     public boolean removePlayer(String username) {
         return players.remove(username);
     }
 
+    //@author sagarip
     public boolean isEmpty() {
         return players.isEmpty();
     }
 
+    //@author sagarip
     public void addMessage(String message) {
         messages.add(message);
     }
 
+    //@author sagarip
     public List<String> getMessages() {
         return new ArrayList<>(messages);
     }
@@ -108,16 +122,20 @@ public class Lobby {
         }
     }
 
+    //@author sagarip
     public List<String> getRoundVariants() {
         return roundVariants;
     }
 
+    //@author sagarip
     public void setRoundVariants(List<String> variants) {
         this.roundVariants.clear();
         if (variants != null) {
             this.roundVariants.addAll(variants);
         }
     }
+
+    //@author sagarip
     public void setGameMode(BlokusMode gameMode) {
         this.gameMode = gameMode;
     }

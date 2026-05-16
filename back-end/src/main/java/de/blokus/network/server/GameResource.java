@@ -75,6 +75,7 @@ public class GameResource {
         return response;
     }
 
+    //@author sagarip
     @POST
     @Path("/{gameId}/leave")
     public Response leaveGame(@PathParam("gameId") String gameId, GameMoveRequest request) {
@@ -96,6 +97,8 @@ public class GameResource {
 
         return Response.ok(toGameStateResponse(session, true, "Player left game")).build();
     }
+
+    //@author sagarip
     @POST
     @Path("/{gameId}/end")
     public Response endGame(@PathParam("gameId") String gameId) {

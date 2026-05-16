@@ -158,9 +158,6 @@ public class LobbyResource {
         return Response.ok(toGameStateResponse(gameSession)).build();
     }
 
-
-
-
     //@author sagarip 
     private GameStateResponse toGameStateResponse(GameSession gameSession) {
         GameStateResponse response = new GameStateResponse();
@@ -178,7 +175,8 @@ public class LobbyResource {
 
         return response;
     }
-
+    
+    //@author sagarip
     @POST
     @Path("/leave")
     public Response leaveLobby(JoinLobbyRequest request) {

@@ -39,6 +39,7 @@ public class DatabaseManager {
         return DriverManager.getConnection(jdbcUrl,null,TOKEN);
     }
 
+    //@author sagarip (creating the active user)
     public static void initialize() {
         String activeLoginsSql = "CREATE TABLE IF NOT EXISTS active_logins (" +
              "username TEXT PRIMARY KEY, " +

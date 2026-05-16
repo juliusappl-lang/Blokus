@@ -13,8 +13,9 @@ import de.blokus.game.PlayerColor;
 public class DuoMode {
     private DuoBoard board; 
     private Player[] players;
-    private GameController duoController;  
+    private GameController duoController; 
 
+    //@author sagarip
     //creates two players (name, color) and distributes all the 21 pieces 
     public DuoMode(String namePlayer1,boolean player1Bot, 
                    String namePlayer2,boolean player2Bot) {
@@ -39,14 +40,17 @@ public class DuoMode {
         }    
     }
     
+    //@author sagarip
     public Player[] getPlayers() {
         return players;
     }
 
+    //@author sagarip
     public DuoBoard getBoard() {
         return board;
     }
 
+    //@author sagarip
     public GameController getDuoController() {
         return duoController;
     }
