@@ -835,14 +835,22 @@ public class TrigonGameScreenController extends BaseGameController {
 
         boolean prevMirror = mirrors[localPlayerIndex].getOrDefault(pieceId, false);
         mirrors[localPlayerIndex].put(pieceId, !prevMirror);
-
         if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
-            if (!canPlace(pendingPieceId, pendingAnchorRow, pendingAnchorCol)) {
-                mirrors[localPlayerIndex].put(pieceId, prevMirror); // roll back
-                showToast("Can't mirror here — try a different position");
+            int[] anchor = findNearestValidAnchor(
+                    pendingPieceId,
+                    pendingAnchorRow,
+                    pendingAnchorCol
+            );
+
+            if (anchor == null) {
+                mirrors[localPlayerIndex].put(pieceId, prevMirror);
+                showToast("Can't mirror here - try a different position");
                 showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
                 return;
             }
+
+            pendingAnchorRow = anchor[0];
+            pendingAnchorCol = anchor[1];
             showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
         } else if (pieceId.equals(activeDragPieceId)) {
             if (hoverCell != null) {
