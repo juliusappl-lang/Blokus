@@ -58,6 +58,7 @@ public class GameResource {
         response.setCurrentPlayerIndex(session.getCurrentPlayerIndex());
         response.setCurrentPlayer(session.getCurrentPlayer());
         response.setOccupiedCells(session.getOccupiedCells());
+        response.setRemainingPieceIds(session.getRemainingPieceIdsPerPlayer());
         response.setMoveAccepted(moveAccepted);
         response.setGameOver(session.isFinished());
         response.setMessage(message);

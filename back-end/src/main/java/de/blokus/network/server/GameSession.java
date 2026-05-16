@@ -145,6 +145,23 @@ public class GameSession {
         }
         return scores;
     }
+
+    //@author lohuber
+    // Returns the list of unplaced piece shape ids per player, indexed by player position.
+    public List<List<Integer>> getRemainingPieceIdsPerPlayer() {
+        Player[] players = gameController.getPlayers();
+        List<List<Integer>> all = new ArrayList<>(players.length);
+        for (Player p : players) {
+            List<Integer> ids = new ArrayList<>();
+            for (de.blokus.game.Piece piece : p.getUnplacedPlayerPieceList()) {
+                if (piece != null && piece.getOriginalShape() != null) {
+                    ids.add(piece.getOriginalShape().getIdNumber());
+                }
+            }
+            all.add(ids);
+        }
+        return all;
+    }
     public String getStatus(){
         return status; 
     }

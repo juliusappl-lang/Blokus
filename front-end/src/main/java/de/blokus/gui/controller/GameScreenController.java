@@ -678,6 +678,8 @@ public class GameScreenController extends BaseGameController {
         int idx = response.getCurrentPlayerIndex();
         currentPlayerIndex = (idx >= 0 && idx < 4) ? idx : 0;
 
+        syncPalettesFromServer(response.getRemainingPieceIds());
+
         updateLeaderboard();
         updateTurnLabelFromGameState(response);
         updateScoreboardTurnHighlight();
@@ -685,6 +687,32 @@ public class GameScreenController extends BaseGameController {
 
         if (response.isGameOver()) {
             triggerGameEndTransition();
+        }
+    }
+
+    //@author lohuber
+    // Drops cards from the local palette map for any piece that the server reports as already placed.
+    // Covers timeout / random-move cases where the local player did not actively place the piece.
+    private void syncPalettesFromServer(List<List<Integer>> remainingPieceIds) {
+        if (remainingPieceIds == null || remainingPieceIds.isEmpty()) return;
+        for (int p = 0; p < paletteNodes.length && p < remainingPieceIds.size(); p++) {
+            if (paletteNodes[p] == null) continue;
+            List<Integer> serverIds = remainingPieceIds.get(p);
+            if (serverIds == null) continue;
+            java.util.Set<String> remainingKeys = new java.util.HashSet<>();
+            for (Integer id : serverIds) {
+                if (id != null) remainingKeys.add(String.valueOf(id));
+            }
+            List<String> localIds = new ArrayList<>(paletteNodes[p].keySet());
+            for (String localId : localIds) {
+                if (!remainingKeys.contains(localId)) {
+                    paletteNodes[p].remove(localId);
+                    rotations[p].remove(localId);
+                    mirrors[p].remove(localId);
+                    if (localId.equals(selectedPieceId)) selectedPieceId = null;
+                    if (localId.equals(activeDragPieceId)) activeDragPieceId = null;
+                }
+            }
         }
     }
 

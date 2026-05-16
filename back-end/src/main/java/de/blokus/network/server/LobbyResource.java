@@ -175,6 +175,7 @@ public class LobbyResource {
         response.setMoveAccepted(false);
         response.setGameOver(false);
         response.setMessage("Game started");
+        response.setRemainingPieceIds(gameSession.getRemainingPieceIdsPerPlayer());
 
         return response;
     }

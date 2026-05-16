@@ -17,6 +17,7 @@ public class GameStateResponse {
     private List<String> players = new ArrayList<>();
     private List<Integer> playerScores = new ArrayList<>();
     private List<PlacedCell> occupiedCells = new ArrayList<>();
+    private List<List<Integer>> remainingPieceIds = new ArrayList<>();
     private long remainingTurnSeconds;
 
     public boolean isMoveAccepted() {
@@ -122,6 +123,14 @@ public class GameStateResponse {
 
     public void setOccupiedCells(List<PlacedCell> occupiedCells) {
         this.occupiedCells = occupiedCells;
+    }
+
+    public List<List<Integer>> getRemainingPieceIds() {
+        return remainingPieceIds;
+    }
+
+    public void setRemainingPieceIds(List<List<Integer>> remainingPieceIds) {
+        this.remainingPieceIds = remainingPieceIds;
     }
     //@author sestreit
     public long getRemainingTurnSeconds() {
