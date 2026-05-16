@@ -885,7 +885,6 @@ public class TrigonGameScreenController extends BaseGameController {
                 showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
                 return;
             }
-
             pendingAnchorRow = anchor[0];
             pendingAnchorCol = anchor[1];
             showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
