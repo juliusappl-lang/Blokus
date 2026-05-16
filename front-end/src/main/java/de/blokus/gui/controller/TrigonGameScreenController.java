@@ -873,12 +873,21 @@ public class TrigonGameScreenController extends BaseGameController {
         rotations[localPlayerIndex].put(pieceId, nextRotation);
 
         if (hasPendingPlacement() && pieceId.equals(pendingPieceId)) {
-            if (!canPlace(pendingPieceId, pendingAnchorRow, pendingAnchorCol)) {
-                rotations[localPlayerIndex].put(pieceId, prevRotation); // roll back
-                showToast("Can't rotate here — try a different position");
+            int[] anchor = findNearestValidAnchor(
+                    pendingPieceId,
+                    pendingAnchorRow,
+                    pendingAnchorCol
+            );
+
+            if (anchor == null) {
+                rotations[localPlayerIndex].put(pieceId, prevRotation);
+                showToast("Can't rotate here - try a different position");
                 showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
                 return;
             }
+
+            pendingAnchorRow = anchor[0];
+            pendingAnchorCol = anchor[1];
             showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
         } else if (pieceId.equals(activeDragPieceId)) {
             if (hoverCell != null) {
@@ -890,6 +899,29 @@ public class TrigonGameScreenController extends BaseGameController {
         if (activeDragPieceId != null && lastDragSceneX >= 0) {
             updateDragLayer(lastDragSceneX, lastDragSceneY);
         }
+    }
+
+
+    private int[] findNearestValidAnchor(String pieceId, int row, int col) {
+        int[][] candidates = {
+                {0, 0},
+                {0, -1}, {0, 1},
+                {-1, 0}, {1, 0},
+                {-1, -1}, {-1, 1},
+                {1, -1}, {1, 1},
+                {0, -2}, {0, 2},
+                {-2, 0}, {2, 0}
+        };
+
+        for (int[] d : candidates) {
+            int nr = row + d[0];
+            int nc = col + d[1];
+            if (canPlace(pieceId, nr, nc)) {
+                return new int[] { nr, nc };
+            }
+        }
+
+        return null;
     }
 
     // Ghost preview
