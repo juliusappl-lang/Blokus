@@ -236,8 +236,15 @@ public class RoundTransitionController {
         new Thread(() -> {
             try {
                 AuthService auth = new AuthService();
+                String nextVariant = RoundSession.currentVariantName();
+                auth.updateLobbyMode(lobbyId, nextVariant);
+                SessionStore.setCurrentGameMode(nextVariant.toUpperCase());
+
                 GameStateResponse gameState = auth.startGame(lobbyId);
                 SessionStore.setCurrentGameId(gameState.getGameId());
+                if (gameState.getGameMode() != null) {
+                    SessionStore.setCurrentGameMode(gameState.getGameMode());
+                }
 
                 java.util.List<String> players = gameState.getPlayers();
                 String[] names = new String[4];
