@@ -1800,7 +1800,7 @@ public class TrigonGameScreenController extends BaseGameController {
             return;
         } 
 
-        gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+        gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             if (hasPendingPlacement() || activeDragPieceId != null) return;
             try {
                 renderGameState(new AuthService().getGameState(gameId));
