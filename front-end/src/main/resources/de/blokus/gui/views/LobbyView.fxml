@@ -13,7 +13,6 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.text.Font?>
 
 <StackPane fx:id="rootPane" styleClass="lobby-root-pane" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.blokus.gui.controller.LobbyController">
@@ -85,27 +84,6 @@
                                             </children>
                                         </VBox>
 
-                                        <VBox fx:id="roundModeSectionBox" managed="false" spacing="6.0" visible="false">
-                                            <children>
-                                                <Label styleClass="lobby-field-label" text="Round Sequence" style="-fx-font-size: 14px;"/>
-                                                <ScrollPane fx:id="roundRowsScrollPane" fitToWidth="true" maxHeight="150.0" styleClass="game-piece-scroll">
-                                                    <content>
-                                                        <VBox fx:id="roundRowsContainer" spacing="4.0">
-                                                            <padding>
-                                                                <Insets bottom="2.0" left="2.0" right="2.0" top="2.0" />
-                                                            </padding>
-                                                        </VBox>
-                                                    </content>
-                                                </ScrollPane>
-                                                <HBox spacing="8.0">
-                                                    <children>
-                                                        <Button fx:id="addRoundButton" onAction="#onAddRoundClicked" maxWidth="Infinity" styleClass="game-Confirm-Button" text="+ Round" HBox.hgrow="ALWAYS" prefHeight="30.0" style="-fx-font-size: 12px; -fx-padding: 4 12;" />
-                                                        <Button fx:id="removeRoundButton" onAction="#onRemoveRoundClicked" maxWidth="Infinity" styleClass="game-back-btn" text="− Round" HBox.hgrow="ALWAYS" prefHeight="30.0" style="-fx-font-size: 12px; -fx-padding: 4 12;" />
-                                                    </children>
-                                                </HBox>
-                                            </children>
-                                        </VBox>
-
                                         <VBox spacing="12.0">
                                             <children>
                                                 <Label styleClass="lobby-field-label" text="Bot Difficulty" />
@@ -113,7 +91,7 @@
                                             </children>
                                         </VBox>
 
-                                        <CheckBox fx:id="roundModeCheck" onAction="#onRoundModeToggled" styleClass="lobby-field-label" text="Round-Based Mode" />
+                                        <Button fx:id="roundModeButton" onAction="#onRoundModeButtonClicked" maxWidth="Infinity" prefHeight="44.0" styleClass="home-secondary-button" text="Round-Based Mode" style="-fx-font-size: 16px; -fx-padding: 8 18;" />
                                     </children>
                                 </VBox>
 

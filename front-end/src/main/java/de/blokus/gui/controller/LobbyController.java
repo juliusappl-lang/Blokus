@@ -7,6 +7,7 @@ import java.util.Random;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
+import de.blokus.gui.RoundSetupOverlay;
 import de.blokus.gui.SceneManager;
 import de.blokus.gui.service.AuthService;
 import de.blokus.gui.service.LobbyDiscoveryService;
@@ -23,7 +24,6 @@ import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -120,22 +120,11 @@ public class LobbyController {
     @FXML
     private Button settingsButton;
     @FXML
-    private CheckBox roundModeCheck;
-    @FXML
     private VBox normalModeBox;
     @FXML
-    private VBox roundModeSectionBox;
-    @FXML
-    private VBox roundRowsContainer;
-    @FXML
-    private ScrollPane roundRowsScrollPane;
-    @FXML
-    private Button addRoundButton;
-    @FXML
-    private Button removeRoundButton;
+    private Button roundModeButton;
 
-    private final List<ComboBox<String>> roundVariantCombos = new ArrayList<>();
-    private static final List<String> ALL_MODES = List.of("Classic", "Junior", "Duo", "Trigon");
+    private final List<String> roundVariants = new ArrayList<>();
 
     static String resolveModeFxml(String mode) {
         if (mode == null) {
@@ -337,23 +326,15 @@ public class LobbyController {
             }
         }
 
-        if (!isHost && lobby.getRoundVariants() != null && !lobby.getRoundVariants().isEmpty()) {
-            if (roundModeCheck != null)
-                roundModeCheck.setSelected(true);
-            setRoundModeVisible(true);
-
-            if (roundVariantCombos.size() != lobby.getRoundVariants().size()) {
-                roundVariantCombos.clear();
-                if (roundRowsContainer != null)
-                    roundRowsContainer.getChildren().clear();
-                for (String v : lobby.getRoundVariants()) {
-                    addRoundRow(v);
-                }
+        if (!isHost) {
+            if (lobby.getRoundVariants() != null && !lobby.getRoundVariants().isEmpty()) {
+                roundVariants.clear();
+                roundVariants.addAll(lobby.getRoundVariants());
+            } else {
+                roundVariants.clear();
             }
-        } else if (!isHost) {
-            if (roundModeCheck != null)
-                roundModeCheck.setSelected(false);
-            setRoundModeVisible(false);
+            updateRoundModeButtonLabel();
+            updateNormalModeVisibility();
         }
     }
 
@@ -372,6 +353,8 @@ public class LobbyController {
             botDifficultyCombo.setDisable(!isHost);
         if (privacyButton != null)
             privacyButton.setDisable(!isHost);
+        if (roundModeButton != null)
+            roundModeButton.setDisable(!isHost);
 
         for (HBox slot : new HBox[] { botSlot1Row, botSlot2Row, botSlot3Row }) {
             if (slot != null) {
@@ -472,9 +455,8 @@ public class LobbyController {
             botDifficultyCombo.getSelectionModel().selectFirst();
         }
 
-        if (roundModeCheck != null)
-            roundModeCheck.setSelected(false);
-        setRoundModeVisible(false);
+        updateRoundModeButtonLabel();
+        updateNormalModeVisibility();
     }
 
     private void setupPlayerSlots() {
@@ -518,12 +500,9 @@ public class LobbyController {
         if (privacyButton != null)
             UiAnimations.setupButtonHoverAnimation(privacyButton);
         UiAnimations.clickButtonSound(privacyButton);
-        if (addRoundButton != null)
-            UiAnimations.setupButtonHoverAnimation(addRoundButton);
-        UiAnimations.clickButtonSound(addRoundButton);
-        if (removeRoundButton != null)
-            UiAnimations.setupButtonHoverAnimation(removeRoundButton);
-        UiAnimations.clickButtonSound(removeRoundButton);
+        if (roundModeButton != null)
+            UiAnimations.setupButtonHoverAnimation(roundModeButton);
+        UiAnimations.clickButtonSound(roundModeButton);
     }
 
     private void setupChat() {
@@ -644,32 +623,26 @@ public class LobbyController {
     }
 
     @FXML
-    private void onRoundModeToggled() {
-        boolean enabled = roundModeCheck != null && roundModeCheck.isSelected();
-        setRoundModeVisible(enabled);
-        if (enabled && roundVariantCombos.isEmpty()) {
-            addRoundRow("Classic");
-            addRoundRow("Classic");
-        }
-        syncRoundSettingsToServer();
-    }
-
-    @FXML
-    private void onAddRoundClicked() {
-        addRoundRow("Classic");
-        syncRoundSettingsToServer();
-    }
-
-    @FXML
-    private void onRemoveRoundClicked() {
-        if (roundVariantCombos.isEmpty())
+    private void onRoundModeButtonClicked(ActionEvent event) {
+        String lobbyId = SessionStore.getCurrentLobbyId();
+        boolean lobbyExists = lobbyId != null && !lobbyId.isBlank();
+        if (lobbyExists && !currentUserIsHost) {
             return;
-        roundVariantCombos.remove(roundVariantCombos.size() - 1);
-        if (roundRowsContainer != null && !roundRowsContainer.getChildren().isEmpty()) {
-            roundRowsContainer.getChildren().remove(roundRowsContainer.getChildren().size() - 1);
         }
-        relabelRoundRows();
-        syncRoundSettingsToServer();
+        List<String> seed = new ArrayList<>(roundVariants);
+        if (seed.isEmpty()) {
+            seed.add("Classic");
+            seed.add("Classic");
+        }
+        new RoundSetupOverlay().show(rootPane, seed, selected -> {
+            roundVariants.clear();
+            if (selected != null) {
+                roundVariants.addAll(selected);
+            }
+            updateRoundModeButtonLabel();
+            updateNormalModeVisibility();
+            syncRoundSettingsToServer();
+        });
     }
 
     private void syncRoundSettingsToServer() {
@@ -679,7 +652,7 @@ public class LobbyController {
         if (lobbyId == null || lobbyId.isBlank())
             return;
 
-        List<String> variants = isRoundModeEnabled() ? buildVariantList() : new ArrayList<>();
+        List<String> variants = new ArrayList<>(roundVariants);
         new Thread(() -> {
             try {
                 new AuthService().updateRoundVariants(lobbyId, variants);
@@ -689,71 +662,30 @@ public class LobbyController {
         }).start();
     }
 
-    private void addRoundRow(String defaultMode) {
-        if (roundRowsContainer == null)
+    private void updateRoundModeButtonLabel() {
+        if (roundModeButton == null)
             return;
-        int roundNumber = roundVariantCombos.size() + 1;
-
-        HBox row = new HBox(8.0);
-        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-
-        Label roundLabel = new Label("Round " + roundNumber);
-        roundLabel.getStyleClass().add("lobby-field-label");
-        roundLabel.setStyle("-fx-font-size: 14px;");
-        roundLabel.setMinWidth(60);
-
-        ComboBox<String> variantCombo = new ComboBox<>();
-        variantCombo.getItems().addAll(ALL_MODES);
-        variantCombo.getSelectionModel().select(defaultMode);
-        variantCombo.getStyleClass().add("lobby-round-combo");
-        variantCombo.setMaxWidth(Double.MAX_VALUE);
-        variantCombo.setOnAction(e -> syncRoundSettingsToServer());
-        HBox.setHgrow(variantCombo, javafx.scene.layout.Priority.ALWAYS);
-
-        row.getChildren().addAll(roundLabel, variantCombo);
-        roundRowsContainer.getChildren().add(row);
-        roundVariantCombos.add(variantCombo);
-
-        if (roundRowsScrollPane != null) {
-            javafx.application.Platform.runLater(() -> roundRowsScrollPane.setVvalue(1.0));
+        if (roundVariants.isEmpty()) {
+            roundModeButton.setText("Round-Based Mode");
+        } else {
+            roundModeButton.setText("Round-Based Mode (" + roundVariants.size() + ")");
         }
     }
 
-    private void relabelRoundRows() {
-        if (roundRowsContainer == null)
-            return;
-        List<javafx.scene.Node> rows = roundRowsContainer.getChildren();
-        for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i) instanceof HBox row) {
-                if (!row.getChildren().isEmpty() && row.getChildren().get(0) instanceof Label lbl) {
-                    lbl.setText("Round " + (i + 1));
-                }
-            }
-        }
-    }
-
-    private void setRoundModeVisible(boolean enabled) {
+    private void updateNormalModeVisibility() {
+        boolean enabled = isRoundModeEnabled();
         if (normalModeBox != null) {
             normalModeBox.setVisible(!enabled);
             normalModeBox.setManaged(!enabled);
         }
-        if (roundModeSectionBox != null) {
-            roundModeSectionBox.setVisible(enabled);
-            roundModeSectionBox.setManaged(enabled);
-        }
     }
 
     private boolean isRoundModeEnabled() {
-        return roundModeCheck != null && roundModeCheck.isSelected();
+        return !roundVariants.isEmpty();
     }
 
     private List<String> buildVariantList() {
-        List<String> result = new ArrayList<>();
-        for (ComboBox<String> combo : roundVariantCombos) {
-            String v = combo.getValue();
-            result.add(v != null ? v : "Classic");
-        }
-        return result;
+        return new ArrayList<>(roundVariants);
     }
 
     @FXML

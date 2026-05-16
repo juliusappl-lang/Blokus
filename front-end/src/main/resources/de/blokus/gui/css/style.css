@@ -1992,3 +1992,61 @@
     -fx-effect: dropshadow(gaussian, rgba(132, 178, 219, 0.34), 16, 0.14, 0, 4);
     -fx-cursor: hand;
 }
+
+/* ----------- RoundSetupOverlay ----------- */
+
+.round-setup-backdrop {
+    -fx-background-color: rgba(6, 14, 26, 0.62);
+}
+
+.round-setup-card {
+    -fx-background-color:
+        linear-gradient(to bottom right, rgba(220,235,252,0.30), rgba(152,184,216,0.14));
+    -fx-background-radius: 24;
+    -fx-border-radius: 24;
+    -fx-border-color: rgba(231, 241, 253, 0.56);
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(three-pass-box, rgba(5, 14, 26, 0.86), 48, 0.20, 0, 18);
+}
+
+.round-setup-title {
+    -fx-text-fill: rgba(255, 255, 255, 0.96);
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 1.0px;
+}
+
+.round-setup-divider {
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-background-color: linear-gradient(to right, transparent, rgba(217,230,246,0.65), transparent);
+}
+
+.round-setup-row {
+    -fx-padding: 6 8;
+    -fx-background-radius: 14;
+    -fx-background-color: rgba(7, 18, 32, 0.46);
+    -fx-border-radius: 14;
+    -fx-border-color: rgba(217, 230, 246, 0.35);
+    -fx-border-width: 1;
+}
+
+.round-setup-badge {
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-alignment: center;
+    -fx-text-fill: #1a2b3d;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 14;
+    -fx-background-color: linear-gradient(to bottom, #fdf0c8 0%, #efcc79 100%);
+    -fx-border-radius: 14;
+    -fx-border-color: rgba(255,248,220,0.82);
+    -fx-border-width: 1;
+}
+
+.round-setup-label {
+    -fx-text-fill: rgba(232, 242, 252, 0.96);
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
