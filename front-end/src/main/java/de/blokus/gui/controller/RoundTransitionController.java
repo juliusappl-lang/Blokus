@@ -104,14 +104,19 @@ public class RoundTransitionController {
     private void updateButtonVisibility() {
         String host = SessionStore.getHostUsername();
         String current = SessionStore.getCurrentUsername();
-        boolean isHost = host != null && host.equals(current);
+        boolean isHost = host != null && current != null && host.equals(current);
 
         if (continueButton != null) {
             if (isHost) {
                 continueButton.setText("Start Next Round");
+                continueButton.setDisable(false);
+                continueButton.setMouseTransparent(false);
+                continueButton.setOpacity(1.0);
             } else {
                 continueButton.setText("Waiting for Host...");
                 continueButton.setDisable(true);
+                continueButton.setMouseTransparent(true);
+                continueButton.setOpacity(0.5);
             }
         }
     }
@@ -243,6 +248,11 @@ public class RoundTransitionController {
      **/
     @FXML
     private void onContinueClicked() {
+        String host = SessionStore.getHostUsername();
+        String current = SessionStore.getCurrentUsername();
+        boolean isHost = host != null && current != null && host.equals(current);
+        if (!isHost) return;
+
         if (continueButton != null) continueButton.setDisable(true);
         String lobbyId = SessionStore.getCurrentLobbyId();
         if (lobbyId == null || lobbyId.isBlank()) {
