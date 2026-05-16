@@ -82,16 +82,30 @@ public class TrigonBoard extends AbstractBoard {
     @Override
     protected boolean touchesOwnCorner(int x, int y, PlayerColor color) {
         int[][] directions;
+
         if ((x + y) % 2 == 0) {
-            directions = new int[][]{ {0, -1}, {1, 1}, {-1, 1} };
+            directions = new int[][] {
+                    {-1, -1}, {0, -1}, {1, -1},
+                    {-2,  0},          {2,  0},
+                    {-2,  1}, {-1, 1}, {1, 1}, {2, 1}
+            };
         } else {
-            directions = new int[][]{ {0, 1}, {1, -1}, {-1, -1} };
+            directions = new int[][] {
+                    {-2, -1}, {-1, -1}, {1, -1}, {2, -1},
+                    {-2,  0},           {2,  0},
+                    {-1,  1}, {0,  1},  {1,  1}
+            };
         }
+
         for (int[] dir : directions) {
             int nx = x + dir[0];
             int ny = y + dir[1];
-            if (isInsideBounds(nx, ny) && board[nx][ny] == color) return true;
+
+            if (isInsideBounds(nx, ny) && board[nx][ny] == color) {
+                return true;
+            }
         }
+
         return false;
     }
 
@@ -161,9 +175,17 @@ public class TrigonBoard extends AbstractBoard {
             if (!isShapeConnected(ts)) {
                 return false;
             }
+
+            boolean boardCellTipUp = ((x + y) % 2 == 0);
+
+            if (ts.isTipUpAtOrigin() != boardCellTipUp) {
+                return false;
+            }
         }
+
         return super.isValidMove(piece, x, y, player);
     }
+
 
     //@author sestreit
     /*

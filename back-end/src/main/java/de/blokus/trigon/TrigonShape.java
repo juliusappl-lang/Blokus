@@ -49,23 +49,29 @@ public class TrigonShape extends Shape {
      */
     @Override
     public Shape mirror() {
-        final double H = Math.sqrt(3) / 2.0;
-        boolean newTipUp = tipUpAtOrigin;
+        List<RotatedCell> mirroredCells = new ArrayList<>();
 
-        List<Point> mirrored = new ArrayList<>();
         for (Point p : getPointList()) {
-            int r = p.getX();
-            int c = p.getY();
-            boolean tipUpAbs = (((r + c) & 1) == 0) == tipUpAtOrigin;
-            double x = c * 0.5;
-            double y = r * H + (tipUpAbs ? H / 3.0 : 2.0 * H / 3.0);
-            double xm = -x;
-            double ym = y;
-            int[] rc = cartesianToCell(xm, ym, newTipUp);
-            mirrored.add(new Point(rc[0], rc[1]));
+            int row = p.getX();
+            int col = p.getY() + (tipUpAtOrigin ? 0 : 1);
+
+            boolean tipUp = ((row + col) & 1) == 0;
+            int[][] vertices = triangleVertices(row, col, tipUp);
+
+            for (int[] vertex : vertices) {
+                mirrorVertex(vertex);
+            }
+
+            mirroredCells.add(cellFromVertices(vertices));
         }
-        return normalizeBackToOrigin(mirrored, newTipUp);
+
+        return normalizeCellsBackToOrigin(mirroredCells);
     }
+
+    private static void mirrorVertex(int[] vertex) {
+        vertex[0] = -vertex[0];
+    }
+
 
     //@author sestreit
     private static int[] cartesianToCell(double x, double y, boolean tipUpOrigin) {
