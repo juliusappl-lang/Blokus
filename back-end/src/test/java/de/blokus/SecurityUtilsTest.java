@@ -4,8 +4,7 @@ package de.blokus;
 import de.blokus.network.utils.SecurityUtils;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
- 
-//@author test
+
 class SecurityUtilsTest {
  
      @Test
