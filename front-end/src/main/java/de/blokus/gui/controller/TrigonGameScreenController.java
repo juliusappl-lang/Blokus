@@ -1943,7 +1943,7 @@ public class TrigonGameScreenController extends BaseGameController {
         if (gameId == null || gameId.isBlank() || gameStatePolling != null){
             return;
         } 
-
+        int[] lastSeenChatCount = {0};
         gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             if (hasPendingPlacement() || activeDragPieceId != null) return;
             try {
@@ -1951,6 +1951,7 @@ public class TrigonGameScreenController extends BaseGameController {
             } catch (Exception ex) {
                 System.out.println("Could not refresh trigon state: " + ex.getMessage());
             }
+            pollChatMessages(lastSeenChatCount);
         }));
         gameStatePolling.setCycleCount(Animation.INDEFINITE);
         gameStatePolling.play();

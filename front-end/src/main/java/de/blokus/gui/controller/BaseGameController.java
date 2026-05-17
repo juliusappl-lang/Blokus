@@ -649,18 +649,62 @@ abstract class BaseGameController {
         if (chatInputField == null || chatMessagesBox == null) return;
         String text = chatInputField.getText().trim();
         if (text.isEmpty()) return;
-        Label msg = new Label("You: " + text);
-        msg.getStyleClass().add(cssClass);
-        msg.setWrapText(true);
-        msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        chatMessagesBox.getChildren().add(msg);
         chatInputField.clear();
-        javafx.application.Platform.runLater(() -> {
+
+        String lobbyId = de.blokus.gui.service.SessionStore.getCurrentLobbyId();
+        String sender = de.blokus.gui.service.SessionStore.getCurrentUsername();
+        if (sender == null) sender = "You";
+        final String finalSender = sender;
+
+        if (lobbyId != null && !lobbyId.isBlank()) {
+            new Thread(() -> {
+                try {
+                    new de.blokus.gui.service.AuthService()
+                        .sendLobbyChatMessage(lobbyId, finalSender, text);
+                } catch (Exception e) {
+                    System.err.println("Could not send chat message: " + e.getMessage());
+                }
+            }).start();
+        } else {
+            Label msg = new Label(finalSender + ": " + text);
+            msg.getStyleClass().add(cssClass);
+            msg.setWrapText(true);
+            msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+            chatMessagesBox.getChildren().add(msg);
+            javafx.application.Platform.runLater(() -> {
+                try {
+                    if (chatScrollPane != null) { chatScrollPane.layout(); chatScrollPane.setVvalue(1.0); }
+                } catch (Exception ignored) {}
+            });
+        }
+    }
+
+    protected void pollChatMessages(int[] lastSeenCount) {
+        String lobbyId = de.blokus.gui.service.SessionStore.getCurrentLobbyId();
+        if (lobbyId == null || lobbyId.isBlank() || chatMessagesBox == null) return;
+
+        new Thread(() -> {
             try {
-                if (chatScrollPane != null) { chatScrollPane.layout(); chatScrollPane.setVvalue(1.0); }
-                chatMessagesBox.layout();
-            } catch (Exception ignored) {}
-        });
+                java.util.List<String> messages = new de.blokus.gui.service.AuthService()
+                    .getLobbyChatMessages(lobbyId);
+
+                javafx.application.Platform.runLater(() -> {
+                    for (int i = lastSeenCount[0]; i < messages.size(); i++) {
+                        Label msg = new Label(messages.get(i));
+                        msg.getStyleClass().add("chat-message-game");
+                        msg.setWrapText(true);
+                        msg.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+                        chatMessagesBox.getChildren().add(msg);
+                    }
+                    lastSeenCount[0] = messages.size();
+                    if (lastSeenCount[0] > 0 && chatScrollPane != null) {
+                        chatScrollPane.setVvalue(1.0);
+                    }
+                });
+            } catch (Exception e) {
+                System.err.println("Could not fetch chat messages: " + e.getMessage());
+            }
+        }).start();
     }
 
 

@@ -1370,12 +1370,14 @@ public class GameScreenController extends BaseGameController {
     private void startGameStatePolling() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
+        int[] lastSeenChatCount = {0};
         gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             if (hasPendingPlacement() || activeDragPieceId != null) return;
             String id = SessionStore.getCurrentGameId();
             if (id == null || id.isBlank()) return;
             try { renderGameState(new AuthService().getGameState(id)); }
             catch (Exception ex) { System.out.println("Could not refresh game state: " + ex.getMessage()); }
+            pollChatMessages(lastSeenChatCount);
         }));
         gameStatePolling.setCycleCount(Animation.INDEFINITE);
         gameStatePolling.play();
