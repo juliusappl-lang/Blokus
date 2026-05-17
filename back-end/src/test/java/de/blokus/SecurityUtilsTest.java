@@ -1,14 +1,14 @@
 //@author sdyulger
-package de.blokus.network.utils;
+package de.blokus;
  
 import de.blokus.network.utils.SecurityUtils;
-/*import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;*/
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
  
 //@author test
 class SecurityUtilsTest {
  
-  /*   @Test
+     @Test
     void testHashPassword_producesNonNullHash() {
         String hash = SecurityUtils.hashPassword("mySecurePassword123");
  
@@ -29,5 +29,5 @@ class SecurityUtilsTest {
         String hash = SecurityUtils.hashPassword("correctPassword");
  
         assertFalse(SecurityUtils.verifyPassword("wrongPassword", hash));
-    }*/
+    }
 }
