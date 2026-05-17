@@ -1,6 +1,5 @@
 package de.blokus.gui.controller;
 
-// @author juliappl
 
 import java.io.IOException;
 import java.util.logging.Level;
@@ -45,6 +44,12 @@ abstract class BaseGameController {
 
     protected static final Logger LOGGER = Logger.getLogger(BaseGameController.class.getName());
 
+    /**
+     * Returns the current theme's player color array.
+     *
+     * @return array of four {@link Color} objects, one per player slot
+     * @author juliappl
+     */
     protected static Color[] PLAYER_COLORS() {
         return de.blokus.gui.ThemeManager.getPlayerColors();
     }
@@ -104,13 +109,27 @@ abstract class BaseGameController {
     private SequentialTransition activeToast;
 
 
+    /**
+     * Rotates the currently dragged or selected piece by 90 degrees.
+     *
+     * @author juliappl
+     */
     protected abstract void rotateActiveDragPiece();
 
+    /**
+     * Mirrors the currently dragged or selected piece along its vertical axis.
+     *
+     * @author juliappl
+     */
     protected abstract void mirrorActiveDragPiece();
 
+    /**
+     * Handles the confirm button click to place the pending piece on the board.
+     *
+     * @author juliappl
+     */
     @FXML protected abstract void onConfirmButtonClicked();
 
-    //  Setup helpers shared by both controllers
 
     /**
      * Wires hover/click animations on the common game buttons.
@@ -173,6 +192,13 @@ abstract class BaseGameController {
         }
     }
 
+    /**
+     * Suppresses R, M and Enter key-typed events while a piece is active so
+     * they don't propagate to text fields or other controls.
+     *
+     * @param event the key-typed event
+     * @author juliappl
+     */
     private void handleKeyTyped(KeyEvent event) {
         if (!hasPendingPlacement() && activeDragPieceId == null) {
             return;
@@ -189,7 +215,13 @@ abstract class BaseGameController {
     }
 
 
-    /** @author juliappl */
+    /**
+     * Handles R (rotate), M (mirror) and Enter (confirm) shortcuts when a piece
+     * is being dragged or has a pending placement.
+     *
+     * @param event the key-pressed event
+     * @author juliappl
+     */
     private void handleKeyPressed(KeyEvent event) {
         if (event.getCode() == KeyCode.R && (hasPendingPlacement() || activeDragPieceId != null)) {
             rotateActiveDragPiece(); event.consume();
@@ -200,13 +232,35 @@ abstract class BaseGameController {
         }
     }
 
+    /**
+     * Handles global mouse-dragged events for moving a piece across the board.
+     *
+     * @param event the mouse-dragged event
+     * @author juliappl
+     */
     protected abstract void handleMouseDragged(javafx.scene.input.MouseEvent event);
 
+    /**
+     * Handles global mouse-released events to drop a dragged piece onto the board.
+     *
+     * @param event the mouse-released event
+     * @author juliappl
+     */
     protected abstract void handleMouseReleased(javafx.scene.input.MouseEvent event);
 
 
+    /**
+     * FXML handler for the rotate button; delegates to {@link #rotateActiveDragPiece()}.
+     *
+     * @author juliappl
+     */
     @FXML protected void onRotateButtonClicked() { rotateActiveDragPiece(); }
 
+    /**
+     * FXML handler for the mirror button; delegates to {@link #mirrorActiveDragPiece()}.
+     *
+     * @author juliappl
+     */
     @FXML protected void onMirrorButtonClicked() { mirrorActiveDragPiece(); }
 
     //  Turn / scoreboard
@@ -305,10 +359,13 @@ abstract class BaseGameController {
         }
     }
 
-    //@author sestreit
-    /* Updates the timer label to show the remaining seconds for the current turn.
-     * The label changes colour: green (≥30 s), yellow (10–29 s), red (< 10 s).
-     * Pass 0 to hide the label (e.g. during a bot turn or when the game is over)
+    /**
+     * Updates the timer label to show the remaining seconds for the current turn.
+     * The label changes colour: green (≥30 s), yellow (10–29 s), red (&lt;10 s).
+     * Pass 0 to hide the label (e.g. during a bot turn or when the game is over).
+     *
+     * @param remainingSeconds seconds left in the current turn; ≤0 hides the label
+     * @author sestreit
      */
     protected void updateTimerLabel(long remainingSeconds) {
         if (timerLabel == null) return;
@@ -386,12 +443,21 @@ abstract class BaseGameController {
     }
 
 
-    /** @author juliappl */
+    /**
+     * Returns {@code true} when a piece has been positioned but not yet confirmed.
+     *
+     * @return {@code true} if a pending placement exists
+     * @author juliappl
+     */
     protected boolean hasPendingPlacement() {
         return pendingPieceId != null && pendingAnchorRow >= 0 && pendingAnchorCol >= 0;
     }
 
-    /** @author juliappl */
+    /**
+     * Clears the pending placement state so no piece is awaiting confirmation.
+     *
+     * @author juliappl
+     */
     protected void clearPendingPlacement() {
         pendingPieceId   = null;
         pendingAnchorRow = -1;
@@ -399,6 +465,11 @@ abstract class BaseGameController {
     }
 
 
+    /**
+     * Resets all drag-related state and removes any drag visuals from the board.
+     *
+     * @author juliappl
+     */
     protected abstract void clearDragState();
 
     /**
@@ -427,6 +498,8 @@ abstract class BaseGameController {
 
     /**
      * Performs the actual UI transition to the endgame or next round screen.
+     *
+     * @author juliappl
      */
     protected void triggerGameEndTransition() {
         clearDragState();
@@ -490,7 +563,12 @@ abstract class BaseGameController {
                 });
     }
 
-    /** Override to stop polling; default is no-op (offline/Trigon). @author juliappl */
+    /**
+     * Override to stop polling
+     * default is no-op (offline/Trigon)
+     *
+     *  @author juliappl
+     *  */
     protected void stopGameStatePolling() {}
 
 
@@ -586,22 +664,46 @@ abstract class BaseGameController {
     }
 
 
-    /** @author juliappl */
+    /**
+     * Returns the left inset of the board grid, or 0 if unavailable.
+     *
+     * @param boardGrid the board grid region
+     * @return left inset in pixels
+     * @author juliappl
+     */
     protected double getBoardInsetLeft(javafx.scene.layout.Region boardGrid) {
         return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getLeft();
     }
 
-    /** @author juliappl */
+    /**
+     * Returns the right inset of the board grid, or 0 if unavailable.
+     *
+     * @param boardGrid the board grid region
+     * @return right inset in pixels
+     * @author juliappl
+     */
     protected double getBoardInsetRight(javafx.scene.layout.Region boardGrid) {
         return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getRight();
     }
 
-    /** @author juliappl */
+    /**
+     * Returns the top inset of the board grid, or 0 if unavailable.
+     *
+     * @param boardGrid the board grid region
+     * @return top inset in pixels
+     * @author juliappl
+     */
     protected double getBoardInsetTop(javafx.scene.layout.Region boardGrid) {
         return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getTop();
     }
 
-    /** @author juliappl */
+    /**
+     * Returns the bottom inset of the board grid, or 0 if unavailable.
+     *
+     * @param boardGrid the board grid region
+     * @return bottom inset in pixels
+     * @author juliappl
+     */
     protected double getBoardInsetBottom(javafx.scene.layout.Region boardGrid) {
         return boardGrid == null || boardGrid.getInsets() == null ? 0 : boardGrid.getInsets().getBottom();
     }

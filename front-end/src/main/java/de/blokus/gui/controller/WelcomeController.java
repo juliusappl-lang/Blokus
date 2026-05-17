@@ -100,7 +100,6 @@ public class WelcomeController {
         particleLayer.setCache(true);
         particleLayer.setCacheHint(CacheHint.SPEED);
 
-        // Hide auth elements — revealed after the intro sequence
         introLabel.setOpacity(0);
         introLabel.setScaleX(1.18);
         introLabel.setScaleY(0.88);

@@ -1,7 +1,5 @@
 package de.blokus.gui.controller;
 
-// @author juliappl
-
 import java.io.IOException;
 import java.io.File;
 import java.awt.image.BufferedImage;
@@ -38,6 +36,12 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Controller for the end-game screen.
+ * Displays the sorted leaderboard, handles screenshot sharing, and records wins.
+ *
+ * @author juliappl
+ */
 public class EndGameController {
 
     private static final String RANK_1_ICON = "/de/blokus/images/FirstPlace-logo.png";
@@ -95,6 +99,14 @@ public class EndGameController {
     @FXML
     private ImageView player4AvatarImage;
 
+    /**
+     * Populates the static leaderboard with the provided names and scores,
+     * sorted ascending (lowest score wins) except in TRIGON mode (highest wins).
+     *
+     * @param names  player names, indexed 0–3; {@code null} entries are skipped
+     * @param scores player scores, indexed 0–3
+     * @author juliappl
+     */
     public static void setFinalScores(String[] names, int[] scores) {
         winRecordedForCurrentEnd = false;
         boolean[] active = SessionStore.getActiveSlots();
@@ -102,8 +114,7 @@ public class EndGameController {
         for (int i = 0; i < 4; i++) {
             String name = (names != null && i < names.length && names[i] != null && !names[i].isEmpty())
                     ? names[i] : null;
-            
-            // A slot is active if either the active array says so, or if it has a name (like "Bot 1")
+
             boolean isActive = (active != null && i < active.length) ? active[i] : (name != null);
             
             if (isActive && name != null) {
@@ -125,6 +136,12 @@ public class EndGameController {
         finalLeaderboard = entries;
     }
 
+    /**
+     * Initialises the end-game screen: binds background, starts particle animation,
+     * populates the leaderboard, sets up button effects, and records a win if applicable.
+     *
+     * @author juliappl
+     */
     @FXML
     private void initialize() {
         if (backgroundImage != null && rootPane != null) {
@@ -148,14 +165,17 @@ public class EndGameController {
         recordWinIfApplicable();
     }
 
-    //@author sestreit
+    private static boolean winRecordedForCurrentEnd = false;
+
     /**
      * If the currently logged-in user finished first, increments their
-     * allTimeWins counter in the database via POST /users/increment-wins/{userId}.
-     * Runs in a background thread so we never block the JavaFX thread; idempotent
-     * because we guard with a static flag per game-end transition.
+     * {@code allTimeWins} counter in the database via
+     * {@code POST /users/increment-wins/{userId}}.
+     * Runs in a background thread so the JavaFX thread is never blocked; idempotent
+     * because a static flag guards against duplicate calls per game-end transition.
+     *
+     * @author sestreit
      */
-    private static boolean winRecordedForCurrentEnd = false;
     private void recordWinIfApplicable() {
         if (winRecordedForCurrentEnd) return;
         if (finalLeaderboard == null || finalLeaderboard.isEmpty()) return;
@@ -197,6 +217,12 @@ public class EndGameController {
         }, "win-recorder").start();
     }
 
+    /**
+     * Handles the share button click: prompts the user to choose a save path,
+     * takes a PNG snapshot of the scoreboard, and writes it to disk.
+     *
+     * @author juliappl
+     */
     @FXML
     private void onShareClicked() {
         if (rootPane == null) {
@@ -227,6 +253,11 @@ public class EndGameController {
         }
     }
 
+    /**
+     * Plays a brief pulse-and-flash animation on the share button after a successful save.
+     *
+     * @author juliappl
+     */
     private void playShareSuccessAnimation() {
         if (rootPane == null || shareButton == null) {
             return;
@@ -263,6 +294,12 @@ public class EndGameController {
         resetLabel.play();
     }
 
+    /**
+     * Handles the home button click: records a win if applicable, clears the game
+     * context, and navigates back to the home screen.
+     *
+     * @author juliappl
+     */
     @FXML
     private void onBackHomeClicked() {
         recordWinIfApplicable();
@@ -270,6 +307,12 @@ public class EndGameController {
         navigateTo("HomeView.fxml");
     }
 
+    /**
+     * Switches the current scene to the given FXML view.
+     *
+     * @param fxmlFile the FXML filename to navigate to (e.g. {@code "HomeView.fxml"})
+     * @author juliappl
+     */
     private void navigateTo(String fxmlFile) {
         try {
             Stage stage = SceneManager.getStage(rootPane);
@@ -279,6 +322,11 @@ public class EndGameController {
         }
     }
 
+    /**
+     * Populates all four leaderboard rows from the static {@code finalLeaderboard}.
+     *
+     * @author juliappl
+     */
     private void applyFinalLeaderboard() {
         List<LeaderboardEntry> entries = finalLeaderboard == null || finalLeaderboard.isEmpty()
                 ? defaultLeaderboard()
@@ -290,6 +338,19 @@ public class EndGameController {
         applyRow(3, entries, player4NameLabel, player4ScoreLabel, null, player4Row, player4AvatarImage);
     }
 
+    /**
+     * Fills a single leaderboard row with the player data at the given rank index,
+     * or hides the row if there are fewer players than rank slots.
+     *
+     * @param rankIndex    zero-based rank position (0 = 1st place)
+     * @param entries      sorted leaderboard entries
+     * @param nameLabel    label to display the player name
+     * @param scoreLabel   label to display the player score
+     * @param rankIconView icon view for the rank medal (only for top 3)
+     * @param rowBox       the HBox row container
+     * @param avatarView   image view for the player avatar
+     * @author juliappl
+     */
     private void applyRow(int rankIndex, List<LeaderboardEntry> entries, Label nameLabel, Label scoreLabel,
             ImageView rankIconView, HBox rowBox, ImageView avatarView) {
         if (rowBox != null) {
@@ -299,7 +360,6 @@ public class EndGameController {
         }
 
         if (rankIndex >= entries.size()) {
-            // Hide the row completely — only show as many rows as there are players.
             if (rowBox != null) {
                 rowBox.setVisible(false);
                 rowBox.setManaged(false);
@@ -322,6 +382,15 @@ public class EndGameController {
         setAvatar(avatarView, avatarFileFor(entry.name(), isHumanPlayer));
     }
 
+    /**
+     * Resolves the avatar filename for a leaderboard entry.
+     * Bot entries always get the bot avatar; human entries use the stored avatar index.
+     *
+     * @param entryName     the player name from the leaderboard
+     * @param isHumanPlayer {@code true} if the entry belongs to the local human player
+     * @return avatar filename relative to the images resource directory
+     * @author juliappl
+     */
     private String avatarFileFor(String entryName, boolean isHumanPlayer) {
         if (entryName != null && entryName.startsWith("Bot")) {
             return "Bot-Avatar.png";
@@ -341,10 +410,15 @@ public class EndGameController {
         return "Bot-Avatar.png";
     }
 
-    // Returns true when the given leaderboard entry name belongs to the human
-    // player at this client — matches against the logged-in username, the
-    // literal "You" fallback, and the host slot from SessionStore.
-    // @author juliappl
+    /**
+     * Returns {@code true} when the given name belongs to the human player at this
+     * client — matches against the logged-in username, the literal "You" fallback,
+     * and the host slot from {@link SessionStore}.
+     *
+     * @param entryName the leaderboard name to check
+     * @return {@code true} if the name identifies the local human player
+     * @author juliappl
+     */
     private boolean isCurrentUser(String entryName) {
         if (entryName == null)
             return false;
@@ -367,7 +441,11 @@ public class EndGameController {
     }
 
     /**
-     * Loads an image from /de/blokus/images/ and sets it on the given ImageView.
+     * Loads an image from {@code /de/blokus/images/} and sets it on the given ImageView.
+     *
+     * @param view     the target ImageView
+     * @param filename the image filename within the images resource directory
+     * @author juliappl
      */
     private void setAvatar(ImageView view, String filename) {
         if (view == null || filename == null)
@@ -377,6 +455,14 @@ public class EndGameController {
         }
     }
 
+    /**
+     * Returns the medal icon image for the given zero-based rank index (0–2).
+     * Returns {@code null} for rank 3 and beyond (no medal icon).
+     *
+     * @param rankIndex zero-based rank position
+     * @return the rank medal {@link Image}, or {@code null} if no icon exists
+     * @author juliappl
+     */
     private Image rankIconFor(int rankIndex) {
         String path = switch (rankIndex) {
             case 0 -> RANK_1_ICON;
@@ -390,10 +476,26 @@ public class EndGameController {
         return new Image(getClass().getResource(path).toExternalForm());
     }
 
+    /**
+     * Returns the current date and time formatted as {@code yyyyMMdd-HHmmss}
+     * for use in screenshot filenames.
+     *
+     * @return formatted timestamp string
+     * @author juliappl
+     */
     private String timestamp() {
         return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
     }
 
+    /**
+     * Converts a JavaFX {@link WritableImage} to a {@link BufferedImage} and writes
+     * it to disk as a PNG file.
+     *
+     * @param image the snapshot to save
+     * @param file  the target file
+     * @return {@code true} if the file was written successfully
+     * @author juliappl
+     */
     private boolean savePng(WritableImage image, File file) {
         if (image == null || file == null) {
             return false;
@@ -420,6 +522,13 @@ public class EndGameController {
         }
     }
 
+    /**
+     * Builds a fallback leaderboard from the current session data (active player slots),
+     * or returns a hard-coded four-player list when no session data is available.
+     *
+     * @return a non-empty list of {@link LeaderboardEntry} objects with score 0
+     * @author juliappl
+     */
     private static List<LeaderboardEntry> defaultLeaderboard() {
         String[] names = SessionStore.getPlayerNames();
         boolean[] active = SessionStore.getActiveSlots();

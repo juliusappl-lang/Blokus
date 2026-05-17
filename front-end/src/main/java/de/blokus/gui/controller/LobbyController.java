@@ -1,6 +1,5 @@
 package de.blokus.gui.controller;
 
-// author lohuber
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -41,6 +40,13 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Controller for the lobby screen.
+ * Handles lobby creation, player slot management, game mode selection,
+ * chat, round-based setup, and transitions to the game screen.
+ *
+ * @author juliappl
+ */
 public class LobbyController {
 
     private static final double REFERENCE_WIDTH = 1920.0;
@@ -128,10 +134,25 @@ public class LobbyController {
     private final List<String> roundVariants = new ArrayList<>();
     private int currentPlayerCount = 1;
 
+    /**
+     * Returns {@code true} for game modes that are limited to two players (Junior, Duo).
+     *
+     * @param mode the mode name to check
+     * @return {@code true} if the mode is two-player only
+     * @author juliappl
+     */
     private static boolean isTwoPlayerMode(String mode) {
         return "Junior".equalsIgnoreCase(mode) || "Duo".equalsIgnoreCase(mode);
     }
 
+    /**
+     * Returns the FXML filename for the game screen that matches the given mode.
+     * Trigon uses its own view; all other modes use {@code GameView.fxml}.
+     *
+     * @param mode the game mode string (case-insensitive); {@code null} defaults to Classic
+     * @return the FXML filename to load
+     * @author juliappl
+     */
     static String resolveModeFxml(String mode) {
         if (mode == null) {
             return "GameView.fxml";
@@ -176,6 +197,13 @@ public class LobbyController {
     };
     private Timeline lobbyRefreshTimeline;
 
+    /**
+     * Initializes the lobby screen: starts server refresh, sets up background,
+     * scaling, header, combo boxes, player slots, buttons, chat, particle
+     * animation, content entry animation, and displays the current lobby ID.
+     *
+     * @author juliappl
+     */
     @FXML
     public void initialize() {
         startLobbyRefresh();
@@ -191,8 +219,12 @@ public class LobbyController {
         loadAndDisplayLobbyId();
     }
 
-    // @author sagarip
-    // Starts an automatic refresh loop so the lobby always shows the newest players
+    /**
+     * Starts a 2-second polling timeline that keeps the lobby player list up to date.
+     * No-op if no lobby ID is stored in {@link SessionStore}.
+     *
+     * @author sagarip
+     */
     private void startLobbyRefresh() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -208,9 +240,14 @@ public class LobbyController {
         lobbyRefreshTimeline.play();
     }
 
-    // @author sagarip
-    // Loads the current lobby from the server in the background.
-
+    /**
+     * Fetches the current lobby state and chat messages from the server in a
+     * background thread, then applies them on the JavaFX thread.
+     * Also triggers the game-start transition for non-host players when the
+     * lobby status changes to RUNNING.
+     *
+     * @author sagarip
+     */
     private void refreshLobbyFromServer() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -239,6 +276,13 @@ public class LobbyController {
         }).start();
     }
 
+    /**
+     * Appends any chat messages that arrived since the last refresh to the chat box
+     * and scrolls to the bottom.
+     *
+     * @param messages the full message list from the server
+     * @author juliappl
+     */
     private void displayNewMessages(java.util.List<String> messages) {
         if (messages == null || chatMessagesBox == null)
             return;
@@ -255,8 +299,13 @@ public class LobbyController {
         }
     }
 
-    // @author sagarip
-    // Updates the lobby screen with the real player names from the server
+    /**
+     * Updates the lobby UI with the player names, avatars, host status, game mode,
+     * and round settings received from the server.
+     *
+     * @param lobby the current lobby state from the server
+     * @author sagarip
+     */
     private void displayLobbyPlayers(LobbyResponse lobby) {
         if (lobby == null || lobby.getPlayers() == null) {
             return;
@@ -359,6 +408,14 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Converts a raw server-side mode string (e.g. {@code "JUNIOR"}) to the
+     * display name used in the mode combo box (e.g. {@code "Junior"}).
+     *
+     * @param raw the raw mode string from the server; may be {@code null}
+     * @return the normalised display name, defaulting to {@code "Classic"}
+     * @author juliappl
+     */
     private static String normalizeMode(String raw) {
         if (raw == null) return "Classic";
         switch (raw.toUpperCase()) {
@@ -394,8 +451,19 @@ public class LobbyController {
         }
     }
 
-    // @author sagarip
-    // Shows one player slot as joined or empty depending on the server player list
+    /**
+     * Populates a single player slot row with the player name and avatar from the
+     * server list, or shows "Empty Slot / Waiting" if the index is beyond the
+     * current player count.
+     *
+     * @param nameLabel   label for the player name
+     * @param metaLabel   label for the join status
+     * @param avatarImage image view for the player avatar
+     * @param players     ordered list of player names from the server
+     * @param avatars     ordered list of avatar indices from the server
+     * @param index       slot index (1-based)
+     * @author sagarip
+     */
     private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage,
             java.util.List<String> players, java.util.List<Integer> avatars, int index) {
         if (nameLabel == null || metaLabel == null) {
@@ -421,6 +489,11 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Binds the background image and vignette overlay to the root pane dimensions.
+     *
+     * @author juliappl
+     */
     private void setupBackground() {
         if (backgroundImage != null && rootPane != null) {
             backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
@@ -435,6 +508,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Registers listeners on the root pane that recompute the main content scale
+     * whenever the window is resized.
+     *
+     * @author juliappl
+     */
     private void setupResponsiveScale() {
         if (rootPane == null || mainContent == null) {
             return;
@@ -445,6 +524,12 @@ public class LobbyController {
         applyResponsiveScale();
     }
 
+    /**
+     * Scales the main content pane to fit the current window size, clamped
+     * between 0.5× and 1.5× of the reference resolution (1920×1080).
+     *
+     * @author juliappl
+     */
     private void applyResponsiveScale() {
         if (rootPane == null || mainContent == null) {
             return;
@@ -464,6 +549,11 @@ public class LobbyController {
         mainContent.setScaleY(clampedScale);
     }
 
+    /**
+     * Loads and sets the header logo image if it has not already been set.
+     *
+     * @author juliappl
+     */
     private void setupHeader() {
         if (headerLogo != null && headerLogo.getImage() == null) {
             try {
@@ -474,6 +564,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Populates the mode and bot-difficulty combo boxes with their options and
+     * wires the mode-change handler.
+     *
+     * @author juliappl
+     */
     private void setupComboBoxes() {
         if (modeCombo != null) {
             modeCombo.getItems().addAll("Classic", "Junior", "Duo", "Trigon");
@@ -506,6 +602,12 @@ public class LobbyController {
         updateNormalModeVisibility();
     }
 
+    /**
+     * Initializes the host and bot player slot rows with default values and
+     * sets their visibility based on whether a lobby already exists.
+     *
+     * @author juliappl
+     */
     private void setupPlayerSlots() {
         if (hostNameLabel != null) {
             hostNameLabel.setText("You");
@@ -522,6 +624,12 @@ public class LobbyController {
         updateGameMode();
     }
 
+    /**
+     * Shows or hides all three bot slot rows.
+     *
+     * @param visible {@code true} to show the slots, {@code false} to hide them
+     * @author juliappl
+     */
     private void setPlayerSlotsVisible(boolean visible) {
         for (HBox slot : new HBox[] { botSlot1Row, botSlot2Row, botSlot3Row }) {
             if (slot != null) {
@@ -531,6 +639,11 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Wires hover animations and click sounds onto all lobby buttons.
+     *
+     * @author juliappl
+     */
     private void setupButtons() {
         if (backButton != null)
             UiAnimations.setupButtonHoverAnimation(backButton);
@@ -552,6 +665,11 @@ public class LobbyController {
         UiAnimations.clickButtonSound(roundModeButton);
     }
 
+    /**
+     * Adds the initial system welcome message to the lobby chat box.
+     *
+     * @author juliappl
+     */
     private void setupChat() {
         if (chatMessagesBox != null) {
             Label sysMsg = new Label("System: Welcome to the lobby");
@@ -562,6 +680,11 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Plays a fade-in and slide-up entry animation on the main content pane.
+     *
+     * @author juliappl
+     */
     private void animateContentEntry() {
         if (mainContent != null) {
             mainContent.setOpacity(0);
@@ -577,6 +700,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Reads the selected game mode, adjusts the maximum player count, updates
+     * slot availability, and notifies the server if the current user is the host.
+     *
+     * @author juliappl
+     */
     private void updateGameMode() {
         if (modeCombo == null)
             return;
@@ -619,12 +748,28 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Enables or disables each bot slot based on the current {@code maxPlayers} value.
+     *
+     * @author juliappl
+     */
     private void updateSlotAvailability() {
         setSlotEnabled(botSlot1Row, bot1NameLabel, bot1MetaLabel, bot1AvatarImage, 2);
         setSlotEnabled(botSlot2Row, bot2NameLabel, bot2MetaLabel, bot2AvatarImage, 3);
         setSlotEnabled(botSlot3Row, bot3NameLabel, bot3MetaLabel, bot3AvatarImage, 4);
     }
 
+    /**
+     * Enables or disables a bot slot row based on whether its player index is within
+     * the allowed player count for the current mode.
+     *
+     * @param slotBox      the HBox container for the slot
+     * @param nameLabel    the name label in the slot
+     * @param statusLabel  the status label in the slot
+     * @param avatarImage  the avatar image view in the slot
+     * @param playerIndex  1-based player index (2–4)
+     * @author juliappl
+     */
     private void setSlotEnabled(HBox slotBox, Label nameLabel, Label statusLabel, ImageView avatarImage,
             int playerIndex) {
         if (slotBox == null || nameLabel == null || statusLabel == null)
@@ -649,6 +794,14 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Loads an avatar image by filename and sets it on the given ImageView.
+     * Clears the image if {@code avatarName} is {@code null} or empty.
+     *
+     * @param view       the target ImageView
+     * @param avatarName the avatar filename, or {@code null} to clear
+     * @author juliappl
+     */
     private void setAvatar(ImageView view, String avatarName) {
         if (view == null)
             return;
@@ -661,6 +814,14 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Resets a bot slot row to its default empty state ("Empty Slot / Click to add").
+     *
+     * @param nameLabel    the name label to reset
+     * @param statusLabel  the status label to reset
+     * @param avatarImage  the avatar image view to clear
+     * @author juliappl
+     */
     private void resetBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
         if (nameLabel != null)
             nameLabel.setText("Empty Slot");
@@ -669,6 +830,13 @@ public class LobbyController {
         setAvatar(avatarImage, null);
     }
 
+    /**
+     * Opens the round-setup overlay so the host can configure round variants.
+     * No-op for non-host players in an active lobby.
+     *
+     * @param event the action event from the button
+     * @author juliappl
+     */
     @FXML
     private void onRoundModeButtonClicked(ActionEvent event) {
         String lobbyId = SessionStore.getCurrentLobbyId();
@@ -692,6 +860,12 @@ public class LobbyController {
         });
     }
 
+    /**
+     * Sends the current round variant list to the server in a background thread.
+     * No-op if the current user is not the host or no lobby exists.
+     *
+     * @author juliappl
+     */
     private void syncRoundSettingsToServer() {
         if (!currentUserIsHost)
             return;
@@ -709,19 +883,30 @@ public class LobbyController {
         }).start();
     }
 
+    /**
+     * Re-evaluates which combo box items are selectable based on the current player
+     * count, and forces the cell factory to re-render all items.
+     *
+     * @author juliappl
+     */
     private void refreshModeComboAvailability() {
         if (modeCombo == null) return;
         String selected = modeCombo.getSelectionModel().getSelectedItem();
         if (currentPlayerCount > 2 && isTwoPlayerMode(selected)) {
             modeCombo.getSelectionModel().select("Classic");
         }
-        // Force rendered list cells to re-evaluate by reinstalling the cell factory
         javafx.util.Callback<javafx.scene.control.ListView<String>, javafx.scene.control.ListCell<String>> factory =
                 modeCombo.getCellFactory();
         modeCombo.setCellFactory(null);
         modeCombo.setCellFactory(factory);
     }
 
+    /**
+     * Updates the round-mode button label to reflect how many rounds are configured,
+     * or shows the default label if no rounds are set.
+     *
+     * @author juliappl
+     */
     private void updateRoundModeButtonLabel() {
         if (roundModeButton == null)
             return;
@@ -732,6 +917,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Shows the normal-mode options box when round mode is disabled,
+     * and hides it when round mode is active.
+     *
+     * @author juliappl
+     */
     private void updateNormalModeVisibility() {
         boolean enabled = isRoundModeEnabled();
         if (normalModeBox != null) {
@@ -740,30 +931,69 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Returns {@code true} if at least one round variant has been configured.
+     *
+     * @return {@code true} when round mode is active
+     * @author juliappl
+     */
     private boolean isRoundModeEnabled() {
         return !roundVariants.isEmpty();
     }
 
+    /**
+     * Returns a defensive copy of the current round variant list.
+     *
+     * @return a new {@link List} containing the configured round variants
+     * @author juliappl
+     */
     private List<String> buildVariantList() {
         return new ArrayList<>(roundVariants);
     }
 
+    /**
+     * FXML handler for bot slot 1 click; toggles the bot in that slot.
+     *
+     * @param event the mouse event
+     * @author juliappl
+     */
     @FXML
     private void onBotSlot1Clicked(MouseEvent event) {
         toggleBotSlot(bot1NameLabel, bot1MetaLabel, bot1AvatarImage);
     }
 
+    /**
+     * FXML handler for bot slot 2 click; toggles the bot in that slot.
+     *
+     * @param event the mouse event
+     * @author juliappl
+     */
     @FXML
     private void onBotSlot2Clicked(MouseEvent event) {
         toggleBotSlot(bot2NameLabel, bot2MetaLabel, bot2AvatarImage);
     }
 
+    /**
+     * FXML handler for bot slot 3 click; toggles the bot in that slot.
+     *
+     * @param event the mouse event
+     * @author juliappl
+     */
     @FXML
     private void onBotSlot3Clicked(MouseEvent event) {
         toggleBotSlot(bot3NameLabel, bot3MetaLabel, bot3AvatarImage);
     }
 
-    // @author sestreit
+    /**
+     * Adds or removes a bot in the given slot: if the slot shows a bot name it is
+     * removed from the server lobby; if it shows "Empty Slot" a new bot is added.
+     * No-op for non-host players or disabled slots.
+     *
+     * @param nameLabel   the slot name label
+     * @param statusLabel the slot status label
+     * @param avatarImage the slot avatar image view
+     * @author sestreit
+     */
     private void toggleBotSlot(Label nameLabel, Label statusLabel, ImageView avatarImage) {
         if (!currentUserIsHost) {
             return;
@@ -814,11 +1044,25 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Returns {@code true} if the given slot label indicates an occupied slot
+     * (contains a bot or human player name, not "Empty Slot" or "Unavailable").
+     *
+     * @param nameLabel the name label of the slot to check
+     * @return {@code true} if the slot is occupied
+     * @author juliappl
+     */
     private boolean isOccupied(Label nameLabel) {
         return nameLabel != null && (nameLabel.getText().startsWith("Bot")
                 || (!nameLabel.getText().equals("Empty Slot") && !nameLabel.getText().equals("Unavailable")));
     }
 
+    /**
+     * Recounts occupied player slots, updates the player-count labels and subtitle,
+     * and refreshes the mode combo availability.
+     *
+     * @author juliappl
+     */
     private void updatePlayerCount() {
         int count = 1;
         if (isOccupied(bot1NameLabel) && 2 <= maxPlayers)
@@ -852,6 +1096,13 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Handles the back button: leaves the current lobby on the server, clears
+     * the game context, and navigates back to the home screen with an exit animation.
+     *
+     * @param event the action event from the button
+     * @author juliappl
+     */
     @FXML
     private void onBackClicked(ActionEvent event) {
         String lobbyId = SessionStore.getCurrentLobbyId();
@@ -877,6 +1128,13 @@ public class LobbyController {
         });
     }
 
+    /**
+     * Handles the create/start button: creates a new lobby if none exists, or
+     * starts the game and transitions to the appropriate game screen.
+     *
+     * @param event the action event from the button
+     * @author juliappl
+     */
     @FXML
     private void onCreateClicked(ActionEvent event) {
         try {
@@ -983,6 +1241,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Sends the chat input field content to the server and refreshes the message list.
+     *
+     * @param event the action event from the button
+     * @author juliappl
+     */
     @FXML
     private void onChatSendClicked(ActionEvent event) {
         if (chatInputField == null)
@@ -1013,6 +1277,12 @@ public class LobbyController {
         }).start();
     }
 
+    /**
+     * Opens the settings overlay.
+     *
+     * @param event the action event from the button
+     * @author juliappl
+     */
     @FXML
     private void onSettingsClicked(ActionEvent event) {
         try {
@@ -1022,6 +1292,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Toggles the lobby privacy state and updates the lock icon accordingly.
+     *
+     * @param event the action event from the button
+     * @author juliappl
+     */
     @FXML
     private void onPrivacyClicked(ActionEvent event) {
         isPrivateLobby = !isPrivateLobby;
@@ -1035,7 +1311,12 @@ public class LobbyController {
         }
     }
 
-    // Load and display the current Lobby ID in the UI
+    /**
+     * Reads the current lobby ID from {@link SessionStore} and displays it
+     * in the lobby ID label.
+     *
+     * @author juliappl
+     */
     private void loadAndDisplayLobbyId() {
         String currentLobbyId = SessionStore.getCurrentLobbyId();
         if (currentLobbyId != null && !currentLobbyId.isEmpty() && lobbyIdLabel != null) {
@@ -1044,6 +1325,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Plays a horizontal shake animation on the given node to signal invalid input.
+     *
+     * @param node the node to shake; no-op if {@code null}
+     * @author juliappl
+     */
     private void shakeNode(javafx.scene.Node node) {
         if (node == null)
             return;
@@ -1057,6 +1344,13 @@ public class LobbyController {
         shake.play();
     }
 
+    /**
+     * Plays a zoom-out and fade-out exit animation on the main content pane,
+     * then runs the given callback.
+     *
+     * @param onFinished callback to execute after the animation completes
+     * @author juliappl
+     */
     private void animateExit(Runnable onFinished) {
         if (mainContent == null) {
             onFinished.run();
@@ -1077,6 +1371,12 @@ public class LobbyController {
         exit.play();
     }
 
+    /**
+     * Starts the background particle animation that spawns falling Blokus pieces
+     * at a fixed interval, and pre-spawns three pieces on startup.
+     *
+     * @author juliappl
+     */
     private void startParticleAnimation() {
         if (particleLayer != null) {
             Timeline spawner = new Timeline(
@@ -1090,6 +1390,12 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Spawns a single randomly shaped and colored Blokus piece that falls and
+     * tumbles across the particle layer before fading out and removing itself.
+     *
+     * @author juliappl
+     */
     private void spawnFallingPiece() {
         if (particleLayer == null || rootPane == null)
             return;
@@ -1143,6 +1449,14 @@ public class LobbyController {
         anim.play();
     }
 
+    /**
+     * Called for non-host players when the server lobby status changes to RUNNING.
+     * Stops the refresh timeline, stores game state in {@link SessionStore}, and
+     * transitions to the appropriate game screen.
+     *
+     * @param lobby the lobby response containing the started game's data
+     * @author juliappl
+     */
     private void handleRemoteGameStart(LobbyResponse lobby) {
         if (lobbyRefreshTimeline != null) {
             lobbyRefreshTimeline.stop();
@@ -1203,7 +1517,13 @@ public class LobbyController {
         });
     }
 
-    // @author sagarip
+    /**
+     * Returns the lowest bot number (1–3) that is not yet in use across the three
+     * bot slot labels. Falls back to 3 if all are taken.
+     *
+     * @return an available bot number
+     * @author sagarip
+     */
     private int nextAvailableBotNumber() {
         boolean[] usedBotNumbers = new boolean[4];
 
@@ -1220,7 +1540,14 @@ public class LobbyController {
         return 3;
     }
 
-    // @author sagarip
+    /**
+     * Marks the bot number found in the given slot label as used in the
+     * {@code usedBotNumbers} array. No-op if the label does not contain a bot name.
+     *
+     * @param usedBotNumbers boolean array indexed by bot number (1–3)
+     * @param nameLabel      the slot name label to parse
+     * @author sagarip
+     */
     private void markBotNumberAsUsed(boolean[] usedBotNumbers, Label nameLabel) {
         if (nameLabel == null || nameLabel.getText() == null) {
             return;

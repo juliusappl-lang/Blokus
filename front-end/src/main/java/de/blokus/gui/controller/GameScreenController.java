@@ -1,7 +1,5 @@
 package de.blokus.gui.controller;
 
-// @author juliappl
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -39,6 +37,13 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Controller for the standard (20×20 and 14×14) Blokus game screen.
+ * Handles board rendering, piece dragging, placement validation, ghost previews,
+ * server polling, and turn management.
+ *
+ * @author juliappl
+ */
 public class GameScreenController extends BaseGameController {
 
     private static final int MAX_BOARD_SIZE = 20;
@@ -78,6 +83,12 @@ public class GameScreenController extends BaseGameController {
     private long lastResponseTimestampMs   = 0;
     private Timeline timerCountdown;
 
+    /**
+     * Initialises the game screen: resets board state, loads lobby config, configures
+     * board size, sets up UI components, and starts server polling.
+     *
+     * @author juliappl
+     */
     @FXML
     public void initialize() {
         resetOccupiedArrays();
@@ -98,7 +109,11 @@ public class GameScreenController extends BaseGameController {
             startGameStatePolling();
         });
     }
-    //@author sagarip
+    /**
+     * Resets the occupied and occupiedBy arrays to their initial empty state.
+     *
+     * @author sagarip
+     */
     private void resetOccupiedArrays() {
         for (int row = 0; row < MAX_BOARD_SIZE; row++) {
             for (int col = 0; col < MAX_BOARD_SIZE; col++) {
@@ -108,7 +123,11 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    //@author sagarip
+    /**
+     * Sets the board size to 14 for Junior/Duo mode, or 20 for standard mode.
+     *
+     * @author sagarip
+     */
     private void configureMode() {
         if (isJuniorMode() || isDuoMode()) {
             boardSize = 14;
@@ -116,19 +135,34 @@ public class GameScreenController extends BaseGameController {
             boardSize = 20;
         }
     }
-     //@author sagarip
+    /**
+     * Returns {@code true} if the current game mode is JUNIOR.
+     *
+     * @return {@code true} for Junior mode
+     * @author sagarip
+     */
     private boolean isJuniorMode() {
         return "JUNIOR".equalsIgnoreCase(SessionStore.getCurrentGameMode());
     }
 
-     //@author sagarip
+    /**
+     * Returns {@code true} if the current game mode is DUO.
+     *
+     * @return {@code true} for Duo mode
+     * @author sagarip
+     */
     private boolean isDuoMode() {
         return "DUO".equalsIgnoreCase(SessionStore.getCurrentGameMode());
     }
 
 
 
-    /** @author juliappl */
+    /**
+     * Loads active slots and player names from {@link SessionStore}, filling
+     * in default names for any missing slots.
+     *
+     * @author juliappl
+     */
     private void loadLobbyConfig() {
         activeSlots = SessionStore.getActiveSlots();
         if (activeSlots == null) activeSlots = new boolean[]{true, true, true, true};
@@ -140,7 +174,12 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    /** @author juliappl */
+    /**
+     * Configures the board grid, piece layers, and resize listeners that keep the
+     * cell size responsive to window/host size changes.
+     *
+     * @author juliappl
+     */
     private void initBoard() {
         boardGrid.setHgap(GRID_GAP);
         boardGrid.setVgap(GRID_GAP);
@@ -167,7 +206,11 @@ public class GameScreenController extends BaseGameController {
         });
     }
 
-    /** @author juliappl */
+    /**
+     * Clears and recreates all board cell nodes in the grid at the current cell size.
+     *
+     * @author juliappl
+     */
     private void rebuildBoardCells() {
         boardGrid.getChildren().clear();
         for (int row = 0; row < boardSize; row++)
@@ -175,7 +218,15 @@ public class GameScreenController extends BaseGameController {
                 boardGrid.add(createBoardCell(row, col), col, row);
     }
 
-    /** @author juliappl */
+    /**
+     * Creates a single board cell node with the correct size, start-point color
+     * marker (if applicable), and mouse event handlers.
+     *
+     * @param row cell row index
+     * @param col cell column index
+     * @return the configured {@link StackPane} cell node
+     * @author juliappl
+     */
     private StackPane createBoardCell(int row, int col) {
         StackPane cell = new StackPane();
         cell.getStyleClass().add("game-board-cell");
@@ -196,6 +247,14 @@ public class GameScreenController extends BaseGameController {
 
 
 
+    /**
+     * Converts a {@link Color} and opacity value to a CSS {@code rgba()} string.
+     *
+     * @param color   the color to convert
+     * @param opacity the alpha value (0.0–1.0)
+     * @return CSS rgba string, e.g. {@code "rgba(255, 0, 0, 0.5)"}
+     * @author juliappl
+     */
     private String toCssRgba(Color color, double opacity) {
         int red = (int) Math.round(color.getRed() * 255);
         int green = (int) Math.round(color.getGreen() * 255);
@@ -205,6 +264,15 @@ public class GameScreenController extends BaseGameController {
     }
 
 
+    /**
+     * Returns the player index whose starting corner is at the given cell,
+     * or -1 if no player starts there.
+     *
+     * @param row cell row
+     * @param col cell column
+     * @return player index (0–3) or -1
+     * @author juliappl
+     */
     private int startPointOwner(int row, int col) {
         for (int i = 0; i < 4; i++) {
             int[] start = startPointForPlayer(i);
@@ -216,7 +284,14 @@ public class GameScreenController extends BaseGameController {
     }
 
 
-    /** @author juliappl */
+    /**
+     * Attaches click and press handlers to a board cell for piece placement and drag initiation.
+     *
+     * @param cell the cell node to attach handlers to
+     * @param row  cell row index
+     * @param col  cell column index
+     * @author juliappl
+     */
     private void attachCellHandlers(StackPane cell, int row, int col) {
         cell.setOnMouseClicked(event -> {
             if (activeDragPieceId == null && hasPendingPlacement()) {
@@ -240,7 +315,15 @@ public class GameScreenController extends BaseGameController {
         });
     }
 
-    /** @author juliappl */
+    /**
+     * Returns {@code true} if the pending placement occupies the given board cell,
+     * used to detect when the user presses on an already-staged piece to re-drag it.
+     *
+     * @param row cell row
+     * @param col cell column
+     * @return {@code true} if the cell is part of the pending placement
+     * @author juliappl
+     */
     private boolean pendingContainsCell(int row, int col) {
         if (!hasPendingPlacement()) return false;
         boolean[][] grid = resolvedGrid(pendingPieceId);
@@ -251,7 +334,13 @@ public class GameScreenController extends BaseGameController {
         return false;
     }
 
-    /** @author juliappl */
+    /**
+     * Renders the currently dragged piece on the drag layer centered on the given scene coordinates.
+     *
+     * @param sceneX current mouse X in scene coordinates
+     * @param sceneY current mouse Y in scene coordinates
+     * @author juliappl
+     */
     private void updateDragLayer(double sceneX, double sceneY) {
         if (activeDragPieceId == null || dragLayer == null) return;
         dragLayer.getChildren().clear();
@@ -270,7 +359,12 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    /** @author juliappl */
+    /**
+     * Recalculates the optimal cell size to fill the board host and rebuilds the
+     * board if the size changed.
+     *
+     * @author juliappl
+     */
     private void updateBoardScale() {
         if (boardHost.getWidth() <= 0 || boardHost.getHeight() <= 0) return;
         double hostWidth = boardHost.getWidth(), hostHeight = boardHost.getHeight();
@@ -291,7 +385,12 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    /** @author juliappl */
+    /**
+     * Synchronises the preferred size of the board grid, placed-pieces layer,
+     * and ghost layer to match the current cell size.
+     *
+     * @author juliappl
+     */
     private void updateBoardLayersSize() {
         double bw = getBoardInsetLeft(boardGrid) + getBoardInsetRight(boardGrid) + (boardSize * currentCellSize) + ((boardSize - 1.0) * getBoardGapX());
         double bh = getBoardInsetTop(boardGrid) + getBoardInsetBottom(boardGrid) + (boardSize * currentCellSize) + ((boardSize - 1.0) * getBoardGapY());
@@ -327,7 +426,12 @@ public class GameScreenController extends BaseGameController {
             piecePalette.prefWrapLengthProperty().bind(piecePaletteScrollPane.widthProperty().subtract(24));
     }
 
-    /** @author juliappl */
+    /**
+     * Repopulates the piece palette with the local player's remaining pieces,
+     * sorted by piece ID.
+     *
+     * @author juliappl
+     */
     private void refreshPaletteForLocalPlayer() {
         piecePalette.getChildren().clear();
         List<String> ids = new ArrayList<>(paletteNodes[localPlayerIndex].keySet());
@@ -335,7 +439,16 @@ public class GameScreenController extends BaseGameController {
         ids.forEach(id -> piecePalette.getChildren().add(paletteNodes[localPlayerIndex].get(id)));
     }
 
-    /** @author juliappl */
+    /**
+     * Builds a palette card node for a piece: shows its preview, wires drag-start
+     * and hover effects, and stores the piece ID as user data.
+     *
+     * @param id          the piece ID string
+     * @param shape       the piece {@link Shape}
+     * @param playerIndex the owning player index (determines color)
+     * @return the built {@link StackPane} card
+     * @author juliappl
+     */
     private StackPane buildPalettePieceCard(String id, Shape shape, int playerIndex) {
         StackPane card = new StackPane();
         card.getStyleClass().add("game-piece-card");
@@ -405,7 +518,12 @@ public class GameScreenController extends BaseGameController {
     /**
      * Converts a board hover cell into the anchor (top-left of bounding box) so
      * that the piece's visual centre lands on the hovered cell.
-     * Returns {anchorRow, anchorCol}.
+     *
+     * @param pieceId  the piece being dragged
+     * @param hoverRow the row the cursor is over
+     * @param hoverCol the column the cursor is over
+     * @return {@code {anchorRow, anchorCol}}
+     * @author juliappl
      */
     private int[] anchorFromHover(String pieceId, int hoverRow, int hoverCol) {
         boolean[][] grid = resolvedGrid(pieceId);
@@ -417,8 +535,11 @@ public class GameScreenController extends BaseGameController {
     }
 
     /**
-     * Returns the resolved boolean grid for a piece at current rotation/mirror.
-     * Delegates to backend Shape.resolve().toGrid() — no local math needed.
+     * Returns the resolved boolean grid for a piece at the local player's current
+     * rotation and mirror state. Delegates to {@link Shape#resolve(int, boolean)}.
+     *
+     * @param pieceId the piece ID to resolve
+     * @return the boolean occupancy grid, or {@code null} if the piece is unknown
      * @author juliappl
      */
     private boolean[][] resolvedGrid(String pieceId) {
@@ -429,7 +550,18 @@ public class GameScreenController extends BaseGameController {
                 mirrors[localPlayerIndex].getOrDefault(pieceId, false)).toGrid();
     }
 
-    /** @author juliappl */
+    /**
+     * Returns {@code true} if the current player may place the given piece at the
+     * specified anchor. Enforces: piece is in palette, cells are on the board and
+     * unoccupied, no edge-adjacency to own pieces, and corner-adjacency or start-point
+     * coverage for the first move.
+     *
+     * @param pieceId   the piece to check
+     * @param anchorRow top-left row of the bounding box
+     * @param anchorCol top-left column of the bounding box
+     * @return {@code true} if placement is valid
+     * @author juliappl
+     */
     private boolean canPlace(String pieceId, int anchorRow, int anchorCol) {
         if (pieceId == null || !shapes.containsKey(pieceId)) {
             return false;
@@ -488,6 +620,13 @@ public class GameScreenController extends BaseGameController {
         return hasOwnCornerContact;
     }
 
+    /**
+     * Returns {@code true} if the given player already occupies at least one board cell.
+     *
+     * @param playerIndex the player to check
+     * @return {@code true} if the player has placed at least one piece
+     * @author juliappl
+     */
     private boolean playerHasAnyCell(int playerIndex) {
         for (int row = 0; row < boardSize; row++) {
             for (int col = 0; col < boardSize; col++) {
@@ -499,6 +638,14 @@ public class GameScreenController extends BaseGameController {
         return false;
     }
 
+    /**
+     * Returns the mandatory starting corner {@code {row, col}} for the given player,
+     * or {@code null} for players 2–3 in Junior/Duo mode (only two players play).
+     *
+     * @param playerIndex the player index (0–3)
+     * @return starting cell coordinates or {@code null}
+     * @author juliappl
+     */
     private int[] startPointForPlayer(int playerIndex) {
         if (isJuniorMode() || isDuoMode()) {
             switch (playerIndex) {
@@ -514,19 +661,29 @@ public class GameScreenController extends BaseGameController {
        
         switch (playerIndex) {
             case 0:
-                return new int[] {0, 0};                         // BLUE left upper corner
+                return new int[] {0, 0};
             case 1:
-                return new int[] {0, boardSize - 1};             // YELLOW right upper corner 
+                return new int[] {0, boardSize - 1};
             case 2:
-                return new int[] {boardSize - 1, boardSize - 1}; // RED bottom right
+                return new int[] {boardSize - 1, boardSize - 1};
             case 3:
-                return new int[] {boardSize - 1, 0};             // GREEN bottom left
+                return new int[] {boardSize - 1, 0};
             default:
                 return null;
         }
     }
 
 
+    /**
+     * Returns {@code true} if the cell at (row, col) is orthogonally adjacent to
+     * any cell already owned by the given player (Blokus edge-touch rule).
+     *
+     * @param row         board row
+     * @param col         board column
+     * @param playerIndex the player to check against
+     * @return {@code true} if an edge-adjacent own cell exists
+     * @author juliappl
+     */
     private boolean touchesOwnEdge(int row, int col, int playerIndex) {
         int[][] dirs = {
                 {1, 0},
@@ -547,6 +704,16 @@ public class GameScreenController extends BaseGameController {
         return false;
     }
 
+    /**
+     * Returns {@code true} if the cell at (row, col) is diagonally adjacent to
+     * any cell already owned by the given player (Blokus corner-touch rule).
+     *
+     * @param row         board row
+     * @param col         board column
+     * @param playerIndex the player to check against
+     * @return {@code true} if a diagonal own cell exists
+     * @author juliappl
+     */
     private boolean touchesOwnCorner(int row, int col, int playerIndex) {
         int[][] dirs = {
                 {1, 1},
@@ -569,7 +736,17 @@ public class GameScreenController extends BaseGameController {
 
 
 
-    /** @author juliappl */
+    /**
+     * Permanently places a piece on the board (local offline mode): validates, updates
+     * the occupied arrays, increments the score, removes the piece from the palette,
+     * redraws placed pieces, and advances the turn.
+     *
+     * @param pieceId   the piece to place
+     * @param anchorRow top-left row of the bounding box
+     * @param anchorCol top-left column of the bounding box
+     * @return {@code true} if placement succeeded
+     * @author juliappl
+     */
     private boolean placePiece(String pieceId, int anchorRow, int anchorCol) {
         if (!canPlace(pieceId, anchorRow, anchorCol)) return false;
         if (!paletteNodes[currentPlayerIndex].containsKey(pieceId)) return false;
@@ -577,7 +754,7 @@ public class GameScreenController extends BaseGameController {
         boolean mirror = mirrors[currentPlayerIndex].getOrDefault(pieceId, false);
         PlacedPiece pp = new PlacedPiece(pieceId, anchorRow, anchorCol, rotation, currentPlayerIndex, mirror);
         placedPieces.add(pp);
-        applyPlacementToOccupied(pp, true);
+        applyPlacementToOccupied(pp);
         scores[currentPlayerIndex] += countCells(resolvedGrid(pieceId));
         renderPlacedPieces();
         StackPane usedCard = paletteNodes[currentPlayerIndex].remove(pieceId);
@@ -590,7 +767,16 @@ public class GameScreenController extends BaseGameController {
         return true;
     }
 
-    /** @author juliappl */
+    /**
+     * Stages a piece as a pending placement (shows ghost, waits for confirm button).
+     * Does not commit to the board until {@link #onConfirmButtonClicked()} is called.
+     *
+     * @param pieceId   the piece to stage
+     * @param anchorRow top-left row of the bounding box
+     * @param anchorCol top-left column of the bounding box
+     * @return {@code true} if the position is valid and the piece was staged
+     * @author juliappl
+     */
     private boolean stagePendingPlacement(String pieceId, int anchorRow, int anchorCol) {
         if (!canPlace(pieceId, anchorRow, anchorCol)) return false;
         pendingPieceId = pieceId; pendingAnchorRow = anchorRow; pendingAnchorCol = anchorCol;
@@ -600,7 +786,14 @@ public class GameScreenController extends BaseGameController {
         return true;
     }
 
-    // @author sagarip
+    /**
+     * Applies a full {@link GameStateResponse} from the server: redraws all placed
+     * cells, syncs palettes, updates scores, turn label, leaderboard, and triggers
+     * the end-game transition if the game is over.
+     *
+     * @param response the server game state; ignored if {@code null}
+     * @author sagarip
+     */
     private void renderGameState(GameStateResponse response) {
         if (response == null || response.getOccupiedCells() == null) return;
 
@@ -690,9 +883,13 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    //@author lohuber
-    // Drops cards from the local palette map for any piece that the server reports as already placed.
-    // Covers timeout / random-move cases where the local player did not actively place the piece.
+    /**
+     * Drops palette cards for any piece the server no longer lists as remaining.
+     * Covers timeout/random-move cases where the local player did not actively place the piece.
+     *
+     * @param remainingPieceIds per-player list of piece IDs still available, as reported by the server
+     * @author lohuber
+     */
     private void syncPalettesFromServer(List<List<Integer>> remainingPieceIds) {
         if (remainingPieceIds == null || remainingPieceIds.isEmpty()) return;
         for (int p = 0; p < paletteNodes.length && p < remainingPieceIds.size(); p++) {
@@ -717,7 +914,13 @@ public class GameScreenController extends BaseGameController {
     }
 
 
-    // @author sagarip / @author juliappl
+    /**
+     * Confirms the pending placement: sends the move to the server in multiplayer mode,
+     * or applies it locally in offline mode.
+     *
+     * @author sagarip
+     * @author juliappl
+     */
     @Override @FXML
     protected void onConfirmButtonClicked() {
         if (!hasPendingPlacement()) { turnLabel.setText("Select and place a piece first"); return; }
@@ -752,13 +955,26 @@ public class GameScreenController extends BaseGameController {
     }
 
 
+    /**
+     * Updates the drag layer and hover position while the mouse is dragged.
+     *
+     * @param event the mouse-dragged event
+     * @author juliappl
+     */
     @Override
     protected void handleMouseDragged(javafx.scene.input.MouseEvent event) {
         lastMouseSceneX = event.getSceneX(); lastMouseSceneY = event.getSceneY();
         if (activeDragPieceId != null) { updateDragLayer(event.getSceneX(), event.getSceneY()); updateHoverPosition(event.getSceneX(), event.getSceneY()); }
     }
 
-    /** @author juliappl */
+    /**
+     * Converts scene coordinates to a board cell and updates the ghost preview
+     * if the hovered cell changed.
+     *
+     * @param sceneX mouse X in scene coordinates
+     * @param sceneY mouse Y in scene coordinates
+     * @author juliappl
+     */
     private void updateHoverPosition(double sceneX, double sceneY) {
         if (boardGrid == null) return;
         javafx.geometry.Point2D local = boardGrid.sceneToLocal(sceneX, sceneY);
@@ -775,7 +991,11 @@ public class GameScreenController extends BaseGameController {
         } else { clearHover(); }
     }
 
-    /** @author juliappl */
+    /**
+     * Resets the hover position and clears or restores the ghost preview accordingly.
+     *
+     * @author juliappl
+     */
     private void clearHover() {
         if (hoverRow != -1 || hoverCol != -1) {
             hoverRow = -1; hoverCol = -1;
@@ -785,6 +1005,13 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
+    /**
+     * Drops a dragged piece onto the board cell under the cursor, or cancels the
+     * drag if the position is invalid or outside the board.
+     *
+     * @param event the mouse-released event
+     * @author juliappl
+     */
     @Override
     protected void handleMouseReleased(javafx.scene.input.MouseEvent event) {
         if (activeDragPieceId == null) return;
@@ -803,6 +1030,12 @@ public class GameScreenController extends BaseGameController {
         else { clearGhostPreview(); updateTurnLabel(); }
     }
 
+    /**
+     * Toggles the mirror state of the active or pending piece and refreshes the
+     * ghost preview and palette card. Reverts if the mirrored position is invalid.
+     *
+     * @author juliappl
+     */
     @Override
     protected void mirrorActiveDragPiece() {
         String id = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
@@ -824,6 +1057,12 @@ public class GameScreenController extends BaseGameController {
         if (activeDragPieceId != null) updateDragLayer(lastMouseSceneX, lastMouseSceneY);
     }
 
+    /**
+     * Rotates the active or pending piece by one step counter-clockwise and refreshes
+     * the ghost preview and palette card. Reverts if the rotated position is invalid.
+     *
+     * @author juliappl
+     */
     @Override
     protected void rotateActiveDragPiece() {
         String id = activeDragPieceId != null ? activeDragPieceId : pendingPieceId;
@@ -846,7 +1085,13 @@ public class GameScreenController extends BaseGameController {
         if (activeDragPieceId != null) updateDragLayer(lastMouseSceneX, lastMouseSceneY);
     }
 
-    /** @author juliappl */
+    /**
+     * Redraws the palette card preview for the given piece at its current
+     * rotation and mirror state.
+     *
+     * @param id the piece ID whose card should be refreshed
+     * @author juliappl
+     */
     private void refreshPaletteCard(String id) {
         StackPane card = paletteNodes[currentPlayerIndex].get(id);
         Shape shape = shapes.get(id);
@@ -858,7 +1103,16 @@ public class GameScreenController extends BaseGameController {
     }
 
 
-    /** @author juliappl */
+    /**
+     * Renders a translucent ghost of the piece at the given anchor on the ghost layer.
+     * Green tint for valid positions, red tint for invalid.
+     *
+     * @param pieceId   the piece to preview
+     * @param anchorRow top-left row of the bounding box
+     * @param anchorCol top-left column of the bounding box
+     * @param valid     {@code true} to show a green valid ghost, {@code false} for red invalid
+     * @author juliappl
+     */
     private void showGhostPreview(String pieceId, int anchorRow, int anchorCol, boolean valid) {
         ghostLayer.getChildren().clear();
         boolean[][] grid = resolvedGrid(pieceId);
@@ -885,9 +1139,19 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
+    /**
+     * Removes all ghost preview nodes from the ghost layer.
+     *
+     * @author juliappl
+     */
     private void clearGhostPreview() { if (ghostLayer != null) ghostLayer.getChildren().clear(); }
 
-    /** @author juliappl */
+    /**
+     * Redraws all locally tracked placed pieces on the placed-pieces layer at the
+     * current cell size.
+     *
+     * @author juliappl
+     */
     private void renderPlacedPieces() {
         placedPiecesLayer.getChildren().clear();
         for (PlacedPiece pp : placedPieces) {
@@ -911,8 +1175,13 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    /** @author juliappl */
-    private void applyPlacementToOccupied(PlacedPiece pp, boolean set) {
+    /**
+     * Marks all cells of the given placed piece as occupied in the occupied arrays.
+     *
+     * @param pp the placed piece to apply
+     * @author juliappl
+     */
+    private void applyPlacementToOccupied(PlacedPiece pp) {
         Shape shape = shapes.get(pp.pieceId);
         if (shape == null) {
             return;
@@ -930,20 +1199,33 @@ public class GameScreenController extends BaseGameController {
                 int boardCol = pp.anchorCol + c;
 
                 if (isInsideBoard(boardRow, boardCol)) {
-                    occupied[boardRow][boardCol] = set;
-                    occupiedBy[boardRow][boardCol] = set ? pp.playerIndex : -1;
+                    occupied[boardRow][boardCol] = true;
+                    occupiedBy[boardRow][boardCol] = pp.playerIndex;
                 }
             }
         }
     }
 
 
+    /**
+     * Counts the number of {@code true} cells in a boolean grid.
+     *
+     * @param grid the grid to count
+     * @return number of occupied cells
+     * @author juliappl
+     */
     private int countCells(boolean[][] grid) {
         if (grid == null) return 0;
         int n = 0; for (boolean[] row : grid) for (boolean b : row) if (b) n++; return n;
     }
 
 
+    /**
+     * Clears all drag-related state: active/selected piece IDs, hover position,
+     * drag layer, ghost preview, and pending placement.
+     *
+     * @author juliappl
+     */
     @Override
     protected void clearDragState() {
         activeDragPieceId = selectedPieceId = null;
@@ -952,7 +1234,12 @@ public class GameScreenController extends BaseGameController {
         clearGhostPreview(); clearPendingPlacement();
     }
 
-    /** @author juliappl */
+    /**
+     * Advances {@code currentPlayerIndex} to the next active player and refreshes
+     * the palette, turn label, and scoreboard highlight.
+     *
+     * @author juliappl
+     */
     private void advanceTurn() {
         clearDragState();
         int next = currentPlayerIndex, guard = 0;
@@ -961,7 +1248,12 @@ public class GameScreenController extends BaseGameController {
         refreshPaletteForLocalPlayer(); updateTurnLabel(); updateScoreboardTurnHighlight();
     }
 
-    /** @author juliappl */
+    /**
+     * Populates the leaderboard rows with player names, visibility, and color dots
+     * on initial load.
+     *
+     * @author juliappl
+     */
     private void initLeaderboard() {
         Label[] names = { youNameLabel, bot1NameLabel, bot2NameLabel, bot3NameLabel };
         HBox[]  rows  = { youScoreRow,  bot1ScoreRow,  bot2ScoreRow,  bot3ScoreRow  };
@@ -978,16 +1270,64 @@ public class GameScreenController extends BaseGameController {
         updateLeaderboard();
     }
 
+    /**
+     * FXML handler for the chat send button; delegates to {@link #sendChatMessage(String)}.
+     *
+     * @author juliappl
+     */
     @FXML private void onChatSendClicked() { sendChatMessage("chat-message-game"); }
 
+    /**
+     * Converts a board column index to an X pixel offset on the placed-pieces/ghost layer.
+     *
+     * @param col column index
+     * @return X offset in pixels
+     * @author juliappl
+     */
     private double toBoardPixelX(int col) { return getBoardInsetLeft(boardGrid) + col * (currentCellSize + getBoardGapX()); }
+
+    /**
+     * Converts a board row index to a Y pixel offset on the placed-pieces/ghost layer.
+     *
+     * @param row row index
+     * @return Y offset in pixels
+     * @author juliappl
+     */
     private double toBoardPixelY(int row) { return getBoardInsetTop(boardGrid)  + row * (currentCellSize + getBoardGapY()); }
+
+    /**
+     * Returns the horizontal gap between board cells in pixels.
+     *
+     * @return horizontal gap
+     * @author juliappl
+     */
     private double getBoardGapX() { return boardGrid != null ? boardGrid.getHgap() : GRID_GAP; }
+
+    /**
+     * Returns the vertical gap between board cells in pixels.
+     *
+     * @return vertical gap
+     * @author juliappl
+     */
     private double getBoardGapY() { return boardGrid != null ? boardGrid.getVgap() : GRID_GAP; }
+
+    /**
+     * Returns {@code true} if the given row and column are within the active board bounds.
+     *
+     * @param row board row
+     * @param col board column
+     * @return {@code true} if inside the board
+     * @author juliappl
+     */
     private boolean isInsideBoard(int row, int col) { return row >= 0 && row < boardSize && col >= 0 && col < boardSize; }
 
 
-    // @author sagarip
+    /**
+     * Fetches and renders the current game state from the server on initial load.
+     * No-op if no game ID is stored in {@link SessionStore}.
+     *
+     * @author sagarip
+     */
     private void loadInitialGameStateFromBackend() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank()) return;
@@ -995,7 +1335,13 @@ public class GameScreenController extends BaseGameController {
         catch (Exception e) { e.printStackTrace(); turnLabel.setText("Could not load game state"); }
     }
 
-    // @author sagarip
+    /**
+     * Updates the turn label, button states, and countdown timer from the server
+     * game state response.
+     *
+     * @param response the latest game state from the server
+     * @author sagarip
+     */
     private void updateTurnLabelFromGameState(GameStateResponse response) {
         String me = SessionStore.getCurrentUsername(), current = response.getCurrentPlayer();
         myTurn = current != null && current.equals(me);
@@ -1014,7 +1360,13 @@ public class GameScreenController extends BaseGameController {
         updateTimerLabel(lastKnownRemainingSeconds);
     }
 
-    // @author sagarip and @author sestreit
+    /**
+     * Starts the 1-second game-state polling timeline and the local countdown timer.
+     * No-op if no game ID is present or polling is already running.
+     *
+     * @author sagarip
+     * @author sestreit
+     */
     private void startGameStatePolling() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
@@ -1038,14 +1390,24 @@ public class GameScreenController extends BaseGameController {
         timerCountdown.play();
     }
 
-    // @author sagarip
+    /**
+     * Stops both the game-state polling timeline and the local countdown timer.
+     *
+     * @author sagarip
+     */
     @Override
     protected void stopGameStatePolling() {
         if (gameStatePolling != null) { gameStatePolling.stop(); gameStatePolling = null; }
         if (timerCountdown  != null) { timerCountdown.stop();  timerCountdown  = null; }
     }
 
-    // @author sagarip
+    /**
+     * Builds the list of {@link PlacedCell} objects for the current pending placement,
+     * used as the move payload sent to the server.
+     *
+     * @return list of occupied cells for the pending move, empty if no pending placement
+     * @author sagarip
+     */
     private List<PlacedCell> buildPendingMoveCells() {
         List<PlacedCell> cells = new ArrayList<>();
         if (!hasPendingPlacement()) return cells;
@@ -1057,6 +1419,12 @@ public class GameScreenController extends BaseGameController {
         return cells;
     }
 
+    /**
+     * Immutable snapshot of a piece that has been placed on the board,
+     * used to redraw placed pieces when the cell size changes.
+     *
+     * @author juliappl
+     */
     private static final class PlacedPiece {
         final String pieceId;
         final int anchorRow, anchorCol, rotation, playerIndex;

@@ -1,7 +1,5 @@
 package de.blokus.gui.controller;
 
-// @author juliappl
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -26,6 +24,13 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Controller for the between-round transition screen in round-based mode.
+ * Shows the cumulative scoreboard, the upcoming round variant, and lets the
+ * host start the next round or any player quit the session.
+ *
+ * @author juliappl
+ */
 public class RoundTransitionController {
     private Timeline lobbyPolling;
 
@@ -63,6 +68,13 @@ public class RoundTransitionController {
     @FXML private Label score3Label;
     @FXML private Label score4Label;
 
+    /**
+     * Initializes the transition screen: binds background, starts particle animation,
+     * sets round-progress labels, populates the scoreboard, configures button
+     * animations, starts lobby polling, and updates button visibility based on host status.
+     *
+     * @author juliappl
+     */
     @FXML
     private void initialize() {
         if (backgroundImage != null && rootPane != null) {
@@ -101,6 +113,12 @@ public class RoundTransitionController {
         updateButtonVisibility();
     }
 
+    /**
+     * Shows "Start Next Round" for the host and a disabled "Waiting for Host..."
+     * label for all other players.
+     *
+     * @author juliappl
+     */
     private void updateButtonVisibility() {
         String host = SessionStore.getHostUsername();
         String current = SessionStore.getCurrentUsername();
@@ -121,6 +139,13 @@ public class RoundTransitionController {
         }
     }
 
+    /**
+     * Starts a 2-second polling timeline that watches the lobby status.
+     * When the lobby transitions to RUNNING with a new game ID, polling stops
+     * and the next round screen is loaded automatically (for non-host players).
+     *
+     * @author juliappl
+     */
     private void startLobbyPolling() {
         String lobbyId = SessionStore.getCurrentLobbyId();
         if (lobbyId == null || lobbyId.isBlank()) return;
@@ -129,8 +154,7 @@ public class RoundTransitionController {
             try {
                 AuthService auth = new AuthService();
                 de.blokus.shared.LobbyResponse lobby = auth.getLobby(lobbyId);
-                
-                // Sync latest names/slots from lobby during transition
+
                 List<String> players = lobby.getPlayers();
                 if (players != null && !players.isEmpty()) {
                     String[] names = new String[4];
@@ -160,6 +184,11 @@ public class RoundTransitionController {
         lobbyPolling.play();
     }
 
+    /**
+     * Stops the lobby polling timeline and releases it.
+     *
+     * @author juliappl
+     */
     private void stopLobbyPolling() {
         if (lobbyPolling != null) {
             lobbyPolling.stop();
@@ -168,7 +197,8 @@ public class RoundTransitionController {
     }
 
     /**
-     * Creates the scoreboard between the games in the roundbased mode
+     * Populates the scoreboard rows with the cumulative scores from
+     * {@link RoundSession}, sorted highest-score first, hiding unused rows.
      *
      * @author juliappl
      */
@@ -184,7 +214,6 @@ public class RoundTransitionController {
             String name = (names != null && i < names.length && names[i] != null && !names[i].isBlank())
                     ? names[i] : null;
 
-            // A slot is active if the names array has a value at that index, or if the active array says so
             boolean isActive = (active != null && i < active.length) ? active[i] : (name != null);
             if (!isActive || name == null) continue;
 
@@ -215,6 +244,15 @@ public class RoundTransitionController {
         }
     }
 
+    /**
+     * Resolves the avatar filename for a scoreboard entry.
+     * Bot entries always get the bot avatar; human entries use the stored avatar index.
+     *
+     * @param entryName the player name from the scoreboard
+     * @param isHuman   {@code true} if the entry belongs to the local human player
+     * @return avatar filename relative to the images resource directory
+     * @author juliappl
+     */
     private String avatarFileFor(String entryName, boolean isHuman) {
         if (entryName != null && entryName.startsWith("Bot")) {
             return "Bot-Avatar.png";
@@ -234,6 +272,13 @@ public class RoundTransitionController {
         return "Bot-Avatar.png";
     }
 
+    /**
+     * Loads an avatar image by filename and sets it on the given ImageView.
+     *
+     * @param view     the target ImageView
+     * @param filename the avatar filename within the images resource directory
+     * @author juliappl
+     */
     private void setAvatar(ImageView view, String filename) {
         if (view == null || filename == null) return;
         if (!AvatarSelectOverlay.setAvatarImage(view, filename, 80.0)) {
@@ -242,10 +287,12 @@ public class RoundTransitionController {
     }
 
     /**
-     * Method handles the roundbased mode, and sets up the next game in queue
+     * Handles the continue button (host only): updates the lobby mode, starts the
+     * next game on the server, stores the new game state in {@link SessionStore},
+     * and navigates to the next round screen.
      *
      * @author juliappl
-     **/
+     */
     @FXML
     private void onContinueClicked() {
         String host = SessionStore.getHostUsername();
@@ -298,6 +345,11 @@ public class RoundTransitionController {
         }).start();
     }
 
+    /**
+     * Stops lobby polling and switches to the FXML view for the next round variant.
+     *
+     * @author juliappl
+     */
     private void navigateToNextRound() {
         stopLobbyPolling();
         try {
@@ -311,7 +363,8 @@ public class RoundTransitionController {
     }
 
     /**
-     * Method handles the quit session button on roundbased mode
+     * Handles the quit button: shows a confirmation dialog, and on acceptance resets
+     * the round session, clears the game context, and returns to the home screen.
      *
      * @author juliappl
      */
