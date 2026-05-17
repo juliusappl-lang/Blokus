@@ -109,11 +109,7 @@ public class GameScreenController extends BaseGameController {
             startGameStatePolling();
         });
     }
-    /**
-     * Resets the occupied and occupiedBy arrays to their initial empty state.
-     *
-     * @author sagarip
-     */
+    //@author sagarip
     private void resetOccupiedArrays() {
         for (int row = 0; row < MAX_BOARD_SIZE; row++) {
             for (int col = 0; col < MAX_BOARD_SIZE; col++) {
@@ -123,11 +119,7 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    /**
-     * Sets the board size to 14 for Junior/Duo mode, or 20 for standard mode.
-     *
-     * @author sagarip
-     */
+    //@author sagarip
     private void configureMode() {
         if (isJuniorMode() || isDuoMode()) {
             boardSize = 14;
@@ -786,14 +778,7 @@ public class GameScreenController extends BaseGameController {
         return true;
     }
 
-    /**
-     * Applies a full {@link GameStateResponse} from the server: redraws all placed
-     * cells, syncs palettes, updates scores, turn label, leaderboard, and triggers
-     * the end-game transition if the game is over.
-     *
-     * @param response the server game state; ignored if {@code null}
-     * @author sagarip
-     */
+    // @author sagarip
     private void renderGameState(GameStateResponse response) {
         if (response == null || response.getOccupiedCells() == null) return;
 
@@ -914,13 +899,7 @@ public class GameScreenController extends BaseGameController {
     }
 
 
-    /**
-     * Confirms the pending placement: sends the move to the server in multiplayer mode,
-     * or applies it locally in offline mode.
-     *
-     * @author sagarip
-     * @author juliappl
-     */
+    // @author sagarip / @author juliappl
     @Override @FXML
     protected void onConfirmButtonClicked() {
         if (!hasPendingPlacement()) { turnLabel.setText("Select and place a piece first"); return; }
@@ -1322,12 +1301,7 @@ public class GameScreenController extends BaseGameController {
     private boolean isInsideBoard(int row, int col) { return row >= 0 && row < boardSize && col >= 0 && col < boardSize; }
 
 
-    /**
-     * Fetches and renders the current game state from the server on initial load.
-     * No-op if no game ID is stored in {@link SessionStore}.
-     *
-     * @author sagarip
-     */
+    // @author sagarip
     private void loadInitialGameStateFromBackend() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank()) return;
@@ -1335,13 +1309,7 @@ public class GameScreenController extends BaseGameController {
         catch (Exception e) { e.printStackTrace(); turnLabel.setText("Could not load game state"); }
     }
 
-    /**
-     * Updates the turn label, button states, and countdown timer from the server
-     * game state response.
-     *
-     * @param response the latest game state from the server
-     * @author sagarip
-     */
+    // @author sagarip
     private void updateTurnLabelFromGameState(GameStateResponse response) {
         String me = SessionStore.getCurrentUsername(), current = response.getCurrentPlayer();
         myTurn = current != null && current.equals(me);
@@ -1360,13 +1328,7 @@ public class GameScreenController extends BaseGameController {
         updateTimerLabel(lastKnownRemainingSeconds);
     }
 
-    /**
-     * Starts the 1-second game-state polling timeline and the local countdown timer.
-     * No-op if no game ID is present or polling is already running.
-     *
-     * @author sagarip
-     * @author sestreit
-     */
+    // @author sagarip and @author sestreit
     private void startGameStatePolling() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
@@ -1392,24 +1354,14 @@ public class GameScreenController extends BaseGameController {
         timerCountdown.play();
     }
 
-    /**
-     * Stops both the game-state polling timeline and the local countdown timer.
-     *
-     * @author sagarip
-     */
+    // @author sagarip
     @Override
     protected void stopGameStatePolling() {
         if (gameStatePolling != null) { gameStatePolling.stop(); gameStatePolling = null; }
         if (timerCountdown  != null) { timerCountdown.stop();  timerCountdown  = null; }
     }
 
-    /**
-     * Builds the list of {@link PlacedCell} objects for the current pending placement,
-     * used as the move payload sent to the server.
-     *
-     * @return list of occupied cells for the pending move, empty if no pending placement
-     * @author sagarip
-     */
+    // @author sagarip
     private List<PlacedCell> buildPendingMoveCells() {
         List<PlacedCell> cells = new ArrayList<>();
         if (!hasPendingPlacement()) return cells;

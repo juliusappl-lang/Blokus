@@ -8,7 +8,7 @@ public class DuoBoard extends AbstractBoard {
     public static final int NUMBER_OF_PIECES = 21; 
 
     //@author sagarip
-    // Idea : Every board should give the players their pieces, one Map with all the different shapes
+    // Creates the smaller board that is used in Duo mode.
     public DuoBoard() {
         super(14,14);
     }
@@ -19,6 +19,7 @@ public class DuoBoard extends AbstractBoard {
        return BlokusMode.DUO; 
     }
     //author @sagarip
+    // Returns the fixed starting corner that belongs to each Duo player color.
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         switch (color) {

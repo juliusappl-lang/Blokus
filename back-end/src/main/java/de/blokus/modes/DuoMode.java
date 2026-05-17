@@ -16,7 +16,7 @@ public class DuoMode {
     private GameController duoController; 
 
     //@author sagarip
-    //creates two players (name, color) and distributes all the 21 pieces 
+    // Creates the two Duo players, gives each one the full piece set and connects them to a game controller.
     public DuoMode(String namePlayer1,boolean player1Bot, 
                    String namePlayer2,boolean player2Bot) {
         this.board = new DuoBoard(); 

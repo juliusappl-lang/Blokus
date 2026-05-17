@@ -21,6 +21,7 @@ public class Player implements Comparable<Player> {
     private Integer playerId;
 
     //@author sestreit and @author sagarip
+    // Creates a player with a name, color and bot flag, then initializes the default game values.
     public Player(String name, PlayerColor color, boolean isBot){
         this.name = name; 
         this.color = color; 
@@ -70,6 +71,7 @@ public class Player implements Comparable<Player> {
     }
 
     //@author sagarip
+    // Builds a new list containing only the pieces that the player has not placed yet.
     public List<Piece> getUnplacedPlayerPieceList() {
         List <Piece> unplacedPieceList = new ArrayList<Piece>();   
         for(int i = 0; i<playerPieceList.size(); i++){
@@ -116,6 +118,7 @@ public class Player implements Comparable<Player> {
     }
 
     //@author sagarip
+    // Adds one piece to the player's personal piece collection.
     public void addPieces(Piece piece) {
         playerPieceList.add(piece); 
     }
@@ -126,6 +129,7 @@ public class Player implements Comparable<Player> {
     }
 
     //@author sagarip
+    // Increases the player's current score by the given amount.
     public void addScore(int points) {
         this.score += points;
     }
@@ -142,6 +146,7 @@ public class Player implements Comparable<Player> {
 
     @Override
     //@author sagarip
+    // Compares players by score so they can be sorted in natural score order.
     public int compareTo(Player o) {
         return Integer.compare(this.score, o.score);
     }

@@ -4,6 +4,7 @@ public class Point {
     int x,y; 
 
     //@author sagarip
+    // Stores one grid coordinate with its x and y values.
     public Point(int x, int y) {
         this.x = x; 
         this.y = y; 

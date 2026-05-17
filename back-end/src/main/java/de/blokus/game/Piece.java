@@ -49,8 +49,8 @@ public class Piece {
         this.isPlaced = isPlaced;
     }
     //@author sagarip
-    //Gives back a HashMap with all different shapes and takes their ID as their key. 
-    //We are using this to give the player those shapes he need for the different modes 
+    // Builds the standard shape map where every piece id points to its matching shape.
+    // The game modes use this map to give players the correct set of pieces.
     public static Map<Integer,Shape> createShapeMap() {
         Map<Integer,Shape> shapeMap = new HashMap<Integer,Shape>(); 
         shapeMap.put(1, Shape.createOnePieceSquare());

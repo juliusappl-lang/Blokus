@@ -43,7 +43,7 @@ public class GameController {
         return round;
     }
     //author @sagarip
-    //initialize board and sets the game up
+    // Prepares the board and resets every player to the starting state of a new game.
     public void startGame() {
         board.initialize();
         currentPlayer = 0;
@@ -57,7 +57,7 @@ public class GameController {
         }
     }
     //author @sagarip
-    //checks if the game is over and sets the flag 
+    // Ends the game once no player has a valid move left.
     private void checkGameOver() {
         for (Player player : players) {
             if (board.hasValidMovesLeft(player)) {
@@ -69,6 +69,7 @@ public class GameController {
     }
     
     //@author sagarip
+    // Resets the board and restores all player data so the same players can start again.
     public void resetGame() {
         board.reset();
         currentPlayer = 0;
@@ -88,8 +89,7 @@ public class GameController {
         }
     }
     //author @sagarip
-    /* places the piece if possible, returns a boolean that affirms the move
-    and updates the score */
+    // Validates one move, places the piece when it is legal and updates the game state afterwards.
     public boolean makeMove(Piece piece, int x, int y) {
         if (finished) {
             return false;
@@ -130,11 +130,8 @@ public class GameController {
         return true;
     }
     //author @sagarip
-    /* game logic : sets the currentPlayer atribute after his turn
-    to the next player with valid moves
-     -> checks for valid moves and updates the score if game is finished.
-    Is used to skip one player in skipPlayer() method
-    */
+    // Moves the turn to the next player who still has a valid move.
+    // If no player can continue, it finishes the game and calculates the final score.
     private void nextPlayer() {
         int startPlayer = currentPlayer; //the player's turn 
         int followingPlayer = currentPlayer; // the following player
@@ -156,14 +153,14 @@ public class GameController {
         finalScore();
     }
     //author @sagarip
+    // Skips the current player only when that player has no valid move left.
     public void skipPlayer() {
         if (!board.hasValidMovesLeft(getCurrentPlayer())) {
             nextPlayer();
         }
     }
     //author @sagarip
-    //gives back the valeu of the unplaced pieces using the
-    // unplaced piece list in the player class
+    // Adds the values of all pieces that a player has not placed yet.
     public int remainingValueOfPieces(Player player) {
         int sum = 0; 
         for(Piece piece : player.getUnplacedPlayerPieceList()) {
@@ -172,8 +169,8 @@ public class GameController {
         return sum; 
     }
     //author @sagarip
-    /*updates the score by counting remaining piece value (squares) and 
-    decreases the remaining piece counter in the player class  */
+    // Refreshes each player's remaining piece count and score from the current board state.
+    // Trigon mode uses bonus rules, while the other modes keep the remaining piece value as the score.
     public void updateScores() {
         for (Player player : players) {
             player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
@@ -197,12 +194,14 @@ public class GameController {
     }
 
     //@author sagarip
+    // Recalculates scores after the game has finished.
     public void finalScore() {
         updateScores();
 
     }
     //@author sagarip
-    // just one winner -> tie not includes 
+    // Returns the winning player after the game is finished.
+    // Lower scores win in normal modes, while higher scores win in Trigon mode.
     public Player getWinner() { 
         Player winner = null; 
         if (!finished) {
@@ -226,7 +225,7 @@ public class GameController {
         return winner;
     }
     //@author sagarip
-    //returns a player list by using a comparator (Player.class)
+    // Returns the players sorted in leaderboard order for the active game mode.
     public List<Player> getLeaderboard() {
         List<Player> leaderboard = new ArrayList<>();
 

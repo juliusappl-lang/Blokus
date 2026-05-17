@@ -29,7 +29,7 @@ public class Lobby {
     }
 
     //@author sagarip
-    // Generate a random 4-letter uppercase Lobby ID using Math.random()
+    // Creates a random four letter uppercase id for a new lobby.
     private static String generateRandomLobbyId() {
         String letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         Random random = new Random();
@@ -81,6 +81,7 @@ public class Lobby {
     }
 
     //@author sagarip
+    // Returns a copy so callers can use the player list without changing the lobby directly.
     public List<String> CopyOfPlayersList() {
         return new ArrayList<>(players);
     }
@@ -91,6 +92,7 @@ public class Lobby {
     }
 
     //@author sagarip
+    // Removes the given player name from the lobby list.
     public boolean removePlayer(String username) {
         return players.remove(username);
     }
@@ -101,16 +103,18 @@ public class Lobby {
     }
 
     //@author sagarip
+    // Stores a new chat message in the lobby message list.
     public void addMessage(String message) {
         messages.add(message);
     }
 
     //@author sagarip
+    // Returns a copy of the chat messages so outside code cannot change the stored list.
     public List<String> getMessages() {
         return new ArrayList<>(messages);
     }
-    //@auhtor sagarip
-    //If Host leaves the first player in the list becomes host
+    //@author sagarip
+    // Assigns a new host when the old host is no longer part of the lobby.
     public void assignNewHost() {
         if (players.isEmpty()) {
             hostUsername = null;
@@ -128,6 +132,7 @@ public class Lobby {
     }
 
     //@author sagarip
+    // Replaces the round variant list with the latest selection from the lobby setup.
     public void setRoundVariants(List<String> variants) {
         this.roundVariants.clear();
         if (variants != null) {

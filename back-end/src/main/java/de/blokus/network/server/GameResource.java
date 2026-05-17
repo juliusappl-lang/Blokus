@@ -14,6 +14,7 @@ public class GameResource {
     private final GameSessionManager manager = GameSessionManager.getAdmin();
 
     //@author sagarip
+    // Loads the current state of one game and returns it to the client.
     @GET
     @Path("/{gameId}")
     public Response getGameState(@PathParam("gameId") String gameId) {
@@ -29,6 +30,7 @@ public class GameResource {
     }
 
     //@author sagarip
+    // Applies a move request to the game session and returns the updated game state.
     @POST
     @Path("/{gameId}/move")
     public Response makeMove(@PathParam("gameId") String gameId, GameMoveRequest request) {
@@ -77,6 +79,7 @@ public class GameResource {
     }
 
     //@author sagarip
+    // Lets a player leave a running game and returns the state after that change.
     @POST
     @Path("/{gameId}/leave")
     public Response leaveGame(@PathParam("gameId") String gameId, GameMoveRequest request) {
@@ -100,6 +103,7 @@ public class GameResource {
     }
 
     //@author sagarip
+    // Ends a game immediately and returns the final game state to the client.
     @POST
     @Path("/{gameId}/end")
     public Response endGame(@PathParam("gameId") String gameId) {

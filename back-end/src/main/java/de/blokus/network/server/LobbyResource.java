@@ -25,7 +25,7 @@ public class LobbyResource {
 
     private final GameSessionManager manager = GameSessionManager.getAdmin();
     //@author sagarip
-    //Creates Lobby with information from the request
+    // Creates a lobby from the request data and returns the new lobby state to the client.
     @POST
     public Response createLobby(CreateLobbyRequest request) {
         Lobby lobby = manager.createLobby(
@@ -39,7 +39,7 @@ public class LobbyResource {
                 .build();
     }
     //@author sagarip
-    //to join lobby using the request information
+    // Validates the request and adds the user to the requested lobby when possible.
     @POST
     @Path("/join")
     public Response joinLobby(JoinLobbyRequest request) {
@@ -60,7 +60,7 @@ public class LobbyResource {
         return Response.ok(toResponse(lobby)).build();
     }
     //@author sagarip
-    //feedback of status of the lobby ( succecsfully build or not)
+    // Loads one lobby by its id and returns either its current state or a not found response.
     @GET
     @Path("/{lobbyId}")
     public Response getLobby(@PathParam("lobbyId") String lobbyId) {
@@ -75,8 +75,8 @@ public class LobbyResource {
         return Response.ok(toResponse(lobby)).build();
     }
     //@author sagarip
-    //method wich collects all the information of the lobby 
-    //used for response
+    // Converts the internal lobby model into a response object that the client can use.
+    // It also adds player avatars and the current game id when a game already exists.
     private LobbyResponse toResponse(Lobby lobby) {
         LobbyResponse lobbyR = new LobbyResponse();
         lobbyR.setLobbyId(lobby.getLobbyId());
@@ -131,6 +131,7 @@ public class LobbyResource {
     }
 
     //@author sagarip 
+    // Starts a game only when the lobby exists and the request comes from the host.
     @POST
     @Path("/{lobbyId}/start")
     public Response startGame(@PathParam("lobbyId") String lobbyId, JoinLobbyRequest request) {
@@ -162,6 +163,7 @@ public class LobbyResource {
     }
 
     //@author sagarip 
+    // Builds the initial game state that is sent back after a game starts.
     private GameStateResponse toGameStateResponse(GameSession gameSession) {
         GameStateResponse response = new GameStateResponse();
 
@@ -181,6 +183,7 @@ public class LobbyResource {
     }
     
     //@author sagarip
+    // Removes a player from a lobby and returns the updated lobby state when it still exists.
     @POST
     @Path("/leave")
     public Response leaveLobby(JoinLobbyRequest request) {

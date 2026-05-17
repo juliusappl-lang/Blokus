@@ -26,6 +26,7 @@ public class UserResource {
 
    //Register new account
    //@author sagarip
+   // Validates a registration request, hashes the password and stores the new user.
    //@author sdyulger
     @POST
     @Path("/register") //define url for register - /api/users/register

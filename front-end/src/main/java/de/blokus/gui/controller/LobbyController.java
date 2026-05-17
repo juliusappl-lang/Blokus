@@ -219,12 +219,8 @@ public class LobbyController {
         loadAndDisplayLobbyId();
     }
 
-    /**
-     * Starts a 2-second polling timeline that keeps the lobby player list up to date.
-     * No-op if no lobby ID is stored in {@link SessionStore}.
-     *
-     * @author sagarip
-     */
+    // @author sagarip
+    // Starts an automatic refresh loop so the lobby always shows the newest players
     private void startLobbyRefresh() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -240,14 +236,9 @@ public class LobbyController {
         lobbyRefreshTimeline.play();
     }
 
-    /**
-     * Fetches the current lobby state and chat messages from the server in a
-     * background thread, then applies them on the JavaFX thread.
-     * Also triggers the game-start transition for non-host players when the
-     * lobby status changes to RUNNING.
-     *
-     * @author sagarip
-     */
+    // @author sagarip
+    // Loads the current lobby from the server in the background.
+
     private void refreshLobbyFromServer() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -299,13 +290,8 @@ public class LobbyController {
         }
     }
 
-    /**
-     * Updates the lobby UI with the player names, avatars, host status, game mode,
-     * and round settings received from the server.
-     *
-     * @param lobby the current lobby state from the server
-     * @author sagarip
-     */
+    // @author sagarip
+    // Updates the lobby screen with the real player names from the server
     private void displayLobbyPlayers(LobbyResponse lobby) {
         if (lobby == null || lobby.getPlayers() == null) {
             return;
@@ -451,19 +437,8 @@ public class LobbyController {
         }
     }
 
-    /**
-     * Populates a single player slot row with the player name and avatar from the
-     * server list, or shows "Empty Slot / Waiting" if the index is beyond the
-     * current player count.
-     *
-     * @param nameLabel   label for the player name
-     * @param metaLabel   label for the join status
-     * @param avatarImage image view for the player avatar
-     * @param players     ordered list of player names from the server
-     * @param avatars     ordered list of avatar indices from the server
-     * @param index       slot index (1-based)
-     * @author sagarip
-     */
+    // @author sagarip
+    // Shows one player slot as joined or empty depending on the server player list
     private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage,
             java.util.List<String> players, java.util.List<Integer> avatars, int index) {
         if (nameLabel == null || metaLabel == null) {
@@ -1517,13 +1492,7 @@ public class LobbyController {
         });
     }
 
-    /**
-     * Returns the lowest bot number (1–3) that is not yet in use across the three
-     * bot slot labels. Falls back to 3 if all are taken.
-     *
-     * @return an available bot number
-     * @author sagarip
-     */
+    // @author sagarip
     private int nextAvailableBotNumber() {
         boolean[] usedBotNumbers = new boolean[4];
 
@@ -1540,14 +1509,7 @@ public class LobbyController {
         return 3;
     }
 
-    /**
-     * Marks the bot number found in the given slot label as used in the
-     * {@code usedBotNumbers} array. No-op if the label does not contain a bot name.
-     *
-     * @param usedBotNumbers boolean array indexed by bot number (1–3)
-     * @param nameLabel      the slot name label to parse
-     * @author sagarip
-     */
+    // @author sagarip
     private void markBotNumberAsUsed(boolean[] usedBotNumbers, Label nameLabel) {
         if (nameLabel == null || nameLabel.getText() == null) {
             return;

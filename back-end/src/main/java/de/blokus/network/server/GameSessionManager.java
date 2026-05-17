@@ -14,6 +14,7 @@ public class GameSessionManager {
     private final Map<String, GameSession> gameSessions;
 
     //@author sagarip
+    // Creates the shared maps that hold all active lobbies and game sessions.
     private GameSessionManager() {
         this.lobbies = new ConcurrentHashMap<>();
         this.gameSessions = new ConcurrentHashMap<>();
@@ -23,10 +24,12 @@ public class GameSessionManager {
         return ADMIN;
     }
     //@author sagarip
+    // Returns a snapshot list of all current lobbies.
     public List<Lobby> getAllLobbies() {
         return new ArrayList<>(lobbies.values());
     }
     //@author sagarip
+    // Creates a new lobby, stores it by id and returns it to the caller.
     public Lobby createLobby(String hostUsername, String lobbyName, BlokusMode gameMode) {
         Lobby lobby = new Lobby(lobbyName, hostUsername, gameMode);
         lobbies.put(lobby.getLobbyId(), lobby);
@@ -37,6 +40,7 @@ public class GameSessionManager {
         return lobbies.get(lobbyId);
     }
     //@author sagarip
+    // Adds a player to a lobby when there is space and updates the lobby status.
     public Lobby joinLobby(String lobbyId, String username) {
         if(lobbyId == null || username == null){
             return null;
@@ -64,6 +68,7 @@ public class GameSessionManager {
 
     
     //@author sagarip
+    // Starts a fresh game session for a lobby and fills missing player slots with bots first.
     public GameSession startGame(String lobbyId) {
     Lobby lobby = lobbies.get(lobbyId);
 
@@ -91,7 +96,7 @@ public class GameSessionManager {
     }
 
     //@author sagarip
-    //add bots if needed
+    // Adds bots until the player list reaches the size required by the selected mode.
     private void fillMissingPlayersWithBots(List<String> players, int maxPlayers) {
         int botNumber = 1;
 
@@ -110,7 +115,7 @@ public class GameSessionManager {
     }
 
     //@author sagarip
-    //returns the maximum amount of players depending on the selected game mode
+    // Returns the maximum number of players allowed for the selected game mode.
     private int getMaxPlayersForMode(BlokusMode mode) {
         if (mode == null) {
             return 4;
@@ -127,8 +132,8 @@ public class GameSessionManager {
                 return 4;
         }
     }
-    //@auhthor sagarip
-    //If player leaves lobby new host is chosen
+    //@author sagarip
+    // Removes a player from a lobby, chooses a new host when needed and updates the lobby status.
     public Lobby leaveLobby(String lobbyId, String username) {
         if (lobbyId == null || username == null) {
             return null;
@@ -165,6 +170,7 @@ public class GameSessionManager {
     }
 
     //@author sagarip
+    // Finds the active game session that belongs to the given lobby id.
     public GameSession getGameSessionByLobbyId(String lobbyId) {
         for (GameSession session : gameSessions.values()) {
             if (session.getLobbyId().equals(lobbyId)) {
@@ -176,6 +182,7 @@ public class GameSessionManager {
     }
 
     //@author sagarip
+    // Returns a snapshot list of all current game sessions.
     public List<GameSession> getAllGameSessions() {
         return new ArrayList<>(gameSessions.values());
     }

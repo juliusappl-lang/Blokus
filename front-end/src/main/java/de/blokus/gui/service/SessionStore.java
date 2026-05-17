@@ -129,7 +129,7 @@ public final class SessionStore {
 
 
     //@author sagarip
-    //just to clear the game but not the whole lobby 
+    // Clears only the current game data while keeping the user session active.
     public static void clearGameContext() {
         currentLobbyId = null;
         currentGameId = null;
@@ -141,7 +141,7 @@ public final class SessionStore {
     }
 
     //@author sagarip
-    //clear everthing -> logout 
+    // Clears the full session state when the user logs out.
     public static void clear() {
         currentUsername = null;
         currentUserId = null;

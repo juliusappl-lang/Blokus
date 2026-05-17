@@ -40,6 +40,7 @@ public class DatabaseManager {
     }
 
     //@author sagarip (creating the active user)
+    // Creates the required database tables and clears login entries from older server runs.
     public static void initialize() {
         String activeLoginsSql = "CREATE TABLE IF NOT EXISTS active_logins (" +
              "username TEXT PRIMARY KEY, " +

@@ -63,17 +63,20 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Returns the active player's name while the game is running.
     public String getCurrentPlayer() {
         if (gameController.isGameOver()) return null;
         return gameController.getCurrentPlayer().getName();
     }
 
     //@author sagarip
+    // Reports whether the session has already reached a finished state.
     public boolean isFinished() {
         return "FINISHED".equals(status) || gameController.isGameOver();
     }
 
     //@author sagarip
+    // Returns the final winner, including a winner that was set after players left the game.
     public String getWinner() {
         if (forcedWinner != null) {
             return forcedWinner;
@@ -85,6 +88,7 @@ public class GameSession {
 
 
     //@author sagarip
+    // Collects every occupied board cell and converts its color into the matching player index.
     public List<PlacedCell> getOccupiedCells() {
         List<PlacedCell> cells = new ArrayList<>();
         Board board = gameController.getBoard();
@@ -358,6 +362,7 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Handles a player leaving during a running game and either replaces them with a bot or ends the game.
     public boolean leaveGame(String username) {
         if (!"RUNNING".equals(status) || username == null || username.isBlank()) {
             return false;
@@ -419,6 +424,7 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Searches the active game players for the one with the given name.
     private Player findPlayerByName(String username) {
         for (Player player : gameController.getPlayers()) {
             if (player.getName().equals(username)) {
@@ -430,6 +436,7 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Counts all human players except the player who is currently leaving.
     private int countHumanPlayersExcept(String leavingUsername) {
         int count = 0;
 
@@ -443,6 +450,7 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Finds the only human player who would remain after another player leaves.
     private Player findOnlyRemainingHuman(String leavingUsername) {
         for (Player player : gameController.getPlayers()) {
             if (!player.isBot() && !player.getName().equals(leavingUsername)) {
@@ -454,6 +462,7 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Changes a human player into a bot and gives that player an automatic move strategy.
     private void replacePlayerWithBot(Player player) {
         String botName = nextBotName();
 
@@ -482,6 +491,7 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Decides whether the next turn belongs to a human or a bot and starts the correct timer.
     private void scheduleBotTurnsIfNeeded() {
         if (!"RUNNING".equals(status) || gameController.isGameOver()) {
             if (gameController.isGameOver()) {
@@ -509,6 +519,7 @@ public class GameSession {
     }
 
     //@author sagarip
+    // Executes one delayed bot turn and then prepares the next turn in the session.
     private synchronized void executeScheduledBotTurn() {
         botTurnFuture = null;
 

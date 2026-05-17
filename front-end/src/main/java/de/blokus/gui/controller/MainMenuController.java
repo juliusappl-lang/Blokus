@@ -211,7 +211,8 @@ public class MainMenuController {
     //  FORM ACTIONS
     // ═══════════════════════════════════════════════════════
 
-    //@auhtor sagarip
+    //@author sagarip
+    // Validates the login form and starts the asynchronous login flow.
     @FXML
     private void onLoginSubmit(ActionEvent event) {
         System.out.println("Login button clicked");
@@ -447,8 +448,8 @@ public class MainMenuController {
         });
         settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
-    //@auhtor sagarip
-    // to give optical feedback. Moves left and right if wrong password
+    //@author sagarip
+    // Gives short visual feedback by moving a node left and right after invalid input.
     private void shakeNode(javafx.scene.Node node) {
         TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);

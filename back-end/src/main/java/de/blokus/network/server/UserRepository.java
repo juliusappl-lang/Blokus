@@ -148,7 +148,7 @@ public class UserRepository {
         }
     }
     //@author sagarip
-    //Inersting USername and time stamp in the data bank
+    // Marks a user as active only when no active login already exists for that username.
     public boolean markAsLoggedIn(String username) {
         String normalized = username.trim().toLowerCase();
 
@@ -182,7 +182,7 @@ public class UserRepository {
 
 
     //@author sagarip
-    //Deleting the row in the active user db if logged dout
+    // Removes the active login entry so the user can sign in again later.
     public void logout(String username) {
         String sql = "DELETE FROM active_logins WHERE username = ?";
 
