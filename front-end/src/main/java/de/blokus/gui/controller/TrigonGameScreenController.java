@@ -40,6 +40,13 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 
 
+/**
+ * Controller for the Trigon (triangular-grid) game variant.
+ * Manages the hexagonal board, piece palette, drag-and-drop placement,
+ * ghost previews, leaderboard, chat, and server state polling.
+ *
+ * @author juliappl
+ */
 public class TrigonGameScreenController extends BaseGameController {
 
     private static final int BOARD_ROWS = 18;
@@ -339,10 +346,23 @@ public class TrigonGameScreenController extends BaseGameController {
         }
     }
 
+    /**
+     * Returns the number of half-cell-widths that span the full board horizontally,
+     * used to compute the largest cell size that fits within available width.
+     *
+     * @author juliappl
+     */
     private double boardUnitWidthFactor() {
         return (BOARD_COLS + 1) / 2.0;
     }
 
+    /**
+     * Returns the number of triangle-height units that span the full board
+     * vertically, used to compute the largest cell size that fits within available
+     * height.
+     *
+     * @author juliappl
+     */
     private double boardUnitHeightFactor() {
         return BOARD_ROWS * TRI_HEIGHT_FACTOR;
     }
@@ -525,7 +545,6 @@ public class TrigonGameScreenController extends BaseGameController {
         return pane;
     }
 
-    // Placement logic
 
     /**
      * Returns {@code true} if the current orientation of {@code pieceId} can be
@@ -562,7 +581,12 @@ public class TrigonGameScreenController extends BaseGameController {
         return true;
     }
 
-    //@author sestreit
+    /**
+     * Returns {@code true} if all triangles in {@code state} placed at
+     * (anchorRow, anchorCol) form a single connected component.
+     *
+     * @author sestreit
+     */
     private boolean isPieceConnected(TrigonPieceShape state, int anchorRow, int anchorCol) {
         int n = state.points.size();
         if (n <= 1) return true;
@@ -620,7 +644,7 @@ public class TrigonGameScreenController extends BaseGameController {
         PlacedPiece placement = new PlacedPiece(pieceId, anchorRow, anchorCol, rotation, currentPlayerIndex, mirror,
                 piece.size());
         placedPieces.add(placement);
-        applyPlacementToOccupied(placement, true);
+        applyPlacementToOccupied(placement);
         scores[currentPlayerIndex] += placement.points;
         renderPlacedPieces();
 
@@ -909,6 +933,12 @@ public class TrigonGameScreenController extends BaseGameController {
     }
 
 
+    /**
+     * Searches a small neighbourhood around (row, col) for the nearest cell
+     * where {@code pieceId} can be placed, returning {@code null} if none found.
+     *
+     * @author juliappl
+     */
     private int[] findNearestValidAnchor(String pieceId, int row, int col) {
         int[][] candidates = {
                 {0, 0},
@@ -931,7 +961,6 @@ public class TrigonGameScreenController extends BaseGameController {
         return null;
     }
 
-    // Ghost preview
 
     /**
      * Draws a translucent ghost of the active piece at (anchorRow, anchorCol).
@@ -948,7 +977,6 @@ public class TrigonGameScreenController extends BaseGameController {
                 rotations[localPlayerIndex].getOrDefault(pieceId, 0),
                 mirrors[localPlayerIndex].getOrDefault(pieceId, false));
 
-        // Skip if any cell would land outside the board.
         for (Point p : state.points) {
             if (!isInsideBoard(anchorRow + p.getX(), anchorCol + p.getY()))
                 return;
@@ -1045,12 +1073,11 @@ public class TrigonGameScreenController extends BaseGameController {
     }
 
     /**
-     * Marks all cells of a placed piece as occupied ({@code true}) or free
-     * ({@code false}).
+     * Marks all cells of a placed piece as occupied.
      *
      * @author juliappl
      */
-    private void applyPlacementToOccupied(PlacedPiece pp, boolean setOccupied) {
+    private void applyPlacementToOccupied(PlacedPiece pp) {
         TrigonPieceShape piece = pieces.get(pp.pieceId);
         if (piece == null)
             return;
@@ -1059,11 +1086,16 @@ public class TrigonGameScreenController extends BaseGameController {
             int r = pp.anchorRow + p.getX();
             int c = pp.anchorCol + p.getY();
             if (isInsideBoard(r, c))
-                occupied[r][c] = setOccupied;
+                occupied[r][c] = true;
         }
     }
 
-    /** @author juliappl */
+    /**
+     * Advances {@link #currentPlayerIndex} to the next active player slot,
+     * then refreshes the palette and turn indicator.
+     *
+     * @author juliappl
+     */
     private void advanceTurn() {
         int next = currentPlayerIndex;
         int guard = 0;
@@ -1080,9 +1112,13 @@ public class TrigonGameScreenController extends BaseGameController {
         updateScoreboardTurnHighlight();
     }
 
-    // Leaderboard
 
-    /** @author juliappl */
+    /**
+     * Initialises the leaderboard UI: sets player names, adds colour dots, and
+     * hides rows for inactive slots.
+     *
+     * @author juliappl
+     */
     private void initLeaderboard() {
         String[] names = SessionStore.getPlayerNames();
         boolean[] active = SessionStore.getActiveSlots();
@@ -1097,7 +1133,6 @@ public class TrigonGameScreenController extends BaseGameController {
         for (int i = 0; i < 4; i++) {
             if (nameLabels[i] != null) {
                 nameLabels[i].setText(playerNames[i] != null ? playerNames[i] : defaults[i]);
-                // Add color dot before name
                 if (scoreRows[i] != null) {
                     scoreRows[i].getChildren().add(0, createColorDot(i));
                     HBox.setMargin(scoreRows[i].getChildren().get(0), new Insets(0, 10, 0, 0));
@@ -1114,14 +1149,24 @@ public class TrigonGameScreenController extends BaseGameController {
             }
     }
 
-    /** @author juliappl */
+    /**
+     * Handles the chat send button: publishes the input field text as an
+     * in-game chat message.
+     *
+     * @author juliappl
+     */
     @FXML
     private void onChatSendClicked() {
         sendChatMessage("chat-message-game");
     }
 
 
-    /** @author juliappl */
+    /**
+     * Returns {@code true} if (row, col) is within the board array bounds and
+     * is a valid Trigon cell.
+     *
+     * @author juliappl
+     */
     private boolean isInsideBoard(int row, int col) {
         return row >= 0 && row < BOARD_ROWS && col >= 0 && col < BOARD_COLS && validCell[row][col];
     }
@@ -1333,7 +1378,6 @@ public class TrigonGameScreenController extends BaseGameController {
                     activeSlots[i] = playerNames[i] != null && !playerNames[i].isBlank();
                 }
             }
-            // Sync SessionStore so EndGame screen knows about bots too
             SessionStore.setPlayerNames(playerNames);
             SessionStore.setActiveSlots(activeSlots);
         }
@@ -1343,7 +1387,6 @@ public class TrigonGameScreenController extends BaseGameController {
                 occupied[row][col] = false;
 
         placedPieces.clear();
-        // Cache the server cells so renderPlacedPieces can redraw them on rescale.
         serverCells = new ArrayList<>(response.getOccupiedCells());
         for (int i = 0; i < scores.length; i++)
             scores[i] = 0;
@@ -1374,9 +1417,12 @@ public class TrigonGameScreenController extends BaseGameController {
         }
     }
 
-    //@author lohuber
-    // Removes cards from local palette state for pieces the server reports as already placed
-    // (covers timeout/random-move flows where the local player did not actively place).
+    /**
+     * Removes palette cards for pieces the server no longer considers remaining.
+     * Covers timeout/random-move flows where the local player did not actively place.
+     *
+     * @author lohuber
+     */
     private void syncPalettesFromServer(List<List<Integer>> remainingPieceIds) {
         if (remainingPieceIds == null || remainingPieceIds.isEmpty()) return;
         for (int p = 0; p < paletteNodes.length && p < remainingPieceIds.size(); p++) {
@@ -1458,13 +1504,21 @@ public class TrigonGameScreenController extends BaseGameController {
             this.tipUpAtOrigin = tipUpAtOrigin;
         }
 
-        /** Returns the number of triangles in this piece. @author juliappl */
+        /**
+         * Returns the number of triangles in this piece.
+         *
+         * @author juliappl
+         */
         int size() {
             return points.size();
         }
 
         
-        //@author sestreit
+        /**
+         * Returns a new {@link TrigonPieceShape} rotated 60° counter-clockwise.
+         *
+         * @author sestreit
+         */
         TrigonPieceShape rotate() {
             List<RotatedCell> rotatedCells = new ArrayList<>(points.size());
 
@@ -1486,7 +1540,11 @@ public class TrigonGameScreenController extends BaseGameController {
     }
 
 
-        //@author sestreit
+        /**
+         * Returns a new {@link TrigonPieceShape} mirrored across the vertical axis.
+         *
+         * @author sestreit
+         */
         TrigonPieceShape mirror() {
             final double H = Math.sqrt(3) / 2.0;
             List<Point> mirrored = new ArrayList<>(points.size());
@@ -1507,7 +1565,12 @@ public class TrigonGameScreenController extends BaseGameController {
             return normalize(id, mirrored, newTipUp);
         }
 
-        //@author sestreit
+        /**
+         * Maps a Cartesian (x, y) position back to the nearest (row, col) cell
+         * in the piece's local grid.
+         *
+         * @author sestreit
+         */
         private static int[] cartesianToCell(double x, double y, boolean tipUpOrigin) {
             final double H = Math.sqrt(3) / 2.0;
 
@@ -1533,6 +1596,11 @@ public class TrigonGameScreenController extends BaseGameController {
             return new int[] { bestRow, bestCol };
         }
 
+        /**
+         * Returns the three integer lattice vertices of the triangle at (row, col).
+         *
+         * @author sestreit
+         */
         private static int[][] triangleVertices(int row, int col, boolean tipUp) {
             if (tipUp) {
                 return new int[][] {
@@ -1548,6 +1616,11 @@ public class TrigonGameScreenController extends BaseGameController {
                 };
             }
 
+        /**
+         * Rotates a single lattice vertex 60° counter-clockwise in place.
+         *
+         * @author sestreit
+         */
         private static void rotateVertexCounterClockwise(int[] vertex) {
             int i = (vertex[0] + vertex[1] - 1) / 2;
             int j = vertex[1];
@@ -1559,6 +1632,12 @@ public class TrigonGameScreenController extends BaseGameController {
             vertex[1] = rotatedJ;
         }
 
+        /**
+         * Derives a {@link RotatedCell} (col, row, tipUp) from the three rotated
+         * lattice vertices of a triangle.
+         *
+         * @author sestreit
+         */
         private static RotatedCell cellFromVertices(int[][] vertices) {
             int minX = Integer.MAX_VALUE;
             int minY = Integer.MAX_VALUE;
@@ -1578,6 +1657,12 @@ public class TrigonGameScreenController extends BaseGameController {
             return new RotatedCell(minY, minX, minYCount == 1);
         }
 
+        /**
+         * Normalises a list of {@link RotatedCell} objects so the minimum row and
+         * column are zero and returns the resulting {@link TrigonPieceShape}.
+         *
+         * @author sestreit
+         */
         private static TrigonPieceShape normalizeCells(String id, List<RotatedCell> cells) {
             int minRow = Integer.MAX_VALUE;
             int minCol = Integer.MAX_VALUE;
@@ -1604,6 +1689,12 @@ public class TrigonGameScreenController extends BaseGameController {
             return new TrigonPieceShape(id, normalized, newTipUpAtOrigin);
         }
 
+        /**
+         * Intermediate cell representation used during rotation normalization,
+         * carrying absolute (col, row) lattice position and triangle orientation.
+         *
+         * @author sestreit
+         */
         private static final class RotatedCell {
             final int row;
             final int col;
@@ -1727,6 +1818,12 @@ public class TrigonGameScreenController extends BaseGameController {
         final int col;
         final Polygon shape;
 
+        /**
+         * @param row   board row index
+         * @param col   board column index
+         * @param shape rendered triangle polygon
+         * @author juliappl
+         */
         TriangleCell(int row, int col, Polygon shape) {
             this.row = row;
             this.col = col;
@@ -1760,7 +1857,12 @@ public class TrigonGameScreenController extends BaseGameController {
         }
     }
 
-    //@author sestreit
+    /**
+     * Reads active slots and player names from {@link SessionStore} and applies
+     * sensible defaults for any null entries.
+     *
+     * @author sestreit
+     */
     private void loadLobbyConfig() {
         activeSlots = SessionStore.getActiveSlots();
         if (activeSlots == null){
@@ -1781,7 +1883,12 @@ public class TrigonGameScreenController extends BaseGameController {
             }
         }
     }
-    //@author sestreit
+    /**
+     * Fetches the current game state from the backend on first load and renders it.
+     * No-ops if no game ID is stored in {@link SessionStore}.
+     *
+     * @author sestreit
+     */
     private void loadInitialGameStateFromBackend() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank()){
@@ -1796,7 +1903,12 @@ public class TrigonGameScreenController extends BaseGameController {
         }
     }
 
-    //@author sestreit
+    /**
+     * Updates the turn label and button enabled states based on whether it is the
+     * local player's turn according to the server response.
+     *
+     * @author sestreit
+     */
     private void updateTurnLabelFromGameState(GameStateResponse response) {
         String me = SessionStore.getCurrentUsername();
         String current = response.getCurrentPlayer();
@@ -1820,7 +1932,12 @@ public class TrigonGameScreenController extends BaseGameController {
         updateTimerLabel(lastKnownRemainingSeconds);
     }
 
-    //@author sestreit
+    /**
+     * Starts a 1-second polling timeline that refreshes the game state from the
+     * server and a client-side countdown timer for the remaining turn time.
+     *
+     * @author sestreit
+     */
     private void startGameStatePolling() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null){
@@ -1849,7 +1966,12 @@ public class TrigonGameScreenController extends BaseGameController {
         timerCountdown.play();
     }
 
-    //@author sestreit
+    /**
+     * Stops and releases both the game-state polling timeline and the
+     * client-side timer countdown.
+     *
+     * @author sestreit
+     */
     @Override
     protected void stopGameStatePolling() {
         if (gameStatePolling != null) {

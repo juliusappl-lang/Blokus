@@ -1,5 +1,3 @@
-//@author: lohuber
-
 package de.blokus.gui;
 
 import javafx.animation.FadeTransition;
@@ -27,8 +25,11 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 /**
- * Reusable settings overlay that can be shown on any StackPane.
- * Contains: Sound, Resolution, Display Mode, Theme.
+ * Reusable settings overlay that can be shown on any {@link StackPane}.
+ * Provides controls for master/music/effects volume, mute, and display mode.
+ * Implemented as a singleton so state persists across screens.
+ *
+ * @author juliappl
  */
 public class SettingsOverlay {
 
@@ -40,12 +41,23 @@ public class SettingsOverlay {
 
     private SettingsOverlay() {}
 
+    /**
+     * Returns the singleton instance, creating it on first call.
+     *
+     * @author juliappl
+     */
     public static SettingsOverlay getInstance() {
         if (instance == null) instance = new SettingsOverlay();
         return instance;
     }
 
-    /** Displays settings overlay popup. */
+    /**
+     * Adds the settings overlay to {@code root} with a fade-in animation.
+     * No-ops if the overlay is already visible.
+     *
+     * @param root the {@link StackPane} to attach the overlay to
+     * @author juliappl
+     */
     public void show(StackPane root) {
         if (root.lookup("#settingsBackdrop") != null) return;
 
@@ -87,7 +99,14 @@ public class SettingsOverlay {
     }
 
 
-    /** Closes overlay with fade-out animation. */
+    /**
+     * Removes the settings card and backdrop from {@code root} with a fade-out
+     * animation.
+     *
+     * @param root     the parent {@link StackPane}
+     * @param backdrop the semi-transparent backdrop node
+     * @author juliappl
+     */
     private void dismiss(StackPane root, Pane backdrop) {
         javafx.scene.Node card = null;
         for (javafx.scene.Node n : root.getChildren()) {
@@ -123,7 +142,15 @@ public class SettingsOverlay {
     }
 
 
-    /** Builds card UI with all settings sections. */
+    /**
+     * Builds the settings card containing all sections (sound, display, rules, back
+     * button) and registers the close handler.
+     *
+     * @param root     the parent {@link StackPane} (needed by nested actions)
+     * @param backdrop the backdrop node that closes the overlay when clicked
+     * @return the fully configured settings card
+     * @author juliappl
+     */
     private VBox buildCard(StackPane root, Pane backdrop) {
         VBox card = new VBox(28);
         card.setId("settingsCard");
@@ -182,7 +209,13 @@ public class SettingsOverlay {
     }
 
 
-    /** Creates sound settings section with master and sub-sliders. */
+    /**
+     * Builds the sound settings section with a master volume slider, mute toggle,
+     * and separate music/effects sub-sliders.
+     *
+     * @return the sound section {@link VBox}
+     * @author juliappl
+     */
     private VBox buildSoundSection() {
         Label header = sectionLabel("Sound");
 
@@ -239,7 +272,16 @@ public class SettingsOverlay {
         return section;
     }
 
-    /** Creates sub-slider control. */
+    /**
+     * Builds a labelled sub-slider row (e.g. Music or Effects volume).
+     *
+     * @param icon         emoji icon shown to the left of the label
+     * @param labelText    text label for this control
+     * @param initialValue starting slider value (0–100)
+     * @param onUpdate     callback invoked with the new value when the slider changes
+     * @return the configured {@link HBox} row
+     * @author juliappl
+     */
     private HBox buildSubSlider(String icon, String labelText, double initialValue, java.util.function.Consumer<Double> onUpdate) {
         HBox row = new HBox(12);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -279,7 +321,13 @@ public class SettingsOverlay {
 
 
 
-    /** Creates display mode section (fullscreen toggle only). */
+    /**
+     * Builds the display section with Windowed/Fullscreen toggle buttons.
+     *
+     * @param root the parent {@link StackPane} used to resolve the {@link Stage}
+     * @return the display section {@link VBox}
+     * @author juliappl
+     */
     private VBox buildDisplaySection(StackPane root) {
         Label header = sectionLabel("Display");
 
@@ -316,14 +364,25 @@ public class SettingsOverlay {
     }
 
 
-    /** Creates styled section header label. */
+    /**
+     * Creates a styled section header label.
+     *
+     * @param text the label text
+     * @return the configured {@link Label}
+     * @author juliappl
+     */
     private Label sectionLabel(String text) {
         Label l = new Label(text);
         l.setStyle("-fx-text-fill: #ffffff99; -fx-font-size: 16px; -fx-font-weight: bold;");
         return l;
     }
 
-    /** Creates decorative separator bar. */
+    /**
+     * Creates a decorative multi-colour separator bar shown below the title.
+     *
+     * @return the separator {@link HBox}
+     * @author juliappl
+     */
     private HBox buildSeparator() {
         HBox sep = new HBox(0);
         sep.setAlignment(Pos.CENTER);
@@ -341,7 +400,15 @@ public class SettingsOverlay {
         return sep;
     }
 
-    /** Creates colored rectangle. */
+    /**
+     * Creates a coloured rectangle segment used inside the separator bar.
+     *
+     * @param width  pixel width
+     * @param height pixel height (1 = thin line, 2 = accent)
+     * @param color  CSS colour string
+     * @return the styled {@link Rectangle}
+     * @author juliappl
+     */
     private Rectangle colorBar(double width, double height, String color) {
         Rectangle r = new Rectangle(width, height);
         r.setFill(Color.web(color));
@@ -351,7 +418,15 @@ public class SettingsOverlay {
         return r;
     }
 
-    /** Styles two toggle buttons. */
+    /**
+     * Applies active/inactive styles to a pair of toggle buttons based on which
+     * one is currently selected.
+     *
+     * @param left       the left button (e.g. "Windowed")
+     * @param right      the right button (e.g. "Fullscreen")
+     * @param leftActive {@code true} if the left button should appear active
+     * @author juliappl
+     */
     private void styleTogglePair(Button left, Button right, boolean leftActive) {
         String active =
                 "-fx-background-color: #339dff33; -fx-text-fill: #339dff; -fx-font-size: 12px; " +
@@ -365,7 +440,14 @@ public class SettingsOverlay {
         right.setStyle(leftActive ? inactive : active);
     }
 
-    /** Adds hover animation to button. */
+    /**
+     * Attaches a scale-up/scale-down hover animation and style swap to a button.
+     *
+     * @param btn        the button to animate
+     * @param normalStyle CSS style string for the default state
+     * @param hoverStyle  CSS style string for the hovered state
+     * @author juliappl
+     */
     private void setupBtnHover(Button btn, String normalStyle, String hoverStyle) {
         ScaleTransition scaleUp = new ScaleTransition(Duration.millis(150), btn);
         scaleUp.setToX(1.03);
@@ -381,7 +463,12 @@ public class SettingsOverlay {
         btn.setOnMouseExited(e -> { scaleDown.playFromStart(); btn.setStyle(normalStyle); });
     }
 
-    /** Creates section divider line. */
+    /**
+     * Creates a thin horizontal divider line used between card sections.
+     *
+     * @return the divider {@link HBox}
+     * @author juliappl
+     */
     private HBox buildSectionDivider() {
         HBox div = new HBox();
         div.setPrefHeight(1);

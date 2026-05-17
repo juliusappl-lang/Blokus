@@ -13,12 +13,19 @@ import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 
 /**
- * Glass-styled toast notification
+ * Utility class for displaying glass-styled toast notifications on any
+ * {@link StackPane}. Toasts slide in from above, hold for a configurable
+ * duration, then slide out and remove themselves automatically.
+ *
  * @author juliappl
  */
 public final class Toast {
 
-    /** Visual style of the toast — drives icon and accent colour. */
+    /**
+     * Visual style of the toast — drives the icon and accent color.
+     *
+     * @author juliappl
+     */
     public enum Style { SUCCESS, INFO, ERROR }
 
     private static final Duration DEFAULT_DURATION = Duration.seconds(3);
@@ -30,6 +37,9 @@ public final class Toast {
 
     /**
      * Shows a green success toast for the default duration.
+     *
+     * @param root    the {@link StackPane} to display the toast on
+     * @param message the text to show
      * @author juliappl
      */
     public static void showSuccess(StackPane root, String message) {
@@ -38,6 +48,9 @@ public final class Toast {
 
     /**
      * Shows a blue info toast for the default duration.
+     *
+     * @param root    the {@link StackPane} to display the toast on
+     * @param message the text to show
      * @author juliappl
      */
     public static void showInfo(StackPane root, String message) {
@@ -46,6 +59,9 @@ public final class Toast {
 
     /**
      * Shows a red error toast for the default duration.
+     *
+     * @param root    the {@link StackPane} to display the toast on
+     * @param message the text to show
      * @author juliappl
      */
     public static void showError(StackPane root, String message) {
@@ -53,8 +69,14 @@ public final class Toast {
     }
 
     /**
-     * Builds and animates a toast card on top of the given StackPane.
-     * The card slides in from above, holds for the given duration, then slides out.
+     * Builds and animates a toast card on top of the given {@link StackPane}.
+     * The card slides in from above, holds for {@code visibleFor}, then slides out
+     * and removes itself.
+     *
+     * @param root       the parent pane
+     * @param message    the text to display
+     * @param style      controls icon and accent color
+     * @param visibleFor how long the toast stays visible before sliding out
      * @author juliappl
      */
     public static void show(StackPane root, String message, Style style, Duration visibleFor) {
@@ -74,7 +96,11 @@ public final class Toast {
     }
 
     /**
-     * Constructs the icon + text card and applies the style-specific accent colour.
+     * Constructs the icon + text card and applies the style-specific accent color.
+     *
+     * @param message the text to display
+     * @param style   determines the icon and border color
+     * @return the configured card {@link HBox}
      * @author juliappl
      */
     private static HBox buildCard(String message, Style style) {
@@ -104,7 +130,12 @@ public final class Toast {
     }
 
     /**
-     * Plays the slide-in → hold → slide-out animation, then removes the card.
+     * Plays the slide-in → hold → slide-out animation sequence, then removes
+     * {@code card} from {@code root}.
+     *
+     * @param root       the parent pane
+     * @param card       the toast card to animate
+     * @param visibleFor the hold duration between in and out animations
      * @author juliappl
      */
     private static void playLifecycle(StackPane root, HBox card, Duration visibleFor) {
@@ -124,7 +155,12 @@ public final class Toast {
     }
 
     /**
-     * Helper: fade-transition to the given target opacity.
+     * Creates a fade transition to the given target opacity.
+     *
+     * @param card the node to fade
+     * @param d    transition duration
+     * @param to   target opacity (0.0–1.0)
+     * @return the configured {@link FadeTransition}
      * @author juliappl
      */
     private static FadeTransition fade(HBox card, Duration d, double to) {
@@ -134,7 +170,12 @@ public final class Toast {
     }
 
     /**
-     * Helper: vertical slide-transition to the given target Y offset.
+     * Creates a vertical slide transition to the given Y offset.
+     *
+     * @param card the node to slide
+     * @param d    transition duration
+     * @param toY  target {@code translateY} value in pixels
+     * @return the configured {@link TranslateTransition}
      * @author juliappl
      */
     private static TranslateTransition slide(HBox card, Duration d, double toY) {
@@ -144,7 +185,10 @@ public final class Toast {
     }
 
     /**
-     * Returns the unicode icon for the given toast style.
+     * Returns the Unicode icon character for the given toast style.
+     *
+     * @param style the toast style
+     * @return a single-character icon string
      * @author juliappl
      */
     private static String iconFor(Style style) {
@@ -156,7 +200,10 @@ public final class Toast {
     }
 
     /**
-     * Returns the rgba accent colour for the given toast style.
+     * Returns the CSS rgba accent color string for the given toast style.
+     *
+     * @param style the toast style
+     * @return a CSS color string
      * @author juliappl
      */
     private static String accentFor(Style style) {

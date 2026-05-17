@@ -43,6 +43,11 @@ public class SceneManager {
         updateMusic();
     }
 
+    /**
+     * Updates the music according to the current scene.
+     *
+     * @author juliappl
+     */
     public static void updateMusic() {
         String fxml = currentFXML.toLowerCase();
         boolean isGame = fxml.contains("gameview") || fxml.contains("trigon") || fxml.contains("transition");

@@ -15,6 +15,7 @@ import javafx.util.Duration;
 
 /**
  * Glass-styled confirmation dialog overlay.
+ *
  * @author juliappl
  */
 public final class ConfirmDialog {
@@ -27,6 +28,7 @@ public final class ConfirmDialog {
 
     /**
      * Shows a modal confirmation dialog on top of the given StackPane.
+     *
      * @author juliappl
      */
     public static void show(StackPane root, String title, String message,
@@ -58,6 +60,7 @@ public final class ConfirmDialog {
 
     /**
      * Builds the dimming backdrop that fills the StackPane and absorbs clicks.
+     *
      * @author juliappl
      */
     private static Pane buildBackdrop(StackPane root) {
@@ -71,6 +74,7 @@ public final class ConfirmDialog {
 
     /**
      * Builds the centered glass card containing title and message.
+     *
      * @author juliappl
      */
     private static VBox buildCard(String title, String message) {
@@ -95,6 +99,7 @@ public final class ConfirmDialog {
 
     /**
      * Builds the cancel button (red back-style).
+     *
      * @author juliappl
      */
     private static Button buildCancelButton(String text) {
@@ -110,6 +115,7 @@ public final class ConfirmDialog {
 
     /**
      * Builds the confirm button (green confirm-style).
+     *
      * @author juliappl
      */
     private static Button buildConfirmButton(String text) {
@@ -125,6 +131,7 @@ public final class ConfirmDialog {
 
     /**
      * Plays the fade + scale-up entry animation for backdrop and card.
+     *
      * @author juliappl
      */
     private static void playEnter(Pane backdrop, VBox card) {
@@ -146,6 +153,7 @@ public final class ConfirmDialog {
 
     /**
      * Plays the fade + scale-down exit animation, then removes overlay nodes.
+     *
      * @author juliappl
      */
     private static void playExit(StackPane root, Pane backdrop, VBox card) {
