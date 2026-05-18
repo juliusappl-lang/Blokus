@@ -508,16 +508,20 @@ abstract class BaseGameController {
         Stage stage = SceneManager.getStage(rootPane);
         try {
             if (RoundSession.isActive()) {
-                RoundSession.recordRoundResult(scores);
+                String mode = de.blokus.gui.service.SessionStore.getCurrentGameMode();
+                boolean lowerIsBetter = !"TRIGON".equalsIgnoreCase(mode);
+                RoundSession.recordRoundResultByPlacement(scores, lowerIsBetter);
                 de.blokus.gui.service.SessionStore.setCurrentGameId(null);
                 if (RoundSession.hasMoreRounds()) {
                     SceneManager.switchTo(stage, "RoundTransitionView.fxml");
                 } else {
+                    EndGameController.setRoundBasedFinal(true);
                     EndGameController.setFinalScores(RoundSession.getPlayerNames(), RoundSession.getCumulativeScores());
                     RoundSession.reset();
                     SceneManager.switchTo(stage, "EndGameView.fxml");
                 }
             } else {
+                EndGameController.setRoundBasedFinal(false);
                 EndGameController.setFinalScores(playerNames, scores);
                 SceneManager.switchTo(stage, "EndGameView.fxml");
             }

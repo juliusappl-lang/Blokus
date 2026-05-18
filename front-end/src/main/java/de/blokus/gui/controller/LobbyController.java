@@ -1157,6 +1157,17 @@ public class LobbyController {
                 return;
             }
 
+            if (isRoundModeEnabled()) {
+                List<String> firstVariantList = buildVariantList();
+                if (!firstVariantList.isEmpty()) {
+                    String firstVariant = firstVariantList.get(0);
+                    try {
+                        authService.updateLobbyMode(SessionStore.getCurrentLobbyId(), firstVariant);
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+
             GameStateResponse gameState = authService.startGame(SessionStore.getCurrentLobbyId());
             SessionStore.setCurrentGameId(gameState.getGameId());
             SessionStore.setCurrentGameMode(gameState.getGameMode());

@@ -948,16 +948,18 @@ public class JuniorGameScreenController {
         Stage stage = SceneManager.getStage(rootPane);
         try {
             if (RoundSession.isActive()) {
-                RoundSession.recordRoundResult(playerScores);
+                RoundSession.recordRoundResultByPlacement(playerScores, true);
                 de.blokus.gui.service.SessionStore.setCurrentGameId(null);
                 if (RoundSession.hasMoreRounds()) {
                     SceneManager.switchTo(stage, "RoundTransitionView.fxml");
                 } else {
+                    EndGameController.setRoundBasedFinal(true);
                     EndGameController.setFinalScores(RoundSession.getPlayerNames(), RoundSession.getCumulativeScores());
                     RoundSession.reset();
                     SceneManager.switchTo(stage, "EndGameView.fxml");
                 }
             } else {
+                EndGameController.setRoundBasedFinal(false);
                 EndGameController.setFinalScores(playerNames, playerScores);
                 SceneManager.switchTo(stage, "EndGameView.fxml");
             }

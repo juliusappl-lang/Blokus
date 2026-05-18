@@ -81,6 +81,59 @@ public final class RoundSession {
         currentRound++;
     }
 
+    //@author sestreit
+    public static void recordRoundResultByPlacement(int[] rawScores, boolean lowerIsBetter) {
+        if (rawScores == null) {
+            currentRound++;
+            return;
+        }
+
+        boolean[] sessionActive = de.blokus.gui.service.SessionStore.getActiveSlots();
+        String[] sessionNames   = de.blokus.gui.service.SessionStore.getPlayerNames();
+        List<int[]> activeEntries = new ArrayList<>(); // {slotIndex, rawScore}
+        for (int i = 0; i < cumulativeScores.length && i < rawScores.length; i++) {
+            boolean nameHereActive = playerNames[i] != null && !playerNames[i].isBlank();
+            boolean nameInStoreActive = sessionNames != null
+                    && i < sessionNames.length
+                    && sessionNames[i] != null
+                    && !sessionNames[i].isBlank();
+            boolean flagInStoreActive = sessionActive != null
+                    && i < sessionActive.length
+                    && sessionActive[i];
+            boolean isActive = nameHereActive || nameInStoreActive || flagInStoreActive;
+            if (isActive) {
+                activeEntries.add(new int[]{ i, rawScores[i] });
+            }
+        }
+
+        activeEntries.sort((a, b) -> lowerIsBetter
+                ? Integer.compare(a[1], b[1])
+                : Integer.compare(b[1], a[1]));
+
+        String variant = (currentRound < variantSequence.size())
+                ? variantSequence.get(currentRound) : null;
+        boolean twoPlayerVariant = variant != null
+                && ("Duo".equalsIgnoreCase(variant) || "Junior".equalsIgnoreCase(variant));
+        int n = twoPlayerVariant ? 2 : 4;
+
+        int entryCount = activeEntries.size();
+        int i = 0;
+        while (i < entryCount) {
+            int j = i;
+            while (j + 1 < entryCount && activeEntries.get(j + 1)[1] == activeEntries.get(i)[1]) {
+                j++;
+            }
+            int place = i + 1;
+            int points = Math.max(0, n - place + 1);
+            for (int k = i; k <= j; k++) {
+                int slot = activeEntries.get(k)[0];
+                cumulativeScores[slot] += points;
+            }
+            i = j + 1;
+        }
+        currentRound++;
+    }
+
     public static boolean hasMoreRounds() {
         return currentRound < totalRounds;
     }

@@ -49,6 +49,12 @@ public class EndGameController {
     private static final String RANK_3_ICON = "/de/blokus/images/ThirdPlace-logo.png";
 
     private static List<LeaderboardEntry> finalLeaderboard = defaultLeaderboard();
+    private static boolean roundBasedFinal = false;
+
+    //@author sestreit
+    public static void setRoundBasedFinal(boolean value) {
+        roundBasedFinal = value;
+    }
 
     @FXML
     private StackPane rootPane;
@@ -125,7 +131,7 @@ public class EndGameController {
         if (entries.isEmpty())
             entries = defaultLeaderboard();
         String mode = SessionStore.getCurrentGameMode();
-        boolean lowestWins = !"TRIGON".equalsIgnoreCase(mode);
+        boolean lowestWins = !roundBasedFinal && !"TRIGON".equalsIgnoreCase(mode);
         if (lowestWins) {
             entries.sort(Comparator.comparingInt(LeaderboardEntry::score)
                     .thenComparing(LeaderboardEntry::name));
