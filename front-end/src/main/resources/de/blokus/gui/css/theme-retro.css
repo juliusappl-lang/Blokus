@@ -1,21 +1,25 @@
+/* =============================================================================
+   Retro Theme — Blokus
+   Palette: #00ff50 (green), #ff00c8 (magenta), #ff003c (red)
+   @author juliappl
+   ============================================================================= */
+
+/* -- Global ------------------------------------------------------------------- */
+
 .root {
     -fx-font-family: "Courier New";
 }
 
-/* Retro Theme CSS for Blokus Game
-   @author juliappl
- */
+/* -- Backgrounds --------------------------------------------------------------- */
 
-
-.welcome-root {
-    -fx-background-color: #050a05;
-}
-
+.welcome-root,
 .lobby-root-pane,
 .join-root,
 .game-root-pane {
     -fx-background-color: #050a05;
 }
+
+/* -- Cards & Panels ------------------------------------------------------------ */
 
 .welcome-main-card,
 .endgame-card,
@@ -55,6 +59,15 @@
     -fx-background-radius: 0;
 }
 
+.glass-panel {
+    -fx-background-color: rgba(0, 8, 2, 0.92);
+    -fx-border-color: rgba(0,255,80,0.45);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+}
+
+/* -- Welcome Screen ------------------------------------------------------------ */
 
 .cinematic-intro-text {
     -fx-font-family: "Courier New";
@@ -69,7 +82,6 @@
     -fx-font-family: "Courier New";
     -fx-text-fill: rgba(0,255,80,0.60);
 }
-
 
 .welcome-button {
     -fx-font-family: "Courier New";
@@ -93,6 +105,7 @@
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.90), 28, 0.40, 0, 0);
 }
 
+/* -- Auth Screen --------------------------------------------------------------- */
 
 .auth-tab-login {
     -fx-font-family: "Courier New";
@@ -158,6 +171,7 @@
     -fx-text-fill: #00ff50;
 }
 
+/* -- Buttons ------------------------------------------------------------------- */
 
 .createGame-button,
 .home-primary-button,
@@ -175,7 +189,6 @@
     -fx-border-width: 2;
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.65), 18, 0.26, 0, 0);
 }
-
 
 .JoinGame-button,
 .home-secondary-button,
@@ -210,7 +223,6 @@
     -fx-text-fill: #00ff50;
 }
 
-
 .Logout-button,
 .home-danger-button,
 .profile-deleteAccountButton {
@@ -224,32 +236,23 @@
     -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.55), 16, 0.24, 0, 0);
 }
 
-
-.game-Confirm-Button {
+.settings-button,
+.home-gear-button {
     -fx-font-family: "Courier New";
-    -fx-background-color: #00ff50;
-    -fx-text-fill: #000000;
-    -fx-font-weight: bold;
-    -fx-background-radius: 0;
-    -fx-border-radius: 0;
-    -fx-border-color: #00ff50;
-    -fx-border-width: 2;
-    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.70), 18, 0.28, 0, 0);
+    -fx-background-color: transparent;
+    -fx-text-fill: #00ff50;
+    -fx-font-size: 46px;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
+    -fx-cursor: hand;
 }
 
-.game-Rotate-Button,
-.game-Mirror-Button {
-    -fx-font-family: "Courier New";
-    -fx-background-color: #000000;
+.settings-button:hover,
+.home-gear-button:hover {
     -fx-text-fill: #ff00c8;
-    -fx-font-weight: bold;
-    -fx-background-radius: 0;
-    -fx-border-radius: 0;
-    -fx-border-color: #ff00c8;
-    -fx-border-width: 2;
-    -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.55), 16, 0.24, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.65), 12, 0.28, 0, 0);
 }
 
+/* -- Game Screen --------------------------------------------------------------- */
 
 .game-right-box {
     -fx-background-color: rgba(0, 10, 2, 0.94);
@@ -273,14 +276,6 @@
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.9), 30, 0.5, 0, 0);
 }
 
-.glass-panel {
-    -fx-background-color: rgba(0, 8, 2, 0.92);
-    -fx-border-color: rgba(0,255,80,0.45);
-    -fx-border-width: 1.5;
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
-}
-
 .game-scoreboard {
     -fx-background-color: rgba(0, 10, 2, 0.88);
     -fx-border-color: rgba(0,255,80,0.45);
@@ -298,12 +293,15 @@
 .game-player-blue {
     -fx-background-color: linear-gradient(to right, rgba(0,150,255,0.22), rgba(0,150,255,0.06));
 }
+
 .game-player-yellow {
     -fx-background-color: linear-gradient(to right, rgba(255,220,0,0.22), rgba(255,220,0,0.06));
 }
+
 .game-player-red {
     -fx-background-color: linear-gradient(to right, rgba(255,0,60,0.22), rgba(255,0,60,0.06));
 }
+
 .game-player-green {
     -fx-background-color: linear-gradient(to right, rgba(0,255,80,0.22), rgba(0,255,80,0.06));
 }
@@ -342,7 +340,37 @@
     -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.40), 10, 0.20, 0, 0);
 }
 
-.game-board-grid, .trigon-board-grid {
+/* -- Game Buttons -------------------------------------------------------------- */
+
+.game-Confirm-Button {
+    -fx-font-family: "Courier New";
+    -fx-background-color: #00ff50;
+    -fx-text-fill: #000000;
+    -fx-font-weight: bold;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: #00ff50;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.70), 18, 0.28, 0, 0);
+}
+
+.game-Rotate-Button,
+.game-Mirror-Button {
+    -fx-font-family: "Courier New";
+    -fx-background-color: #000000;
+    -fx-text-fill: #ff00c8;
+    -fx-font-weight: bold;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: #ff00c8;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.55), 16, 0.24, 0, 0);
+}
+
+/* -- Board & Pieces ------------------------------------------------------------ */
+
+.game-board-grid,
+.trigon-board-grid {
     -fx-background-color: transparent;
 }
 
@@ -358,7 +386,9 @@
     -fx-stroke-width: 1.5;
 }
 
-.game-board-piece-block, .game-piece-block, .trigon-piece-block {
+.game-board-piece-block,
+.game-piece-block,
+.trigon-piece-block {
     -fx-stroke: #00ff50;
     -fx-stroke-width: 2;
     -fx-arc-width: 0;
@@ -366,18 +396,52 @@
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.80), 12, 0.4, 0, 0);
 }
 
-.game-piece-scroll {
+.game-piece-scroll,
+.game-piece-scroll .viewport,
+.game-piece-palette {
     -fx-background-color: transparent;
     -fx-background: transparent;
 }
-.game-piece-scroll .viewport {
-    -fx-background-color: transparent;
+
+/* -- Chat ---------------------------------------------------------------------- */
+
+.chat-send-button,
+.lobby-chat-send-button {
+    -fx-font-family: "Courier New";
+    -fx-background-color: #00ff50;
+    -fx-text-fill: #000000;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.65), 18, 0.26, 0, 0);
 }
 
-.game-piece-palette {
-    -fx-background-color: transparent;
+.cg-input-field {
+    -fx-font-family: "Courier New";
+    -fx-font-size: 27px;
+    -fx-background-color: #000000;
+    -fx-border-color: #00ff50;
+    -fx-border-width: 1.5;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-text-fill: #00ff50;
+    -fx-prompt-text-fill: rgba(0,255,80,0.40);
 }
 
+.chat-message {
+    -fx-font-family: "Courier New";
+    -fx-font-size: 27px;
+    -fx-text-fill: #00ff50;
+}
+
+.chat-message-game {
+    -fx-font-family: "Courier New";
+    -fx-font-size: 14px;
+    -fx-text-fill: #00ff50;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.55), 6, 0.18, 0, 0);
+}
+
+/* -- Lobby --------------------------------------------------------------------- */
 
 .lobby-settings-button {
     -fx-font-family: "Courier New";
@@ -453,49 +517,9 @@
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.70), 8, 0.30, 0, 0);
 }
 
-.lobby-glass-combo {
-    -fx-font-family: "Courier New";
-    -fx-background-color: rgba(0,255,80,0.10);
-    -fx-border-color: #00ff50;
-    -fx-border-width: 1.5;
-    -fx-background-radius: 0;
-    -fx-border-radius: 0;
-    -fx-text-fill: #00ff50;
-}
+/* -- Lobby ComboBoxes ---------------------------------------------------------- */
 
-.lobby-glass-combo .list-cell {
-    -fx-text-fill: #00ff50;
-    -fx-font-family: "Courier New";
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-background-color: #000000;
-}
-
-.lobby-glass-combo .list-view,
-.lobby-glass-combo .combo-box-popup .list-view {
-    -fx-background-color: #000000;
-    -fx-control-inner-background: #000000;
-    -fx-border-color: #00ff50;
-    -fx-border-width: 1.5;
-}
-
-.lobby-glass-combo .combo-box-popup .list-view .list-cell {
-    -fx-background-color: #000000;
-    -fx-text-fill: #00ff50;
-}
-
-.lobby-glass-combo .list-cell:filled:hover,
-.lobby-glass-combo .combo-box-popup .list-view .list-cell:filled:hover {
-    -fx-background-color: rgba(0,255,80,0.30);
-    -fx-text-fill: #00ff50;
-}
-
-.lobby-glass-combo .list-cell:filled:selected,
-.lobby-glass-combo .combo-box-popup .list-view .list-cell:filled:selected {
-    -fx-background-color: rgba(0,255,80,0.60);
-    -fx-text-fill: #000000;
-}
-
+.lobby-glass-combo,
 .lobby-round-combo {
     -fx-font-family: "Courier New";
     -fx-background-color: rgba(0,255,80,0.10);
@@ -504,11 +528,15 @@
     -fx-background-radius: 0;
     -fx-border-radius: 0;
     -fx-text-fill: #00ff50;
+}
+
+.lobby-round-combo {
     -fx-font-size: 14px;
     -fx-padding: 2px 8px;
     -fx-pref-height: 30;
 }
 
+.lobby-glass-combo .list-cell,
 .lobby-round-combo .list-cell {
     -fx-text-fill: #00ff50;
     -fx-font-family: "Courier New";
@@ -517,6 +545,8 @@
     -fx-background-color: #000000;
 }
 
+.lobby-glass-combo .list-view,
+.lobby-glass-combo .combo-box-popup .list-view,
 .lobby-round-combo .list-view,
 .lobby-round-combo .combo-box-popup .list-view {
     -fx-background-color: #000000;
@@ -525,60 +555,29 @@
     -fx-border-width: 1.5;
 }
 
+.lobby-glass-combo .combo-box-popup .list-view .list-cell,
 .lobby-round-combo .combo-box-popup .list-view .list-cell {
     -fx-background-color: #000000;
     -fx-text-fill: #00ff50;
 }
 
+.lobby-glass-combo .list-cell:filled:hover,
+.lobby-glass-combo .combo-box-popup .list-view .list-cell:filled:hover,
 .lobby-round-combo .list-cell:filled:hover,
 .lobby-round-combo .combo-box-popup .list-view .list-cell:filled:hover {
     -fx-background-color: rgba(0,255,80,0.30);
     -fx-text-fill: #00ff50;
 }
 
+.lobby-glass-combo .list-cell:filled:selected,
+.lobby-glass-combo .combo-box-popup .list-view .list-cell:filled:selected,
 .lobby-round-combo .list-cell:filled:selected,
 .lobby-round-combo .combo-box-popup .list-view .list-cell:filled:selected {
     -fx-background-color: rgba(0,255,80,0.60);
     -fx-text-fill: #000000;
 }
 
-
-.chat-send-button,
-.lobby-chat-send-button {
-    -fx-font-family: "Courier New";
-    -fx-background-color: #00ff50;
-    -fx-text-fill: #000000;
-    -fx-background-radius: 0;
-    -fx-border-radius: 0;
-    -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.65), 18, 0.26, 0, 0);
-}
-
-.cg-input-field {
-    -fx-font-family: "Courier New";
-    -fx-font-size: 27px;
-    -fx-background-color: #000000;
-    -fx-border-color: #00ff50;
-    -fx-border-width: 1.5;
-    -fx-background-radius: 0;
-    -fx-border-radius: 0;
-    -fx-text-fill: #00ff50;
-    -fx-prompt-text-fill: rgba(0,255,80,0.40);
-}
-
-.chat-message {
-    -fx-font-family: "Courier New";
-    -fx-font-size: 27px;
-    -fx-text-fill: #00ff50;
-}
-
-.chat-message-game {
-    -fx-font-family: "Courier New";
-    -fx-font-size: 14px;
-    -fx-text-fill: #00ff50;
-    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.55), 6, 0.18, 0, 0);
-}
-
+/* -- Join Game Screen ---------------------------------------------------------- */
 
 .join-title,
 .join-list-title,
@@ -592,16 +591,11 @@
     -fx-background-color: #00ff50;
 }
 
-.join-list-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-}
-.join-list-scroll .viewport {
-    -fx-background-color: transparent;
-}
-
+.join-list-scroll,
+.join-list-scroll .viewport,
 .join-list-content {
     -fx-background-color: transparent;
+    -fx-background: transparent;
 }
 
 .join-ip-field {
@@ -615,6 +609,7 @@
     -fx-prompt-text-fill: rgba(0,255,80,0.40);
 }
 
+/* -- End Game Screen ----------------------------------------------------------- */
 
 .endgame-title {
     -fx-font-family: "Courier New";
@@ -629,6 +624,7 @@
     -fx-text-fill: #00ff50;
 }
 
+/* -- Profile Screen ------------------------------------------------------------ */
 
 .profile-section-title {
     -fx-font-family: "Courier New";
@@ -653,6 +649,45 @@
     -fx-text-fill: rgba(0,255,80,0.80);
 }
 
+/* -- Home Screen --------------------------------------------------------------- */
+
+.home-card-title {
+    -fx-font-family: "Courier New";
+    -fx-text-fill: #00ff50;
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
+}
+
+/* -- Highscore ----------------------------------------------------------------- */
+
+.highscore-scroll,
+.highscore-scroll .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.highscore-item Label {
+    -fx-font-family: "Courier New";
+    -fx-text-fill: #00ff50;
+}
+
+.highscore-rank {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-translate-x: 0;
+}
+
+.highscore-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-translate-x: 10px;
+}
+
+.highscore-score {
+    -fx-font-size: 20px;
+    -fx-translate-x: 30px;
+}
+
+/* -- Theme Cards --------------------------------------------------------------- */
 
 .theme-card {
     -fx-background-color: rgba(0,10,2,0.80);
@@ -674,9 +709,8 @@
     -fx-border-width: 2;
     -fx-border-radius: 0;
     -fx-background-radius: 0;
-    -fx-effect:
-        dropshadow(gaussian, rgba(0,255,80,0.65), 20, 0.26, 0, 0),
-        dropshadow(gaussian, rgba(0,255,80,0.25), 40, 0.12, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.65), 20, 0.26, 0, 0),
+                dropshadow(gaussian, rgba(0,255,80,0.25), 40, 0.12, 0, 0);
 }
 
 .theme-card-label {
@@ -706,62 +740,7 @@
     -fx-border-color: #00ff50;
 }
 
-
-.home-card-title {
-    -fx-font-family: "Courier New";
-    -fx-text-fill: #00ff50;
-    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
-}
-
-
-.settings-button,
-.home-gear-button {
-    -fx-font-family: "Courier New";
-    -fx-background-color: transparent;
-    -fx-text-fill: #00ff50;
-    -fx-font-size: 46px;
-    -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.50), 8, 0.18, 0, 0);
-    -fx-cursor: hand;
-}
-
-.settings-button:hover,
-.home-gear-button:hover {
-    -fx-text-fill: #ff00c8;
-    -fx-effect: dropshadow(gaussian, rgba(255,0,200,0.65), 12, 0.28, 0, 0);
-}
-
-
-.highscore-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-}
-.highscore-scroll .viewport {
-    -fx-background-color: transparent;
-}
-
-.highscore-item Label {
-    -fx-font-family: "Courier New";
-    -fx-text-fill: #00ff50;
-}
-
-.highscore-rank {
-    -fx-font-size: 32px;
-    -fx-font-weight: bold;
-    -fx-translate-x: 0;
-}
-
-.highscore-name {
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
-    -fx-translate-x: 10px;
-}
-
-.highscore-score {
-    -fx-font-size: 20px;
-    -fx-translate-x: 30px;
-}
-
-/* ── Round Transition Screen – Retro overrides ─────────────────────────── */
+/* -- Round Transition Screen --------------------------------------------------- */
 
 .round-transition-subtitle {
     -fx-font-family: "Courier New";
@@ -771,7 +750,7 @@
     -fx-effect: dropshadow(gaussian, rgba(0,255,80,0.70), 8, 0.30, 0, 0);
 }
 
-/* ---------- AvatarSelectOverlay – Retro Overrides ---------- */
+/* -- Avatar Select Overlay ----------------------------------------------------- */
 
 .avatar-backdrop {
     -fx-background-color: rgba(0, 12, 4, 0.85);
@@ -846,7 +825,7 @@
     -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.55), 16, 0.24, 0, 0);
 }
 
-/* ----------- RoundSetupOverlay ----------- */
+/* -- Round Setup Overlay ------------------------------------------------------- */
 
 .round-setup-backdrop {
     -fx-background-color: rgba(0, 6, 0, 0.68);

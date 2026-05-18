@@ -158,8 +158,8 @@ public class GameSession {
         for (Player p : players) {
             List<Integer> ids = new ArrayList<>();
             for (de.blokus.game.Piece piece : p.getUnplacedPlayerPieceList()) {
-                if (piece != null && piece.getOriginalShape() != null) {
-                    ids.add(piece.getOriginalShape().getIdNumber());
+                if (piece != null) {
+                    ids.add(piece.getPieceId());
                 }
             }
             all.add(ids);

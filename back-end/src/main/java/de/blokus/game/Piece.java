@@ -6,18 +6,31 @@ import java.util.Map;
 
 //@author sagarip
 public class Piece {
-    private PlayerColor color; 
-    private boolean isPlaced; 
+    private PlayerColor color;
+    private boolean isPlaced;
     private Shape shape;
     private final Shape originalShape;
+    private int pieceId;
 
-
-    //1x1 Pieces for now 
+    //1x1 Pieces for now
     public Piece(Shape shape, PlayerColor color) {
-        this.shape = shape; 
+        this.shape = shape;
         this.originalShape = shape;
         this.color = color;
-        this.isPlaced = false; 
+        this.isPlaced = false;
+        this.pieceId = shape.getIdNumber();
+    }
+
+    public Piece(int pieceId, Shape shape, PlayerColor color) {
+        this.shape = shape;
+        this.originalShape = shape;
+        this.color = color;
+        this.isPlaced = false;
+        this.pieceId = pieceId;
+    }
+
+    public int getPieceId() {
+        return pieceId;
     }
 
     //@author sagarip

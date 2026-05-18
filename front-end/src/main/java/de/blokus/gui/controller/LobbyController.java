@@ -1205,6 +1205,7 @@ public class LobbyController {
                             variants.add(mode != null ? mode : "Classic");
                         }
                         RoundSession.start(variants, finalNames);
+                        SessionStore.setCurrentGameMode(RoundSession.currentVariantName().toUpperCase());
                         targetView = RoundSession.currentVariantFxml();
                         } else {
                             RoundSession.reset();
@@ -1489,6 +1490,7 @@ public class LobbyController {
                         variants.add(mode);
                     }
                     RoundSession.start(variants, finalNames);
+                    SessionStore.setCurrentGameMode(RoundSession.currentVariantName().toUpperCase());
                     targetView = RoundSession.currentVariantFxml();
                 } else {
                     RoundSession.reset();

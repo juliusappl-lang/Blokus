@@ -29,8 +29,8 @@ public class JuniorMode {
         for (int i = 0; i < 2; i++) {
             this.players[i].setNumberOfRemainingPieces(JuniorBoard.NUMBER_OF_PIECES); 
             for(int j = 1; j<= JuniorBoard.NUMBER_OF_PIECES; j++) {
-                Piece piece = new Piece(shapeMap.get(j), this.players[i].getColor()); 
-                this.players[i].addPieces(piece); 
+                Piece piece = new Piece(j, shapeMap.get(j), this.players[i].getColor());
+                this.players[i].addPieces(piece);
             }
         }
         
