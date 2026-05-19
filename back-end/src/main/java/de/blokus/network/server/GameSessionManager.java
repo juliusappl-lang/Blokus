@@ -13,33 +13,35 @@ public class GameSessionManager {
     private final Map<String, Lobby> lobbies;
     private final Map<String, GameSession> gameSessions;
 
-    //@author sagarip
+    // @author sagarip
     // Creates the shared maps that hold all active lobbies and game sessions.
     private GameSessionManager() {
         this.lobbies = new ConcurrentHashMap<>();
         this.gameSessions = new ConcurrentHashMap<>();
     }
-    //@author sagarip
+    // @author sagarip
+    // Returns the single manager that stores all lobbies and games.
     public static GameSessionManager getAdmin() {
         return ADMIN;
     }
-    //@author sagarip
+    // @author sagarip
     // Returns a snapshot list of all current lobbies.
     public List<Lobby> getAllLobbies() {
         return new ArrayList<>(lobbies.values());
     }
-    //@author sagarip
+    // @author sagarip
     // Creates a new lobby, stores it by id and returns it to the caller.
     public Lobby createLobby(String hostUsername, String lobbyName, BlokusMode gameMode) {
         Lobby lobby = new Lobby(lobbyName, hostUsername, gameMode);
         lobbies.put(lobby.getLobbyId(), lobby);
         return lobby;
     }
-    //@author sagarip
+    // @author sagarip
+    // Returns the lobby with the given id, if it still exists.
     public Lobby getLobby(String lobbyId) {
         return lobbies.get(lobbyId);
     }
-    //@author sagarip
+    // @author sagarip
     // Adds a player to a lobby when there is space and updates the lobby status.
     public Lobby joinLobby(String lobbyId, String username) {
         if(lobbyId == null || username == null){
@@ -67,7 +69,7 @@ public class GameSessionManager {
     
 
     
-    //@author sagarip
+    // @author sagarip
     // Starts a fresh game session for a lobby and fills missing player slots with bots first.
     public GameSession startGame(String lobbyId) {
     Lobby lobby = lobbies.get(lobbyId);
@@ -95,7 +97,7 @@ public class GameSessionManager {
         return gameSession;
     }
 
-    //@author sagarip
+    // @author sagarip
     // Adds bots until the player list reaches the size required by the selected mode.
     private void fillMissingPlayersWithBots(List<String> players, int maxPlayers) {
         int botNumber = 1;
@@ -103,7 +105,7 @@ public class GameSessionManager {
         while (players.size() < maxPlayers) {
             String botName = "Bot " + botNumber;
 
-            //checks if there are players in the session whose name pattern is "bot .."
+            // checks if there are players in the session whose name pattern is "bot .."
             while (players.contains(botName)) {
                 botNumber++;
                 botName = "Bot " + botNumber;
@@ -114,7 +116,7 @@ public class GameSessionManager {
         }
     }
 
-    //@author sagarip
+    // @author sagarip
     // Returns the maximum number of players allowed for the selected game mode.
     private int getMaxPlayersForMode(BlokusMode mode) {
         if (mode == null) {
@@ -132,7 +134,7 @@ public class GameSessionManager {
                 return 4;
         }
     }
-    //@author sagarip
+    // @author sagarip
     // Removes a player from a lobby, chooses a new host when needed and updates the lobby status.
     public Lobby leaveLobby(String lobbyId, String username) {
         if (lobbyId == null || username == null) {
@@ -164,12 +166,13 @@ public class GameSessionManager {
         return lobby;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the active game session with the given game id.
     public GameSession getGameSession(String gameId) {
         return gameSessions.get(gameId);
     }
 
-    //@author sagarip
+    // @author sagarip
     // Finds the active game session that belongs to the given lobby id.
     public GameSession getGameSessionByLobbyId(String lobbyId) {
         for (GameSession session : gameSessions.values()) {
@@ -181,13 +184,13 @@ public class GameSessionManager {
         return null;
     }
 
-    //@author sagarip
+    // @author sagarip
     // Returns a snapshot list of all current game sessions.
     public List<GameSession> getAllGameSessions() {
         return new ArrayList<>(gameSessions.values());
     }
 
-    //@author sestreit
+    // @author sestreit
     public Lobby addBotToLobby(String lobbyId, String username, String botName) {
         if (lobbyId == null || username == null || botName == null) {
             return null;
@@ -220,7 +223,7 @@ public class GameSessionManager {
         return lobby;
     }
 
-    //@author sestreit
+    // @author sestreit
     public Lobby removeBotFromLobby(String lobbyId, String username, String botName) {
         if (lobbyId == null || username == null || botName == null) {
             return null;

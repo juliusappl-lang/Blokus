@@ -1,4 +1,4 @@
-//@author sestreit
+// @author sestreit
 package de.blokus.game;
 
 import de.blokus.exceptions.IllegalColorException;
@@ -15,13 +15,15 @@ public class JuniorBoard extends AbstractBoard {
         super(width, height);
     }
     
+    // @author sagarip
+    // Returns the game mode that this board belongs to.
     @Override
     public BlokusMode getMode() {
         return BlokusMode.JUNIOR;   
     }
 
-    //@author sestreit
-    //This method returns the starting coordinates for each player (color)
+    // @author sestreit
+    // This method returns the starting coordinates for each player (color)
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         switch (color) {

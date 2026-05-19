@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-//@author sagarip
-//sagarip is auhtor of the whole class
+// @author sagarip
+// sagarip is author of the whole class
 public class GameMoveRequest {
     private String username;
     private String pieceId;

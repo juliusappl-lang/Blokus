@@ -1,4 +1,4 @@
-//@author sdyulger
+// @author sdyulger
 
 package de.blokus.network.server;
 
@@ -21,13 +21,13 @@ import de.blokus.shared.User;
 @Path("/users") 
 public class UserResource {
 
-    //only one database manager for web requests
+    // only one database manager for web requests
     private final UserRepository repository = UserRepository.getDatabaseInstance();
 
-   //Register new account
-   //@author sagarip
+   // Register new account
+   // @author sagarip
    // Validates a registration request, hashes the password and stores the new user.
-   //@author sdyulger
+   // @author sdyulger
     @POST
     @Path("/register") //define url for register - /api/users/register
     @Consumes(MediaType.APPLICATION_JSON) //server gets json data from client
@@ -36,7 +36,7 @@ public class UserResource {
         System.out.println("/users/register called for: " + inputUser.getUsername());
         System.out.println("Register endpoint reached for user: " + inputUser.getUsername());
 
-        //check if user already exists, conflict 409 error else
+        // check if user already exists, conflict 409 error else
 
         if (repository.findByUsername(inputUser.getUsername()) != null) {
             return Response.status(Response.Status.CONFLICT)
@@ -50,10 +50,10 @@ public class UserResource {
         }
             
         
-        //hash plaintext password before saving it to the database 
+        // hash plaintext password before saving it to the database
         String secureHash = SecurityUtils.hashPassword(inputUser.getPasswordHash());
         
-        //Create User object
+        // Create User object
         User newUser = new User(inputUser.getUsername(), secureHash);
         boolean success = repository.addUser(newUser);
         if(!success){
@@ -62,22 +62,22 @@ public class UserResource {
                            .build();
         }
 
-        //if registrations successful, we get http 201
+        // if registrations successful, we get http 201
         return Response.status(Response.Status.CREATED)
                        .entity("{\"message\": \"Registration successful\"}")
                        .build();
     }
 
-    //login check
+    // login check
     @POST
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response login(User credentials) throws Exception{
-        //Log the attempt
+        // Log the attempt
         System.out.println("\n[LOGIN DEBUG] Attempting login for: " + credentials.getUsername());
 
-        //Fetch user from the SQL database
+        // Fetch user from the SQL database
         User existingUser = repository.findByUsername(credentials.getUsername());
 
         // CHECK: Did the repository find a user?
@@ -96,7 +96,7 @@ public class UserResource {
         System.out.println("[LOGIN DEBUG] Stored Hash from DB: " + (storedHash != null ? storedHash : "NULL!"));
         System.out.println("[LOGIN DEBUG] Input Password from GUI: " + inputPlainPassword);
 
-        //Verify the password
+        // Verify the password
         boolean isMatch = false;
         try {
             if (storedHash != null) {
@@ -109,7 +109,7 @@ public class UserResource {
         System.out.println("[LOGIN DEBUG] Password Match Result: " + isMatch);
 
         
-        //checks for active user (account) and returns message adn evaluate result 
+        // checks for active user (account) and returns message adn evaluate result
         if (isMatch) {
             if (!repository.markAsLoggedIn(existingUser.getUsername())) {
                 return Response.status(Response.Status.CONFLICT)
@@ -125,7 +125,7 @@ public class UserResource {
             return Response.ok(existingUser).build();
         }
 
-        //Final Fallback for 401
+        // Final Fallback for 401
         System.out.println("[LOGIN DEBUG] FAILURE: Password mismatch for user: " + credentials.getUsername());
         return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"Invalid credentials\"}")
@@ -167,6 +167,8 @@ public class UserResource {
                        .build();
     }
 
+    // @author sagarip
+    // Logs out a user and clears the cached security state for that username.
     @POST
     @Path("/logout")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -209,7 +211,7 @@ public class UserResource {
                        .build();
     }
 
-    //@author sestreit
+    // @author sestreit
     // Update username for a user
     @POST
     @Path("/update-username/{userId}")
@@ -227,7 +229,7 @@ public class UserResource {
                        .build();
     }
 
-    //@author sestreit
+    // @author sestreit
     // Update password for a user
     @POST
     @Path("/update-password/{userId}")
@@ -245,7 +247,7 @@ public class UserResource {
                        .build();
     }
 
-    //Delete user account   
+    // Delete user account
     // @author sdyulger
     @DELETE
     @Path("/{userId}")

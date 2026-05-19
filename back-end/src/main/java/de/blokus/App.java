@@ -1,3 +1,4 @@
+// @author sagarip
 package de.blokus;
 
 /**

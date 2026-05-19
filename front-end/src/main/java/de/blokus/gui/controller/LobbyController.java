@@ -220,7 +220,7 @@ public class LobbyController {
     }
 
     // @author sagarip
-    // Starts an automatic refresh loop so the lobby always shows the newest players
+    // Starts a refresh loop so the lobby can show the newest server state.
     private void startLobbyRefresh() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -237,8 +237,7 @@ public class LobbyController {
     }
 
     // @author sagarip
-    // Loads the current lobby from the server in the background.
-
+    // Loads the current lobby and chat state from the server.
     private void refreshLobbyFromServer() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -291,7 +290,7 @@ public class LobbyController {
     }
 
     // @author sagarip
-    // Updates the lobby screen with the real player names from the server
+    // Copies the server lobby data into the local player slots.
     private void displayLobbyPlayers(LobbyResponse lobby) {
         if (lobby == null || lobby.getPlayers() == null) {
             return;
@@ -438,7 +437,7 @@ public class LobbyController {
     }
 
     // @author sagarip
-    // Shows one player slot as joined or empty depending on the server player list
+    // Shows one lobby slot from the player data returned by the server.
     private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage,
             java.util.List<String> players, java.util.List<Integer> avatars, int index) {
         if (nameLabel == null || metaLabel == null) {
@@ -1524,7 +1523,6 @@ public class LobbyController {
         });
     }
 
-    // @author sagarip
     private int nextAvailableBotNumber() {
         boolean[] usedBotNumbers = new boolean[4];
 
@@ -1541,7 +1539,6 @@ public class LobbyController {
         return 3;
     }
 
-    // @author sagarip
     private void markBotNumberAsUsed(boolean[] usedBotNumbers, Label nameLabel) {
         if (nameLabel == null || nameLabel.getText() == null) {
             return;

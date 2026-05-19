@@ -1,4 +1,4 @@
-//@author sdyulger
+// @author sdyulger
 package de.blokus.network.server;
 
 import de.blokus.network.utils.SecurityUtils;
@@ -20,8 +20,10 @@ public class SecurityFilter implements ContainerRequestFilter {
 
     @Override
     public void filter(ContainerRequestContext requestContext) {
-       //bypass registration
+       // bypass registration
         String path = requestContext.getUriInfo().getPath();
+        // @author sagarip
+        // Lets register, login and logout pass without a stored login.
         if (path.endsWith("users/register") 
             || path.endsWith("users/login")
             ||path.endsWith("users/logout")) {
@@ -29,7 +31,7 @@ public class SecurityFilter implements ContainerRequestFilter {
             return; 
         }
 
-        //Authorization header in http req
+        // Authorization header in http req
         String authHeader = requestContext.getHeaderString("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Basic ")) {
@@ -73,7 +75,7 @@ public class SecurityFilter implements ContainerRequestFilter {
         cache.entrySet().removeIf(e -> e.getKey().startsWith(username + ":"));
     }
 
-    //if pass or user invalid - error 401 - Postman issues (405 method not allowed)
+    // if pass or user invalid - error 401 - Postman issues (405 method not allowed)
     private void abortWithUnauthorized(ContainerRequestContext requestContext) {
         requestContext.abortWith(
             Response.status(Response.Status.UNAUTHORIZED)

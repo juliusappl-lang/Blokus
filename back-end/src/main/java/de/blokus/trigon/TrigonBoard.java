@@ -1,4 +1,4 @@
-//@author sestreit
+// @author sestreit
 package de.blokus.trigon;
 
 import de.blokus.game.AbstractBoard;
@@ -7,7 +7,7 @@ import de.blokus.game.PlayerColor;
 import de.blokus.modes.BlokusMode;
 import de.blokus.game.Point;
 
-//This class represents the board for the Trigon mode
+// This class represents the board for the Trigon mode
 public class TrigonBoard extends AbstractBoard {
     private static final int [] fieldsInRows = {19, 21, 23, 25, 27, 29, 31, 33, 35,
                                                 35, 33, 31, 29, 27, 25, 23, 21, 19};
@@ -40,8 +40,8 @@ public class TrigonBoard extends AbstractBoard {
         return START_POINTS;
     }
 
-    //@author sestreit
-    //This method initializes the board with the correct dimensions for the Trigon mode
+    // @author sestreit
+    // This method initializes the board with the correct dimensions for the Trigon mode
     @Override
     public void initialize(){
         for(int i = 0;i < height;i++){
@@ -58,8 +58,8 @@ public class TrigonBoard extends AbstractBoard {
         }  
     }
 
-    //@author sestreit
-    //This method checks if the move would touch the edge of the same color 
+    // @author sestreit
+    // This method checks if the move would touch the edge of the same color
     @Override
     protected boolean touchesOwnEdge(int x, int y, PlayerColor color) {
         int[][] directions;
@@ -76,8 +76,9 @@ public class TrigonBoard extends AbstractBoard {
         return false;
     }
 
-    //@author sestreit
-    //This method checks if the move would touch a corner of the same color 
+    // @author sestreit
+    // @author sagarip
+    // This method checks if the move would touch a corner of the same color
     @Override
     protected boolean touchesOwnCorner(int x, int y, PlayerColor color) {
         int[][] directions;
@@ -113,7 +114,7 @@ public class TrigonBoard extends AbstractBoard {
         return BlokusMode.TRIGON;
     }
 
-    //@author sestreit
+    // @author sestreit
     /*
      * Trigon-specific orientation generation. Triangle pieces have 6 rotational
      * orientations (60° each) plus mirror, for up to 12 distinct shapes.
@@ -135,7 +136,7 @@ public class TrigonBoard extends AbstractBoard {
         return result;
     }
 
-    //@author sestreit
+    // @author sestreit
     private void addIfShapeAndNotPresent(java.util.List<de.blokus.game.Shape> result, de.blokus.game.Shape s) {
         if (!(s instanceof TrigonShape ts)) return;
         if (!isShapeConnected(ts)) return;
@@ -148,7 +149,7 @@ public class TrigonBoard extends AbstractBoard {
         result.add(s);
     }
 
-    //@author sestreit
+    // @author sestreit
     private String shapeKey(TrigonShape ts) {
         java.util.List<int[]> rc = new java.util.ArrayList<>();
         for (de.blokus.game.Point p : ts.getPointList()) {
@@ -161,7 +162,8 @@ public class TrigonBoard extends AbstractBoard {
         return sb.toString();
     }
 
-    //@author sestreit
+    // @author sestreit
+    // @author sagarip
     /*
      * Trigon-specific move validation: in addition to the standard checks,
      * reject any placement whose shape's points are not edge-connected on the
@@ -186,7 +188,7 @@ public class TrigonBoard extends AbstractBoard {
     }
 
 
-    //@author sestreit
+    // @author sestreit
     /*
      * Returns true iff the shape's points form a single edge-connected
      * component on the triangle grid. Triangle at piece coord (r, c) has
@@ -230,8 +232,8 @@ public class TrigonBoard extends AbstractBoard {
         return count == n;
     }
 
-    //@author sestreit
-    //This method checks if the piece covers a starting coordinate
+    // @author sestreit
+    // This method checks if the piece covers a starting coordinate
     @Override
     protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
         for(Point point : piece.getShape().getPointList()){

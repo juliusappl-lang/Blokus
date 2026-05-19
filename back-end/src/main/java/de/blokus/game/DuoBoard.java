@@ -1,3 +1,4 @@
+// @author sagarip
 package de.blokus.game;
 
 import de.blokus.exceptions.IllegalColorException;
@@ -7,18 +8,19 @@ public class DuoBoard extends AbstractBoard {
 
     public static final int NUMBER_OF_PIECES = 21; 
 
-    //@author sagarip
+    // @author sagarip
     // Creates the smaller board that is used in Duo mode.
     public DuoBoard() {
         super(14,14);
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the game mode that this board belongs to.
     @Override
     public BlokusMode getMode() {
        return BlokusMode.DUO; 
     }
-    //author @sagarip
+    // @author sagarip
     // Returns the fixed starting corner that belongs to each Duo player color.
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {

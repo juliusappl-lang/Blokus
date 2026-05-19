@@ -1,4 +1,4 @@
-//@author juliappl
+// @author juliappl
 
 package de.blokus.gui.controller;
 
@@ -211,8 +211,8 @@ public class MainMenuController {
     //  FORM ACTIONS
     // ═══════════════════════════════════════════════════════
 
-    //@author sagarip
-    // Validates the login form and starts the asynchronous login flow.
+    // @author sagarip
+    // Validates the login form and sends the login request to the backend.
     @FXML
     private void onLoginSubmit(ActionEvent event) {
         System.out.println("Login button clicked");
@@ -448,8 +448,6 @@ public class MainMenuController {
         });
         settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
-    //@author sagarip
-    // Gives short visual feedback by moving a node left and right after invalid input.
     private void shakeNode(javafx.scene.Node node) {
         TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);

@@ -1,4 +1,4 @@
-//@author sdyulger
+// @author sdyulger
 package de.blokus.network.server;
 
 import de.blokus.game.*;
@@ -53,7 +53,7 @@ public class GameSession {
     }
 
 
-    //@author sestreit
+    // @author sestreit
     // Returns the seconds remaining in the current player's turn (0 if not applicable). 
     public long getRemainingTurnSeconds() {
         if (!"RUNNING".equals(status) || gameController.isGameOver()) return 0;
@@ -62,20 +62,20 @@ public class GameSession {
         return Math.max(0, TURN_TIMEOUT_SECONDS - elapsed);
     }
 
-    //@author sagarip
+    // @author sagarip
     // Returns the active player's name while the game is running.
     public String getCurrentPlayer() {
         if (gameController.isGameOver()) return null;
         return gameController.getCurrentPlayer().getName();
     }
 
-    //@author sagarip
+    // @author sagarip
     // Reports whether the session has already reached a finished state.
     public boolean isFinished() {
         return "FINISHED".equals(status) || gameController.isGameOver();
     }
 
-    //@author sagarip
+    // @author sagarip
     // Returns the final winner, including a winner that was set after players left the game.
     public String getWinner() {
         if (forcedWinner != null) {
@@ -87,7 +87,7 @@ public class GameSession {
     }
 
 
-    //@author sagarip
+    // @author sagarip
     // Collects every occupied board cell and converts its color into the matching player index.
     public List<PlacedCell> getOccupiedCells() {
         List<PlacedCell> cells = new ArrayList<>();
@@ -104,6 +104,8 @@ public class GameSession {
         return cells;
     }
 
+    // @author sagarip
+    // Finds the player position that belongs to a board color.
     private int colorToIndex(PlayerColor color, Player[] players) {
         for (int i = 0; i < players.length; i++) {
             if (players[i].getColor() == color) return i;
@@ -111,6 +113,8 @@ public class GameSession {
         return 0;
     }
 
+    // @author sagarip
+    // Returns the index of the player whose turn is active right now.
     public int getCurrentPlayerIndex() {
         Player[] players = gameController.getPlayers();
         Player current = gameController.getCurrentPlayer();
@@ -120,27 +124,31 @@ public class GameSession {
         return 0;
     }   
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the unique id of this game session.
     public String getGameId(){
         return gameId; 
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the lobby id this game was started from.
     public String getLobbyId(){ 
         return lobbyId;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the mode this game is running in.
     public BlokusMode getGameMode(){
         return gameMode;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the player names in their turn order.
     public List<String> getPlayers(){
         return playerNames;
     }
 
-    //@author sestreit
+    // @author sestreit
     public List<Integer> getPlayerScores() {
         Player[] players = gameController.getPlayers();
         List<Integer> scores = new ArrayList<>(players.length);
@@ -150,7 +158,7 @@ public class GameSession {
         return scores;
     }
 
-    //@author lohuber
+    // @author lohuber
     // Returns the list of unplaced piece shape ids per player, indexed by player position.
     public List<List<Integer>> getRemainingPieceIdsPerPlayer() {
         Player[] players = gameController.getPlayers();
@@ -166,13 +174,21 @@ public class GameSession {
         }
         return all;
     }
+
+    // @author sagarip
+    // Returns the current status text of this game session.
     public String getStatus(){
         return status; 
     }
+
+    // @author sagarip
+    // Gives access to the controller that owns the rules and board state.
     public GameController getGameController(){
         return gameController;
     }
 
+    // @author sagarip
+    // Starts the game with the host as the first active player.
     private void hostStartsFirst(){
         gameController.setCurrentPlayerIndex(0);
     }
@@ -242,6 +258,8 @@ public class GameSession {
         }
     }
 
+    // @author sagarip
+    // Finds the requested piece for a player if it is still available.
     private Piece findPiece(Player player, String pieceId) {
         if (pieceId == null) return null;
 
@@ -264,6 +282,8 @@ public class GameSession {
     }
 
 
+    // @author sagarip
+    // Builds a small JSON view of all occupied board fields.
     public String getBoardState() {
         Board board = gameController.getBoard();
         StringBuilder sb = new StringBuilder("[");
@@ -315,7 +335,7 @@ public class GameSession {
         return success;
     }
 
-    //@author sestreit
+    // @author sestreit
     // Called by the turn timer when a human player's 60 s have elapsed. 
     private synchronized void executeTimeoutMove() {
         if (!"RUNNING".equals(status) || gameController.isGameOver()) return;
@@ -345,7 +365,7 @@ public class GameSession {
 
     }
 
-    //@author sestreit
+    // @author sestreit
     /* Cancels any running turn timer and starts a fresh 60-second countdown
      * for the current player (only when the current player is human).
      */
@@ -361,7 +381,7 @@ public class GameSession {
                 TURN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
-    //@author sagarip
+    // @author sagarip
     // Handles a player leaving during a running game and either replaces them with a bot or ends the game.
     public boolean leaveGame(String username) {
         if (!"RUNNING".equals(status) || username == null || username.isBlank()) {
@@ -410,7 +430,7 @@ public class GameSession {
         cancelTurnTimer();
     }
 
-    //@author sestreit
+    // @author sestreit
     private void cancelTurnTimer() {
         if (turnTimerFuture != null) {
             turnTimerFuture.cancel(false);
@@ -423,7 +443,7 @@ public class GameSession {
         timerExecutor.shutdownNow();
     }
 
-    //@author sagarip
+    // @author sagarip
     // Searches the active game players for the one with the given name.
     private Player findPlayerByName(String username) {
         for (Player player : gameController.getPlayers()) {
@@ -435,7 +455,7 @@ public class GameSession {
         return null;
     }
 
-    //@author sagarip
+    // @author sagarip
     // Counts all human players except the player who is currently leaving.
     private int countHumanPlayersExcept(String leavingUsername) {
         int count = 0;
@@ -449,7 +469,7 @@ public class GameSession {
         return count;
     }
 
-    //@author sagarip
+    // @author sagarip
     // Finds the only human player who would remain after another player leaves.
     private Player findOnlyRemainingHuman(String leavingUsername) {
         for (Player player : gameController.getPlayers()) {
@@ -461,7 +481,7 @@ public class GameSession {
         return null;
     }
 
-    //@author sagarip
+    // @author sagarip
     // Changes a human player into a bot and gives that player an automatic move strategy.
     private void replacePlayerWithBot(Player player) {
         String botName = nextBotName();
@@ -471,6 +491,8 @@ public class GameSession {
         player.setBotStrategy(new EasyBot());
     }
 
+    // @author sagarip
+    // Creates the next bot name that is not already used in this session.
     private String nextBotName() {
         int number = 1;
 
@@ -481,6 +503,8 @@ public class GameSession {
         return "Bot " + number;
     }
 
+    // @author sagarip
+    // Updates the player name list after a human player has become a bot.
     private void replacePlayerName(String oldName, String newName) {
         for (int i = 0; i < playerNames.size(); i++) {
             if (playerNames.get(i).equals(oldName)) {
@@ -490,7 +514,7 @@ public class GameSession {
         }
     }
 
-    //@author sagarip
+    // @author sagarip
     // Decides whether the next turn belongs to a human or a bot and starts the correct timer.
     private void scheduleBotTurnsIfNeeded() {
         if (!"RUNNING".equals(status) || gameController.isGameOver()) {
@@ -518,7 +542,7 @@ public class GameSession {
                 BOT_MOVE_DELAY_MS, TimeUnit.MILLISECONDS);
     }
 
-    //@author sagarip
+    // @author sagarip
     // Executes one delayed bot turn and then prepares the next turn in the session.
     private synchronized void executeScheduledBotTurn() {
         botTurnFuture = null;

@@ -1,3 +1,4 @@
+// @author sagarip
 package de.blokus.shared;
 
 import java.util.ArrayList;
@@ -132,12 +133,12 @@ public class GameStateResponse {
     public void setRemainingPieceIds(List<List<Integer>> remainingPieceIds) {
         this.remainingPieceIds = remainingPieceIds;
     }
-    //@author sestreit
+    // @author sestreit
     public long getRemainingTurnSeconds() {
         return remainingTurnSeconds;
     }
 
-    //@author sestreit
+    // @author sestreit
     public void setRemainingTurnSeconds(long remainingTurnSeconds) {
         this.remainingTurnSeconds = remainingTurnSeconds;
     }

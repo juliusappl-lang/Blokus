@@ -9,13 +9,14 @@ import de.blokus.game.Shape;
 import de.blokus.game.Player;
 import de.blokus.game.PlayerColor;
 
-//@author sagarip
+// @author sagarip
+// Sets up a two player Duo game with its board, players and controller.
 public class DuoMode {
     private DuoBoard board; 
     private Player[] players;
     private GameController duoController; 
 
-    //@author sagarip
+    // @author sagarip
     // Creates the two Duo players, gives each one the full piece set and connects them to a game controller.
     public DuoMode(String namePlayer1,boolean player1Bot, 
                    String namePlayer2,boolean player2Bot) {
@@ -40,17 +41,20 @@ public class DuoMode {
         }    
     }
     
-    //@author sagarip
+    // @author sagarip
+    // Returns the two players that belong to this Duo game.
     public Player[] getPlayers() {
         return players;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the board used by this Duo game.
     public DuoBoard getBoard() {
         return board;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the controller that runs this Duo game.
     public GameController getDuoController() {
         return duoController;
     }

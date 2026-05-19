@@ -1,4 +1,4 @@
-//@author sagarip
+// @author sagarip
 package de.blokus.game;
 
 import de.blokus.ai.*;
@@ -18,31 +18,36 @@ public class GameController {
         this.players = players; 
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the board that the current game uses.
     public Board getBoard() {
         return board;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns all players that are part of this game.
     public Player[] getPlayers() {
         return players;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the player whose turn it currently is.
     public Player getCurrentPlayer() {
         return players[currentPlayer];
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Tells whether the game has already finished.
     public boolean isGameOver() {
         return finished; 
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the current round number.
     public int getRound() {
         return round;
     }
-    //author @sagarip
+    // @author sagarip
     // Prepares the board and resets every player to the starting state of a new game.
     public void startGame() {
         board.initialize();
@@ -56,7 +61,7 @@ public class GameController {
             player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
         }
     }
-    //author @sagarip
+    // @author sagarip
     // Ends the game once no player has a valid move left.
     private void checkGameOver() {
         for (Player player : players) {
@@ -68,7 +73,7 @@ public class GameController {
         finished = true;
     }
     
-    //@author sagarip
+    // @author sagarip
     // Resets the board and restores all player data so the same players can start again.
     public void resetGame() {
         board.reset();
@@ -88,7 +93,7 @@ public class GameController {
             player.setNumberOfRemainingPieces(player.getUnplacedPlayerPieceList().size());
         }
     }
-    //author @sagarip
+    // @author sagarip
     // Validates one move, places the piece when it is legal and updates the game state afterwards.
     public boolean makeMove(Piece piece, int x, int y) {
         if (finished) {
@@ -97,15 +102,15 @@ public class GameController {
 
         Player player = getCurrentPlayer();
 
-        //@author sestreit
+        // @author sestreit
         if (piece == null || piece.isPlaced()) {
             return false;
         }
-        //@author sestreit
+        // @author sestreit
         if (piece.getPlayerColor() != player.getColor()) {
             return false;
         }
-        //@author sestreit
+        // @author sestreit
         if (!player.getPlayerPieceList().contains(piece)) {
             return false;
         }
@@ -129,7 +134,7 @@ public class GameController {
 
         return true;
     }
-    //author @sagarip
+    // @author sagarip
     // Moves the turn to the next player who still has a valid move.
     // If no player can continue, it finishes the game and calculates the final score.
     private void nextPlayer() {
@@ -152,14 +157,14 @@ public class GameController {
         finished = true;
         finalScore();
     }
-    //author @sagarip
+    // @author sagarip
     // Skips the current player only when that player has no valid move left.
     public void skipPlayer() {
         if (!board.hasValidMovesLeft(getCurrentPlayer())) {
             nextPlayer();
         }
     }
-    //author @sagarip
+    // @author sagarip
     // Adds the values of all pieces that a player has not placed yet.
     public int remainingValueOfPieces(Player player) {
         int sum = 0; 
@@ -168,7 +173,7 @@ public class GameController {
         }
         return sum; 
     }
-    //author @sagarip
+    // @author sagarip
     // Refreshes each player's remaining piece count and score from the current board state.
     // Trigon mode uses bonus rules, while the other modes keep the remaining piece value as the score.
     public void updateScores() {
@@ -193,13 +198,13 @@ public class GameController {
         }
     }
 
-    //@author sagarip
+    // @author sagarip
     // Recalculates scores after the game has finished.
     public void finalScore() {
         updateScores();
 
     }
-    //@author sagarip
+    // @author sagarip
     // Returns the winning player after the game is finished.
     // Lower scores win in normal modes, while higher scores win in Trigon mode.
     public Player getWinner() { 
@@ -224,7 +229,7 @@ public class GameController {
         }
         return winner;
     }
-    //@author sagarip
+    // @author sagarip
     // Returns the players sorted in leaderboard order for the active game mode.
     public List<Player> getLeaderboard() {
         List<Player> leaderboard = new ArrayList<>();
@@ -242,8 +247,8 @@ public class GameController {
         return leaderboard;
     }
     
-    //@author sestreit
-    //This Method applies the bot strategy to the current player if it is a bot
+    // @author sestreit
+    // This Method applies the bot strategy to the current player if it is a bot
     public void executeBotTurn(){
         Player player = getCurrentPlayer();
         if(!player.isBot() || isGameOver()){
@@ -285,7 +290,7 @@ public class GameController {
         }
     }
 
-    //@author sdyulger
+    // @author sdyulger
     public void setCurrentPlayerIndex(int index){
         if (index >= 0 && index < players.length){
             this.currentPlayer = index;

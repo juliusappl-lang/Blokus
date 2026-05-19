@@ -4,7 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-//@author sagarip
+// @author sagarip
+// Represents one playable piece, including its owner color and placed state.
 public class Piece {
     private PlayerColor color;
     private boolean isPlaced;
@@ -12,7 +13,7 @@ public class Piece {
     private final Shape originalShape;
     private int pieceId;
 
-    //1x1 Pieces for now
+    // 1x1 Pieces for now
     public Piece(Shape shape, PlayerColor color) {
         this.shape = shape;
         this.originalShape = shape;
@@ -33,17 +34,19 @@ public class Piece {
         return pieceId;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Returns the color of the player who owns this piece.
     public PlayerColor getPlayerColor() {
         return color; 
     }
     
-    //@author sagarip
+    // @author sagarip
+    // Returns the current shape of this piece.
     public Shape getShape() {
         return this.shape; 
     }
 
-    //@author sestreit
+    // @author sestreit
     public void setShape(Shape shape) {
         this.shape = shape;
     }
@@ -52,16 +55,18 @@ public class Piece {
         return originalShape;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Tells whether this piece has already been placed on the board.
     public boolean isPlaced() {
         return isPlaced;
     }
 
-    //@author sagarip
+    // @author sagarip
+    // Updates whether this piece has already been placed.
     public void setPlaced(boolean isPlaced) {
         this.isPlaced = isPlaced;
     }
-    //@author sagarip
+    // @author sagarip
     // Builds the standard shape map where every piece id points to its matching shape.
     // The game modes use this map to give players the correct set of pieces.
     public static Map<Integer,Shape> createShapeMap() {
