@@ -1,6 +1,4 @@
 package de.blokus.gui.controller;
- 
-// @author lohuber
 
 import java.io.IOException;
 import java.util.Map;
@@ -52,7 +50,11 @@ public class JoinGameController {
     private final Set<String> displayedLobbyIds = ConcurrentHashMap.newKeySet();
 
 
-    // Initialize controller: bind background sizes, setup UI animations and test data
+    /**
+     * Initializes the controller: binds background sizes, sets up UI animations and starts lobby discovery.
+     *
+     * @author lohuber
+     */
     @FXML
     private void initialize() {
         setupBackground();
@@ -63,7 +65,11 @@ public class JoinGameController {
         startLobbyDiscovery();
     }
 
-    // Configure background and overlay panes, bind their sizes to the root pane
+    /**
+     * Configures background and overlay panes and binds their sizes to the root pane.
+     *
+     * @author lohuber
+     */
     private void setupBackground() {
         if (backgroundImage != null && rootpane != null) {
             backgroundImage.fitWidthProperty().bind(rootpane.widthProperty());
@@ -84,7 +90,11 @@ public class JoinGameController {
         }
     }
 
-    // Load and set the logo image if not already set
+    /**
+     * Loads and sets the logo image if it has not already been set.
+     *
+     * @author lohuber
+     */
     private void setupLogo() {
         if (logoImage != null && logoImage.getImage() == null) {
             Image logo = new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm());
@@ -92,7 +102,11 @@ public class JoinGameController {
         }
     }
 
-    // Animate the content card entering the view with a fade/slide effect
+    /**
+     * Animates the content card entering the view with a fade and slide effect.
+     *
+     * @author lohuber
+     */
     private void setupContentEntry() {
         if (joinContentCard == null) {
             return;
@@ -110,7 +124,11 @@ public class JoinGameController {
         ).play();
     }
 
-    // Apply hover animations to interactive buttons
+    /**
+     * Applies hover animations and click sounds to the interactive buttons.
+     *
+     * @author lohuber
+     */
     private void setupButtons() {
         UiAnimations.setupButtonHoverAnimation(joinButton);
         UiAnimations.clickButtonSound(joinButton);
@@ -124,7 +142,11 @@ public class JoinGameController {
         }
     }
 
-    // Handle the JOIN NOW button click: join lobby by ID
+    /**
+     * Handles the JOIN NOW button click and joins the lobby by the entered ID.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onJoinClicked() {
         String lobbyId = ipField != null ? ipField.getText() : null;
@@ -138,7 +160,11 @@ public class JoinGameController {
     }
 
 
-    // Navigate back to the Home view when the back button is clicked
+    /**
+     * Navigates back to the Home view when the back button is clicked.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onBackToMainMenuClicked() {
         LobbyDiscoveryService.stopListeningForLobbies();
@@ -150,7 +176,11 @@ public class JoinGameController {
         }
     }
 
-    // Refresh action for the IP input (clears the field)
+    /**
+     * Refreshes the lobby list by clearing discovered hosts and entries.
+     *
+     * @author lohuber
+     */
    @FXML
     private void onRefreshClicked() {
         discoveredLobbyHosts.clear();
@@ -160,6 +190,11 @@ public class JoinGameController {
         System.out.println("Searching for local lobbies...");
     }
 
+    /**
+     * Starts listening for local lobbies and loads each discovered lobby in a background thread.
+     *
+     * @author lohuber
+     */
     private void startLobbyDiscovery() {
         clearLobbyList();
         System.out.println("Searching for local lobbies...");
@@ -173,6 +208,11 @@ public class JoinGameController {
         });
     }
 
+    /**
+     * Fetches details for a discovered lobby from its host and adds it to the lobby list.
+     *
+     * @author lohuber
+     */
     private void loadDiscoveredLobby(String lobbyId, String hostIp) {
         try {
             AuthService authService = new AuthService();
@@ -197,14 +237,22 @@ public class JoinGameController {
         }
     }
 
-    // Start background particle animations (falling pieces)
+    /**
+     * Starts the falling pieces background particle animation.
+     *
+     * @author lohuber
+     */
     private void startFallingPieces() {
         if (particleLayer != null && rootpane != null) {
             BackgroundAnimations.startFallingPieces(particleLayer, rootpane);
         }
     }
 
-    /** Adds a lobby entry to the lobby list with avatar display. */
+    /**
+     * Adds a lobby entry to the lobby list with avatar display.
+     *
+     * @author lohuber
+     */
     public void addLobbyEntry(String lobbyId, String lobbyName, String mode, String hostName, String status, String players, int avatarIndex) {
         if (lobbyListVBox == null) return;
 
@@ -257,7 +305,11 @@ public class JoinGameController {
     }
 
     
-    // Parse the "current/max" players string and return true if current >= max
+    /**
+     * Parses the "current/max" players string and returns true if current is greater than or equal to max.
+     *
+     * @author lohuber
+     */
     private boolean isLobbyFull(String players) {
         if (players == null || !players.contains("/")) return false;
         try {
@@ -271,7 +323,11 @@ public class JoinGameController {
     }
 
     
-    // Build an HBox containing the host avatar (with ring) and the host name
+    /**
+     * Builds an HBox containing the host avatar with ring and the host name.
+     *
+     * @author lohuber
+     */
     private HBox createHostBox(String hostName, int avatarIndex) {
         HBox hostBox = new HBox();
         hostBox.setAlignment(Pos.CENTER_LEFT);
@@ -313,7 +369,11 @@ public class JoinGameController {
         return hostBox;
     }
 
-    /** Clears all lobby entries. */
+    /**
+     * Clears all lobby entries.
+     *
+     * @author lohuber
+     */
     public void clearLobbyList() {
         if (lobbyListVBox != null) {
             lobbyListVBox.getChildren().clear();
@@ -321,6 +381,11 @@ public class JoinGameController {
     }
 
 
+    /**
+     * Joins the lobby with the given ID by switching to the lobby view.
+     *
+     * @author lohuber
+     */
     private void joinLobbyById(String lobbyId) {
         if (lobbyId == null || lobbyId.isBlank()) {
             System.out.println("No lobby code found.");
@@ -346,6 +411,11 @@ public class JoinGameController {
         }
     }
 
+    /**
+     * Returns a display name for the lobby's game mode.
+     *
+     * @author lohuber
+     */
     private String getDisplayMode(LobbyResponse lobby) {
         if (lobby == null || lobby.getGameMode() == null) return "Classic";
         switch (lobby.getGameMode()) {
@@ -361,11 +431,21 @@ public class JoinGameController {
         }
     }
 
+    /**
+     * Builds a "current/max" string describing the player count for the lobby.
+     *
+     * @author lohuber
+     */
     private String getPlayersText(LobbyResponse lobby) {
         int currentPlayers = lobby.getPlayers() != null ? lobby.getPlayers().size() : 0;
         return currentPlayers + "/" + getMaxPlayersForMode(lobby);
     }
 
+    /**
+     * Returns the maximum allowed players for the lobby's game mode.
+     *
+     * @author lohuber
+     */
     private int getMaxPlayersForMode(LobbyResponse lobby) {
         if (lobby == null || lobby.getGameMode() == null) return 4;
 

@@ -1,5 +1,3 @@
-// @author lohuber
-
 package de.blokus.gui.controller;
 
 import java.io.IOException;
@@ -62,6 +60,11 @@ public class HomeController {
 	@FXML private ImageView profileAvatarRing;
 	
 
+	/**
+	 * Initializes the home view, sets up bindings, animations and loads user preferences.
+	 *
+	 * @author lohuber
+	 */
 	@FXML
 	private void initialize() {
 		if (backgroundImage != null && rootPane != null) {
@@ -257,6 +260,11 @@ public class HomeController {
 
 	}
 	
+	/**
+	 * Maps a theme index to its corresponding theme name.
+	 *
+	 * @author lohuber
+	 */
 	private static String indexToThemeName(int index){
 		return switch(index){
 			case 2 -> "retro";
@@ -265,13 +273,21 @@ public class HomeController {
 		};
 	}
 
-	// Open settings overlay
+	/**
+	 * Opens the settings overlay.
+	 *
+	 * @author lohuber
+	 */
 	@FXML
 	private void onSettingsClicked() {
 		de.blokus.gui.SettingsOverlay.getInstance().show(rootPane);
 	}
 
-	// Navigate to lobby view
+	/**
+	 * Navigates to the lobby view to create a new game.
+	 *
+	 * @author lohuber
+	 */
 	@FXML
 	private void onCreateGameClicked() {
 		try {
@@ -283,7 +299,11 @@ public class HomeController {
 		}
 	}
 
-	// Navigate to join game view
+	/**
+	 * Navigates to the join game view.
+	 *
+	 * @author lohuber
+	 */
 	@FXML
 	private void onJoinGameClicked() {
 		Stage stage = (Stage) rootPane.getScene().getWindow();
@@ -294,7 +314,11 @@ public class HomeController {
 		}
 	}
 
-	// Handle logout button click
+	/**
+	 * Handles the logout button click, clears the session and returns to the welcome view.
+	 *
+	 * @author lohuber
+	 */
 	@FXML
 	private void onLogoutClicked() {
 		try {
@@ -311,7 +335,11 @@ public class HomeController {
 	}
 
 
-	// Navigate to profile view
+	/**
+	 * Navigates to the profile view.
+	 *
+	 * @author lohuber
+	 */
 	@FXML
 	private void onProfileClicked() {
 		try {
@@ -324,6 +352,8 @@ public class HomeController {
 
 	/**
 	 * Update profile avatar image display.
+	 *
+	 * @author lohuber
 	 */
 	private void updateProfileAvatarImage(int avatarIndex) {
 		try {
@@ -336,7 +366,11 @@ public class HomeController {
 		}
 	}
 
-	// Start falling background pieces animation
+	/**
+	 * Starts the falling background pieces animation.
+	 *
+	 * @author lohuber
+	 */
 	public void startFallingPieces() {
 		Timeline spawner = new Timeline(
 				new KeyFrame(Duration.millis(1400), e -> BackgroundAnimations.spawnFallingPiece(particleLayer, rootPane))
@@ -346,7 +380,11 @@ public class HomeController {
 		for (int i = 0; i < 3; i++) BackgroundAnimations.spawnFallingPiece(particleLayer, rootPane);
 	}
 
-	// Create a single highscore row for a player
+	/**
+	 * Creates a single highscore row for a player and adds it to the highscore list.
+	 *
+	 * @author lohuber
+	 */
 	public void addHighscorePlayer(int place, String name, int wins, int avatarIndex) {
 		HBox hbox = new HBox();
 		hbox.setAlignment(Pos.CENTER_LEFT);
@@ -438,7 +476,11 @@ public class HomeController {
 		highscoreVBox.getChildren().add(hbox);
 	}
 
-	// Populate highscore list with players sorted by points
+	/**
+	 * Populates the highscore list with players sorted by points.
+	 *
+	 * @author lohuber
+	 */
 	public void updateHighscoreList(List<?> playerDataList) {
 		highscoreVBox.getChildren().clear();
 
@@ -457,7 +499,7 @@ public class HomeController {
 				try {
 					String name = (String) item.getClass().getMethod("getName").invoke(item);
 					Integer score = (Integer) item.getClass().getMethod("getScore").invoke(item);
-					int avatarIndex = 1; // Default avatar index
+					int avatarIndex = 1;
 					data = new Object[]{name, score, avatarIndex};
 				} catch (Exception e) {
 					System.err.println("Error processing player object: " + e.getMessage());
@@ -485,6 +527,11 @@ public class HomeController {
 			addHighscorePlayer(i + 1, name, points, avatarIndex);
 		}
 	}
+	/**
+	 * Animates the home logo with a breathing scale, floating motion and a pulsing glow.
+	 *
+	 * @author lohuber
+	 */
 	private void animateLogo() {
 
 		if (homeLogo.getImage() == null) {
@@ -500,7 +547,7 @@ public class HomeController {
 		ScaleTransition breathe = new ScaleTransition(Duration.millis(4000), homeLogo);
 		breathe.setFromX(1.0);
 		breathe.setFromY(1.0);
-		breathe.setToX(1.03); // Sehr sanfte Vergrößerung statt klobig
+		breathe.setToX(1.03);
 		breathe.setToY(1.03);
 		breathe.setAutoReverse(true);
 		breathe.setCycleCount(Animation.INDEFINITE);
@@ -509,7 +556,7 @@ public class HomeController {
 
 		TranslateTransition floatUp = new TranslateTransition(Duration.millis(3500), homeLogo);
 		floatUp.setFromY(0);
-		floatUp.setToY(-8); // Sanftes schweben
+		floatUp.setToY(-8);
 		floatUp.setAutoReverse(true);
 		floatUp.setCycleCount(Animation.INDEFINITE);
 		floatUp.setInterpolator(Interpolator.EASE_BOTH);

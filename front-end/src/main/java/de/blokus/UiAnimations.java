@@ -1,7 +1,5 @@
 package de.blokus;
 
-// @author lohuber
-
 import de.blokus.gui.ThemeManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -19,10 +17,19 @@ import javafx.util.Duration;
 
 public final class UiAnimations {
 
+    /**
+     * Private constructor to prevent instantiation of this utility class.
+     *
+     * @author lohuber
+     */
     private UiAnimations() {
     }
 
-    // Apply hover scale and glow effect to buttons to improve affordance
+    /**
+     * Applies hover scale and glow effect to buttons to improve affordance.
+     *
+     * @author lohuber
+     */
     public static void setupButtonHoverAnimation(ButtonBase  btn) {
         ScaleTransition scaleUp = new ScaleTransition(Duration.millis(180), btn);
         scaleUp.setToX(1.04);
@@ -50,7 +57,11 @@ public final class UiAnimations {
         });
     }
 
-    // Animate a node entering from below with fade-in and slide-up effect
+    /**
+     * Animates a node entering from below with a fade-in and slide-up effect.
+     *
+     * @author lohuber
+     */
     public static void animateFromBottom(Node node) {
         node.setOpacity(0);
         node.setTranslateY(80); 
@@ -76,6 +87,11 @@ public final class UiAnimations {
     private static final AudioClip FUTURE_FANCY_SOUND = loadSound("/de/blokus/sounds/future-fancy-Button.mp3");
     private static final AudioClip FUTURE_CLICK_SOUND = loadSound("/de/blokus/sounds/future-universal-button.mp3");
 
+    /**
+     * Loads an AudioClip from the given resource path or returns null on failure.
+     *
+     * @author lohuber
+     */
     private static AudioClip loadSound(String path) {
         try {
             return new AudioClip(UiAnimations.class.getResource(path).toExternalForm());
@@ -88,6 +104,8 @@ public final class UiAnimations {
     /**
      * Pre-decodes all button AudioClips by playing them once at volume 0.
      * Call this once during app startup to eliminate first-play MP3 decode latency.
+     *
+     * @author lohuber
      */
     public static void warmUpSounds() {
         AudioClip[] clips = {
@@ -106,6 +124,11 @@ public final class UiAnimations {
         }
     }
 
+    /**
+     * Attaches the universal click sound to the given button.
+     *
+     * @author lohuber
+     */
     public static void clickButtonSound(ButtonBase button) {
         if (button == null) return;
         if (!button.getStyleClass().contains("universal-button")) {
@@ -120,6 +143,11 @@ public final class UiAnimations {
         });
     }
 
+    /**
+     * Attaches the fancy click sound to the given button.
+     *
+     * @author lohuber
+     */
     public static void fancyButtonSound(ButtonBase button) {
         if (button == null) return;
         if (!button.getStyleClass().contains("fancybutton")) {
@@ -134,6 +162,11 @@ public final class UiAnimations {
         });
     }
 
+    /**
+     * Returns the click sound AudioClip that matches the currently active theme.
+     *
+     * @author lohuber
+     */
     private static AudioClip getClickSound() {
         if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
             return RETRO_CLICK_SOUND;
@@ -144,6 +177,11 @@ public final class UiAnimations {
         return CLICK_SOUND;
     }
 
+    /**
+     * Returns the fancy sound AudioClip that matches the currently active theme.
+     *
+     * @author lohuber
+     */
     private static AudioClip getFancySound() {
         if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
             return RETRO_FANCY_SOUND;

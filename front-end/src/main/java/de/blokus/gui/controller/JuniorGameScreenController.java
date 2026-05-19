@@ -1,7 +1,5 @@
 package de.blokus.gui.controller;
 
-// author lohuber
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -127,6 +125,11 @@ public class JuniorGameScreenController {
     private Timeline turnCountdown;
     private long remainingTurnSeconds = TURN_SECONDS;
 
+    /**
+     * Initializes the Junior game screen, sets up the board, palette, chat and turn timer.
+     *
+     * @author lohuber
+     */
     @FXML
     public void initialize() {
         bindBackground();
@@ -150,6 +153,11 @@ public class JuniorGameScreenController {
         UiAnimations.setupButtonHoverAnimation(chatSendButton);
     }
 
+    /**
+     * Loads the player names from the session store and identifies the local player.
+     *
+     * @author lohuber
+     */
     private void loadPlayerNames() {
         String[] sessionNames = null;
         try {
@@ -168,6 +176,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Applies the player names to the leaderboard and marks the local player with "(You)".
+     *
+     * @author lohuber
+     */
     private void applyPlayerNamesToLeaderboard() {
         String me = de.blokus.gui.service.SessionStore.getCurrentUsername();
         if (player1NameLabel != null) {
@@ -182,6 +195,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Starts the per-turn countdown timer and triggers a pass when time expires.
+     *
+     * @author lohuber
+     */
     private void startTurnCountdown() {
         stopTurnCountdown();
         remainingTurnSeconds = TURN_SECONDS;
@@ -200,6 +218,11 @@ public class JuniorGameScreenController {
         turnCountdown.play();
     }
 
+    /**
+     * Stops the turn countdown timer if it is currently running.
+     *
+     * @author lohuber
+     */
     private void stopTurnCountdown() {
         if (turnCountdown != null) {
             turnCountdown.stop();
@@ -207,11 +230,21 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Resets the turn countdown to the configured default duration.
+     *
+     * @author lohuber
+     */
     private void resetTurnCountdown() {
         remainingTurnSeconds = TURN_SECONDS;
         updateTimerLabel(remainingTurnSeconds);
     }
 
+    /**
+     * Handles the timeout case when the active player runs out of time on their turn.
+     *
+     * @author lohuber
+     */
     private void onTurnTimeExpired() {
         clearPendingPlacement();
         clearGhostPreview();
@@ -225,6 +258,11 @@ public class JuniorGameScreenController {
         advanceTurn();
     }
 
+    /**
+     * Updates the timer label with the remaining seconds and adjusts its color based on urgency.
+     *
+     * @author lohuber
+     */
     private void updateTimerLabel(long remainingSeconds) {
         if (timerLabel == null) {
             return;
@@ -254,6 +292,11 @@ public class JuniorGameScreenController {
         );
     }
 
+    /**
+     * Binds the background image and vignette layer sizes to the root pane.
+     *
+     * @author lohuber
+     */
     private void bindBackground() {
         if (backgroundImage != null && rootPane != null) {
             backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
@@ -265,6 +308,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Initializes the per-player template, rotation and palette node maps.
+     *
+     * @author lohuber
+     */
     private void initPlayers() {
         for (int i = 0; i < PLAYER_COUNT; i++) {
             playerTemplates.add(new LinkedHashMap<>());
@@ -273,6 +321,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Initializes the game board grid and hooks up listeners for responsive scaling.
+     *
+     * @author lohuber
+     */
     private void initBoard() {
         boardGrid.setHgap(GRID_GAP);
         boardGrid.setVgap(GRID_GAP);
@@ -304,6 +357,11 @@ public class JuniorGameScreenController {
         });
     }
 
+    /**
+     * Rebuilds all board cells and wires their drag, drop and click handlers.
+     *
+     * @author lohuber
+     */
     private void rebuildBoardCells() {
         boardGrid.getChildren().clear();
         for (int row = 0; row < BOARD_SIZE; row++) {
@@ -380,6 +438,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Returns the player index whose starting point is at the given cell, or -1 if none.
+     *
+     * @author lohuber
+     */
     private int startPointOwner(int row, int col) {
         for (int i = 0; i < PLAYER_COUNT; i++) {
             if (START_POINTS[i][0] == row && START_POINTS[i][1] == col) {
@@ -389,6 +452,11 @@ public class JuniorGameScreenController {
         return -1;
     }
 
+    /**
+     * Recalculates the cell size for the board so it fits the available host space.
+     *
+     * @author lohuber
+     */
     private void updateBoardScale() {
         if (boardHost.getWidth() <= 0 || boardHost.getHeight() <= 0) {
             return;
@@ -408,6 +476,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Updates the preferred sizes of the board grid, placed-pieces layer and ghost layer.
+     *
+     * @author lohuber
+     */
     private void updateBoardLayersSize() {
         double boardSizePx = boardPixelSize();
         boardGrid.setMinSize(0, 0);
@@ -423,10 +496,20 @@ public class JuniorGameScreenController {
         ghostLayer.setMaxSize(boardSizePx, boardSizePx);
     }
 
+    /**
+     * Computes the full pixel size of the board including padding and grid gaps.
+     *
+     * @author lohuber
+     */
     private double boardPixelSize() {
         return (GRID_PADDING * 2.0) + (BOARD_SIZE * currentCellSize) + ((BOARD_SIZE - 1.0) * GRID_GAP);
     }
 
+    /**
+     * Initializes each player's piece palette with templates and palette cards.
+     *
+     * @author lohuber
+     */
     private void initPiecePalette() {
         for (int i = 0; i < PLAYER_COUNT; i++) {
             registerTemplatesFor(i);
@@ -444,6 +527,11 @@ public class JuniorGameScreenController {
         showPaletteForCurrentPlayer();
     }
 
+    /**
+     * Displays the piece palette belonging to the currently active player.
+     *
+     * @author lohuber
+     */
     private void showPaletteForCurrentPlayer() {
         piecePalette.getChildren().clear();
         Map<String, StackPane> nodes = playerPaletteNodes.get(currentPlayerIndex);
@@ -452,6 +540,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Builds a draggable palette card representing a single piece for the given player.
+     *
+     * @author lohuber
+     */
     private StackPane buildPalettePieceCard(PieceTemplate template, int ownerIndex) {
         StackPane card = new StackPane();
         card.getStyleClass().add("game-piece-card");
@@ -530,6 +623,11 @@ public class JuniorGameScreenController {
         return card;
     }
 
+    /**
+     * Creates a small preview pane rendering the piece shape with the given color and style.
+     *
+     * @author lohuber
+     */
     private Pane createPiecePreview(PieceTemplate template, int rotationStep, Color color, String blockClass) {
         int quarterTurns = toQuarterTurns(rotationStep);
         boolean[][] shape = rotate(template.shape, quarterTurns);
@@ -558,6 +656,11 @@ public class JuniorGameScreenController {
         return pane;
     }
 
+    /**
+     * Checks whether the given piece can be placed at the specified anchor cell.
+     *
+     * @author lohuber
+     */
     private boolean canPlace(String pieceId, int anchorRow, int anchorCol) {
         Map<String, PieceTemplate> templates = playerTemplates.get(currentPlayerIndex);
         Map<String, StackPane> nodes = playerPaletteNodes.get(currentPlayerIndex);
@@ -596,6 +699,11 @@ public class JuniorGameScreenController {
         return true;
     }
 
+    /**
+     * Permanently places the given piece on the board and advances to the next turn.
+     *
+     * @author lohuber
+     */
     private boolean placePiece(String pieceId, int anchorRow, int anchorCol) {
         if (!canPlace(pieceId, anchorRow, anchorCol)) {
             return false;
@@ -640,6 +748,11 @@ public class JuniorGameScreenController {
         return true;
     }
 
+    /**
+     * Stages a piece placement as pending so the player can confirm or adjust it.
+     *
+     * @author lohuber
+     */
     private boolean stagePendingPlacement(String pieceId, int anchorRow, int anchorCol) {
         if (!canPlace(pieceId, anchorRow, anchorCol)) {
             return false;
@@ -654,6 +767,11 @@ public class JuniorGameScreenController {
         return true;
     }
 
+    /**
+     * Handles the Confirm button click by finalizing the pending piece placement.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onConfirmButtonClicked() {
         if (localPlayerIndex != -1 && currentPlayerIndex != localPlayerIndex) {
@@ -674,6 +792,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Handles the Pass button click by skipping the current player's turn.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onPassButtonClicked() {
         clearPendingPlacement();
@@ -688,6 +811,11 @@ public class JuniorGameScreenController {
         advanceTurn();
     }
 
+    /**
+     * Returns true if every player has passed on their last turn.
+     *
+     * @author lohuber
+     */
     private boolean allPlayersPassed() {
         for (boolean passed : lastTurnPassed) {
             if (!passed) {
@@ -697,16 +825,31 @@ public class JuniorGameScreenController {
         return true;
     }
 
+    /**
+     * Returns true if a piece placement is currently staged as pending.
+     *
+     * @author lohuber
+     */
     private boolean hasPendingPlacement() {
         return pendingPieceId != null && pendingAnchorRow >= 0 && pendingAnchorCol >= 0;
     }
 
+    /**
+     * Clears the pending piece placement state.
+     *
+     * @author lohuber
+     */
     private void clearPendingPlacement() {
         pendingPieceId = null;
         pendingAnchorRow = -1;
         pendingAnchorCol = -1;
     }
 
+    /**
+     * Installs the keyboard event filter that drives the rotation shortcut.
+     *
+     * @author lohuber
+     */
     private void installKeyboardControls() {
         rootPane.setFocusTraversable(true);
         rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
@@ -719,6 +862,11 @@ public class JuniorGameScreenController {
         });
     }
 
+    /**
+     * Handles keyboard input, rotating the pending piece when R is pressed.
+     *
+     * @author lohuber
+     */
     private void handleKeyPressed(KeyEvent event) {
         if (event.getCode() == KeyCode.R && hasPendingPlacement()) {
             rotateActiveDragPiece();
@@ -726,10 +874,20 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Rotates the currently pending piece by 90 degrees counter-clockwise.
+     *
+     * @author lohuber
+     */
     private void rotateActiveDragPiece() {
         rotatePendingPieceLeft90();
     }
 
+    /**
+     * Handles the Rotate button click for the local player.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onRotateButtonClicked() {
         if (localPlayerIndex != -1 && currentPlayerIndex != localPlayerIndex) {
@@ -738,6 +896,11 @@ public class JuniorGameScreenController {
         rotatePendingPieceLeft90();
     }
 
+    /**
+     * Rotates the pending piece 90 degrees to the left and refreshes the ghost preview.
+     *
+     * @author lohuber
+     */
     private void rotatePendingPieceLeft90() {
         if (!hasPendingPlacement()) {
             turnLabel.setText("Place a piece first");
@@ -750,6 +913,11 @@ public class JuniorGameScreenController {
         refreshPendingPreviewAfterRotation(pendingPieceId);
     }
 
+    /**
+     * Refreshes the ghost preview after a rotation and cancels the placement if it became invalid.
+     *
+     * @author lohuber
+     */
     private void refreshPendingPreviewAfterRotation(String pieceId) {
         if (!hasPendingPlacement() || !pendingPieceId.equals(pieceId)) {
             return;
@@ -765,6 +933,11 @@ public class JuniorGameScreenController {
         showGhostPreview(pendingPieceId, pendingAnchorRow, pendingAnchorCol, true);
     }
 
+    /**
+     * Renders a translucent ghost preview of the piece at the given anchor cell.
+     *
+     * @author lohuber
+     */
     private void showGhostPreview(String pieceId, int anchorRow, int anchorCol, boolean valid) {
         ghostLayer.getChildren().clear();
 
@@ -806,6 +979,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Renders all permanently placed piece blocks on the placed-pieces layer.
+     *
+     * @author lohuber
+     */
     private void renderPlacedPieces() {
         placedPiecesLayer.getChildren().clear();
         for (int[] pos : placedCells) {
@@ -819,14 +997,29 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Converts a board grid index to its pixel offset on the board layers.
+     *
+     * @author lohuber
+     */
     private double toBoardPixel(int index) {
         return GRID_PADDING + index * (currentCellSize + GRID_GAP);
     }
 
+    /**
+     * Clears the ghost preview layer.
+     *
+     * @author lohuber
+     */
     private void clearGhostPreview() {
         ghostLayer.getChildren().clear();
     }
 
+    /**
+     * Plays a short shake animation on the board to signal an invalid move.
+     *
+     * @author lohuber
+     */
     private void playInvalidMoveAnimation() {
         TranslateTransition shake = new TranslateTransition(Duration.millis(55), boardHost);
         shake.setFromX(0);
@@ -838,6 +1031,11 @@ public class JuniorGameScreenController {
         turnLabel.setText("Invalid move");
     }
 
+    /**
+     * Advances the turn to the next player and updates all related UI state.
+     *
+     * @author lohuber
+     */
     private void advanceTurn() {
         currentPlayerIndex = (currentPlayerIndex + 1) % PLAYER_COUNT;
         showPaletteForCurrentPlayer();
@@ -846,10 +1044,20 @@ public class JuniorGameScreenController {
         resetTurnCountdown();
     }
 
+    /**
+     * Normalizes a rotation step to the range [0, ROTATION_STEPS).
+     *
+     * @author lohuber
+     */
     private int toQuarterTurns(int rotationStep) {
         return Math.floorMod(rotationStep, ROTATION_STEPS);
     }
 
+    /**
+     * Updates the turn label with the active player's name and color.
+     *
+     * @author lohuber
+     */
     private void updateTurnLabel() {
         if (turnLabel != null) {
             turnLabel.setText(playerNames[currentPlayerIndex] + "'s Turn");
@@ -857,6 +1065,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Highlights the scoreboard row for the active player and starts the pulse animation.
+     *
+     * @author lohuber
+     */
     private void updateScoreboardTurnHighlight() {
         HBox[] rows = {player1ScoreRow, player2ScoreRow};
         for (HBox row : rows) {
@@ -873,6 +1086,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Starts a continuous scale pulse animation on the given scoreboard row.
+     *
+     * @author lohuber
+     */
     private void startPulseOnRow(HBox row) {
         if (row == null) {
             return;
@@ -892,6 +1110,11 @@ public class JuniorGameScreenController {
         activeRowPulse.play();
     }
 
+    /**
+     * Stops the active scoreboard pulse animation and resets the row's scale.
+     *
+     * @author lohuber
+     */
     private void stopPulse() {
         if (activeRowPulse != null) {
             activeRowPulse.stop();
@@ -904,6 +1127,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Initializes the chat panel with a welcome system message.
+     *
+     * @author lohuber
+     */
     private void setupChat() {
         if (chatMessagesBox != null && chatMessagesBox.getChildren().isEmpty()) {
             Label sysMsg = new Label("System: Welcome to Junior Mode");
@@ -912,6 +1140,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Handles the chat Send button click by appending the typed message to the chat view.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onChatSendClicked() {
         if (chatInputField == null || chatMessagesBox == null) {
@@ -937,11 +1170,21 @@ public class JuniorGameScreenController {
         } catch (Exception ignored) {}
     }
 
+    /**
+     * Refreshes the leaderboard score labels with the current player scores.
+     *
+     * @author lohuber
+     */
     private void updateLeaderboard() {
         player1ScoreLabel.setText(String.valueOf(playerScores[0]));
         player2ScoreLabel.setText(String.valueOf(playerScores[1]));
     }
 
+    /**
+     * Finishes the game and navigates to the appropriate end or round transition view.
+     *
+     * @author lohuber
+     */
     private void finishGame() {
         stopTurnCountdown();
         stopGameStatePolling();
@@ -968,6 +1211,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Handles the End Game button click by ending the server-side game and finishing locally.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onEndGameClicked() {
         String gameId = de.blokus.gui.service.SessionStore.getCurrentGameId();
@@ -982,6 +1230,11 @@ public class JuniorGameScreenController {
         finishGame();
     }
 
+    /**
+     * Handles the Back to Lobby button click by stopping timers and returning to the lobby view.
+     *
+     * @author lohuber
+     */
     @FXML
     private void onBackToLobbyClicked() {
         stopTurnCountdown();
@@ -993,6 +1246,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Registers the full set of Junior-mode piece templates for the given player.
+     *
+     * @author lohuber
+     */
     private void registerTemplatesFor(int playerIndex) {
         Map<String, PieceTemplate> templates = playerTemplates.get(playerIndex);
         addTemplate(templates, "I1", new String[]{"1"});
@@ -1020,6 +1278,11 @@ public class JuniorGameScreenController {
         addTemplate(templates, "Z5", new String[]{"1100", "0110", "0011"});
     }
 
+    /**
+     * Adds a piece template defined by a string row pattern to the given template map.
+     *
+     * @author lohuber
+     */
     private void addTemplate(Map<String, PieceTemplate> templates, String id, String[] rows) {
         int maxCols = 0;
         for (String row : rows) {
@@ -1035,6 +1298,11 @@ public class JuniorGameScreenController {
         templates.put(id, new PieceTemplate(id, shape));
     }
 
+    /**
+     * Rotates a piece shape by the given number of 90-degree turns.
+     *
+     * @author lohuber
+     */
     private boolean[][] rotate(boolean[][] shape, int turns) {
         boolean[][] current = shape;
         int normalized = ((turns % 4) + 4) % 4;
@@ -1062,6 +1330,11 @@ public class JuniorGameScreenController {
         }
     }
 
+    /**
+     * Starts polling the server for game state changes and finishes when the game is over.
+     *
+     * @author lohuber
+     */
     private void startGameStatePolling() {
         String gameId = de.blokus.gui.service.SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
@@ -1073,13 +1346,17 @@ public class JuniorGameScreenController {
                     finishGame();
                 }
             } catch (Exception ex) {
-                // Ignore polling errors
             }
         }));
         gameStatePolling.setCycleCount(Animation.INDEFINITE);
         gameStatePolling.play();
     }
 
+    /**
+     * Stops the game state polling timer if it is currently running.
+     *
+     * @author lohuber
+     */
     private void stopGameStatePolling() {
         if (gameStatePolling != null) {
             gameStatePolling.stop();

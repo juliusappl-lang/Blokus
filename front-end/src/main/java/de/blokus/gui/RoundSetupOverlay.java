@@ -1,4 +1,3 @@
-// @author lohuber
 package de.blokus.gui;
 
 import java.util.ArrayList;
@@ -39,15 +38,30 @@ public class RoundSetupOverlay {
     private VBox roundRowsContainer;
     private int lobbyPlayerCount = 1;
 
+    /**
+     * Returns the player count required by the given game mode.
+     *
+     * @author lohuber
+     */
     private static int playerCount(String mode) {
         if (mode == null) return 4;
         return ("Junior".equals(mode) || "Duo".equals(mode)) ? 2 : 4;
     }
 
+    /**
+     * Returns the list of game modes allowed for the given player count.
+     *
+     * @author lohuber
+     */
     private static List<String> allowedModesFor(int playerCount) {
         return playerCount == 2 ? MODES_2P : MODES_4P;
     }
 
+    /**
+     * Shows the round setup overlay populated with the initial mode sequence.
+     *
+     * @author lohuber
+     */
     public void show(StackPane root, List<String> initial, int playerCount, Consumer<List<String>> onConfirm) {
         if (root.lookup("#roundSetupBackdrop") != null) return;
         roundCombos.clear();
@@ -87,6 +101,11 @@ public class RoundSetupOverlay {
         ).play();
     }
 
+    /**
+     * Closes the overlay with a fade animation and reports the selected variant list.
+     *
+     * @author lohuber
+     */
     private void dismiss(StackPane root, Pane backdrop, Consumer<List<String>> onConfirm) {
         onConfirm.accept(buildVariantList());
 
@@ -122,8 +141,11 @@ public class RoundSetupOverlay {
         }
     }
 
-    // ── Card builder ──────────────────────────────────────────────────────────
-
+    /**
+     * Builds the dialog card with title, round rows, add/remove buttons and bottom actions.
+     *
+     * @author lohuber
+     */
     private VBox buildCard(StackPane root, Pane backdrop, List<String> initial, int playerCount, Consumer<List<String>> onConfirm) {
         String t = ThemeManager.getActiveTheme();
         VBox card = new VBox(16);
@@ -133,7 +155,6 @@ public class RoundSetupOverlay {
         card.setPadding(new Insets(36, 44, 32, 44));
         card.setOnMouseClicked(javafx.event.Event::consume);
 
-        // Title row
         Label icon = new Label(titleIcon(t));
         icon.getStyleClass().add("round-setup-title"); 
         icon.setStyle("-fx-font-size: 24px;"); 
@@ -143,11 +164,9 @@ public class RoundSetupOverlay {
         HBox titleRow = new HBox(12, icon, title);
         titleRow.setAlignment(Pos.CENTER_LEFT);
 
-        // Divider
         HBox divider = new HBox();
         divider.getStyleClass().add("round-setup-divider");
 
-        // Round scroll list
         roundRowsContainer = new VBox(10);
         roundRowsContainer.setPadding(new Insets(10, 4, 10, 4));
 
@@ -161,7 +180,6 @@ public class RoundSetupOverlay {
         scroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
-        // Action Buttons (+ / −)
         Button addBtn = new Button("+ Add");
         addBtn.getStyleClass().add("lobby-start-button");
         addBtn.setStyle("-fx-font-size: 16px; -fx-padding: 8 20;");
@@ -178,7 +196,6 @@ public class RoundSetupOverlay {
         HBox.setHgrow(addBtn, Priority.ALWAYS);
         HBox.setHgrow(remBtn, Priority.ALWAYS);
 
-        // Bottom row: Disable + Back
         Button disableBtn = new Button("✕ Disable Round-Based");
         disableBtn.getStyleClass().add("lobby-back-button");
         disableBtn.setStyle("-fx-font-size: 16px; -fx-padding: 10 20;");
@@ -202,6 +219,11 @@ public class RoundSetupOverlay {
         return card;
     }
 
+    /**
+     * Adds a new round row with a numbered badge and a mode combo box.
+     *
+     * @author lohuber
+     */
     private void addRoundRow(String defaultMode) {
         int num = roundCombos.size() + 1;
         boolean isFirst = roundCombos.isEmpty();
@@ -240,15 +262,30 @@ public class RoundSetupOverlay {
         roundCombos.add(combo);
     }
 
+    /**
+     * Returns the current player-count bucket based on the first round's selected mode.
+     *
+     * @author lohuber
+     */
     private int currentBucket() {
         if (roundCombos.isEmpty()) return 4;
         return playerCount(roundCombos.get(0).getValue());
     }
 
+    /**
+     * Returns the default game mode for the current player-count bucket.
+     *
+     * @author lohuber
+     */
     private String defaultModeForBucket() {
         return allowedModesFor(currentBucket()).get(0);
     }
 
+    /**
+     * Reacts to a change of the first round's mode and updates all other rows to fit the new bucket.
+     *
+     * @author lohuber
+     */
     private void onFirstRoundChanged(String newFirstMode) {
         int newBucket = playerCount(newFirstMode);
         List<String> allowed = allowedModesFor(newBucket);
@@ -260,6 +297,11 @@ public class RoundSetupOverlay {
         }
     }
 
+    /**
+     * Removes the last round row from the list.
+     *
+     * @author lohuber
+     */
     private void removeLastRound() {
         if (roundCombos.isEmpty()) return;
         roundCombos.remove(roundCombos.size() - 1);
@@ -267,15 +309,25 @@ public class RoundSetupOverlay {
             roundRowsContainer.getChildren().remove(roundRowsContainer.getChildren().size() - 1);
     }
 
+    /**
+     * Collects the selected mode for each round row into a list.
+     *
+     * @author lohuber
+     */
     private List<String> buildVariantList() {
         List<String> result = new ArrayList<>();
         for (ComboBox<String> c : roundCombos) result.add(c.getValue() != null ? c.getValue() : "Classic");
         return result;
     }
 
+    /**
+     * Returns a decorative title icon glyph matching the active theme.
+     *
+     * @author lohuber
+     */
     private String titleIcon(String t) {
-        if (ThemeManager.FUTURE.equals(t)) return "◈";
-        if (ThemeManager.RETRO.equals(t))  return "▶️";
-        return "⚡";
+        if (ThemeManager.FUTURE.equals(t)) return "NEXT";
+        if (ThemeManager.RETRO.equals(t))  return "PLAY";
+        return "GO";
     }
 }

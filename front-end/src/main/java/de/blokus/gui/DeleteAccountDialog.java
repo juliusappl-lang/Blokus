@@ -21,8 +21,18 @@ public final class DeleteAccountDialog {
     private static final Duration ANIM_IN = Duration.millis(240);
     private static final Duration ANIM_OUT = Duration.millis(180);
 
+    /**
+     * Private constructor to prevent instantiation of this utility class.
+     *
+     * @author lohuber
+     */
     private DeleteAccountDialog() {}
 
+    /**
+     * Shows the delete account confirmation dialog and runs the callback on confirmation.
+     *
+     * @author lohuber
+     */
     public static void show(StackPane root, Runnable onYes) {
         if (root == null || root.lookup("#" + ID_BACKDROP) != null) return;
 
@@ -35,6 +45,11 @@ public final class DeleteAccountDialog {
         playEnter(backdrop, card);
     }
 
+    /**
+     * Builds the semi-transparent backdrop pane that covers the root.
+     *
+     * @author lohuber
+     */
     private static Pane buildBackdrop(StackPane root) {
         Pane backdrop = new Pane();
         backdrop.setId(ID_BACKDROP);
@@ -44,6 +59,11 @@ public final class DeleteAccountDialog {
         return backdrop;
     }
 
+    /**
+     * Builds the dialog card with the confirmation question and Yes/No buttons.
+     *
+     * @author lohuber
+     */
     private static VBox buildCard(Runnable onYes, StackPane root, Pane backdrop) {
         Label questionLabel = new Label("Are you sure you want to delete your account?");
         questionLabel.getStyleClass().add("game-panel-title");
@@ -83,6 +103,11 @@ public final class DeleteAccountDialog {
         return dialogBox;
     }
 
+    /**
+     * Plays the enter animation that fades in the backdrop and scales the card up.
+     *
+     * @author lohuber
+     */
     private static void playEnter(Pane backdrop, VBox card) {
         backdrop.setOpacity(0);
         card.setOpacity(0);
@@ -100,6 +125,11 @@ public final class DeleteAccountDialog {
         new ParallelTransition(backdropFade, cardFade, cardScale).play();
     }
 
+    /**
+     * Plays the exit animation and removes the dialog nodes from the root when finished.
+     *
+     * @author lohuber
+     */
     private static void playExit(StackPane root, Pane backdrop, VBox card) {
         FadeTransition backdropFade = new FadeTransition(ANIM_OUT, backdrop);
         backdropFade.setToValue(0);

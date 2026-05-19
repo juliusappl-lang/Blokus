@@ -1,5 +1,3 @@
-//@author: lohuber
-
 package de.blokus.gui;
 
 import java.util.prefs.Preferences;
@@ -53,6 +51,11 @@ public class AvatarSelectOverlay {
         new Avatar(6, "avatar-6-transparent.png")
     };
 
+    /**
+     * Returns the themed avatar filename for the given avatar index.
+     *
+     * @author lohuber
+     */
     private static String themedFilename(int index) {
         String theme = ThemeManager.getActiveTheme();
         String prefix;
@@ -66,28 +69,49 @@ public class AvatarSelectOverlay {
         return prefix + "avatar-" + index + "-transparent.png";
     }
 
+    /**
+     * Creates the overlay singleton and restores the persisted avatar index.
+     *
+     * @author lohuber
+     */
     private AvatarSelectOverlay() {
         currentSelectedAvatarIndex = PREFS.getInt(AVATAR_KEY, 1);
     }
 
-    /** Returns singleton instance. */
+    /**
+     * Returns singleton instance.
+     *
+     * @author lohuber
+     */
     public static AvatarSelectOverlay getInstance() {
         if (instance == null) instance = new AvatarSelectOverlay();
         return instance;
     }
     
-    /** Updates the currently selected avatar by index. */
+    /**
+     * Updates the currently selected avatar by index.
+     *
+     * @author lohuber
+     */
     public static void setCurrentSelectedAvatarIndex(int index) {
         currentSelectedAvatarIndex = index;
         PREFS.putInt(AVATAR_KEY, index);
     }
     
-    /** Returns the currently selected avatar index. */
+    /**
+     * Returns the currently selected avatar index.
+     *
+     * @author lohuber
+     */
     public static int getCurrentSelectedAvatarIndex() {
         return currentSelectedAvatarIndex;
     }
     
-    /** Returns avatar filename mapped to given index, theme-aware. */
+    /**
+     * Returns avatar filename mapped to given index, theme-aware.
+     *
+     * @author lohuber
+     */
     public static String getAvatarFilename(int index) {
         for (Avatar avatar : AVATARS) {
             if (avatar.index == index) {
@@ -97,7 +121,11 @@ public class AvatarSelectOverlay {
         return themedFilename(1);
     }
 
-    /** Sizes an avatar so 512px transparent images stay inside the visible ring. */
+    /**
+     * Sizes an avatar so 512px transparent images stay inside the visible ring.
+     *
+     * @author lohuber
+     */
     public static void fitAvatarIntoRing(ImageView avatarView, double ringSize) {
         if (avatarView == null || ringSize <= 0) return;
 
@@ -117,7 +145,11 @@ public class AvatarSelectOverlay {
         avatarView.setClip(clip);
     }
 
-    /** Loads an avatar image and applies the standard ring-safe sizing. */
+    /**
+     * Loads an avatar image and applies the standard ring-safe sizing.
+     *
+     * @author lohuber
+     */
     public static boolean setAvatarImage(ImageView avatarView, String filename, double ringSize) {
         if (avatarView == null) return false;
         fitAvatarIntoRing(avatarView, ringSize);
@@ -139,7 +171,11 @@ public class AvatarSelectOverlay {
         }
     }
 
-    /** Displays the avatar selection overlay popup. */
+    /**
+     * Displays the avatar selection overlay popup.
+     *
+     * @author lohuber
+     */
     public void show(StackPane root, int currentAvatarIndex, AvatarSelectionListener listener) {
         if (root.lookup("#avatarBackdrop") != null) return;
 
@@ -182,7 +218,11 @@ public class AvatarSelectOverlay {
         cardIn.play();
     }
 
-    /** Closes overlay with fade-out animation. */
+    /**
+     * Closes overlay with fade-out animation.
+     *
+     * @author lohuber
+     */
     private void dismiss(StackPane root, Pane backdrop) {
         javafx.scene.Node card = null;
         for (javafx.scene.Node n : root.getChildren()) {
@@ -217,7 +257,11 @@ public class AvatarSelectOverlay {
         }
     }
 
-    /** Builds card UI with title, avatar grid, and buttons. */
+    /**
+     * Builds card UI with title, avatar grid, and buttons.
+     *
+     * @author lohuber
+     */
     private VBox buildCard(StackPane root, Pane backdrop, int currentAvatarIndex, AvatarSelectionListener listener) {
         VBox card = new VBox(24);
         card.getStyleClass().add("avatar-card-content");
@@ -277,7 +321,11 @@ public class AvatarSelectOverlay {
         return card;
     }
 
-    /** Creates single clickable avatar option with selection highlight. */
+    /**
+     * Creates single clickable avatar option with selection highlight.
+     *
+     * @author lohuber
+     */
     private StackPane createAvatarOption(Avatar avatar, int currentAvatarIndex, int[] selectedIndex, java.util.List<StackPane> allBoxes) {
         StackPane container = new StackPane();
         container.setPrefSize(190, 190);
