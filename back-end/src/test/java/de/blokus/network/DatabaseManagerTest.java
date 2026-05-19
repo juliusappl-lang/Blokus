@@ -1,5 +1,5 @@
 //@author sdyulger
-package de.blokus;
+package de.blokus.network;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

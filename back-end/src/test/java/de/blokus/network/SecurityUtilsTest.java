@@ -1,5 +1,5 @@
 //@author sdyulger
-package de.blokus;
+package de.blokus.network;
  
 import de.blokus.network.utils.SecurityUtils;
 import org.junit.jupiter.api.Test;
