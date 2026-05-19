@@ -32,7 +32,7 @@ class MediumBotTest {
     }
 
     @Test
-    void findNextMove_withLegalMovesAvailable_returnsMove() {
+    void testFindNextMoveReturnsMove() {
         Move move = bot.findNextMove(bluePlayer, board);
 
         assertNotNull(move);
@@ -40,7 +40,7 @@ class MediumBotTest {
     }
 
     @Test
-    void findNextMove_picksHighestValuePieceAmongLegalMoves() {
+    void testFindNextMovePicksHighestValuePiece() {
         Move move = bot.findNextMove(bluePlayer, board);
 
         assertNotNull(move);
@@ -48,7 +48,7 @@ class MediumBotTest {
     }
 
     @Test
-    void findNextMove_playerWithoutPieces_returnsNull() {
+    void testFindNextMoveReturnsNullForEmptyPlayer() {
         Player empty = new Player("Empty", PlayerColor.BLUE, false);
         empty.setFirstMove(true);
 

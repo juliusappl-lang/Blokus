@@ -24,27 +24,27 @@ class MoveTest {
     }
 
     @Test
-    void getPiece_returnsConstructorPiece() {
+    void testGetPiece() {
         assertSame(piece, move.getPiece());
     }
 
     @Test
-    void getShape_returnsConstructorShape() {
+    void testGetShape() {
         assertSame(shape, move.getShape());
     }
 
     @Test
-    void getX_returnsConstructorX() {
+    void testGetX() {
         assertEquals(4, move.getX());
     }
 
     @Test
-    void getY_returnsConstructorY() {
+    void testGetY() {
         assertEquals(7, move.getY());
     }
 
     @Test
-    void getters_workForZeroCoordinates() {
+    void testGettersForZeroCoordinates() {
         Move zeroMove = new Move(piece, shape, 0, 0);
 
         assertEquals(0, zeroMove.getX());

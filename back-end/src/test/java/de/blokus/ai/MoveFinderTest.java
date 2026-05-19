@@ -32,7 +32,7 @@ class MoveFinderTest {
     }
 
     @Test
-    void getAllLegalMoves_firstMoveWithSinglePiece_returnsOnlyStartCorner() {
+    void testGetAllLegalMovesFirstMoveOnlyAtStartCorner() {
         List<Move> moves = MoveFinder.getAllLegalMoves(bluePlayer, board);
 
         assertEquals(1, moves.size());
@@ -43,7 +43,7 @@ class MoveFinderTest {
     }
 
     @Test
-    void getAllLegalMoves_playerWithoutPieces_returnsEmptyList() {
+    void testGetAllLegalMovesForEmptyPlayer() {
         Player empty = new Player("Empty", PlayerColor.BLUE, false);
         empty.setFirstMove(true);
 
@@ -54,7 +54,7 @@ class MoveFinderTest {
     }
 
     @Test
-    void getAllLegalMoves_neverIncludesIllegalCoordinates() {
+    void testGetAllLegalMovesAreInsideBoard() {
         List<Move> moves = MoveFinder.getAllLegalMoves(bluePlayer, board);
 
         for (Move move : moves) {

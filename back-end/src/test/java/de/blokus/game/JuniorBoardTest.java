@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import de.blokus.exceptions.IllegalColorException;
+import de.blokus.modes.BlokusMode;
+
 class JuniorBoardTest {
 
     private JuniorBoard board;
@@ -25,45 +28,48 @@ class JuniorBoardTest {
     }
 
     @Test
-    void isValidMove_blueFirstMoveAtStartCoordinate_returnsTrue() {
-        bluePlayer.setFirstMove(true);
-
-        boolean isValid = board.isValidMove(bluePiece, 4, 4, bluePlayer);
-
-        assertTrue(isValid);
+    void testGetWidth() {
+        assertEquals(14, board.getWidth());
     }
 
     @Test
-    void isValidMove_yellowFirstMoveAtStartCoordinate_returnsTrue() {
+    void testGetHeight() {
+        assertEquals(14, board.getHeight());
+    }
+
+    @Test
+    void testGetMode() {
+        assertEquals(BlokusMode.JUNIOR, board.getMode());
+    }
+
+    @Test
+    void testFirstMoveBlueAtStartCoordinate() {
+        bluePlayer.setFirstMove(true);
+        assertTrue(board.isValidMove(bluePiece, 4, 4, bluePlayer));
+    }
+
+    @Test
+    void testFirstMoveYellowAtStartCoordinate() {
         Piece yellowPiece = new Piece(Shape.createTwoPieceLine(), PlayerColor.YELLOW);
         yellowPlayer.setFirstMove(true);
-
-        boolean isValid = board.isValidMove(yellowPiece, 9, 9, yellowPlayer);
-
-        assertTrue(isValid);
+        assertTrue(board.isValidMove(yellowPiece, 9, 9, yellowPlayer));
     }
 
     @Test
-    void isValidMove_blueFirstMoveNotOnStartCoordinate_returnsFalse() {
+    void testFirstMoveBlueNotOnStartCoordinate() {
         bluePlayer.setFirstMove(true);
-
-        boolean isValid = board.isValidMove(bluePiece, 0, 0, bluePlayer);
-
-        assertFalse(isValid);
+        assertFalse(board.isValidMove(bluePiece, 0, 0, bluePlayer));
     }
 
     @Test
-    void isValidMove_yellowFirstMoveNotOnStartCoordinate_returnsFalse() {
+    void testFirstMoveYellowNotOnStartCoordinate() {
         Piece yellowPiece = new Piece(Shape.createTwoPieceLine(), PlayerColor.YELLOW);
         yellowPlayer.setFirstMove(true);
-
-        boolean isValid = board.isValidMove(yellowPiece, 0, 0, yellowPlayer);
-
-        assertFalse(isValid);
+        assertFalse(board.isValidMove(yellowPiece, 0, 0, yellowPlayer));
     }
 
     @Test
-    void isInsideBounds_cornerCoordinates_returnsTrue() {
+    void testIsInsideBoundsForCorners() {
         assertTrue(board.isInsideBounds(0, 0));
         assertTrue(board.isInsideBounds(13, 0));
         assertTrue(board.isInsideBounds(13, 13));
@@ -71,7 +77,7 @@ class JuniorBoardTest {
     }
 
     @Test
-    void isInsideBounds_outOfBoundsCoordinates_returnsFalse() {
+    void testIsInsideBoundsForOutOfBoundsCoordinates() {
         assertFalse(board.isInsideBounds(-1, 0));
         assertFalse(board.isInsideBounds(0, -1));
         assertFalse(board.isInsideBounds(14, 0));
@@ -79,7 +85,7 @@ class JuniorBoardTest {
     }
 
     @Test
-    void placePiece_updatesBoardStateAndPlayerFlags() {
+    void testPlacePieceUpdatesBoardAndPlayer() {
         board.placePiece(bluePiece, 4, 4, bluePlayer);
 
         assertEquals(PlayerColor.BLUE, board.getOccupant(4, 4));
@@ -90,7 +96,7 @@ class JuniorBoardTest {
     }
 
     @Test
-    void cloneBoard_copiesBoardState() {
+    void testCloneBoardCopiesState() {
         board.placePiece(bluePiece, 4, 4, bluePlayer);
 
         AbstractBoard clone = board.cloneBoard();
@@ -102,7 +108,7 @@ class JuniorBoardTest {
     }
 
     @Test
-    void touchesOwnEdge_withAdjacentBlueCell_returnsTrue() {
+    void testTouchesOwnEdgeWithAdjacentBlueCell() {
         board.placePiece(bluePiece, 4, 4, bluePlayer);
 
         assertTrue(board.touchesOwnEdge(6, 4, PlayerColor.BLUE));
@@ -110,14 +116,13 @@ class JuniorBoardTest {
     }
 
     @Test
-    void touchesOwnEdge_withNoAdjacentBlueCell_returnsFalse() {
+    void testTouchesOwnEdgeWithoutAdjacentBlueCell() {
         board.placePiece(bluePiece, 4, 4, bluePlayer);
-
         assertFalse(board.touchesOwnEdge(9, 9, PlayerColor.BLUE));
     }
 
     @Test
-    void touchesOwnCorner_withDiagonalBlueCell_returnsTrue() {
+    void testTouchesOwnCornerWithDiagonalBlueCell() {
         board.placePiece(bluePiece, 4, 4, bluePlayer);
 
         assertTrue(board.touchesOwnCorner(3, 3, PlayerColor.BLUE));
@@ -125,9 +130,19 @@ class JuniorBoardTest {
     }
 
     @Test
-    void touchesOwnCorner_withNoAdjacentDiagonal_returnsFalse() {
+    void testTouchesOwnCornerWithoutDiagonal() {
         board.placePiece(bluePiece, 4, 4, bluePlayer);
-
         assertFalse(board.touchesOwnCorner(9, 9, PlayerColor.BLUE));
+    }
+
+    @Test
+    void testIsValidMoveThrowsForUnsupportedColor() {
+
+        Player greenPlayer = new Player("Green", PlayerColor.GREEN, false);
+        greenPlayer.setFirstMove(true);
+        Piece greenPiece = new Piece(Shape.createTwoPieceLine(), PlayerColor.GREEN);
+
+        assertThrows(IllegalColorException.class,
+                () -> board.isValidMove(greenPiece, 0, 0, greenPlayer));
     }
 }

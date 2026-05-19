@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test;
 import de.blokus.modes.BlokusMode;
 
 class AbstractBoardTest {
-private AbstractBoard board;
+
+    private AbstractBoard board;
     private Player bluePlayer;
     private Piece bluePiece;
 
@@ -20,7 +21,7 @@ private AbstractBoard board;
 
         @Override
         protected int[] getStartCoordinate(PlayerColor color) {
-            return new int[]{0, 0}; 
+            return new int[]{0, 0};
         }
 
         @Override
@@ -30,7 +31,7 @@ private AbstractBoard board;
 
         @Override
         public BlokusMode getMode() {
-            return null; 
+            return null;
         }
     }
 
@@ -38,26 +39,25 @@ private AbstractBoard board;
     void setUp() {
         board = new TestBoard();
         board.initialize();
-        
         bluePlayer = new Player("TestPlayer", PlayerColor.BLUE, false);
         bluePiece = new Piece(Shape.createTwoPieceLine(), PlayerColor.BLUE);
     }
 
     @Test
-    void isInsideBounds_withValidCoordinates_returnsTrue() {
+    void testIsInsideBoundsForValidCoordinates() {
         assertTrue(board.isInsideBounds(0, 0));
         assertTrue(board.isInsideBounds(4, 4));
         assertTrue(board.isInsideBounds(2, 3));
     }
 
     @Test
-    void isInsideBounds_withInvalidCoordinates_returnsFalse() {
+    void testIsInsideBoundsForInvalidCoordinates() {
         assertFalse(board.isInsideBounds(-1, 0));
         assertFalse(board.isInsideBounds(0, 5));
     }
 
     @Test
-    void placePiece_updatesBoardStateAndPlayerFlags() {
+    void testPlacePieceUpdatesBoardAndPlayer() {
         board.placePiece(bluePiece, 1, 1, bluePlayer);
 
         assertEquals(PlayerColor.BLUE, board.getOccupant(1, 1));
@@ -69,40 +69,34 @@ private AbstractBoard board;
     }
 
     @Test
-    void isValidMove_firstMoveNotOnStartCoordinate_returnsFalse() {
+    void testIsValidMoveFirstMoveNotOnStartCoordinate() {
         bluePlayer.setFirstMove(true);
 
-        boolean isValid = board.isValidMove(bluePiece, 1, 1, bluePlayer);
-
-        assertFalse(isValid);
+        assertFalse(board.isValidMove(bluePiece, 1, 1, bluePlayer));
     }
 
     @Test
-    void isValidMove_firstMoveOnStartCoordinate_returnsTrue() {
+    void testIsValidMoveFirstMoveOnStartCoordinate() {
         bluePlayer.setFirstMove(true);
 
-        boolean isValid = board.isValidMove(bluePiece, 0, 0, bluePlayer);
-
-        assertTrue(isValid);
+        assertTrue(board.isValidMove(bluePiece, 0, 0, bluePlayer));
     }
 
     @Test
-    void touchesOwnEdge_withAdjacentPiece_returnsTrue() {
+    void testTouchesOwnEdgeWithAdjacentPiece() {
         board.placePiece(bluePiece, 2, 2, bluePlayer);
 
         assertTrue(board.touchesOwnEdge(4, 2, PlayerColor.BLUE));
         assertTrue(board.touchesOwnEdge(2, 3, PlayerColor.BLUE));
-
         assertFalse(board.touchesOwnEdge(0, 0, PlayerColor.BLUE));
     }
 
     @Test
-    void touchesOwnCorner_withDiagonalPiece_returnsTrue() {
+    void testTouchesOwnCornerWithDiagonalPiece() {
         board.placePiece(bluePiece, 2, 2, bluePlayer);
 
         assertTrue(board.touchesOwnCorner(1, 1, PlayerColor.BLUE));
         assertTrue(board.touchesOwnCorner(4, 3, PlayerColor.BLUE));
-
         assertFalse(board.touchesOwnCorner(2, 4, PlayerColor.BLUE));
     }
 }

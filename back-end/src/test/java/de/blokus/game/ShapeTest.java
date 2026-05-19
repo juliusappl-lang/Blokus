@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class ShapeTest {
 
     @Test
-    void createOnePieceSquareHasCorrectValueAndPoint() {
+    void testCreateOnePieceSquareHasValueAndPoint() {
         Shape shape = Shape.createOnePieceSquare();
 
         assertEquals(1, shape.getValue());
@@ -22,7 +22,7 @@ class ShapeTest {
     }
 
     @Test
-    void rotate90DegreesKeepsPointCountAndValue() {
+    void testRotateKeepsPointCountAndValue() {
         Shape original = Shape.createTwoPieceLine();
         Shape rotated = original.rotate();
 
@@ -30,12 +30,14 @@ class ShapeTest {
         assertEquals(original.getPointList().size(), rotated.getPointList().size());
         assertEquals(original.getValue(), rotated.getValue());
 
-        Point originalPoint = original.getPointList().get(1); 
+        Point originalPoint = original.getPointList().get(1);
         Point rotatedPoint = rotated.getPointList().get(1);
-        assertTrue(originalPoint.getX() != rotatedPoint.getX() || originalPoint.getY() != rotatedPoint.getY());    }
+        assertTrue(originalPoint.getX() != rotatedPoint.getX()
+                || originalPoint.getY() != rotatedPoint.getY());
+    }
 
     @Test
-    void mirrorVertikalKeepsPointCountAndValue() {
+    void testMirrorKeepsPointCountAndValue() {
         Shape original = Shape.createThreePieceL();
         Shape mirrored = original.mirror();
 
@@ -45,7 +47,7 @@ class ShapeTest {
     }
 
     @Test
-    void rotateNormalizesBackToOrigin() {
+    void testRotateNormalizesBackToOrigin() {
         Shape shape = Shape.createFourPieceLine();
         Shape rotated = shape.rotate().rotate();
 
@@ -67,7 +69,7 @@ class ShapeTest {
     }
 
     @Test
-    void shapeFactoriesExposeExpectedIds() {
+    void testShapeFactoryIds() {
         assertEquals(1, Shape.createOnePieceSquare().getIdNumber());
         assertEquals(2, Shape.createTwoPieceLine().getIdNumber());
         assertEquals(8, Shape.createFourPieceSquare().getIdNumber());

@@ -31,7 +31,7 @@ class EasyBotTest {
     }
 
     @Test
-    void findNextMove_withLegalMovesAvailable_returnsMove() {
+    void testFindNextMoveReturnsMove() {
         Move move = bot.findNextMove(bluePlayer, board);
 
         assertNotNull(move);
@@ -40,7 +40,7 @@ class EasyBotTest {
     }
 
     @Test
-    void findNextMove_returnedMoveIsInsideBoard() {
+    void testFindNextMoveIsInsideBoard() {
         Move move = bot.findNextMove(bluePlayer, board);
 
         assertNotNull(move);
@@ -49,7 +49,7 @@ class EasyBotTest {
     }
 
     @Test
-    void findNextMove_playerWithoutPieces_returnsNull() {
+    void testFindNextMoveReturnsNullForEmptyPlayer() {
         Player empty = new Player("Empty", PlayerColor.BLUE, false);
         empty.setFirstMove(true);
 
