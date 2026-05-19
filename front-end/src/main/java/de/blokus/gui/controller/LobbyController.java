@@ -824,13 +824,14 @@ public class LobbyController {
             seed.add("Classic");
             seed.add("Classic");
         }
-        new RoundSetupOverlay().show(rootPane, seed, selected -> {
+        new RoundSetupOverlay().show(rootPane, seed, currentPlayerCount, selected -> {
             roundVariants.clear();
             if (selected != null) {
                 roundVariants.addAll(selected);
             }
             updateRoundModeButtonLabel();
             updateNormalModeVisibility();
+            updateRoundBasedSlots();
             syncRoundSettingsToServer();
         });
     }
@@ -856,6 +857,24 @@ public class LobbyController {
                 System.err.println("Could not sync round settings: " + e.getMessage());
             }
         }).start();
+    }
+
+    /**
+     * Adjusts the maximum player count and slot availability based on the first
+     * round variant when round-based mode is active. Two-player variants (Junior,
+     * Duo) lock slots 3 and 4 to "Unavailable"; all other variants restore the
+     * full four-player capacity.
+     *
+     * @author juliappl
+     */
+    private void updateRoundBasedSlots() {
+        if (isRoundModeEnabled() && !roundVariants.isEmpty() && isTwoPlayerMode(roundVariants.get(0))) {
+            maxPlayers = 2;
+        } else if (isRoundModeEnabled()) {
+            maxPlayers = 4;
+        }
+        updateSlotAvailability();
+        updatePlayerCount();
     }
 
     /**

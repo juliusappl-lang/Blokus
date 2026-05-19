@@ -37,6 +37,7 @@ public class RoundSetupOverlay {
 
     private final List<ComboBox<String>> roundCombos = new ArrayList<>();
     private VBox roundRowsContainer;
+    private int lobbyPlayerCount = 1;
 
     private static int playerCount(String mode) {
         if (mode == null) return 4;
@@ -47,9 +48,10 @@ public class RoundSetupOverlay {
         return playerCount == 2 ? MODES_2P : MODES_4P;
     }
 
-    public void show(StackPane root, List<String> initial, Consumer<List<String>> onConfirm) {
+    public void show(StackPane root, List<String> initial, int playerCount, Consumer<List<String>> onConfirm) {
         if (root.lookup("#roundSetupBackdrop") != null) return;
         roundCombos.clear();
+        lobbyPlayerCount = playerCount;
 
         Pane backdrop = new Pane();
         backdrop.setId("roundSetupBackdrop");
@@ -57,7 +59,7 @@ public class RoundSetupOverlay {
         backdrop.prefWidthProperty().bind(root.widthProperty());
         backdrop.prefHeightProperty().bind(root.heightProperty());
 
-        VBox card = buildCard(root, backdrop, initial, onConfirm);
+        VBox card = buildCard(root, backdrop, initial, playerCount, onConfirm);
         card.setMaxWidth(500);
         card.setMaxHeight(480);
         StackPane.setAlignment(card, Pos.CENTER);
@@ -122,7 +124,7 @@ public class RoundSetupOverlay {
 
     // ── Card builder ──────────────────────────────────────────────────────────
 
-    private VBox buildCard(StackPane root, Pane backdrop, List<String> initial, Consumer<List<String>> onConfirm) {
+    private VBox buildCard(StackPane root, Pane backdrop, List<String> initial, int playerCount, Consumer<List<String>> onConfirm) {
         String t = ThemeManager.getActiveTheme();
         VBox card = new VBox(16);
         card.setId("roundSetupCard");
@@ -214,8 +216,10 @@ public class RoundSetupOverlay {
         ComboBox<String> combo = new ComboBox<>();
         combo.getStyleClass().add("lobby-round-combo");
         if (isFirst) {
-            combo.getItems().addAll(ALL_MODES);
-            combo.getSelectionModel().select(defaultMode != null ? defaultMode : "Classic");
+            List<String> firstAllowed = lobbyPlayerCount > 2 ? MODES_4P : ALL_MODES;
+            combo.getItems().addAll(firstAllowed);
+            String firstDefault = (defaultMode != null && firstAllowed.contains(defaultMode)) ? defaultMode : firstAllowed.get(0);
+            combo.getSelectionModel().select(firstDefault);
             combo.valueProperty().addListener((obs, oldVal, newVal) -> onFirstRoundChanged(newVal));
         } else {
             List<String> allowed = allowedModesFor(currentBucket());
