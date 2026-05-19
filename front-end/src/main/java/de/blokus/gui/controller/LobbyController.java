@@ -141,7 +141,7 @@ public class LobbyController {
      * @return {@code true} if the mode is two-player only
      * @author juliappl
      */
-    private static boolean isTwoPlayerMode(String mode) {
+    static boolean isTwoPlayerMode(String mode) {
         return "Junior".equalsIgnoreCase(mode) || "Duo".equalsIgnoreCase(mode);
     }
 
@@ -402,7 +402,7 @@ public class LobbyController {
      * @return the normalised display name, defaulting to {@code "Classic"}
      * @author juliappl
      */
-    private static String normalizeMode(String raw) {
+    static String normalizeMode(String raw) {
         if (raw == null) return "Classic";
         switch (raw.toUpperCase()) {
             case "JUNIOR": return "Junior";

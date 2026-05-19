@@ -443,7 +443,7 @@ public class JuniorGameScreenController {
      *
      * @author lohuber
      */
-    private int startPointOwner(int row, int col) {
+    int startPointOwner(int row, int col) {
         for (int i = 0; i < PLAYER_COUNT; i++) {
             if (START_POINTS[i][0] == row && START_POINTS[i][1] == col) {
                 return i;
@@ -1049,7 +1049,7 @@ public class JuniorGameScreenController {
      *
      * @author lohuber
      */
-    private int toQuarterTurns(int rotationStep) {
+    int toQuarterTurns(int rotationStep) {
         return Math.floorMod(rotationStep, ROTATION_STEPS);
     }
 
@@ -1303,7 +1303,7 @@ public class JuniorGameScreenController {
      *
      * @author lohuber
      */
-    private boolean[][] rotate(boolean[][] shape, int turns) {
+    boolean[][] rotate(boolean[][] shape, int turns) {
         boolean[][] current = shape;
         int normalized = ((turns % 4) + 4) % 4;
         for (int i = 0; i < normalized; i++) {

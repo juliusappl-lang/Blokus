@@ -134,7 +134,7 @@ public class AuthService {
 
     // @author sagarip
     // Builds the small JSON body used by login and registration requests.
-    private String buildAuthJson(String username, String password) {
+    String buildAuthJson(String username, String password) {
         return "{"
                 + "\"username\":\"" + escapeJson(username) + "\","
                 + "\"passwordHash\":\"" + escapeJson(password) + "\""
@@ -143,7 +143,7 @@ public class AuthService {
 
     // @author sagarip
     // Escapes characters that would otherwise break a manually built JSON string.
-    private String escapeJson(String text) {
+    String escapeJson(String text) {
         return text
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"");
