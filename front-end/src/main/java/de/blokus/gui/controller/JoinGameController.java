@@ -1,6 +1,7 @@
 package de.blokus.gui.controller;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -227,6 +228,7 @@ public class JoinGameController {
                     lobby.getHostUsername(),
                     lobby.getStatus(),
                     getPlayersText(lobby),
+                    lobby.getPlayers(),
                     (lobby.getAvatarIndices() != null && !lobby.getAvatarIndices().isEmpty()) ? lobby.getAvatarIndices().get(0) : 1
             ));
 
@@ -249,11 +251,12 @@ public class JoinGameController {
     }
 
     /**
-     * Adds a lobby entry to the lobby list with avatar display.
+     * Adds a lobby entry to the lobby list. Full lobbies with a bot still get a
+     * join button because the server can replace that bot with the joining player.
      *
-     * @author lohuber
+     * @author lohuber, sagarip
      */
-    public void addLobbyEntry(String lobbyId, String lobbyName, String mode, String hostName, String status, String players, int avatarIndex) {
+    public void addLobbyEntry(String lobbyId, String lobbyName, String mode, String hostName, String status, String players, List<String> lobbyPlayers, int avatarIndex) {
         if (lobbyListVBox == null) return;
 
         HBox lobbyRow = new HBox();
@@ -282,12 +285,14 @@ public class JoinGameController {
         playersLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
 
         boolean isFull = isLobbyFull(players);
+        boolean isRunning = "RUNNING".equalsIgnoreCase(status);
+        boolean canReplaceBot = isFull && hasBotPlayer(lobbyPlayers);
         HBox actionBox = new HBox();
         actionBox.setAlignment(Pos.CENTER);
         actionBox.setPrefWidth(200.0);
 
-        if (isFull) {
-            Label fullLabel = new Label("Full");
+        if (isRunning || (isFull && !canReplaceBot)) {
+            Label fullLabel = new Label(isRunning ? "Running" : "Full");
             fullLabel.setStyle("-fx-text-fill: rgba(255, 0, 0, 0.88); -fx-font-size: 20px; -fx-font-weight: bold;");
             actionBox.getChildren().add(fullLabel);
         } else {
@@ -302,6 +307,25 @@ public class JoinGameController {
 
         lobbyRow.getChildren().addAll(nameLabel, modeLabel, hostBox, statusLabel, playersLabel, actionBox);
         lobbyListVBox.getChildren().add(lobbyRow);
+    }
+
+    /**
+     * Checks whether the displayed lobby still contains a bot slot.
+     *
+     * @author sagarip
+     */
+    private boolean hasBotPlayer(List<String> players) {
+        if (players == null) {
+            return false;
+        }
+
+        for (String player : players) {
+            if (player != null && player.startsWith("Bot")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     
