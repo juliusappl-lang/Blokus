@@ -25,8 +25,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -550,61 +548,15 @@ public class LobbyController {
             modeCombo.getItems().addAll("Classic", "Junior", "Duo", "Trigon");
             modeCombo.getSelectionModel().selectFirst();
             modeCombo.setOnAction(e -> updateGameMode());
-            modeCombo.setCellFactory(lv -> new ListCell<>() {
-                {
-                    keepComboPopupWidth(modeCombo, lv);
-                }
-
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                        setDisable(false);
-                        setOpacity(1.0);
-                    } else {
-                        setText(item);
-                        boolean disabled = currentPlayerCount > 2 && isTwoPlayerMode(item);
-                        setDisable(disabled);
-                        setOpacity(disabled ? 0.4 : 1.0);
-                    }
-                }
-            });
         }
 
         if (botDifficultyCombo != null) {
             botDifficultyCombo.getItems().addAll("Easy", "Medium", "Hard");
             botDifficultyCombo.getSelectionModel().selectFirst();
-            botDifficultyCombo.setCellFactory(lv -> {
-                keepComboPopupWidth(botDifficultyCombo, lv);
-                return new ListCell<>() {
-                    @Override
-                    protected void updateItem(String item, boolean empty) {
-                        super.updateItem(item, empty);
-                        setText(empty || item == null ? null : item);
-                    }
-                };
-            });
         }
 
         updateRoundModeButtonLabel();
         updateNormalModeVisibility();
-    }
-
-    /**
-     * Keeps the dropdown list aligned with the visible combo box width.
-     *
-     * @author sagarip
-     */
-    private void keepComboPopupWidth(ComboBox<String> comboBox, ListView<String> listView) {
-        double fallbackWidth = comboBox.getPrefWidth() > 0 ? comboBox.getPrefWidth() : 320.0;
-
-        listView.setMinWidth(fallbackWidth);
-        listView.setPrefWidth(fallbackWidth);
-        listView.setMaxWidth(fallbackWidth);
-        listView.minWidthProperty().bind(comboBox.widthProperty());
-        listView.prefWidthProperty().bind(comboBox.widthProperty());
-        listView.maxWidthProperty().bind(comboBox.widthProperty());
     }
 
     /**
@@ -908,8 +860,7 @@ public class LobbyController {
     }
 
     /**
-     * Re-evaluates which combo box items are selectable based on the current player
-     * count, and forces the cell factory to re-render all items.
+     * Re-evaluates whether the selected mode still fits the current player count.
      *
      * @author juliappl
      */
@@ -919,10 +870,6 @@ public class LobbyController {
         if (currentPlayerCount > 2 && isTwoPlayerMode(selected)) {
             modeCombo.getSelectionModel().select("Classic");
         }
-        javafx.util.Callback<javafx.scene.control.ListView<String>, javafx.scene.control.ListCell<String>> factory =
-                modeCombo.getCellFactory();
-        modeCombo.setCellFactory(null);
-        modeCombo.setCellFactory(factory);
     }
 
     /**
