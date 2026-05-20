@@ -329,9 +329,9 @@ public class RulesOverlay {
                 GridPane piece1 = buildGrid("#339dff", 0,0, 1,0, 0,1);
                 GridPane piece2 = buildGrid("#339dff", 0,0, 1,0, 1,1);
                 javafx.scene.layout.Pane cornerPane = new javafx.scene.layout.Pane();
-                cornerPane.setPrefSize(100, 100);
+                cornerPane.setPrefSize(120, 90);
                 piece1.setLayoutX(0); piece1.setLayoutY(0);
-                piece2.setLayoutX(48); piece2.setLayoutY(48);
+                piece2.setLayoutX(48); piece2.setLayoutY(24);
                 cornerPane.getChildren().addAll(piece1, piece2);
                 Label validLbl = new Label("✓ Corner touch");
                 validLbl.setStyle("-fx-text-fill: #2ae88a; -fx-font-size: 12px; -fx-font-weight: bold;");
