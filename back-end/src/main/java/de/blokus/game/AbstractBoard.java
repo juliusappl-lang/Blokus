@@ -17,6 +17,7 @@ public abstract class AbstractBoard implements Board {
 		this.board = new PlayerColor[sizeX][sizeY];
 	}
     
+	//This method resets every cell of the board to null so the board starts empty.
 	@Override
 	public void initialize() {
 		for (int i = 0; i < sizeX; i++) {

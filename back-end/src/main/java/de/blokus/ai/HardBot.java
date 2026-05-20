@@ -18,13 +18,15 @@ public class HardBot implements BlokusBot{
     private static final double ownAnchorWeight = 1.0;
     private static final double centerWeight = 0.05;
 
+    //Picks the legal move with the highest heuristic score; returns null when
+    //no legal move exists.
     @Override
     public Move findNextMove(Player player, AbstractBoard board) {
         List<Move> allMoves = MoveFinder.getAllLegalMoves(player, board);
         if(allMoves.isEmpty()){
             return null;
         }
- 
+
         Move bestMove = null;
         double bestValue = Double.NEGATIVE_INFINITY;
         for(Move move : allMoves){
@@ -98,6 +100,7 @@ public class HardBot implements BlokusBot{
         return total;
     }
 
+    //Returns true if any cell on the board is currently occupied by the given color.
     private boolean colorIsOnBoard(AbstractBoard board, PlayerColor color){
         for(int x = 0;x < board.getWidth();x++){
             for(int y = 0;y < board.getHeight();y++){
@@ -109,6 +112,7 @@ public class HardBot implements BlokusBot{
         return false;
     }
 
+    //Returns true if (x, y) diagonally touches a cell of the given color.
     private boolean touchesColorDiagonally(AbstractBoard board, int x, int y, PlayerColor color){
         int[][] dirs = { {1,1}, {1,-1}, {-1,1}, {-1,-1} };
         for(int[] d : dirs){
@@ -121,6 +125,7 @@ public class HardBot implements BlokusBot{
         return false;
     }
 
+    //Returns true if (x, y) shares an edge with a cell of the given color.
     private boolean touchesColorOrthogonally(AbstractBoard board, int x, int y, PlayerColor color){
         int[][] dirs = { {1,0}, {-1,0}, {0,1}, {0,-1} };
         for(int[] d : dirs){
@@ -133,6 +138,8 @@ public class HardBot implements BlokusBot{
         return false;
     }
 
+    //Manhattan distance from the move's anchor to the center of the board;
+    //used as a small first-move bias toward central placements.
     private double distanceToCenter(AbstractBoard board, Move move){
         double cx = board.getWidth() / 2.0;
         double cy = board.getHeight() / 2.0;

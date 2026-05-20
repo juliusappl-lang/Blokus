@@ -43,6 +43,9 @@
                                     </content>
                                 </ScrollPane>
                                 <VBox alignment="CENTER" fillWidth="true" prefHeight="214.0" prefWidth="258.0" spacing="10.0">
+                                    <padding>
+                                        <Insets bottom="20.0" />
+                                    </padding>
                                     <children>
                                         <Button fx:id="confirmButton" mnemonicParsing="false" onAction="#onConfirmButtonClicked" prefHeight="60.0" prefWidth="240.0" styleClass="game-Confirm-Button" text="Confirm" />
                                         <Button fx:id="rotateButton" mnemonicParsing="false" onAction="#onRotateButtonClicked" prefHeight="58.0" prefWidth="240.0" styleClass="game-Rotate-Button" text="Rotate" />

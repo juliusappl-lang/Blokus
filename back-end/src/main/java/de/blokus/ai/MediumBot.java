@@ -11,6 +11,8 @@ It eveluates all possible moves and selects the one with the highest value.
 If there are multiple moves with the same value, it selects one at random.*/
 public class MediumBot implements BlokusBot{
 
+    //Picks the highest-value legal move; ties are broken at random.
+    //Returns null when no legal move exists.
     @Override
     public Move findNextMove(Player player, AbstractBoard board) {
         List<Move> allMoves = MoveFinder.getAllLegalMoves(player, board);

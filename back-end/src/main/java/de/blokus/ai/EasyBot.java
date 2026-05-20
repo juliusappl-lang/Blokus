@@ -16,5 +16,5 @@ public class EasyBot implements BlokusBot {
             return null;
         }
         return allMoves.get((int) (Math.random() * allMoves.size()));
-    }    
+    }
 }

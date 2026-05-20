@@ -82,6 +82,9 @@ public final class RoundSession {
     }
 
     //@author sestreit
+    // Converts raw game scores into placement points (e.g. 4/3/2/1 for four players)
+    // and adds them to the cumulative totals. lowerIsBetter controls sort direction
+    // so that modes where fewer remaining squares is better are handled correctly.
     public static void recordRoundResultByPlacement(int[] rawScores, boolean lowerIsBetter) {
         if (rawScores == null) {
             currentRound++;

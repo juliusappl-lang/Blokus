@@ -240,6 +240,7 @@ public class LobbyResource {
     }
 
     //@author sestreit
+    // REST endpoint that adds a bot with the requested name to the given lobby.
     @POST
     @Path("/{lobbyId}/bots/add")
     public Response addBot(@PathParam("lobbyId") String lobbyId, JoinLobbyRequest request) {
@@ -259,6 +260,7 @@ public class LobbyResource {
     }
 
     //@author sestreit
+    // REST endpoint that removes the named bot from the given lobby.
     @POST
     @Path("/{lobbyId}/bots/remove")
     public Response removeBot(@PathParam("lobbyId") String lobbyId, JoinLobbyRequest request) {
@@ -289,6 +291,7 @@ public class LobbyResource {
     }
 
     //@author sestreit
+    // REST endpoint that updates the configured game mode of the given lobby.
     @POST
     @Path("/{lobbyId}/mode")
     public Response updateLobbyMode(@PathParam("lobbyId") String lobbyId, CreateLobbyRequest request) {

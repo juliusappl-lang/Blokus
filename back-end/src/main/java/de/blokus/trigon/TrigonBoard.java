@@ -248,11 +248,18 @@ public class TrigonBoard extends AbstractBoard {
         return false;
     }
 
+    // @author sestreit
+    // Trigon uses six fixed start points instead of one per color, so this
+    // single-color lookup is not used. coversStartCoordinate() handles the
+    // Trigon-specific logic.
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         return null;
     }
 
+    // @author sestreit
+    // Creates a deep copy of this board so the AI can simulate moves without
+    // changing the real game state.
     @Override
     public AbstractBoard cloneBoard() {
         TrigonBoard cloned = new TrigonBoard();

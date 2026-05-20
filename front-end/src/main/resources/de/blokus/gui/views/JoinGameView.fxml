@@ -78,14 +78,15 @@
 
                         <HBox alignment="CENTER_LEFT" spacing="0.0" styleClass="join-header-row">
                           <padding>
-                            <Insets left="18.0" right="18.0" />
+                            <Insets left="4.0" right="4.0" />
                           </padding>
                            <children>
-                            <Label alignment="CENTER_LEFT" prefWidth="140.0" styleClass="join-header-label" text="Name" />
+                            <Label alignment="CENTER_LEFT" prefWidth="140.0" styleClass="join-header-label" text="Name" style="-fx-padding: 0 14;" />
                             <Label alignment="CENTER_LEFT" prefWidth="80.0" styleClass="join-header-label" text="Mode" />
-                            <Label alignment="CENTER_LEFT" prefWidth="250.0" styleClass="join-header-label" text="Host" />
+                            <Label alignment="CENTER_LEFT" prefWidth="250.0" styleClass="join-header-label" text="Host" style="-fx-padding: 0 0 0 14;" />
                             <Label alignment="CENTER_LEFT" prefWidth="120.0" styleClass="join-header-label" text="Status" />
                             <Label alignment="CENTER_LEFT" prefWidth="80.0" styleClass="join-header-label" text="Players" />
+                            <Label alignment="CENTER" prefWidth="200.0" styleClass="join-header-label" text="" />
                            </children>
                         </HBox>
 
