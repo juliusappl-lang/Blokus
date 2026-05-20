@@ -61,8 +61,10 @@ public class GameSession {
         scheduleBotTurnsIfNeeded();
     }
 
-    // @author sestreit
-    // Returns the seconds remaining in the current player's turn (0 if not applicable).
+    /**
+     * Returns the seconds remaining in the current player's turn (0 if not applicable).
+     * @author sestreit
+     */
     public long getRemainingTurnSeconds() {
         if (!"RUNNING".equals(status) || gameController.isGameOver()) {
             return 0;
@@ -166,7 +168,9 @@ public class GameSession {
         return playerNames;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public List<Integer> getPlayerScores() {
         Player[] players = gameController.getPlayers();
         List<Integer> scores = new ArrayList<>(players.length);
@@ -367,8 +371,10 @@ public class GameSession {
         return success;
     }
 
-    // @author sestreit
-    // Called by the turn timer when a human player's 60 seconds have elapsed.
+    /**
+     * Called by the turn timer when a human player's 60 seconds have elapsed.
+     * @author sestreit
+     */
     private synchronized void executeTimeoutMove() {
         if (!"RUNNING".equals(status) || gameController.isGameOver()) {
             return;
@@ -408,10 +414,10 @@ public class GameSession {
         scheduleBotTurnsIfNeeded();
     }
 
-    // @author sestreit
-    /*
+    /**
      * Cancels any running turn timer and starts a fresh 60-second countdown
      * for the current player (only when the current player is human).
+     * @author sestreit
      */
     private void resetTurnTimer() {
         turnStartTime = System.currentTimeMillis();
@@ -478,9 +484,11 @@ public class GameSession {
         cancelTurnTimer();
     }
 
-    // @author sestreit
-    // Cancels any pending turn timer and bot-move task and shuts down the
-    // scheduled executor so no callback fires after the game has ended.
+    /**
+     * Cancels any pending turn timer and bot-move task and shuts down the
+     * scheduled executor so no callback fires after the game has ended.
+     * @author sestreit
+     */
     private void cancelTurnTimer() {
         if (turnTimerFuture != null) {
             turnTimerFuture.cancel(false);

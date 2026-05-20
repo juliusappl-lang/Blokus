@@ -200,8 +200,10 @@ public class UserRepository {
         }
     }
 
-    // @author sestreit
-    // Updates username for a user
+    /**
+     * Updates username for a user
+     * @author sestreit
+     */
     public boolean updateUsername(int userId, String newUsername) throws Exception {
         String sql = "UPDATE users SET username = ? WHERE playerID = ?";
 
@@ -219,8 +221,10 @@ public class UserRepository {
         }
     }
 
-    // @author sestreit
-    // Updates password for a user
+    /**
+     * Updates password for a user
+     * @author sestreit
+     */
     public boolean updatePassword(int userId, String newPasswordHash) throws Exception {
         String sql = "UPDATE users SET passwordHash = ? WHERE playerID = ?";
 

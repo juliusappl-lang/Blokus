@@ -531,9 +531,11 @@ public class AuthService {
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
 
-    // @author sestreit
-    // Sends a request to the server to add a bot with the given name to the lobby.
-    // Returns the updated lobby state on success.
+    /**
+     * Sends a request to the server to add a bot with the given name to the lobby.
+     * Returns the updated lobby state on success.
+     * @author sestreit
+     */
     public LobbyResponse addBotToLobby(String lobbyId, String botName)
             throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
@@ -564,9 +566,11 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
-    // @author sestreit
-    // Sends a request to the server to remove the named bot from the lobby.
-    // Returns the updated lobby state on success.
+    /**
+     * Sends a request to the server to remove the named bot from the lobby.
+     * Returns the updated lobby state on success.
+     * @author sestreit
+     */
     public LobbyResponse removeBotFromLobby(String lobbyId, String botName)
             throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
@@ -634,9 +638,11 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    // @author sestreit
-    // Sends a request to the server to change the game mode of the given lobby.
-    // Only the lobby host is allowed to call this; throws IOException otherwise.
+    /**
+     * Sends a request to the server to change the game mode of the given lobby.
+     * Only the lobby host is allowed to call this; throws IOException otherwise.
+     * @author sestreit
+     */
     public LobbyResponse updateLobbyMode(String lobbyId, String mode)
             throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();

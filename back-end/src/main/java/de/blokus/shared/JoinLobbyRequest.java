@@ -20,7 +20,9 @@ public class JoinLobbyRequest {
         return lobbyId;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public String getBotName() {
         return botName;
     }
@@ -33,7 +35,9 @@ public class JoinLobbyRequest {
         this.username = username;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public void setBotName(String botName) {
         this.botName = botName;
     }

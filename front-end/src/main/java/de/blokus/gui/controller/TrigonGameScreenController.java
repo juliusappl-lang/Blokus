@@ -1517,7 +1517,7 @@ public class TrigonGameScreenController extends BaseGameController {
         /**
          * Returns a new {@link TrigonPieceShape} rotated 60° counter-clockwise.
          *
-         * @author sestreit
+         * @author sestreit, @author sagarip
          */
         TrigonPieceShape rotate() {
             List<RotatedCell> rotatedCells = new ArrayList<>(points.size());
@@ -1599,7 +1599,7 @@ public class TrigonGameScreenController extends BaseGameController {
         /**
          * Returns the three integer lattice vertices of the triangle at (row, col).
          *
-         * @author sestreit
+         * @author sagarip
          */
         private static int[][] triangleVertices(int row, int col, boolean tipUp) {
             if (tipUp) {
@@ -1619,7 +1619,7 @@ public class TrigonGameScreenController extends BaseGameController {
         /**
          * Rotates a single lattice vertex 60° counter-clockwise in place.
          *
-         * @author sestreit
+         * @author sagarip
          */
         private static void rotateVertexCounterClockwise(int[] vertex) {
             int i = (vertex[0] + vertex[1] - 1) / 2;
@@ -1636,7 +1636,7 @@ public class TrigonGameScreenController extends BaseGameController {
          * Derives a {@link RotatedCell} (col, row, tipUp) from the three rotated
          * lattice vertices of a triangle.
          *
-         * @author sestreit
+         * @author sagarip
          */
         private static RotatedCell cellFromVertices(int[][] vertices) {
             int minX = Integer.MAX_VALUE;
@@ -1661,7 +1661,7 @@ public class TrigonGameScreenController extends BaseGameController {
          * Normalises a list of {@link RotatedCell} objects so the minimum row and
          * column are zero and returns the resulting {@link TrigonPieceShape}.
          *
-         * @author sestreit
+         * @author sagarip
          */
         private static TrigonPieceShape normalizeCells(String id, List<RotatedCell> cells) {
             int minRow = Integer.MAX_VALUE;
@@ -1693,7 +1693,7 @@ public class TrigonGameScreenController extends BaseGameController {
          * Intermediate cell representation used during rotation normalization,
          * carrying absolute (col, row) lattice position and triangle orientation.
          *
-         * @author sestreit
+         * @author sagarip
          */
         private static final class RotatedCell {
             final int row;
