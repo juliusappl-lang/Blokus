@@ -102,15 +102,15 @@ public class GameController {
 
         Player player = getCurrentPlayer();
 
-        // @author sestreit
+        
         if (piece == null || piece.isPlaced()) {
             return false;
         }
-        // @author sestreit
+
         if (piece.getPlayerColor() != player.getColor()) {
             return false;
         }
-        // @author sestreit
+
         if (!player.getPlayerPieceList().contains(piece)) {
             return false;
         }
@@ -247,8 +247,10 @@ public class GameController {
         return leaderboard;
     }
     
-    // @author sestreit
-    // This Method applies the bot strategy to the current player if it is a bot
+    /**
+     * This Method applies the bot strategy to the current player if it is a bot
+     * @author sestreit
+     */
     public void executeBotTurn(){
         Player player = getCurrentPlayer();
         if(!player.isBot() || isGameOver()){

@@ -20,8 +20,11 @@ public class Player implements Comparable<Player> {
     private int wins;
     private Integer playerId;
 
-    // @author sestreit and @author sagarip
-    // Creates a player with a name, color and bot flag, then initializes the default game values.
+    /**
+     * Creates a player with a name, color and bot flag, then initializes the default game values.
+     * @author sestreit
+     * @author sagarip
+     */
     public Player(String name, PlayerColor color, boolean isBot){
         this.name = name; 
         this.color = color; 
@@ -71,7 +74,9 @@ public class Player implements Comparable<Player> {
         return lastPiecePlaced;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public BlokusBot getBotStrategy(){
         return this.botStrategy;
     }
@@ -88,22 +93,31 @@ public class Player implements Comparable<Player> {
         return unplacedPieceList;
         
     }
-    // @author sestreit
+
+    /**
+     * @author sestreit
+     */
     public int getAvatarIndex() {
         return avatarIndex;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public int getThemeIndex() {
         return themeIndex;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public int getWins() {
         return wins;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public Integer getPlayerId() {
         return playerId;
     }
@@ -168,17 +182,23 @@ public class Player implements Comparable<Player> {
         this.botStrategy = strategy;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public void setAvatarIndex(int avatarIndex) {
         this.avatarIndex = avatarIndex;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public void setThemeIndex(int themeIndex) {
         this.themeIndex = themeIndex;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public void setWins(int wins) {
         this.wins = wins;
     }
@@ -193,7 +213,9 @@ public class Player implements Comparable<Player> {
         this.playerId = playerId;
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public void addWin(int win) {
         this.wins += win;
     }

@@ -1,4 +1,11 @@
-//@author sestreit
+/**
+ * This Bot represents a hard difficulty level. Instead of random
+ * playouts it evaluates every legal move with a Blokus-aware
+ * heuristic: it rewards placing large pieces, keeping many of its
+ * own corner anchor points open (future placement options) and
+ * reducing the opponents' anchor points (blocking).
+ * @author sestreit
+ */
 package de.blokus.ai;
 
 import java.util.List;
@@ -8,11 +15,6 @@ import de.blokus.game.Piece;
 import de.blokus.game.Player;
 import de.blokus.game.PlayerColor;
 
-/*This Bot represents a hard difficulty level. Instead of random
-playouts it evaluates every legal move with a Blokus-aware
-heuristic: it rewards placing large pieces, keeping many of its
-own corner anchor points open (future placement options) and
-reducing the opponents' anchor points (blocking).*/
 public class HardBot implements BlokusBot{
     private static final double opponentAnchorWeight = 1.5;
     private static final double ownAnchorWeight = 1.0;

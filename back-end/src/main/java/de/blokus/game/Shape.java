@@ -34,8 +34,11 @@ public class Shape {
     public int getIdNumber() {
         return idNumber;
     }
-    // @author sestreit
-    // This method rotates the shape 90 degrees clockwise.
+
+    /**
+     * This method rotates the shape 90 degrees clockwise.
+     * @author sestreit
+     */
     public Shape rotate(){
         List<Point> rotatedPoints = new ArrayList<>();
         for (Point point : pointList) {
@@ -46,9 +49,11 @@ public class Shape {
         return normalizeBackToOrigin(rotatedPoints);
     }
     
-    // @author sestreit
-    // This method mirrors the shape vertically.
-    // This is done by changing the x coordinate to the negative x coordinate.
+    /**
+     * This method mirrors the shape vertically.
+     * This is done by changing the x coordinate to the negative x coordinate.
+     * @author sestreit
+     */
     public Shape mirror(){
         List<Point> mirroredPoints = new ArrayList<>();
         for (Point point : pointList) {
@@ -86,8 +91,10 @@ public class Shape {
         return grid;
     }
 
-    // @author sestreit
-    // Idea: This method normalizes the shape back to the origin
+    /**
+     * Idea: This method normalizes the shape back to the origin
+     * @author sestreit
+     */
     private Shape normalizeBackToOrigin(List<Point> pointList) {
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;

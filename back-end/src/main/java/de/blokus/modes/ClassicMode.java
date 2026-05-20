@@ -1,4 +1,6 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.modes;
 
 import java.util.Map;
@@ -16,8 +18,10 @@ public class ClassicMode {
     private Player[] players;
     private GameController classicController;
 
-    //@author sestreit
-    //This constructor initializes the board and the players and gives the players their pieces
+    /**
+     * This constructor initializes the board and the players and gives the players their pieces
+     * @author sestreit
+     */
     public ClassicMode(String namePlayer1, boolean player1Bot, 
                        String namePlayer2, boolean player2Bot, 
                        String namePlayer3, boolean player3Bot, 

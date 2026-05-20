@@ -1,4 +1,6 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.trigon;
 
 import java.util.Map;
@@ -17,7 +19,10 @@ public class TrigonMode {
     private Player[] players;
     private GameController trigonController;
 
-    //This constructor initializes the board and the players and gives the players their pieces
+    /**
+     * This constructor initializes the board and the players and gives the players their pieces
+     * @author sestreit
+     */
     public TrigonMode(String namePlayer1, boolean playerBot1,
                       String namePlayer2, boolean playerBot2,
                       String namePlayer3, boolean playerBot3,

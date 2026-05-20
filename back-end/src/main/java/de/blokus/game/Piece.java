@@ -46,7 +46,9 @@ public class Piece {
         return this.shape; 
     }
 
-    // @author sestreit
+    /**
+     * @author sestreit
+     */
     public void setShape(Shape shape) {
         this.shape = shape;
     }
@@ -99,6 +101,10 @@ public class Piece {
 
     }
 
+    /**
+     * Builds the standard shape map where every piece id points to its matching shape
+     * @author sestreit
+     */
     public static Map<Integer,Shape> createJuniorShapeMap(){
         Map<Integer,Shape> shapeMap = new HashMap<Integer,Shape>();
         shapeMap.put(1, Shape.createOnePieceSquare());

@@ -1,4 +1,9 @@
-//@author sestreit
+/**
+ * This Bot represents a medium difficulty by using the Greedy Algorithm.
+ * It eveluates all possible moves and selects the one with the highest value.
+ * If there are multiple moves with the same value, it selects one at random.
+ * @author sestreit
+ */
 package de.blokus.ai;
 
 import de.blokus.game.AbstractBoard;
@@ -6,9 +11,6 @@ import de.blokus.game.Player;
 import java.util.ArrayList;
 import java.util.List;
 
-/*This Bot represents a medium difficulty by using the Greedy Algorithm.
-It eveluates all possible moves and selects the one with the highest value.
-If there are multiple moves with the same value, it selects one at random.*/
 public class MediumBot implements BlokusBot{
 
     //Picks the highest-value legal move; ties are broken at random.

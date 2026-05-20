@@ -1,10 +1,15 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.game;
 
 import java.util.ArrayList;
 import java.util.List;
 
-//abstract class for the board, it contains all common methods used in other board types
+/**
+ * Abstract class for the board, it contains all common methods used in other board types
+ * @author sestreit
+ */
 public abstract class AbstractBoard implements Board {
 
 	protected final int sizeX;
@@ -52,8 +57,10 @@ public abstract class AbstractBoard implements Board {
 		initialize();
 	}
 
-	//@author sestreit
-	//This method checks if the move is valid and it places the piece 
+	/**
+	 * This method checks if the move is valid and it places the piece
+	 * @author sestreit
+	 */
 	public void move(Piece piece, int x, int y, Player player){
 		if(isValidMove(piece, x, y, player)){
 			placePiece(piece, x, y, player);
@@ -61,8 +68,10 @@ public abstract class AbstractBoard implements Board {
 		}
 	}
 
-	//@author sestreit
-    //This method places the piece and marks it as places, it also tells that it's no longer the first move
+    /**
+     * This method places the piece and marks it as places, it also tells that it's no longer the first move
+     * @author sestreit
+     */
     public void placePiece(Piece piece, int x, int y, Player player) {
         for (Point point : piece.getShape().getPointList()) {
             int px = x + point.getY(); // x is col, add col offset (Y)
@@ -73,14 +82,16 @@ public abstract class AbstractBoard implements Board {
         player.setFirstMove(false);
     }
 
-	//@author sestreit
-    /*This method checks if the move is valid by checking
-    if the piece is null, if it's already placed, if it 
-    touches the edge of another piece from the same color
-    and if it has a corner contact with another piece 
-    from the same color. For the first move it also 
-    checks if the piece covers the starting corner of 
-    the player */
+	/**
+	 * This method checks if the move is valid by checking
+	 * if the piece is null, if it's already placed, if it
+	 * touches the edge of another piece from the same color
+	 * and if it has a corner contact with another piece
+	 * from the same color. For the first move it also
+	 * checks if the piece covers the starting corner of
+	 * the player
+	 * @author sestreit
+	 */
     @Override
     public boolean isValidMove(Piece piece, int x, int y, Player player) {
         if (piece == null || player == null || piece.isPlaced()) {
@@ -144,8 +155,10 @@ public abstract class AbstractBoard implements Board {
 		return false;
 	}
 
-	//@author sestreit
-	//This method creates all 8 orientations (4 rotations + mirrored variants) without duplicates
+	/**
+	 * This method creates all 8 orientations (4 rotations + mirrored variants) without duplicates
+	 * @author sestreit
+	 */
 	public List<Shape> getAllOrientations(Shape shape) {
 		List<Shape> orientations = new ArrayList<>();
 
@@ -159,8 +172,10 @@ public abstract class AbstractBoard implements Board {
 		return orientations;
 	}
 
-	//author sestreit
-	//This method adds the shape to the List if its not a duplaicate
+	/**
+	 * This method adds the shape to the List if its not a duplaicate
+	 * @author sestreit
+	 */
 	private void addIfNotPresent(Shape shape, List<Shape> orientations) {
 		for (Shape s : orientations) {
 			if (sameShape(s, shape)) {
@@ -170,14 +185,18 @@ public abstract class AbstractBoard implements Board {
 		orientations.add(shape);
 	}
 
-	//author sestreit
-	//This method checks if two shapes are the same
+	/**
+	 * This method checks if two shapes are the same
+	 * @author sestreit
+	 */
 	private boolean sameShape(Shape a, Shape b){
 		return shapeToString(a).equals(shapeToString(b));
 	}
 
-	//author sestreit
-	//This method converts a shape to a String 
+	/**
+	 * This method converts a shape to a String
+	 * @author sestreit
+	 */
 	private String shapeToString(Shape shape){
 		if (shape == null){
 			return "";
@@ -207,9 +226,11 @@ public abstract class AbstractBoard implements Board {
     	return sb.toString();
 	}
 
-    //@author sestreit
-    /*This method checks if the coordinates touch the edge
-    of another coordinate from the same color */
+    /**
+     * This method checks if the coordinates touch the edge
+     * of another coordinate from the same color
+     * @author sestreit
+     */
 	protected boolean touchesOwnEdge(int x, int y, PlayerColor color) {
 		int[][] directions = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 		for (int[] dir : directions) {
@@ -222,9 +243,11 @@ public abstract class AbstractBoard implements Board {
 		return false;
 	}
 	
-    //@author sestreit
-    /*This method checks if the coordinates touch a corner
-    of another coordinate from the same color */
+    /**
+     * This method checks if the coordinates touch a corner
+     * of another coordinate from the same color
+     * @author sestreit
+     */
 	protected boolean touchesOwnCorner(int x, int y, PlayerColor color) {
 		int[][] directions = { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
 		for (int[] dir : directions) {
@@ -237,9 +260,11 @@ public abstract class AbstractBoard implements Board {
 		return false;
 	}
 
-    //@author sestreit
-    /*This method checks if the piece covers the starting coordinate of the player
-     * This is only relevant for the first move of each player */
+    /**
+     * This method checks if the piece covers the starting coordinate of the player
+     * This is only relevant for the first move of each player
+     * @author sestreit
+     */
 	protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
 		int[] start = getStartCoordinate(color);
 		for (Point point : piece.getShape().getPointList()) {
@@ -252,11 +277,15 @@ public abstract class AbstractBoard implements Board {
 		return false;
 	}
 
-	//@author sestreit
-	//This method returns the starting coordinates for each player (color)	
+	/**
+	 * This method returns the starting coordinates for each player (color)
+	 * @author sestreit
+	 */
 	protected abstract int[] getStartCoordinate(PlayerColor color);
 
-	//@author sestreit
-	//This method clones the current board
+	/**
+	 * This method clones the current board
+	 * @author sestreit
+	 */
 	public abstract AbstractBoard cloneBoard();
 }

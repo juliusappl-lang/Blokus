@@ -1,4 +1,6 @@
-// @author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.game;
 
 import de.blokus.exceptions.IllegalColorException;
@@ -22,8 +24,10 @@ public class ClassicBoard extends AbstractBoard {
         return BlokusMode.CLASSIC;
     }
     
-    // @author sestreit
-    // This method returns the starting coordinates for each player (color)
+    /**
+     * This method returns the starting coordinates for each player (color)
+     * @author sestreit
+     */
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         switch (color) {

@@ -1,4 +1,6 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.ai;
 
 import de.blokus.game.*;
@@ -7,13 +9,15 @@ import java.util.List;
 
 public class MoveFinder {
 
-    //This method returns a list of all legal moves for the given player and the board
+    /**
+     * This method returns a list of all legal moves for the given player and the board
+     * @author sestreit
+     */
     public static List<Move> getAllLegalMoves(Player player, AbstractBoard board){
         List<Move> legalMoves = new ArrayList<>();
 
         for(Piece piece : player.getUnplacedPlayerPieceList()){
 
-            //Simulate all ortientations of the piece
             for(Shape variant : board.getAllOrientations(piece.getShape())){
                 Piece testPiece = new Piece(variant,player.getColor());
 

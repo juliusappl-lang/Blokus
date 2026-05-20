@@ -1,4 +1,6 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.modes;
 
 import java.util.Map;
@@ -16,8 +18,10 @@ public class JuniorMode {
     private Player[] players;
     private GameController juniorController;
 
-    //@author sestreit
-    //This constructor initializes the board and the players and gives the players their pieces
+    /**
+     * This constructor initializes the board and the players and gives the players their pieces
+     * @author sestreit
+     */
     public JuniorMode(String namePlayer1, boolean player1Bot, 
                       String namePlayer2, boolean player2Bot) {
         this.board = new JuniorBoard(); 

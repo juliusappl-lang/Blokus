@@ -1,4 +1,6 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.exceptions;
 
 public class IllegalIdExeption extends RuntimeException {

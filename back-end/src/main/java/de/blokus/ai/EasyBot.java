@@ -1,12 +1,14 @@
-//@author sestreit
+/**
+ * This bot represents an easy difficulty by selecting
+ * a random move from the list of all legal moves.
+ * @author sestreit
+ */
 package de.blokus.ai;
 
 import de.blokus.game.AbstractBoard;
 import de.blokus.game.Player;
 import java.util.List;
 
-/*This bot represents an easy difficulty by selecting
-a random move from the list of all legal moves.*/
 public class EasyBot implements BlokusBot {
     
     @Override

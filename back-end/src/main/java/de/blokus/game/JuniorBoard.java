@@ -1,4 +1,6 @@
-// @author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.game;
 
 import de.blokus.exceptions.IllegalColorException;
@@ -22,8 +24,10 @@ public class JuniorBoard extends AbstractBoard {
         return BlokusMode.JUNIOR;   
     }
 
-    // @author sestreit
-    // This method returns the starting coordinates for each player (color)
+    /**
+     * This method returns the starting coordinates for each player (color)
+     * @author sestreit
+     */
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         switch (color) {
@@ -35,9 +39,12 @@ public class JuniorBoard extends AbstractBoard {
                 throw new IllegalColorException("Unsupported color in Junior mode: " + color);
         }
     }
-    // @author sestreit
-    // Creates a deep copy of this board so the AI can simulate moves without
-    // changing the real game state.
+    
+    /**
+     * Creates a deep copy of this board so the AI can simulate moves without
+     * changing the real game state.
+     * @author sestreit
+     */
     public AbstractBoard cloneBoard() {
         JuniorBoard clonedBoard = new JuniorBoard();
         for(int i = 0;i < sizeX;i++){
