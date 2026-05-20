@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
 
 import de.blokus.game.Piece;
 import de.blokus.game.Shape;
@@ -109,8 +110,11 @@ public class GameScreenController extends BaseGameController {
             startGameStatePolling();
         });
     }
-    // @author sagarip
-    // Clears the cached board occupancy arrays before loading or rebuilding the game state.
+    /**
+     * Clears the cached board occupancy arrays before loading or rebuilding the game state.
+     *
+     * @author sagarip
+     */
     private void resetOccupiedArrays() {
         for (int row = 0; row < MAX_BOARD_SIZE; row++) {
             for (int col = 0; col < MAX_BOARD_SIZE; col++) {
@@ -120,8 +124,11 @@ public class GameScreenController extends BaseGameController {
         }
     }
 
-    // @author sagarip
-    // Applies the current session mode to the board size.
+    /**
+     * Applies the current session mode to the board size.
+     *
+     * @author sagarip
+     */
     private void configureMode() {
         if (isJuniorMode() || isDuoMode()) {
             boardSize = 14;
@@ -780,8 +787,11 @@ public class GameScreenController extends BaseGameController {
         return true;
     }
 
-    // @author sagarip
-    // Redraws the board from the game state returned by the server.
+    /**
+     * Redraws the board from the game state returned by the server.
+     *
+     * @author sagarip
+     */
     private void renderGameState(GameStateResponse response) {
         if (response == null || response.getOccupiedCells() == null) return;
 
@@ -902,7 +912,10 @@ public class GameScreenController extends BaseGameController {
     }
 
 
-    // @author sagarip / @author juliappl
+    /**
+     * @author sagarip
+     * @author juliappl
+     */
     @Override @FXML
     protected void onConfirmButtonClicked() {
         if (!hasPendingPlacement()) { turnLabel.setText("Select and place a piece first"); return; }
@@ -931,7 +944,7 @@ public class GameScreenController extends BaseGameController {
                 de.blokus.gui.Toast.showError(rootPane, "Invalid move - " + response.getMessage());
             }
         } catch (Exception e) {
-            e.printStackTrace(); 
+            LOGGER.log(Level.WARNING, "Could not send move", e);
             turnLabel.setText("Could not send move");
         }
     }
@@ -1304,17 +1317,27 @@ public class GameScreenController extends BaseGameController {
     private boolean isInsideBoard(int row, int col) { return row >= 0 && row < boardSize && col >= 0 && col < boardSize; }
 
 
-    // @author sagarip
-    // Loads the first server snapshot for the current game.
+    /**
+     * Loads the first server snapshot for the current game.
+     *
+     * @author sagarip
+     */
     private void loadInitialGameStateFromBackend() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank()) return;
-        try { renderGameState(new AuthService().getGameState(gameId)); }
-        catch (Exception e) { e.printStackTrace(); turnLabel.setText("Could not load game state"); }
+        try {
+            renderGameState(new AuthService().getGameState(gameId));
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Could not load game state", e);
+            turnLabel.setText("Could not load game state");
+        }
     }
 
-    // @author sagarip
-    // Updates the turn controls from the latest server state.
+    /**
+     * Updates the turn controls from the latest server state.
+     *
+     * @author sagarip
+     */
     private void updateTurnLabelFromGameState(GameStateResponse response) {
         String me = SessionStore.getCurrentUsername(), current = response.getCurrentPlayer();
         myTurn = current != null && current.equals(me);
@@ -1333,8 +1356,12 @@ public class GameScreenController extends BaseGameController {
         updateTimerLabel(lastKnownRemainingSeconds);
     }
 
-    // @author sagarip and @author sestreit
-    // Keeps the local game screen in sync with the server.
+    /**
+     * Keeps the local game screen in sync with the server.
+     *
+     * @author sagarip
+     * @author sestreit
+     */
     private void startGameStatePolling() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank() || gameStatePolling != null) return;
@@ -1343,8 +1370,11 @@ public class GameScreenController extends BaseGameController {
             if (hasPendingPlacement() || activeDragPieceId != null) return;
             String id = SessionStore.getCurrentGameId();
             if (id == null || id.isBlank()) return;
-            try { renderGameState(new AuthService().getGameState(id)); }
-            catch (Exception ex) { System.out.println("Could not refresh game state: " + ex.getMessage()); }
+            try {
+                renderGameState(new AuthService().getGameState(id));
+            } catch (Exception ex) {
+                LOGGER.log(Level.FINE, "Could not refresh game state", ex);
+            }
             pollChatMessages(lastSeenChatCount);
         }));
         gameStatePolling.setCycleCount(Animation.INDEFINITE);
@@ -1366,8 +1396,11 @@ public class GameScreenController extends BaseGameController {
         if (timerCountdown  != null) { timerCountdown.stop();  timerCountdown  = null; }
     }
 
-    // @author sagarip
-    // Converts the pending placement into cells for the server request.
+    /**
+     * Converts the pending placement into cells for the server request.
+     *
+     * @author sagarip
+     */
     private List<PlacedCell> buildPendingMoveCells() {
         List<PlacedCell> cells = new ArrayList<>();
         if (!hasPendingPlacement()) return cells;

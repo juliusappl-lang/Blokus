@@ -3,6 +3,8 @@ package de.blokus.network.server;
 import de.blokus.network.utils.SecurityUtils;
 import de.blokus.shared.User;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -17,6 +19,8 @@ import javax.ws.rs.core.Response;
 @Path("/users")
 public class UserResource {
 
+    private static final Logger LOG = Logger.getLogger(UserResource.class.getName());
+
     // Only one database manager for web requests.
     private final UserRepository repository = UserRepository.getDatabaseInstance();
 
@@ -29,8 +33,7 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON) // Server gets json data from client.
     @Produces(MediaType.APPLICATION_JSON)
     public Response register(User inputUser) throws Exception {
-        System.out.println("/users/register called for: " + inputUser.getUsername());
-        System.out.println("Register endpoint reached for user: " + inputUser.getUsername());
+        LOG.log(Level.INFO, "Register endpoint reached for user: {0}", inputUser.getUsername());
 
         // check if user already exists, conflict 409 error else
 
@@ -69,18 +72,16 @@ public class UserResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public Response login(User credentials) throws Exception {
-        // Log the attempt.
-        System.out.println("\n[LOGIN DEBUG] Attempting login for: " + credentials.getUsername());
+        LOG.log(Level.INFO, "Login attempt for user: {0}", credentials.getUsername());
 
         // Fetch user from the SQL database.
         User existingUser = repository.findByUsername(credentials.getUsername());
 
         // CHECK: Did the repository find a user?
         if (existingUser == null) {
-            System.out.println(
-                    "[LOGIN DEBUG] FAILURE: Username '"
-                            + credentials.getUsername()
-                            + "' not found in database.");
+            LOG.log(Level.INFO,
+                    "Login failed: username ''{0}'' not found",
+                    credentials.getUsername());
             return Response.status(Response.Status.UNAUTHORIZED)
                         .entity("{\"error\": \"User not found\"}")
                         .build();
@@ -90,23 +91,15 @@ public class UserResource {
         String storedHash = existingUser.getPasswordHash();
         String inputPlainPassword = credentials.getPasswordHash();
 
-        System.out.println("[LOGIN DEBUG] User found: " + existingUser.getUsername());
-        System.out.println(
-                "[LOGIN DEBUG] Stored Hash from DB: "
-                        + (storedHash != null ? storedHash : "NULL!"));
-        System.out.println("[LOGIN DEBUG] Input Password from GUI: " + inputPlainPassword);
-
-        // Verify the password
+        // Verify the password (no password / hash data is logged for security reasons).
         boolean isMatch = false;
         try {
             if (storedHash != null) {
                 isMatch = SecurityUtils.verifyPassword(inputPlainPassword, storedHash);
             }
         } catch (Exception e) {
-            System.err.println("[LOGIN DEBUG] EXCEPTION during verification: " + e.getMessage());
+            LOG.log(Level.WARNING, "Password verification threw an exception", e);
         }
-
-        System.out.println("[LOGIN DEBUG] Password Match Result: " + isMatch);
 
         // Checks for active user account and evaluates the result.
         if (isMatch) {
@@ -115,10 +108,7 @@ public class UserResource {
                                .entity("{\"error\": \"User is already logged in\"}")
                                .build();
             }
-            System.out.println(
-                    "[LOGIN DEBUG] SUCCESS: User '"
-                            + existingUser.getUsername()
-                            + "' logged in.");
+            LOG.log(Level.INFO, "Login successful for user: {0}", existingUser.getUsername());
 
             // Null the password hash before sending the user data.
             existingUser.setPasswordHash(null);
@@ -127,10 +117,9 @@ public class UserResource {
             return Response.ok(existingUser).build();
         }
 
-        // Final fallback for 401.
-        System.out.println(
-                "[LOGIN DEBUG] FAILURE: Password mismatch for user: "
-                        + credentials.getUsername());
+        LOG.log(Level.INFO,
+                "Login failed: password mismatch for user {0}",
+                credentials.getUsername());
         return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"Invalid credentials\"}")
                     .build();
@@ -142,7 +131,7 @@ public class UserResource {
     @Path("/preferences/{userId}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getUserPreferences(@PathParam("userId") int userId) throws Exception {
-        System.out.println("Preferences endpoint reached for userId: " + userId);
+        LOG.log(Level.FINE, "Preferences endpoint reached for userId: {0}", userId);
 
         User preferences = repository.getUserPreferencesById(userId);
         if (preferences != null) {
@@ -264,7 +253,7 @@ public class UserResource {
     @Path("/{userId}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response deleteUser(@PathParam("userId") int userId) throws Exception {
-        System.out.println("Delete account requested for userId: " + userId);
+        LOG.log(Level.INFO, "Delete account requested for userId: {0}", userId);
         boolean deleted = repository.deleteUser(userId);
         if (deleted) {
             return Response.ok("{\"message\": \"Account deleted successfully\"}").build();

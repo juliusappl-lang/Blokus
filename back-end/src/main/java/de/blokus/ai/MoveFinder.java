@@ -3,12 +3,13 @@
  */
 package de.blokus.ai;
 
-import de.blokus.game.AbstractBoard;
-import de.blokus.game.Player;
-import de.blokus.game.Piece;
-import de.blokus.game.Shape;
 import java.util.ArrayList;
 import java.util.List;
+
+import de.blokus.game.AbstractBoard;
+import de.blokus.game.Piece;
+import de.blokus.game.Player;
+import de.blokus.game.Shape;
 
 public class MoveFinder {
 

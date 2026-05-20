@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
 
 import de.blokus.game.Point;
 import de.blokus.gui.service.AuthService;
@@ -732,7 +733,7 @@ public class TrigonGameScreenController extends BaseGameController {
                 de.blokus.gui.Toast.showError(rootPane, "Invalid move - " + response.getMessage());
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Could not send move", e);
             turnLabel.setText("Could not send move");
         }
     }
@@ -1517,7 +1518,8 @@ public class TrigonGameScreenController extends BaseGameController {
         /**
          * Returns a new {@link TrigonPieceShape} rotated 60° counter-clockwise.
          *
-         * @author sestreit, @author sagarip
+         * @author sestreit
+         * @author sagarip
          */
         TrigonPieceShape rotate() {
             List<RotatedCell> rotatedCells = new ArrayList<>(points.size());
@@ -1898,7 +1900,7 @@ public class TrigonGameScreenController extends BaseGameController {
         try {
             renderGameState(new AuthService().getGameState(gameId));
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Could not load game state", e);
             turnLabel.setText("Could not load game state");
         }
     }
@@ -1949,7 +1951,7 @@ public class TrigonGameScreenController extends BaseGameController {
             try {
                 renderGameState(new AuthService().getGameState(gameId));
             } catch (Exception ex) {
-                System.out.println("Could not refresh trigon state: " + ex.getMessage());
+                LOGGER.log(Level.FINE, "Could not refresh trigon state", ex);
             }
             pollChatMessages(lastSeenChatCount);
         }));

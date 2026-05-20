@@ -22,6 +22,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Manages one running game session, including turns, timers, bots and leave handling.
@@ -31,6 +33,9 @@ import java.util.concurrent.TimeUnit;
  * @author sestreit
  */
 public class GameSession {
+
+    private static final Logger LOG = Logger.getLogger(GameSession.class.getName());
+
     private static final long TURN_TIMEOUT_SECONDS = 60;
 
     private final String gameId;
@@ -351,7 +356,7 @@ public class GameSession {
                 return piece.isPlaced() ? null : piece;
             }
         } catch (NumberFormatException e) {
-            System.err.println("Invalid pieceId format: " + pieceId);
+            LOG.log(Level.WARNING, "Invalid pieceId format: {0}", pieceId);
         }
 
         return null;
@@ -440,9 +445,9 @@ public class GameSession {
             return;
         }
 
-        System.out.println(
-                "[TIMER] Turn timeout for player: " + current.getName()
-                        + " - EasyBot takes over");
+        LOG.log(Level.INFO,
+                "Turn timeout for player {0} — EasyBot takes over",
+                current.getName());
 
         EasyBot bot = new EasyBot();
         if (!(gameController.getBoard() instanceof AbstractBoard abstractBoard)) {

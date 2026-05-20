@@ -2,13 +2,16 @@ package de.blokus.network.server;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-
+import java.util.logging.Level;
+import java.util.logging.Logger;
 /**
  * Deletes all active login entries from the database.
  *
  * @author sagarip
  */
 public class ClearActiveLoginsTool {
+
+    private static final Logger LOG = Logger.getLogger(ClearActiveLoginsTool.class.getName());
 
     /**
      * Clears all active login entries from the database for maintenance or testing.
@@ -22,10 +25,10 @@ public class ClearActiveLoginsTool {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.execute();
-            System.out.println("Active logins cleared.");
+            LOG.info("Active logins cleared.");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to clear active logins", e);
         }
     }
 }

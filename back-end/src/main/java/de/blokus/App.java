@@ -1,11 +1,20 @@
 package de.blokus;
 
-// @author sagarip
-// Provides the console entry point for the backend module.
+import java.util.logging.Logger;
+
+/**
+ * Placeholder entry point left over from the Maven archetype.
+ *
+ * <p>The real backend entry point lives in
+ * {@link de.blokus.network.server.ServerLauncher}.
+ *
+ * @author sagarip
+ */
 public class App {
-    // @author sagarip
-    // Starts the simple console application entry point.
+
+    private static final Logger LOG = Logger.getLogger(App.class.getName());
+
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        LOG.info("blokus-backend placeholder main — use ServerLauncher to start the server.");
     }
 }

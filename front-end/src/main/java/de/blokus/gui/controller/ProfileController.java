@@ -9,6 +9,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Base64;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -38,6 +40,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class ProfileController {
+
+    private static final Logger LOG = Logger.getLogger(ProfileController.class.getName());
 
     @FXML private StackPane rootPane;
     @FXML private ImageView backgroundImage;
@@ -276,12 +280,14 @@ public class ProfileController {
 	private void saveThemeToDatabase(int themeIndex) {
 		Integer userId = SessionStore.getCurrentUserId();
 		if (userId == null) {
-			System.err.println("User ID not available");
+			LOG.warning("User ID not available when saving theme");
 			return;
 		}
 
 		try {
-			System.out.println("Saving theme for userId=" + userId + ", themeIndex=" + themeIndex);
+			LOG.log(Level.FINE,
+					"Saving theme for userId={0}, themeIndex={1}",
+					new Object[] {userId, themeIndex});
 
 			HttpClient client = HttpClient.newHttpClient();
 			String url = NetworkManager.getBaseUrl() + "/users/update-theme/" + userId;
@@ -307,13 +313,12 @@ public class ProfileController {
 
 			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
 			if (resp.statusCode() == 200) {
-				System.out.println(" Theme saved to database: themeIndex=" + themeIndex);
+				LOG.log(Level.FINE, "Theme saved to database: themeIndex={0}", themeIndex);
 			} else {
-				System.err.println("Failed to save theme: " + resp.statusCode());
+				LOG.log(Level.WARNING, "Failed to save theme: status {0}", resp.statusCode());
 			}
 		} catch (Exception e) {
-			System.err.println("Error saving theme to database: " + e.getMessage());
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Error saving theme to database", e);
 		}
 	}
 	
@@ -339,7 +344,7 @@ public class ProfileController {
 			
 			saveAvatarToDatabase(avatarIndex);
 		} catch (Exception e) {
-			System.err.println("Error loading avatar with index: " + avatarIndex);
+			LOG.log(Level.WARNING, "Error loading avatar with index: " + avatarIndex, e);
 		}
 	}
 
@@ -347,12 +352,14 @@ public class ProfileController {
 	private void saveAvatarToDatabase(int avatarIndex) {
 		Integer userId = SessionStore.getCurrentUserId();
 		if (userId == null) {
-			System.err.println("User ID not available");
+			LOG.warning("User ID not available when saving avatar");
 			return;
 		}
 
 		try {
-			System.out.println("Saving avatar for userId=" + userId + ", avatarIndex=" + avatarIndex);
+			LOG.log(Level.FINE,
+					"Saving avatar for userId={0}, avatarIndex={1}",
+					new Object[] {userId, avatarIndex});
 
 			HttpClient client = HttpClient.newHttpClient();
 			String url = NetworkManager.getBaseUrl() + "/users/update-avatar/" + userId;
@@ -378,13 +385,12 @@ public class ProfileController {
 
 			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
 			if (resp.statusCode() == 200) {
-				System.out.println("✓ Avatar saved to database: avatarIndex=" + avatarIndex);
+				LOG.log(Level.FINE, "Avatar saved to database: avatarIndex={0}", avatarIndex);
 			} else {
-				System.err.println("Failed to save avatar: " + resp.statusCode());
+				LOG.log(Level.WARNING, "Failed to save avatar: status {0}", resp.statusCode());
 			}
 		} catch (Exception e) {
-			System.err.println("Error saving avatar to database: " + e.getMessage());
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Error saving avatar to database", e);
 		}
 	}
 
@@ -403,7 +409,7 @@ public class ProfileController {
 			Stage stage = SceneManager.getStage(rootPane);
 			SceneManager.switchTo(stage, "HomeView.fxml");
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Failed to navigate to HomeView", e);
 		}
 	}
 	//@author sdyulger
@@ -413,7 +419,7 @@ public class ProfileController {
 		DeleteAccountDialog.show(rootPane, () -> {
 			Integer userId = SessionStore.getCurrentUserId();
 			if (userId == null) {
-				System.err.println("No user ID in session.");
+				LOG.warning("No user ID in session — cannot delete account.");
 				return;
 			}
 
@@ -435,21 +441,23 @@ public class ProfileController {
 				HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
 
 				if (resp.statusCode() == 200) {
-					System.out.println("Account deleted successfully.");
+					LOG.info("Account deleted successfully.");
 					SessionStore.clear();
 					Stage stage = SceneManager.getStage(rootPane);
 					javafx.application.Platform.runLater(() -> {
 						try {
 							SceneManager.switchTo(stage, "WelcomeView.fxml");
 						} catch (IOException e) {
-							e.printStackTrace();
+							LOG.log(Level.WARNING, "Failed to navigate to WelcomeView", e);
 						}
 					});
 				} else {
-					System.err.println("Failed to delete account: " + resp.statusCode());
+					LOG.log(Level.WARNING,
+							"Failed to delete account: status {0}",
+							resp.statusCode());
 				}
 			} catch (Exception e) {
-				System.err.println("Error deleting account: " + e.getMessage());
+				LOG.log(Level.WARNING, "Error deleting account", e);
 			}
 		});
 	}
@@ -462,7 +470,7 @@ public class ProfileController {
 	private void onSaveChangesClicked() {
 		Integer userId = SessionStore.getCurrentUserId();
 		if (userId == null) {
-			System.err.println("User ID not available");
+			LOG.warning("User ID not available when saving changes");
 			Toast.showError(rootPane, "Error: User ID not available");
 			return;
 		}
@@ -508,7 +516,7 @@ public class ProfileController {
 
 			Toast.showSuccess(rootPane, "Changes saved successfully!");
 		} catch (Exception e) {
-			System.err.println("Error saving changes: " + e.getMessage());
+			LOG.log(Level.WARNING, "Error saving changes", e);
 			Toast.showError(rootPane, "Error saving changes");
 		}
 	}
@@ -543,13 +551,12 @@ public class ProfileController {
 
 			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
 			if (resp.statusCode() == 200) {
-				System.out.println("✓ Username saved to database: " + newUsername);
+				LOG.log(Level.FINE, "Username saved to database: {0}", newUsername);
 			} else {
-				System.err.println("Failed to save username: " + resp.statusCode());
+				LOG.log(Level.WARNING, "Failed to save username: status {0}", resp.statusCode());
 			}
 		} catch (Exception e) {
-			System.err.println("Error saving username to database: " + e.getMessage());
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Error saving username to database", e);
 		}
 	}
 
@@ -583,13 +590,12 @@ public class ProfileController {
 
 			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
 			if (resp.statusCode() == 200) {
-				System.out.println("✓ Password saved to database");
+				LOG.fine("Password saved to database");
 			} else {
-				System.err.println("Failed to save password: " + resp.statusCode());
+				LOG.log(Level.WARNING, "Failed to save password: status {0}", resp.statusCode());
 			}
 		} catch (Exception e) {
-			System.err.println("Error saving password to database: " + e.getMessage());
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Error saving password to database", e);
 		}
 	}
 

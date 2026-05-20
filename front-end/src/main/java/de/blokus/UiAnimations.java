@@ -13,9 +13,13 @@ import javafx.scene.media.AudioClip;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import de.blokus.gui.SoundManager;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.util.Duration;
 
 public final class UiAnimations {
+
+    private static final Logger LOG = Logger.getLogger(UiAnimations.class.getName());
 
     /**
      * Private constructor to prevent instantiation of this utility class.
@@ -96,7 +100,7 @@ public final class UiAnimations {
         try {
             return new AudioClip(UiAnimations.class.getResource(path).toExternalForm());
         } catch (Exception e) {
-            System.out.println("Sound not found: " + path);
+            LOG.log(Level.WARNING, "Sound not found: " + path, e);
             return null;
         }
     }

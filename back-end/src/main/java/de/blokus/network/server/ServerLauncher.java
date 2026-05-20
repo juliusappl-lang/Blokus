@@ -1,15 +1,19 @@
 //@author sdyulger
 package de.blokus.network.server;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.websocket.server.ServerContainer;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.servlet.ServletContextHandler;
 import org.eclipse.jetty.servlet.ServletHolder;
-import org.glassfish.jersey.servlet.ServletContainer;
 import org.eclipse.jetty.websocket.jsr356.server.deploy.WebSocketServerContainerInitializer;
-import javax.websocket.server.ServerContainer;
+import org.glassfish.jersey.servlet.ServletContainer;
 
 public class ServerLauncher {
+
+    private static final Logger LOG = Logger.getLogger(ServerLauncher.class.getName());
 
     private static Server server;
 
@@ -18,7 +22,7 @@ public class ServerLauncher {
         try {
             startServer("0.0.0.0", 8080);
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Server failed to start", e);
         }
     }
 
@@ -43,7 +47,7 @@ public class ServerLauncher {
         
         ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
         wsContainer.addEndpoint(WebSocketHandler.class);
-        System.out.println("Initializing server on 0.0.0.0:"  + port);
+        LOG.log(Level.INFO, "Initializing server on 0.0.0.0:{0}", port);
         server.start();
     }
 }

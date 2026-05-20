@@ -3,6 +3,8 @@
 package de.blokus.gui.controller;
 
 import java.util.Random;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
@@ -36,6 +38,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class WelcomeController {
+
+    private static final Logger LOG = Logger.getLogger(WelcomeController.class.getName());
 
     @FXML private StackPane rootpane;
     @FXML private ImageView backgroundimage;
@@ -455,7 +459,7 @@ public class WelcomeController {
                 Stage stage = SceneManager.getStage(rootpane);
                 SceneManager.switchTo(stage, "MainMenuView.fxml");
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LOG.log(Level.WARNING, "Failed to switch to MainMenuView", ex);
             }
         });
 

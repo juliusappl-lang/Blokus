@@ -2,6 +2,8 @@ package de.blokus.gui.controller;
 
 import java.io.IOException;
 import java.util.Random;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.RulesOverlay;
@@ -43,6 +45,8 @@ import javafx.util.Duration;
  */
 // @author juliappl
 public class MainMenuController {
+
+    private static final Logger LOG = Logger.getLogger(MainMenuController.class.getName());
 
     // ── FXML nodes ──
     @FXML private javafx.scene.control.CheckBox beginnerCheckBox;
@@ -210,11 +214,14 @@ public class MainMenuController {
     //  FORM ACTIONS
     // ═══════════════════════════════════════════════════════
 
-    // @author sagarip
-    // Validates the login form and sends the login request to the backend.
+    /**
+     * Validates the login form and sends the login request to the backend.
+     *
+     * @author sagarip
+     */
     @FXML
     private void onLoginSubmit(ActionEvent event) {
-        System.out.println("Login button clicked");
+        LOG.fine("Login button clicked");
 
         String username = loginUsername.getText().trim();
         String password = loginPassword.getText().trim();
@@ -224,7 +231,7 @@ public class MainMenuController {
             return;
         }
 
-        System.out.println("Sending login request for: " + username);
+        LOG.log(Level.FINE, "Sending login request for: {0}", username);
 
         new Thread(() -> {
             try {
@@ -235,37 +242,39 @@ public class MainMenuController {
                         Stage stage = SceneManager.getStage(contentCard);
                         SceneManager.switchTo(stage, "HomeView.fxml");
                     } catch (IOException e) {
-                        e.printStackTrace();
-                        System.out.println("Failed to open the home screen.");
+                        LOG.log(Level.WARNING, "Failed to open the home screen", e);
                     }
                 });
 
             } catch (AuthenticationException e) {
                 Platform.runLater(() -> {
-                    System.out.println(e.getMessage());
+                    LOG.log(Level.FINE, "Authentication failed: {0}", e.getMessage());
                     de.blokus.gui.Toast.showError(rootPane, e.getMessage());
                     shakeNode(loginPassword);
                 });
             } catch (IOException e) {
                 Platform.runLater(() -> {
-                    e.printStackTrace();
+                    LOG.log(Level.WARNING,
+                            "Server is unreachable or returned an invalid response", e);
                     de.blokus.gui.Toast.showError(rootPane,
                     "Server is unreachable or returned an invalid response.");
-                    System.out.println("Server is unreachable or returned an invalid response.");
                 });
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 Platform.runLater(() ->
-                        System.out.println("Login request was interrupted."));
+                        LOG.fine("Login request was interrupted."));
             }
         }).start();
     }
 
-    // @author sagarip
-    // Validates the registration form and sends a register request to the backend.
+    /**
+     * Validates the registration form and sends a register request to the backend.
+     *
+     * @author sagarip
+     */
     @FXML
     private void onRegisterSubmit(ActionEvent event) {
-        System.out.println("Register button clicked");
+        LOG.fine("Register button clicked");
 
         String username = registerUsername.getText().trim();
         String password = registerPassword.getText().trim();
@@ -275,12 +284,12 @@ public class MainMenuController {
             return;
         }
 
-        if (password.length() < 6){
+        if (password.length() < 6) {
             de.blokus.gui.Toast.showError(rootPane, "Password must be at least 6 characters.");
             shakeNode(registerPassword);
             return;
         }
-        System.out.println("Sending register request for: " + username);
+        LOG.log(Level.FINE, "Sending register request for: {0}", username);
 
         new Thread(() -> {
             try {
@@ -290,26 +299,24 @@ public class MainMenuController {
                     onTabLoginClicked(null);
                     de.blokus.gui.Toast.showSuccess(rootPane,
                             "Account created — you can now log in!");
-                    if (beginnerCheckBox != null && beginnerCheckBox.isSelected()){
+                    if (beginnerCheckBox != null && beginnerCheckBox.isSelected()) {
                         RulesOverlay.getInstance().show(rootPane);
                     }
-                }); 
+                });
 
             } catch (AuthenticationException e) {
                 Platform.runLater(() -> {
-                    System.out.println(e.getMessage());
+                    LOG.log(Level.FINE, "Registration rejected: {0}", e.getMessage());
                     de.blokus.gui.Toast.showError(rootPane, e.getMessage());
                     shakeNode(registerUsername);
                 });
             } catch (IOException e) {
-                Platform.runLater(() -> {
-                    e.printStackTrace();
-                    System.out.println("Server is unreachable or returned an invalid response.");
-                });
+                Platform.runLater(() -> LOG.log(Level.WARNING,
+                        "Server is unreachable or returned an invalid response", e));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 Platform.runLater(() ->
-                        System.out.println("Registration request was interrupted."));
+                        LOG.fine("Registration request was interrupted."));
             }
         }).start();
     }
@@ -449,8 +456,11 @@ public class MainMenuController {
         });
         settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
-    // @author sagarip
-    // Plays a short horizontal shake animation to highlight invalid input.
+    /**
+     * Plays a short horizontal shake animation to highlight invalid input.
+     *
+     * @author sagarip
+     */
     private void shakeNode(javafx.scene.Node node) {
         TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);

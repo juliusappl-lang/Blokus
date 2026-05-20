@@ -6,6 +6,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Manages database connectivity and schema initialization for the Turso database.
@@ -13,6 +15,8 @@ import java.util.Properties;
  * @author sdyulger
  */
 public class DatabaseManager {
+
+    private static final Logger LOG = Logger.getLogger(DatabaseManager.class.getName());
 
     private static final String URL;
     private static final String TOKEN;
@@ -70,15 +74,15 @@ public class DatabaseManager {
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
             stmt.execute(activeLoginsSql);
-            System.out.println("Database initialized successfully.");
+            LOG.info("Database initialized successfully.");
 
             try (PreparedStatement pstmt = conn.prepareStatement(cleanUp)) {
                 pstmt.setLong(1, serverStartTime);
                 pstmt.execute();
-                System.out.println("Inactive logins cleared");
+                LOG.info("Inactive logins cleared");
             }
         } catch (Exception e) {
-            System.err.println("DB Initialization failed: " + e.getMessage());
+            LOG.log(Level.SEVERE, "Database initialization failed", e);
         }
     }
 }

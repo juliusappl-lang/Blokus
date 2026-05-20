@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
@@ -48,6 +50,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class JuniorGameScreenController {
+
+    private static final Logger LOG = Logger.getLogger(JuniorGameScreenController.class.getName());
 
     private static final int BOARD_SIZE = 14;
     private static final int PALETTE_CELL_SIZE = 28;
@@ -160,7 +164,9 @@ public class JuniorGameScreenController {
         String[] sessionNames = null;
         try {
             sessionNames = SessionStore.getPlayerNames();
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            // Session may not be ready yet; fall back to default names below.
+        }
 
         String me = de.blokus.gui.service.SessionStore.getCurrentUsername();
         for (int i = 0; i < PLAYER_COUNT; i++) {
@@ -1165,7 +1171,9 @@ public class JuniorGameScreenController {
                 chatScrollPane.setVvalue(1.0);
             }
             chatMessagesBox.layout();
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            // Chat layout refresh is best-effort and safe to ignore.
+        }
     }
 
     /**
@@ -1205,7 +1213,7 @@ public class JuniorGameScreenController {
                 SceneManager.switchTo(stage, "EndGameView.fxml");
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Failed to navigate to end-game view", e);
         }
     }
 
@@ -1221,7 +1229,7 @@ public class JuniorGameScreenController {
         try {
             SceneManager.switchTo(stage, "LobbyView.fxml");
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Failed to navigate to LobbyView", e);
         }
     }
 
@@ -1325,6 +1333,7 @@ public class JuniorGameScreenController {
                     finishGame();
                 }
             } catch (Exception ex) {
+                LOG.log(Level.FINE, "Game state poll failed; will retry on next tick", ex);
             }
         }));
         gameStatePolling.setCycleCount(Animation.INDEFINITE);

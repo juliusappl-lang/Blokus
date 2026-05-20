@@ -1,15 +1,21 @@
 package de.blokus.network.server;
 
-import de.blokus.shared.User;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import de.blokus.shared.User;
 
 // @author sdyulger
 public class UserRepository {
+
+    private static final Logger LOG = Logger.getLogger(UserRepository.class.getName());
+
     private static UserRepository instance;
 
     public static UserRepository getDatabaseInstance() {
@@ -37,8 +43,7 @@ public class UserRepository {
             pstmt.execute();
             return true;
         } catch (SQLException e) {
-            System.err.println("Database Error: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to add user", e);
             return false;
         }
     }
@@ -64,7 +69,7 @@ public class UserRepository {
                 );
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to query user by username", e);
         }
         return null;
     }
@@ -91,7 +96,7 @@ public class UserRepository {
                 return user;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to query user preferences", e);
         }
         return null;
     }
@@ -110,13 +115,17 @@ public class UserRepository {
             pstmt.execute();
             return true;
         } catch (SQLException e) {
-            System.err.println("Database Error updating avatar: " + e.getMessage());
+            LOG.log(Level.SEVERE, "Failed to update avatar index", e);
             return false;
         }
     }
 
-    // Updates theme index for a user
-    // author: lohuber
+    
+  /**
+     * Updates theme index for a user
+     *
+     * @author lohuber
+     */
     public boolean updateThemeIndex(int userId, int themeIndex) throws Exception {
         String sql = "UPDATE users SET themeIndex = ? WHERE playerID = ?";
 
@@ -129,11 +138,11 @@ public class UserRepository {
             pstmt.execute();
             return true;
         } catch (SQLException e) {
-            System.err.println("Database Error updating theme: " + e.getMessage());
+            LOG.log(Level.SEVERE, "Failed to update theme index", e);
             return false;
         }
     }
-    
+
     // @author sdyulger
     public boolean deleteUser(int id) throws Exception {
         String sql = "DELETE FROM users WHERE playerID = ?";
@@ -143,8 +152,7 @@ public class UserRepository {
             pstmt.execute();
             return true;
         } catch (SQLException e) {
-            System.err.println("Failed to delete user: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to delete user", e);
             return false;
         }
     }
@@ -176,7 +184,7 @@ public class UserRepository {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to mark user as logged in", e);
             return false;
         }
     }
@@ -192,11 +200,10 @@ public class UserRepository {
             pstmt.setString(1, username.trim().toLowerCase());
             pstmt.execute();
 
-            System.out.println("[ACTIVE LOGIN] logged out: " + username);
+            LOG.log(Level.INFO, "Active login removed for user: {0}", username);
 
         } catch (Exception e) {
-            System.err.println("[ACTIVE LOGOUT ERROR] " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to remove active login entry", e);
         }
     }
 
@@ -216,7 +223,7 @@ public class UserRepository {
             pstmt.execute();
             return true;
         } catch (SQLException e) {
-            System.err.println("Database Error updating username: " + e.getMessage());
+            LOG.log(Level.SEVERE, "Failed to update username", e);
             return false;
         }
     }
@@ -230,14 +237,14 @@ public class UserRepository {
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setString(1, newPasswordHash);
             pstmt.setInt(2, userId);
-            
+
             pstmt.execute();
             return true;
         } catch (SQLException e) {
-            System.err.println("Database Error updating password: " + e.getMessage());
+            LOG.log(Level.SEVERE, "Failed to update password", e);
             return false;
         }
     }
@@ -264,8 +271,7 @@ public class UserRepository {
                 leaderboard.add(user);
             }
         } catch (SQLException e) {
-            System.err.println("Database Error fetching leaderboard: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to fetch leaderboard", e);
         }
         return leaderboard;
     }
@@ -279,15 +285,11 @@ public class UserRepository {
 
             pstmt.setInt(1, userId);
             pstmt.execute();
-            System.out.println("[WIN-DB] incrementWins userId=" + userId + " executed.");
+            LOG.log(Level.FINE, "incrementWins executed for userId: {0}", userId);
             return true;
 
         } catch (SQLException e) {
-            System.err.println("[WIN-DB] incrementWins userId=" + userId
-                    + " threw SQLException: " + e.getMessage()
-                    + " | SQLState=" + e.getSQLState()
-                    + " | errorCode=" + e.getErrorCode());
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Failed to increment wins for userId " + userId, e);
             return false;
         }
     }
