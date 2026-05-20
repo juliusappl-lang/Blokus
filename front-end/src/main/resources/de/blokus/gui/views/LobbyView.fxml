@@ -80,14 +80,14 @@
                                         <VBox fx:id="normalModeBox" spacing="12.0">
                                             <children>
                                                 <Label styleClass="lobby-field-label" text="Game Mode" />
-                                                <ComboBox fx:id="modeCombo" maxWidth="Infinity" styleClass="lobby-glass-combo" />
+                                                <ComboBox fx:id="modeCombo" prefWidth="320.0" maxWidth="320.0" styleClass="lobby-glass-combo" />
                                             </children>
                                         </VBox>
 
                                         <VBox spacing="12.0">
                                             <children>
                                                 <Label styleClass="lobby-field-label" text="Bot Difficulty" />
-                                                <ComboBox fx:id="botDifficultyCombo" maxWidth="Infinity" styleClass="lobby-glass-combo" />
+                                                <ComboBox fx:id="botDifficultyCombo" prefWidth="320.0" maxWidth="320.0" styleClass="lobby-glass-combo" />
                                             </children>
                                         </VBox>
 

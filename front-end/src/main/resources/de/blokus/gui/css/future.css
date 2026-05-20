@@ -206,12 +206,10 @@
 .game-Confirm-Button,
 .game-Rotate-Button,
 .game-Mirror-Button,
-.game-end-button,
 .game-back-btn,
 .trigon-root-pane .game-Confirm-Button,
 .trigon-root-pane .game-Rotate-Button,
 .trigon-root-pane .game-Mirror-Button,
-.trigon-root-pane .game-end-button,
 .trigon-root-pane .game-back-btn,
 .trigon-root-pane .chat-send-button,
 .lobby-settings-button,
@@ -320,8 +318,6 @@
 .join-back-button,
 .join-backToMenu-button,
 .lobby-back-button,
-.game-end-button,
-.trigon-root-pane .game-end-button,
 .game-back-btn,
 .trigon-root-pane .game-back-btn,
 .button-continue-glass {
@@ -345,12 +341,10 @@
 .game-Confirm-Button:hover,
 .game-Rotate-Button:hover,
 .game-Mirror-Button:hover,
-.game-end-button:hover,
 .game-back-btn:hover,
 .trigon-root-pane .game-Confirm-Button:hover,
 .trigon-root-pane .game-Rotate-Button:hover,
 .trigon-root-pane .game-Mirror-Button:hover,
-.trigon-root-pane .game-end-button:hover,
 .trigon-root-pane .game-back-btn:hover,
 .trigon-root-pane .chat-send-button:hover,
 .lobby-settings-button:hover,
@@ -390,7 +384,6 @@
 .game-Confirm-Button:pressed,
 .game-Rotate-Button:pressed,
 .game-Mirror-Button:pressed,
-.game-end-button:pressed,
 .game-back-btn:pressed,
 .lobby-settings-button:pressed,
 .lobby-back-button:pressed,
@@ -543,13 +536,6 @@
     -fx-effect:
         dropshadow(gaussian, rgba(0, 243, 255, 0.34), 14, 0.26, 0, 0),
         dropshadow(gaussian, rgba(0,0,0,0.42), 8, 0.16, 0, 2);
-}
-
-.game-move-error-label {
-    -fx-text-fill: #ff7aa8;
-    -fx-background-color: rgba(255, 0, 93, 0.16);
-    -fx-border-color: rgba(255, 0, 93, 0.72);
-    -fx-effect: dropshadow(gaussian, rgba(255, 0, 93, 0.35), 12, 0.20, 0, 0);
 }
 
 .round-transition-subtitle {

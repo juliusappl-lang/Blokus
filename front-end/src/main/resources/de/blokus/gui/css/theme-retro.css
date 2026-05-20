@@ -200,7 +200,6 @@
 .profile-changeAvatarButton,
 .profile-cancelButton,
 .home-acc-button,
-.game-end-button,
 .game-back-btn {
     -fx-font-family: "Courier New";
     -fx-background-color: #000000;
@@ -325,19 +324,6 @@
 .game-timer-label {
     -fx-font-family: "Courier New";
     -fx-font-weight: 700;
-}
-
-.game-move-error-label {
-    -fx-font-family: "Courier New";
-    -fx-text-fill: #ff003c;
-    -fx-font-weight: bold;
-    -fx-padding: 8 12;
-    -fx-background-color: rgba(255,0,60,0.15);
-    -fx-border-color: #ff003c;
-    -fx-border-width: 1.5;
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
-    -fx-effect: dropshadow(gaussian, rgba(255,0,60,0.40), 10, 0.20, 0, 0);
 }
 
 /* -- Game Buttons -------------------------------------------------------------- */

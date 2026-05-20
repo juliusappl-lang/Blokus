@@ -113,7 +113,6 @@
                                 <Region VBox.vgrow="ALWAYS" />
                                 <HBox spacing="10.0" alignment="CENTER">
                                     <children>
-                                        <Button fx:id="endGameButton" text="END GAME" onAction="#onEndGameClicked" styleClass="game-Rotate-Button" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
                                         <Button fx:id="backToLobbyButton" text="BACK TO LOBBY" onAction="#onBackToLobbyClicked" styleClass="game-back-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
                                     </children>
                                 </HBox>

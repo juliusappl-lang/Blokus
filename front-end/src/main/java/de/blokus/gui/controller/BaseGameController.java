@@ -77,7 +77,6 @@ abstract class BaseGameController {
     @FXML protected HBox bot3ScoreRow;
 
     @FXML protected Button backToLobbyButton;
-    @FXML protected Button endGameButton;
     @FXML protected Button rotateButton;
     @FXML protected Button mirrorButton;
     @FXML protected Button confirmButton;
@@ -89,8 +88,6 @@ abstract class BaseGameController {
     @FXML protected Pane ghostLayer;
     @FXML protected Pane placedPiecesLayer;
     @FXML protected Pane dragLayer;
-    @FXML protected Label moveErrorLabel;
-
     protected int localPlayerIndex = 0;
     protected int currentPlayerIndex = 0;
     protected int[] scores = new int[4];
@@ -137,7 +134,7 @@ abstract class BaseGameController {
      * @author juliappl
      */
     protected void setupButtonAnimations() {
-        Button[] btns = { backToLobbyButton, endGameButton, rotateButton,
+        Button[] btns = { backToLobbyButton, rotateButton,
                 mirrorButton, confirmButton, chatSendButton };
         for (Button b : btns) {
             if (b == null) continue;
@@ -471,30 +468,6 @@ abstract class BaseGameController {
      * @author juliappl
      */
     protected abstract void clearDragState();
-
-    /**
-     * Ends the game and navigates to the next screen.
-     * In round mode: records result and either shows the transition screen or the final EndGame.
-     * In normal mode: goes straight to EndGame.
-     *
-     * @author juliappl
-     */
-    @FXML
-    protected void onEndGameClicked() {
-        String gameId = de.blokus.gui.service.SessionStore.getCurrentGameId();
-        if (gameId != null && !gameId.isBlank()) {
-            try {
-                // If in a multiplayer session, notify the server first.
-                // The polling will then pick up the FINISHED status and trigger the transition for everyone.
-                new de.blokus.gui.service.AuthService().endGame(gameId);
-                return;
-            } catch (Exception e) {
-                LOGGER.log(Level.WARNING, "Failed to end game on server", e);
-                // Fallback to local end if server call fails
-            }
-        }
-        triggerGameEndTransition();
-    }
 
     /**
      * Performs the actual UI transition to the endgame or next round screen.

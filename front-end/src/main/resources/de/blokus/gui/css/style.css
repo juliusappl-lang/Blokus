@@ -34,7 +34,6 @@
 .theme-select-btn,
 .game-Confirm-Button,
 .game-Rotate-Button,
-.game-end-button,
 .game-back-btn,
 .endgame-player-name,
 .endgame-player-score,
@@ -983,23 +982,6 @@
 
 }
 
-.game-end-button {
-	-fx-background-color:
-		linear-gradient(to bottom, #fdf0c8 0%, #efcc79 46%, #d9a94e 100%),
-		linear-gradient(to right, rgba(255,255,255,0.32), rgba(255,255,255,0.03));
-	-fx-text-fill: rgba(255, 255, 255, 0.96);
-	-fx-font-size: 12px;
-	-fx-font-weight: bold;
-	-fx-letter-spacing: 1.0px;
-	-fx-padding: 10 16;
-	-fx-background-radius: 18;
-	-fx-border-radius: 18;
-	-fx-border-color: rgba(217,230,246,0.78);
-	-fx-border-width: 1;
-	-fx-cursor: hand;
-	-fx-effect: dropshadow(gaussian, rgba(214, 168, 67, 0.34), 20, 0.16, 0, 6);
-}
-
 .game-back-btn {
 	-fx-background-color: linear-gradient(to bottom, rgba(252, 35, 35, 0.72), rgba(188, 24, 24, 0.82));
     -fx-text-fill: white;
@@ -1781,7 +1763,6 @@
 	-fx-effect: none;
 }
 
-.trigon-root-pane .game-end-button,
 .trigon-root-pane .game-back-btn {
 	-fx-background-color: rgba(255, 255, 255, 0.06);
 	-fx-text-fill: rgba(195, 205, 220, 0.90);
@@ -1879,19 +1860,6 @@
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 2, 2);
-}
-
-.game-move-error-label {
-    -fx-font-family: "Helvetica", "Arial", sans-serif;
-    -fx-text-fill: #ff4a4a;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-padding: 8 12 8 12;
-    -fx-background-color: rgba(255, 74, 74, 0.15);
-    -fx-border-color: #ff4a4a;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
 }
 
 /* Round transition subtitle — used on RoundTransitionView */

@@ -89,7 +89,6 @@ public class JuniorGameScreenController {
     @FXML private HBox player1ScoreRow;
     @FXML private HBox player2ScoreRow;
     @FXML private Button backToLobbyButton;
-    @FXML private Button endGameButton;
     @FXML private Button rotateButton;
     @FXML private Button confirmButton;
     @FXML private Button passButton;
@@ -146,7 +145,6 @@ public class JuniorGameScreenController {
         startTurnCountdown();
         startGameStatePolling();
         UiAnimations.setupButtonHoverAnimation(backToLobbyButton);
-        UiAnimations.setupButtonHoverAnimation(endGameButton);
         UiAnimations.setupButtonHoverAnimation(rotateButton);
         UiAnimations.setupButtonHoverAnimation(confirmButton);
         UiAnimations.setupButtonHoverAnimation(passButton);
@@ -1209,25 +1207,6 @@ public class JuniorGameScreenController {
         } catch (IOException e) {
             e.printStackTrace();
         }
-    }
-
-    /**
-     * Handles the End Game button click by ending the server-side game and finishing locally.
-     *
-     * @author lohuber
-     */
-    @FXML
-    private void onEndGameClicked() {
-        String gameId = de.blokus.gui.service.SessionStore.getCurrentGameId();
-        if (gameId != null && !gameId.isBlank()) {
-            try {
-                new de.blokus.gui.service.AuthService().endGame(gameId);
-                return;
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        finishGame();
     }
 
     /**
