@@ -222,8 +222,11 @@ public class LobbyController {
         loadAndDisplayLobbyId();
     }
 
-    // @author sagarip
-    // Starts a refresh loop so the lobby can show the newest server state.
+    /**
+     * Starts a refresh loop so the lobby can show the newest server state.
+     *
+     * @author sagarip
+     */
     private void startLobbyRefresh() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -239,8 +242,11 @@ public class LobbyController {
         lobbyRefreshTimeline.play();
     }
 
-    // @author sagarip
-    // Loads the current lobby and chat state from the server.
+    /**
+     * Loads the current lobby and chat state from the server.
+     *
+     * @author sagarip
+     */
     private void refreshLobbyFromServer() {
         String lobbyId = SessionStore.getCurrentLobbyId();
 
@@ -292,8 +298,11 @@ public class LobbyController {
         }
     }
 
-    // @author sagarip
-    // Copies the server lobby data into the local player slots.
+    /**
+     * Copies the server lobby data into the local player slots.
+     *
+     * @author sagarip
+     */
     private void displayLobbyPlayers(LobbyResponse lobby) {
         if (lobby == null || lobby.getPlayers() == null) {
             return;
@@ -439,8 +448,11 @@ public class LobbyController {
         }
     }
 
-    // @author sagarip
-    // Shows one lobby slot from the player data returned by the server.
+    /**
+     * Shows one lobby slot from the player data returned by the server.
+     *
+     * @author sagarip
+     */
     private void setPlayerSlot(Label nameLabel, Label metaLabel, ImageView avatarImage,
             java.util.List<String> players, java.util.List<Integer> avatars, int index) {
         if (nameLabel == null || metaLabel == null) {
@@ -1506,8 +1518,11 @@ public class LobbyController {
         });
     }
 
-    // @author sagarip
-    // Finds the first bot number that is not already shown in the lobby.
+    /**
+     * Finds the first bot number that is not already shown in the lobby.
+     *
+     * @author sagarip
+     */
     private int nextAvailableBotNumber() {
         boolean[] usedBotNumbers = new boolean[4];
 
@@ -1524,8 +1539,11 @@ public class LobbyController {
         return 3;
     }
 
-    // @author sagarip
-    // Marks an existing bot label as used so duplicate bot names are avoided.
+    /**
+     * Marks an existing bot label as used so duplicate bot names are avoided.
+     *
+     * @author sagarip
+     */
     private void markBotNumberAsUsed(boolean[] usedBotNumbers, Label nameLabel) {
         if (nameLabel == null || nameLabel.getText() == null) {
             return;

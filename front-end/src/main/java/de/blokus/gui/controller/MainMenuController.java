@@ -214,8 +214,11 @@ public class MainMenuController {
     //  FORM ACTIONS
     // ═══════════════════════════════════════════════════════
 
-    // @author sagarip
-    // Validates the login form and sends the login request to the backend.
+    /**
+     * Validates the login form and sends the login request to the backend.
+     *
+     * @author sagarip
+     */
     @FXML
     private void onLoginSubmit(ActionEvent event) {
         LOG.fine("Login button clicked");
@@ -264,8 +267,11 @@ public class MainMenuController {
         }).start();
     }
 
-    // @author sagarip
-    // Validates the registration form and sends a register request to the backend.
+    /**
+     * Validates the registration form and sends a register request to the backend.
+     *
+     * @author sagarip
+     */
     @FXML
     private void onRegisterSubmit(ActionEvent event) {
         LOG.fine("Register button clicked");
@@ -450,8 +456,11 @@ public class MainMenuController {
         });
         settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
-    // @author sagarip
-    // Plays a short horizontal shake animation to highlight invalid input.
+    /**
+     * Plays a short horizontal shake animation to highlight invalid input.
+     *
+     * @author sagarip
+     */
     private void shakeNode(javafx.scene.Node node) {
         TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);

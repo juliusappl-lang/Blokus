@@ -21,22 +21,33 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-// @author sdyulger, sagarip
-// Handles HTTP requests for authentication, lobby, chat and game operations.
+/**
+ * Handles HTTP requests for authentication, lobby, chat and game operations.
+ *
+ * @author sdyulger
+ * @author sagarip
+ */
 public class AuthService {
 
     private static final Logger LOG = Logger.getLogger(AuthService.class.getName());
 
     private final HttpClient httpClient;
 
-    // @author sagarip
-    // Creates the HTTP client used for all authentication and lobby requests.
+    /**
+     * Creates the HTTP client used for all authentication and lobby requests.
+     *
+     * @author sagarip
+     */
     public AuthService() {
         this.httpClient = HttpClient.newHttpClient();
     }
 
-    // @author sagarip, lohuber
-    // Sends the login request and stores the returned session data after a successful response.
+    /**
+     * Sends the login request and stores the returned session data after a successful response.
+     *
+     * @author sagarip
+     * @author lohuber
+     */
     public void login(String username, String password)
         throws IOException, InterruptedException, AuthenticationException {
 
@@ -88,8 +99,11 @@ public class AuthService {
         throw new IOException("Unexpected server response during login: " + response.statusCode());
     }
 
-    // @author sagarip
-    // Sends a logout request so the server removes the active login for the current user.
+    /**
+     * Sends a logout request so the server removes the active login for the current user.
+     *
+     * @author sagarip
+     */
     public void logout() throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
@@ -110,8 +124,11 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    // @author sagarip
-    // Sends the registration data to the backend and reports expected registration errors.
+    /**
+     * Sends the registration data to the backend and reports expected registration errors.
+     *
+     * @author sagarip
+     */
     public void register(String username, String password)
             throws IOException, InterruptedException, AuthenticationException {
 
@@ -141,8 +158,11 @@ public class AuthService {
                 "Unexpected server response during registration: " + response.statusCode());
     }
 
-    // @author sagarip
-    // Builds the small JSON body used by login and registration requests.
+    /**
+     * Builds the small JSON body used by login and registration requests.
+     *
+     * @author sagarip
+     */
     String buildAuthJson(String username, String password) {
         return "{"
                 + "\"username\":\"" + escapeJson(username) + "\","
@@ -150,16 +170,22 @@ public class AuthService {
                 + "}";
     }
 
-    // @author sagarip
-    // Escapes characters that would otherwise break a manually built JSON string.
+    /**
+     * Escapes characters that would otherwise break a manually built JSON string.
+     *
+     * @author sagarip
+     */
     String escapeJson(String text) {
         return text
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"");
     }
 
-    // @author sagarip
-    // Builds the Basic Authorization header from the credentials stored in the session.
+    /**
+     * Builds the Basic Authorization header from the credentials stored in the session.
+     *
+     * @author sagarip
+     */
     private String getAuthorizationHeader() throws IOException {
         String username = SessionStore.getCurrentUsername();
         String password = SessionStore.getCurrentPassword();
@@ -225,8 +251,11 @@ public class AuthService {
         return new ArrayList<>();
     }
 
-    // @author sagarip
-    // Sends a join request for the selected lobby and stores the lobby id after success.
+    /**
+     * Sends a join request for the selected lobby and stores the lobby id after success.
+     *
+     * @author sagarip
+     */
     public void joinLobby(String lobbyId) throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
@@ -257,8 +286,11 @@ public class AuthService {
         SessionStore.setCurrentLobbyId(lobbyId);
     }
     
-    // @author sagarip
-    // Loads one lobby from the backend and converts the JSON response into a LobbyResponse object.
+    /**
+     * Loads one lobby from the backend and converts the JSON response into a LobbyResponse object.
+     *
+     * @author sagarip
+     */
     public LobbyResponse getLobby(String lobbyId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId)))
@@ -277,8 +309,11 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
-    // @author sagarip
-    // Sends the lobby settings to the backend and returns the created lobby data.
+    /**
+     * Sends the lobby settings to the backend and returns the created lobby data.
+     *
+     * @author sagarip
+     */
     public LobbyResponse createLobby(String lobbyName, String mode)
             throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
@@ -311,8 +346,11 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
-    // @author sagarip
-    // Requests the backend to start the selected lobby game and returns the first game state.
+    /**
+     * Requests the backend to start the selected lobby game and returns the first game state.
+     *
+     * @author sagarip
+     */
     public GameStateResponse startGame(String lobbyId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(
@@ -338,8 +376,11 @@ public class AuthService {
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
 
-    // @author sagarip
-    // Loads the latest game state for the given game id from the backend.
+    /**
+     * Loads the latest game state for the given game id from the backend.
+     *
+     * @author sagarip
+     */
     public GameStateResponse getGameState(String gameId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(NetworkManager.getBaseUrl() + "/games/" + escapeJson(gameId)))
@@ -358,9 +399,12 @@ public class AuthService {
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
 
-    // @author sagarip
-    // Serializes the selected move and sends it to the backend for validation.
-    // The returned game state is used to refresh the frontend after the move.
+    /**
+     * Serializes the selected move and sends it to the backend for validation.
+     * The returned game state is used to refresh the frontend after the move.
+     *
+     * @author sagarip
+     */
     public GameStateResponse sendMove(
             String gameId,
             String pieceId,
@@ -419,8 +463,11 @@ public class AuthService {
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
 
-    // @author sagarip
-    // Loads a discovered lobby directly from another host by using its IP address.
+    /**
+     * Loads a discovered lobby directly from another host by using its IP address.
+     *
+     * @author sagarip
+     */
     public LobbyResponse getLobbyFromHost(String hostIp, String lobbyId)
             throws IOException, InterruptedException {
         String normalizedLobbyId = lobbyId.trim().toUpperCase();
@@ -476,8 +523,11 @@ public class AuthService {
         return mapper.readValue(response.body(), new TypeReference<List<String>>() {});
     }
 
-    // @author sagarip
-    // Notifies the backend that the current user leaves the given lobby.
+    /**
+     * Notifies the backend that the current user leaves the given lobby.
+     *
+     * @author sagarip
+     */
     public void leaveLobby(String lobbyId) throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
@@ -500,8 +550,11 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    // @author sagarip
-    // Sends a leave-game request and returns the updated game state from the backend.
+    /**
+     * Sends a leave-game request and returns the updated game state from the backend.
+     *
+     * @author sagarip
+     */
     public GameStateResponse leaveGame(String gameId) throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 

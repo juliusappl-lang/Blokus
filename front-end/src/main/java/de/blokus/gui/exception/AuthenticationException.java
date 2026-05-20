@@ -1,10 +1,16 @@
 package de.blokus.gui.exception;
 
-// @author sagarip
-// Signals failed login or registration attempts.
+/**
+ * Signals failed login or registration attempts.
+ *
+ * @author sagarip
+ */
 public class AuthenticationException extends Exception {
-    // @author sagarip
-    // Creates an exception with the error message returned during authentication.
+    /**
+     * Creates an exception with the error message returned during authentication.
+     *
+     * @author sagarip
+     */
     public AuthenticationException(String message) {
         super(message);
     }

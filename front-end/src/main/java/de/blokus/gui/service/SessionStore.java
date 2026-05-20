@@ -3,8 +3,12 @@ package de.blokus.gui.service;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-// @author sagarip, sdyulger
-// Stores the current user, lobby and game context shared across frontend screens.
+/**
+ * Stores the current user, lobby and game context shared across frontend screens.
+ *
+ * @author sagarip
+ * @author sdyulger
+ */
 public final class SessionStore {
 
     private static final Logger LOG = Logger.getLogger(SessionStore.class.getName());
@@ -23,8 +27,11 @@ public final class SessionStore {
     private static String currentGameMode;
     private static String hostUsername;
 
-    // @author sagarip
-    // Prevents creating SessionStore objects because all session data is stored statically.
+    /**
+     * Prevents creating SessionStore objects because all session data is stored statically.
+     *
+     * @author sagarip
+     */
     private SessionStore() {
     }
 
@@ -92,8 +99,11 @@ public final class SessionStore {
         currentUserId = userId;
     }
 
-    // @author sagarip
-    // Stores the current username and logs it for debugging after login.
+    /**
+     * Stores the current username and logs it for debugging after login.
+     *
+     * @author sagarip
+     */
     public static void setCurrentUsername(String username) {
         currentUsername = username;
         LOG.log(Level.FINE, "Logged in as : {0}", username);
@@ -136,8 +146,11 @@ public final class SessionStore {
     }
 
 
-    // @author sagarip
-    // Clears only the current game data while keeping the user session active.
+    /**
+     * Clears only the current game data while keeping the user session active.
+     *
+     * @author sagarip
+     */
     public static void clearGameContext() {
         currentLobbyId = null;
         currentGameId = null;
@@ -148,8 +161,11 @@ public final class SessionStore {
         currentGameMode = null;
     }
 
-    // @author sagarip
-    // Clears the full session state when the user logs out.
+    /**
+     * Clears the full session state when the user logs out.
+     *
+     * @author sagarip
+     */
     public static void clear() {
         currentUsername = null;
         currentUserId = null;

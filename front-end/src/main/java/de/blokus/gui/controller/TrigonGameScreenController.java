@@ -1518,7 +1518,8 @@ public class TrigonGameScreenController extends BaseGameController {
         /**
          * Returns a new {@link TrigonPieceShape} rotated 60° counter-clockwise.
          *
-         * @author sestreit, @author sagarip
+         * @author sestreit
+         * @author sagarip
          */
         TrigonPieceShape rotate() {
             List<RotatedCell> rotatedCells = new ArrayList<>(points.size());
