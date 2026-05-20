@@ -11,15 +11,23 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
-// @author sdyulger, sagarip
+/**
+ * REST resource exposing game endpoints under /games.
+ *
+ * @author sdyulger
+ * @author sagarip
+ */
 @Path("/games")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class GameResource {
     private final GameSessionManager manager = GameSessionManager.getAdmin();
 
-    // @author sagarip
-    // Loads the current state of one game and returns it to the client.
+    /**
+     * Loads the current state of one game and returns it to the client.
+     *
+     * @author sagarip
+     */
     @GET
     @Path("/{gameId}")
     public Response getGameState(@PathParam("gameId") String gameId) {
@@ -34,8 +42,11 @@ public class GameResource {
         return Response.ok(toGameStateResponse(session, false, "Game state loaded")).build();
     }
 
-    // @author sagarip
-    // Applies a move request to the game session and returns the updated game state.
+    /**
+     * Applies a move request to the game session and returns the updated game state.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/{gameId}/move")
     public Response makeMove(@PathParam("gameId") String gameId, GameMoveRequest request) {
@@ -52,7 +63,13 @@ public class GameResource {
 
         return Response.ok(toGameStateResponse(session, accepted, message)).build();
     }
-    // @author sdyulger
+
+    /**
+     * Assembles a GameStateResponse DTO from the current session state,
+     * including board cells, scores, current player, and remaining pieces.
+     *
+     * @author sdyulger
+     */
     private GameStateResponse toGameStateResponse(
             GameSession session, boolean moveAccepted, String message) {
         GameStateResponse response = new GameStateResponse();
@@ -84,8 +101,11 @@ public class GameResource {
         return response;
     }
 
-    // @author sagarip
-    // Lets a player leave a running game and returns the state after that change.
+    /**
+     * Lets a player leave a running game and returns the state after that change.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/{gameId}/leave")
     public Response leaveGame(@PathParam("gameId") String gameId, GameMoveRequest request) {
@@ -108,8 +128,11 @@ public class GameResource {
         return Response.ok(toGameStateResponse(session, true, "Player left game")).build();
     }
 
-    // @author sagarip
-    // Ends a game immediately and returns the final game state to the client.
+    /**
+     * Ends a game immediately and returns the final game state to the client.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/{gameId}/end")
     public Response endGame(@PathParam("gameId") String gameId) {
@@ -125,5 +148,4 @@ public class GameResource {
 
         return Response.ok(toGameStateResponse(session, true, "Game ended by user")).build();
     }
-
 }
