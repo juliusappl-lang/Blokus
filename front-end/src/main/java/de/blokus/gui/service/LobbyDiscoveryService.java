@@ -2,14 +2,28 @@
 package de.blokus.gui.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.net.*;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.InterfaceAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class LobbyDiscoveryService {
+
+    private static final Logger LOG = Logger.getLogger(LobbyDiscoveryService.class.getName());
+
     private static final int DISCOVERY_PORT = 9999;
     private static final int SERVER_PORT = 8080;
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -57,7 +71,7 @@ public final class LobbyDiscoveryService {
                     Thread.sleep(1500);
                 }
             } catch (Exception e) {
-                System.err.println("Lobby discovery broadcast failed: " + e.getMessage());
+                LOG.log(Level.WARNING, "Lobby discovery broadcast failed", e);
             }
         }, "blokus-lobby-broadcast").start();
     }
@@ -99,7 +113,7 @@ public final class LobbyDiscoveryService {
                     }
                 }
             } catch (Exception e) {
-                System.err.println("Lobby discovery listener failed: " + e.getMessage());
+                LOG.log(Level.WARNING, "Lobby discovery listener failed", e);
             }
         }, "blokus-lobby-listener").start();
     }

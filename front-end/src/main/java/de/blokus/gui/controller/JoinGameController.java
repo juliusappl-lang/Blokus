@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
@@ -34,6 +36,8 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class JoinGameController {
+
+    private static final Logger LOG = Logger.getLogger(JoinGameController.class.getName());
 
     @FXML private StackPane rootpane;
     @FXML private ImageView backgroundImage;
@@ -153,7 +157,7 @@ public class JoinGameController {
         String lobbyId = ipField != null ? ipField.getText() : null;
 
         if (lobbyId == null || lobbyId.trim().isEmpty()) {
-            System.out.println("No lobby code entered.");
+            LOG.fine("No lobby code entered.");
             return;
         }
 
@@ -173,7 +177,7 @@ public class JoinGameController {
             Stage stage = SceneManager.getStage(rootpane);
             SceneManager.switchTo(stage, "HomeView.fxml");
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Failed to navigate back to HomeView", e);
         }
     }
 
@@ -188,7 +192,7 @@ public class JoinGameController {
         displayedLobbyIds.clear();
         clearLobbyList();
 
-        System.out.println("Searching for local lobbies...");
+        LOG.fine("Searching for local lobbies...");
     }
 
     /**
@@ -198,7 +202,7 @@ public class JoinGameController {
      */
     private void startLobbyDiscovery() {
         clearLobbyList();
-        System.out.println("Searching for local lobbies...");
+        LOG.fine("Searching for local lobbies...");
 
         LobbyDiscoveryService.startListeningForLobbies((lobbyId, hostIp, port) -> {
             if (!displayedLobbyIds.add(lobbyId)) {
@@ -232,10 +236,12 @@ public class JoinGameController {
                     (lobby.getAvatarIndices() != null && !lobby.getAvatarIndices().isEmpty()) ? lobby.getAvatarIndices().get(0) : 1
             ));
 
-            System.out.println("Discovered lobby " + lobby.getLobbyId() + " on host " + hostIp);
+            LOG.log(Level.FINE,
+                    "Discovered lobby {0} on host {1}",
+                    new Object[] {lobby.getLobbyId(), hostIp});
         } catch (Exception e) {
             displayedLobbyIds.remove(lobbyId);
-            System.err.println("Could not load discovered lobby: " + e.getMessage());
+            LOG.log(Level.WARNING, "Could not load discovered lobby", e);
         }
     }
 
@@ -410,7 +416,7 @@ public class JoinGameController {
      */
     private void joinLobbyById(String lobbyId) {
         if (lobbyId == null || lobbyId.isBlank()) {
-            System.out.println("No lobby code found.");
+            LOG.fine("No lobby code found.");
             return;
         }
 
@@ -428,8 +434,7 @@ public class JoinGameController {
             Stage stage = SceneManager.getStage(rootpane);
             SceneManager.switchTo(stage, "LobbyView.fxml");
         } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Could not join lobby: " + e.getMessage());
+            LOG.log(Level.WARNING, "Could not join lobby", e);
         }
     }
 

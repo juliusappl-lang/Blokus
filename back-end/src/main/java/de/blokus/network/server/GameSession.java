@@ -22,10 +22,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // @author sdyulger, sagarip
 // Manages one running game session, including turns, timers, bots and leave handling.
 public class GameSession {
+
+    private static final Logger LOG = Logger.getLogger(GameSession.class.getName());
+
     private static final long TURN_TIMEOUT_SECONDS = 60;
 
     private final String gameId;
@@ -303,7 +308,7 @@ public class GameSession {
                 return piece.isPlaced() ? null : piece;
             }
         } catch (NumberFormatException e) {
-            System.err.println("Invalid pieceId format: " + pieceId);
+            LOG.log(Level.WARNING, "Invalid pieceId format: {0}", pieceId);
         }
 
         return null;
@@ -352,10 +357,9 @@ public class GameSession {
 
         // Apply transformations (rotation and mirroring) to match frontend view
         // We always resolve from the original shape to avoid cumulative rotations
-        System.out.println(
-                "[MOVE DEBUG] Applying move: Piece=" + move.getPieceId()
-                        + ", Rot=" + move.getRotation()
-                        + ", Mir=" + move.isMirrored());
+        LOG.log(Level.FINE,
+                "Applying move: piece={0}, rotation={1}, mirrored={2}",
+                new Object[] {move.getPieceId(), move.getRotation(), move.isMirrored()});
         Shape transformed = piece.getOriginalShape().resolve(move.getRotation(), move.isMirrored());
         piece.setShape(transformed);
 
@@ -384,9 +388,9 @@ public class GameSession {
             return; // Safety check.
         }
 
-        System.out.println(
-                "[TIMER] Turn timeout for player: " + current.getName()
-                        + " - EasyBot takes over");
+        LOG.log(Level.INFO,
+                "Turn timeout for player {0} — EasyBot takes over",
+                current.getName());
 
         EasyBot bot = new EasyBot();
         if (!(gameController.getBoard() instanceof AbstractBoard abstractBoard)) {

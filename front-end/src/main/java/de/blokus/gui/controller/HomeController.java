@@ -7,6 +7,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
@@ -39,6 +41,9 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class HomeController {
+
+	private static final Logger LOG = Logger.getLogger(HomeController.class.getName());
+
 	private static final double BASE_WIDTH = 1024.0;
 	private static final double BASE_HEIGHT = 768.0;
 
@@ -190,10 +195,12 @@ public class HomeController {
 								SessionStore.setCurrentThemeIndex(themeIndex);
 								String themeName = indexToThemeName(themeIndex);
 								de.blokus.gui.ThemeManager.apply(themeName);
-								System.out.println("✓ Loaded from database: avatarIndex=" + avatarIndex + ", themeIndex=" + themeIndex);
+								LOG.log(Level.FINE,
+										"Loaded from database: avatarIndex={0}, themeIndex={1}",
+										new Object[] {avatarIndex, themeIndex});
 							});
 						} catch (Exception e) {
-							System.err.println("Failed to parse preferences JSON: " + e.getMessage());
+							LOG.log(Level.WARNING, "Failed to parse preferences JSON", e);
 						}
 					}
 					 HttpRequest lbReq = HttpRequest.newBuilder()
@@ -223,7 +230,9 @@ public class HomeController {
             try {
                 ObjectMapper selfMapper = new ObjectMapper();
                 selfUser = selfMapper.readValue(resp.body(), de.blokus.shared.User.class);
-            } catch (Exception ignore) { }
+            } catch (Exception ignore) {
+                // Self-user fetch is optional; UI continues without the prefetched user object.
+            }
             final de.blokus.shared.User selfFinal = selfUser;
             javafx.application.Platform.runLater(() -> {
                 updateHighscoreList(playerData);
@@ -243,12 +252,12 @@ public class HomeController {
                 }
             });
         } else {
-            System.err.println("Leaderboard fetch failed: " + lbResp.statusCode());
+            LOG.log(Level.WARNING, "Leaderboard fetch failed with status {0}", lbResp.statusCode());
         }
 
 		} catch (Exception e) {
-					System.err.println("Error fetching user preferences: " + e.getMessage());
-				}
+			LOG.log(Level.WARNING, "Error fetching user preferences", e);
+		}
 			}).start();
 		} else {
 			int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
@@ -295,7 +304,7 @@ public class HomeController {
 			Stage stage = (Stage) rootPane.getScene().getWindow();
 			SceneManager.switchTo(stage, "LobbyView.fxml");
 		} catch (Exception ex) {
-			ex.printStackTrace();
+			LOG.log(Level.WARNING, "Failed to navigate to LobbyView", ex);
 		}
 	}
 
@@ -310,7 +319,7 @@ public class HomeController {
 		try {
 			de.blokus.gui.SceneManager.switchTo(stage, "JoinGameView.fxml");
 		} catch (java.io.IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Failed to navigate to JoinGameView", e);
 		}
 	}
 
@@ -327,10 +336,11 @@ public class HomeController {
 			SessionStore.clear();
 			Stage stage = SceneManager.getStage(profileButton);
 			SceneManager.switchTo(stage, "WelcomeView.fxml");
-		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (InterruptedException e) {
-			e.printStackTrace();
+		} catch (IOException | InterruptedException e) {
+			if (e instanceof InterruptedException) {
+				Thread.currentThread().interrupt();
+			}
+			LOG.log(Level.WARNING, "Logout failed", e);
 		}
 	}
 
@@ -346,7 +356,7 @@ public class HomeController {
 			Stage stage = SceneManager.getStage(profileButton);
 			SceneManager.switchTo(stage, "ProfileView.fxml");
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.WARNING, "Failed to navigate to ProfileView", e);
 		}
 	}
 
@@ -362,7 +372,7 @@ public class HomeController {
 				AvatarSelectOverlay.setAvatarImage(profileAvatarImage, avatarFile, 133.0);
 			}
 		} catch (Exception e) {
-			System.err.println("Error loading avatar with index: " + avatarIndex);
+			LOG.log(Level.WARNING, "Error loading avatar with index: " + avatarIndex, e);
 		}
 	}
 
@@ -416,7 +426,7 @@ public class HomeController {
 			try {
 				placeImageView.setImage(new Image(getClass().getResource(placeImagePath).toExternalForm()));
 			} catch (Exception e) {
-				System.err.println("Error loading place image: " + placeImagePath);
+				LOG.log(Level.WARNING, "Error loading place image: " + placeImagePath, e);
 			}
 
 			rankSlot.getChildren().add(placeImageView);
@@ -444,10 +454,10 @@ public class HomeController {
 		try {
 			String avatarFilename = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
 			if (!AvatarSelectOverlay.setAvatarImage(avatarImageView, avatarFilename, 55.0)) {
-				System.err.println("Error loading avatar image for index: " + avatarIndex);
+				LOG.log(Level.WARNING, "Avatar image not found for index: {0}", avatarIndex);
 			}
 		} catch (Exception e) {
-			System.err.println("Error loading avatar image for index: " + avatarIndex);
+			LOG.log(Level.WARNING, "Error loading avatar image for index: " + avatarIndex, e);
 		}
 
 		ImageView ringImageView = new ImageView();
@@ -459,7 +469,7 @@ public class HomeController {
 		try {
 			ringImageView.setImage(new Image(getClass().getResource("/de/blokus/images/Ring-Avatar.png").toExternalForm()));
 		} catch (Exception e) {
-			System.err.println("Error loading ring image");
+			LOG.log(Level.WARNING, "Error loading ring image", e);
 		}
 
 		avatarStackPane.getChildren().addAll(avatarImageView, ringImageView);
@@ -502,7 +512,7 @@ public class HomeController {
 					int avatarIndex = 1;
 					data = new Object[]{name, score, avatarIndex};
 				} catch (Exception e) {
-					System.err.println("Error processing player object: " + e.getMessage());
+					LOG.log(Level.WARNING, "Error processing player object", e);
 					continue;
 				}
 			}
@@ -598,10 +608,10 @@ public class HomeController {
 		try {
 			String avatarFilename = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
 			if (!AvatarSelectOverlay.setAvatarImage(avatarImageView, avatarFilename, 55.0)) {
-				System.err.println("Error loading personal avatar for index: " + avatarIndex);
+				LOG.log(Level.WARNING, "Personal avatar image not found for index: {0}", avatarIndex);
 			}
 		} catch (Exception e) {
-			System.err.println("Error loading personal avatar for index: " + avatarIndex);
+			LOG.log(Level.WARNING, "Error loading personal avatar for index: " + avatarIndex, e);
 		}
 
 		ImageView ringImageView = new ImageView();
@@ -613,7 +623,7 @@ public class HomeController {
 			ringImageView.setImage(new Image(
 				getClass().getResource("/de/blokus/images/Ring-Avatar.png").toExternalForm()));
 		} catch (Exception e) {
-			System.err.println("Error loading ring image");
+			LOG.log(Level.WARNING, "Error loading ring image", e);
 		}
 
 		avatarStackPane.getChildren().addAll(avatarImageView, ringImageView);

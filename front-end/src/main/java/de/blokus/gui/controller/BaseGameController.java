@@ -639,7 +639,7 @@ abstract class BaseGameController {
                     new de.blokus.gui.service.AuthService()
                         .sendLobbyChatMessage(lobbyId, finalSender, text);
                 } catch (Exception e) {
-                    System.err.println("Could not send chat message: " + e.getMessage());
+                    LOGGER.log(Level.WARNING, "Could not send chat message", e);
                 }
             }).start();
         } else {
@@ -650,8 +650,13 @@ abstract class BaseGameController {
             chatMessagesBox.getChildren().add(msg);
             javafx.application.Platform.runLater(() -> {
                 try {
-                    if (chatScrollPane != null) { chatScrollPane.layout(); chatScrollPane.setVvalue(1.0); }
-                } catch (Exception ignored) {}
+                    if (chatScrollPane != null) {
+                        chatScrollPane.layout();
+                        chatScrollPane.setVvalue(1.0);
+                    }
+                } catch (Exception ignored) {
+                    // Scroll layout is best-effort; failures are harmless to ignore.
+                }
             });
         }
     }
@@ -679,7 +684,7 @@ abstract class BaseGameController {
                     }
                 });
             } catch (Exception e) {
-                System.err.println("Could not fetch chat messages: " + e.getMessage());
+                LOGGER.log(Level.WARNING, "Could not fetch chat messages", e);
             }
         }).start();
     }

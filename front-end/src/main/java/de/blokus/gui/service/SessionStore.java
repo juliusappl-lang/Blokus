@@ -1,8 +1,14 @@
 package de.blokus.gui.service;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 // @author sagarip, sdyulger
 // Stores the current user, lobby and game context shared across frontend screens.
 public final class SessionStore {
+
+    private static final Logger LOG = Logger.getLogger(SessionStore.class.getName());
+
     private static String currentUsername;
     private static Integer currentUserId;
     private static String sessionToken;
@@ -90,7 +96,7 @@ public final class SessionStore {
     // Stores the current username and logs it for debugging after login.
     public static void setCurrentUsername(String username) {
         currentUsername = username;
-        System.out.println("Logged in as : " + username);
+        LOG.log(Level.FINE, "Logged in as : {0}", username);
     }
 
     public static void setCurrentThemeIndex(Integer themeIndex) {

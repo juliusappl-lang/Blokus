@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
@@ -32,6 +34,9 @@ import javafx.util.Duration;
  * @author juliappl
  */
 public class RoundTransitionController {
+
+    private static final Logger LOG = Logger.getLogger(RoundTransitionController.class.getName());
+
     private Timeline lobbyPolling;
 
     @FXML private StackPane rootPane;
@@ -177,7 +182,7 @@ public class RoundTransitionController {
                     }
                 }
             } catch (Exception ex) {
-                
+                LOG.log(Level.FINE, "Ignored exception while updating round transition UI", ex);
             }
         }));
         lobbyPolling.setCycleCount(Animation.INDEFINITE);
@@ -282,7 +287,7 @@ public class RoundTransitionController {
     private void setAvatar(ImageView view, String filename) {
         if (view == null || filename == null) return;
         if (!AvatarSelectOverlay.setAvatarImage(view, filename, 80.0)) {
-            System.out.println("Warning: Avatar image not found: " + filename);
+            LOG.log(Level.WARNING, "Avatar image not found: {0}", filename);
         }
     }
 
@@ -337,7 +342,7 @@ public class RoundTransitionController {
 
                 javafx.application.Platform.runLater(this::navigateToNextRound);
             } catch (Exception e) {
-                e.printStackTrace();
+                LOG.log(Level.WARNING, "Failed to start next round", e);
                 javafx.application.Platform.runLater(() -> {
                     if (continueButton != null) continueButton.setDisable(false);
                 });
@@ -358,7 +363,7 @@ public class RoundTransitionController {
             SceneManager.switchTo(stage, nextFxml);
             stage.setFullScreen(true);
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Failed to navigate to next round screen", e);
         }
     }
 
@@ -383,7 +388,7 @@ public class RoundTransitionController {
                         Stage stage = SceneManager.getStage(rootPane);
                         SceneManager.switchTo(stage, "HomeView.fxml");
                     } catch (IOException e) {
-                        e.printStackTrace();
+                        LOG.log(Level.WARNING, "Failed to navigate to HomeView", e);
                     }
                 });
     }

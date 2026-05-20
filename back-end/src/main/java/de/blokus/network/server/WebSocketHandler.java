@@ -1,17 +1,25 @@
 //@author sdyulger
 package de.blokus.network.server;
 
-import javax.websocket.*;
-import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
-import java.util.Map;
-import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.websocket.OnClose;
+import javax.websocket.OnError;
+import javax.websocket.OnMessage;
+import javax.websocket.OnOpen;
+import javax.websocket.Session;
+import javax.websocket.server.ServerEndpoint;
 
 
 @ServerEndpoint("/lobby")
-public class WebSocketHandler{
+public class WebSocketHandler {
+
+    private static final Logger LOG = Logger.getLogger(WebSocketHandler.class.getName());
 
     //session player set, safe during broadcasting
     private static final Set<Session> sessions = new CopyOnWriteArraySet<>();
@@ -21,11 +29,11 @@ public class WebSocketHandler{
         //gets parameters from the URL
         Map<String, List<String>> parameters = session.getRequestParameterMap();
         String username = "Guest";
-        if (parameters.containsKey("username")){
+        if (parameters.containsKey("username")) {
             username = parameters.get("username").get(0);
             session.getUserProperties().put("username", username);
         }
-        System.out.println("Websocket opened for: " + username);
+        LOG.log(Level.INFO, "Websocket opened for: {0}", username);
         sessions.add(session);
         broadcast("Player " + username + " has joined the lobby.");
     }
@@ -45,7 +53,9 @@ public class WebSocketHandler{
 
     @OnError
     public void onError(Session session, Throwable throwable) {
-        System.err.println("WebSocket Error on " + session.getId() + ": " + throwable.getMessage());
+        LOG.log(Level.WARNING,
+                "WebSocket error on session " + session.getId(),
+                throwable);
     }
 
    //broadcast message to all players
@@ -55,7 +65,7 @@ public class WebSocketHandler{
                 try {
                     session.getBasicRemote().sendText(message);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    LOG.log(Level.WARNING, "Failed to broadcast WebSocket message", e);
                 }
             }
         }

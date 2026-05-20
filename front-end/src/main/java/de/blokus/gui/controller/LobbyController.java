@@ -3,6 +3,8 @@ package de.blokus.gui.controller;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import de.blokus.UiAnimations;
 import de.blokus.gui.AvatarSelectOverlay;
@@ -47,6 +49,8 @@ import javafx.util.Duration;
  * @author juliappl
  */
 public class LobbyController {
+
+    private static final Logger LOG = Logger.getLogger(LobbyController.class.getName());
 
     private static final double REFERENCE_WIDTH = 1920.0;
     private static final double REFERENCE_HEIGHT = 1080.0;
@@ -260,7 +264,7 @@ public class LobbyController {
                 });
 
             } catch (Exception e) {
-                System.err.println("Lobby could not be updated: " + e.getMessage());
+                LOG.log(Level.WARNING, "Lobby could not be updated", e);
             }
         }).start();
     }
@@ -532,7 +536,7 @@ public class LobbyController {
             try {
                 headerLogo.setImage(new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
             } catch (Exception e) {
-                System.out.println("Warning: Logo image not found.");
+                LOG.warning("Logo image not found.");
             }
         }
     }
@@ -697,7 +701,7 @@ public class LobbyController {
                 new AuthService().updateLobbyMode(lobbyId, mode);
                 SessionStore.setCurrentGameMode(mode.toUpperCase());
             } catch (Exception e) {
-                e.printStackTrace();
+                LOG.log(Level.WARNING, "Could not update game mode", e);
                 if (lobbySubtitleLabel != null) {
                     lobbySubtitleLabel.setText("Could not update game mode.");
                 }
@@ -767,7 +771,7 @@ public class LobbyController {
             return;
         }
         if (!AvatarSelectOverlay.setAvatarImage(view, avatarName, 68.0)) {
-            System.out.println("Warning: Avatar image not found: " + avatarName);
+            LOG.log(Level.WARNING, "Avatar image not found: {0}", avatarName);
         }
     }
 
@@ -836,7 +840,7 @@ public class LobbyController {
             try {
                 new AuthService().updateRoundVariants(lobbyId, variants);
             } catch (Exception e) {
-                System.err.println("Could not sync round settings: " + e.getMessage());
+                LOG.log(Level.WARNING, "Could not sync round settings", e);
             }
         }).start();
     }
@@ -1008,7 +1012,7 @@ public class LobbyController {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Could not update bot slot", e);
             if (lobbySubtitleLabel != null) {
                 lobbySubtitleLabel.setText("Could not update bot slot.");
             }
@@ -1082,7 +1086,7 @@ public class LobbyController {
             try {
                 new AuthService().leaveLobby(lobbyId);
             } catch (Exception e) {
-                e.printStackTrace();
+                LOG.log(Level.WARNING, "Failed to leave lobby", e);
             }
 
             SessionStore.clearGameContext();
@@ -1094,7 +1098,7 @@ public class LobbyController {
                 Stage stage = (Stage) rootPane.getScene().getWindow();
                 SceneManager.switchTo(stage, "HomeView.fxml");
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LOG.log(Level.WARNING, "Failed to navigate to HomeView after leaving lobby", ex);
             }
         });
     }
@@ -1136,7 +1140,7 @@ public class LobbyController {
                 LobbyDiscoveryService.startBroadcastingLobby(lobby.getLobbyId());
                 startLobbyRefresh();
                 refreshLobbyFromServer();
-                System.out.println("Lobby discovery started for code: " + lobby.getLobbyId());
+                LOG.log(Level.FINE, "Lobby discovery started for code: {0}", lobby.getLobbyId());
 
                 if (lobbySubtitleLabel != null) {
                     lobbySubtitleLabel.setText("Waiting for players...");
@@ -1149,7 +1153,7 @@ public class LobbyController {
                 setPlayerSlotsVisible(true);
                 loadAndDisplayLobbyId();
 
-                System.out.println("Lobby created with id: " + lobby.getLobbyId());
+                LOG.log(Level.FINE, "Lobby created with id: {0}", lobby.getLobbyId());
                 return;
             }
 
@@ -1160,6 +1164,7 @@ public class LobbyController {
                     try {
                         authService.updateLobbyMode(SessionStore.getCurrentLobbyId(), firstVariant);
                     } catch (Exception ignored) {
+                        // First-round variant sync is best-effort; rotation continues anyway.
                     }
                 }
             }
@@ -1168,9 +1173,9 @@ public class LobbyController {
             SessionStore.setCurrentGameId(gameState.getGameId());
             SessionStore.setCurrentGameMode(gameState.getGameMode());
             LobbyDiscoveryService.stopBroadcastingLobby();
-            System.out.println("Lobby discovery stopped.");
+            LOG.fine("Lobby discovery stopped.");
 
-            System.out.println("Game started with id: " + gameState.getGameId());
+            LOG.log(Level.FINE, "Game started with id: {0}", gameState.getGameId());
             String[] names = new String[4];
             boolean[] active = new boolean[4];
             int count = 0;
@@ -1211,12 +1216,12 @@ public class LobbyController {
                     SceneManager.switchTo(stage, targetView);
                     stage.setFullScreen(true);
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    LOG.log(Level.WARNING, "Failed to switch to game screen", ex);
                 }
             });
 
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LOG.log(Level.WARNING, "Could not create or start lobby", ex);
 
             if (lobbySubtitleLabel != null) {
                 lobbySubtitleLabel.setText("Could not create or start lobby.");
@@ -1255,7 +1260,7 @@ public class LobbyController {
                 java.util.List<String> messages = authService.getLobbyChatMessages(lobbyId);
                 javafx.application.Platform.runLater(() -> displayNewMessages(messages));
             } catch (Exception e) {
-                System.err.println("Could not send chat message: " + e.getMessage());
+                LOG.log(Level.WARNING, "Could not send chat message", e);
             }
         }).start();
     }
@@ -1271,7 +1276,7 @@ public class LobbyController {
         try {
             de.blokus.gui.SettingsOverlay.getInstance().show(rootPane);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LOG.log(Level.WARNING, "Failed to open settings overlay", ex);
         }
     }
 
@@ -1290,7 +1295,7 @@ public class LobbyController {
                 privacyIcon.setImage(new Image(getClass().getResource(iconPath).toExternalForm()));
             }
         } catch (Exception e) {
-            System.out.println("Warning: Lock icon not found.");
+            LOG.warning("Lock icon not found.");
         }
     }
 
@@ -1304,7 +1309,7 @@ public class LobbyController {
         String currentLobbyId = SessionStore.getCurrentLobbyId();
         if (currentLobbyId != null && !currentLobbyId.isEmpty() && lobbyIdLabel != null) {
             lobbyIdLabel.setText("#" + currentLobbyId);
-            System.out.println("Displayed Lobby ID: " + currentLobbyId);
+            LOG.log(Level.FINE, "Displayed Lobby ID: {0}", currentLobbyId);
         }
     }
 
@@ -1496,7 +1501,7 @@ public class LobbyController {
                 SceneManager.switchTo(stage, targetView);
                 stage.setFullScreen(true);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LOG.log(Level.WARNING, "Failed to switch to remote game screen", ex);
             }
         });
     }
@@ -1550,6 +1555,7 @@ public class LobbyController {
                 usedBotNumbers[number] = true;
             }
         } catch (NumberFormatException ignored) {
+            // Non-numeric bot label — skip; the slot will use a fresh bot number.
         }
     }
 

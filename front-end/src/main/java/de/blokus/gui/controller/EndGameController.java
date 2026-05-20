@@ -8,6 +8,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.imageio.ImageIO;
 
@@ -43,6 +45,8 @@ import javafx.util.Duration;
  * @author juliappl
  */
 public class EndGameController {
+
+    private static final Logger LOG = Logger.getLogger(EndGameController.class.getName());
 
     private static final String RANK_1_ICON = "/de/blokus/images/FirstPlace-logo.png";
     private static final String RANK_2_ICON = "/de/blokus/images/SecondPlace-logo.png";
@@ -211,17 +215,17 @@ public class EndGameController {
                 java.net.http.HttpResponse<String> resp = client.send(
                         req, java.net.http.HttpResponse.BodyHandlers.ofString());
                 if (resp.statusCode() == 200) {
-                    System.out.println("[WIN] recorded for userId=" + userId
-                            + " username='" + SessionStore.getCurrentUsername() + "'");
+                    LOG.log(Level.INFO,
+                            "Win recorded for userId={0}, username={1}",
+                            new Object[] {userId, SessionStore.getCurrentUsername()});
                 } else {
-                    System.err.println("[WIN] increment failed userId=" + userId
-                            + " status=" + resp.statusCode()
-                            + " body=" + resp.body());
+                    LOG.log(Level.WARNING,
+                            "Win increment failed: userId={0}, status={1}, body={2}",
+                            new Object[] {userId, resp.statusCode(), resp.body()});
                     winRecordedForCurrentEnd = false;
                 }
             } catch (Exception e) {
-                System.err.println("[WIN] increment threw: " + e.getMessage());
-                e.printStackTrace();
+                LOG.log(Level.WARNING, "Win increment request threw", e);
                 winRecordedForCurrentEnd = false;
             }
         }, "win-recorder").start();
@@ -328,7 +332,7 @@ public class EndGameController {
             Stage stage = SceneManager.getStage(rootPane);
             SceneManager.switchTo(stage, fxmlFile);
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Failed to navigate to " + fxmlFile, e);
         }
     }
 
@@ -461,7 +465,7 @@ public class EndGameController {
         if (view == null || filename == null)
             return;
         if (!AvatarSelectOverlay.setAvatarImage(view, filename, 80.0)) {
-            System.out.println("Warning: Avatar image not found: " + filename);
+            LOG.log(Level.WARNING, "Avatar image not found: {0}", filename);
         }
     }
 

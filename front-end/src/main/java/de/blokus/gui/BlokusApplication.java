@@ -1,7 +1,11 @@
 package de.blokus.gui;
 
 import de.blokus.UiAnimations;
+import de.blokus.gui.service.AuthService;
+import de.blokus.gui.service.SessionStore;
 import de.blokus.network.server.NetworkManager;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -10,18 +14,20 @@ import javafx.stage.Stage;
  */
 public class BlokusApplication extends Application {
 
+    private static final Logger LOG = Logger.getLogger(BlokusApplication.class.getName());
+
     @Override
     public void start(Stage primaryStage) throws Exception {
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try{
-                String username = de.blokus.gui.service.SessionStore.getCurrentUsername();
-                if (username != null && !username.isBlank()){
-                    new de.blokus.gui.service.AuthService().logout();
-                    System.out.println("Logged out: " + username);
+            try {
+                String username = SessionStore.getCurrentUsername();
+                if (username != null && !username.isBlank()) {
+                    new AuthService().logout();
+                    LOG.log(Level.INFO, "Logged out: {0}", username);
                 }
-            } catch (Exception e){
-                System.err.println("Logout failed: " + e.getMessage());
+            } catch (Exception e) {
+                LOG.log(Level.WARNING, "Logout failed during shutdown hook", e);
             }
         }));
         NetworkManager.startLocalServer();
@@ -39,16 +45,15 @@ public class BlokusApplication extends Application {
 
     // @author sagarip
     // Logs out the active user and clears the stored session when the application closes.
-    public void stop(){
+    public void stop() {
         try {
-            de.blokus.gui.service.AuthService authService = new de.blokus.gui.service.AuthService();
+            AuthService authService = new AuthService();
             authService.logout();
-            de.blokus.gui.service.SessionStore.clear();
-            System.out.println("Application is closing");
+            SessionStore.clear();
         } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Application is closing");
+            LOG.log(Level.WARNING, "Logout failed during application close", e);
         }
+        LOG.info("Application is closing");
         System.exit(0);
     }
 

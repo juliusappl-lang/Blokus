@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
 
 import de.blokus.game.Piece;
 import de.blokus.game.Shape;
@@ -931,7 +932,7 @@ public class GameScreenController extends BaseGameController {
                 de.blokus.gui.Toast.showError(rootPane, "Invalid move - " + response.getMessage());
             }
         } catch (Exception e) {
-            e.printStackTrace(); 
+            LOGGER.log(Level.WARNING, "Could not send move", e);
             turnLabel.setText("Could not send move");
         }
     }
@@ -1309,8 +1310,12 @@ public class GameScreenController extends BaseGameController {
     private void loadInitialGameStateFromBackend() {
         String gameId = SessionStore.getCurrentGameId();
         if (gameId == null || gameId.isBlank()) return;
-        try { renderGameState(new AuthService().getGameState(gameId)); }
-        catch (Exception e) { e.printStackTrace(); turnLabel.setText("Could not load game state"); }
+        try {
+            renderGameState(new AuthService().getGameState(gameId));
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Could not load game state", e);
+            turnLabel.setText("Could not load game state");
+        }
     }
 
     // @author sagarip
@@ -1343,8 +1348,11 @@ public class GameScreenController extends BaseGameController {
             if (hasPendingPlacement() || activeDragPieceId != null) return;
             String id = SessionStore.getCurrentGameId();
             if (id == null || id.isBlank()) return;
-            try { renderGameState(new AuthService().getGameState(id)); }
-            catch (Exception ex) { System.out.println("Could not refresh game state: " + ex.getMessage()); }
+            try {
+                renderGameState(new AuthService().getGameState(id));
+            } catch (Exception ex) {
+                LOGGER.log(Level.FINE, "Could not refresh game state", ex);
+            }
             pollChatMessages(lastSeenChatCount);
         }));
         gameStatePolling.setCycleCount(Animation.INDEFINITE);

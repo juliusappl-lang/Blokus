@@ -1,7 +1,8 @@
 package de.blokus.gui;
 
 import java.net.URL;
-
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
@@ -9,6 +10,8 @@ import javafx.scene.media.MediaPlayer;
  * Manages background music and sound effects for the application.
  */
 public class SoundManager {
+
+    private static final Logger LOG = Logger.getLogger(SoundManager.class.getName());
 
     private static SoundManager instance;
 
@@ -86,7 +89,7 @@ public class SoundManager {
         try {
             URL resource = getClass().getResource(trackPath);
             if (resource == null) {
-                System.err.println("Could not find music file: " + trackPath);
+                LOG.log(Level.WARNING, "Could not find music file: {0}", trackPath);
                 return;
             }
             Media media = new Media(resource.toExternalForm());
@@ -95,8 +98,7 @@ public class SoundManager {
             updateVolume();
             backgroundMusicPlayer.play();
         } catch (Exception e) {
-            System.err.println("Error loading music: " + trackPath + " - " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Error loading music: " + trackPath, e);
         }
     }
 

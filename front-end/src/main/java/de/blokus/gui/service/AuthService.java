@@ -18,10 +18,14 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // @author sdyulger, sagarip
 // Handles HTTP requests for authentication, lobby, chat and game operations.
 public class AuthService {
+
+    private static final Logger LOG = Logger.getLogger(AuthService.class.getName());
 
     private final HttpClient httpClient;
 
@@ -48,8 +52,8 @@ public class AuthService {
         HttpResponse<String> response =
                 httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-        System.out.println("Login response status: " + response.statusCode());
-        System.out.println("Login response body: " + response.body());
+        LOG.log(Level.FINE, "Login response status: {0}", response.statusCode());
+        LOG.log(Level.FINE, "Login response body: {0}", response.body());
 
         if (response.statusCode() == 200) {
             ObjectMapper mapper = new ObjectMapper();
@@ -122,9 +126,8 @@ public class AuthService {
 
         HttpResponse<String> response =
                 httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        // Just for testing.
-        System.out.println("Register at: " + url);
-        System.out.println("Register response status: " + response.statusCode());
+        LOG.log(Level.FINE, "Register at: {0}", url);
+        LOG.log(Level.FINE, "Register response status: {0}", response.statusCode());
 
         if (response.statusCode() == 201) {
             return;
@@ -197,8 +200,7 @@ public class AuthService {
                 });
             }
         } catch (Exception e) {
-            System.err.println("Error parsing Lobby JSON: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(Level.WARNING, "Error parsing Lobby JSON", e);
         }
         return lobbyDisplayList;
     }
@@ -217,7 +219,7 @@ public class AuthService {
                 httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
-            System.out.println("Lobbies found: " + response.body());
+            LOG.log(Level.FINE, "Lobbies found: {0}", response.body());
             return parseLobbyJson(response.body());
         }
         return new ArrayList<>();
