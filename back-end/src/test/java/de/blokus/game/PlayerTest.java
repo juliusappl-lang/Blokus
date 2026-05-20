@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import de.blokus.ai.EasyBot;
-import de.blokus.exceptions.IllegalIdExeption;
+import de.blokus.exceptions.IllegalIdException;
 
 class PlayerTest {
 
@@ -110,7 +110,7 @@ class PlayerTest {
     void testSetPlayerIdTwiceThrows() {
         player.setPlayerId(42);
 
-        assertThrows(IllegalIdExeption.class,
+        assertThrows(IllegalIdException.class,
                 () -> player.setPlayerId(43));
     }
 
