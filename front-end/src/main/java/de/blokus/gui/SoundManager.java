@@ -12,12 +12,13 @@ public class SoundManager {
 
     private static SoundManager instance;
 
-    // Track URLs
+    private static final String MUSIK_GAME = "/de/blokus/sounds/Blokus-Game.mp3";
     private static final String MUSIC_DEFAULT = "/de/blokus/sounds/Blokus.mp3";
     private static final String MUSIC_RETRO_LOBBY = "/de/blokus/sounds/Blokus-Retro-Lobby.mp3";
     private static final String MUSIC_RETRO_GAME = "/de/blokus/sounds/Blokus-Retro-Game.mp3";
     private static final String MUSIC_FUTURE_LOBBY = "/de/blokus/sounds/Blokus-Future-Lobby.mp3";
     private static final String MUSIC_FUTURE_GAME = "/de/blokus/sounds/Blokus-Future-Game.mp3";
+
 
     private MediaPlayer backgroundMusicPlayer;
     private String currentTrackPath;
@@ -56,6 +57,12 @@ public class SoundManager {
                 trackPath = MUSIC_FUTURE_GAME;
             } else {
                 trackPath = MUSIC_FUTURE_LOBBY;
+            }
+        } else if (ThemeManager.CLASSIC.equals(themeKey)) {
+            if (isGameView) {
+                trackPath = MUSIK_GAME;
+            } else {
+                trackPath = MUSIC_DEFAULT;
             }
         }
 
