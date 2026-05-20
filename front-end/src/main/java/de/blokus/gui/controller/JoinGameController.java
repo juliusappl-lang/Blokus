@@ -310,6 +310,8 @@ public class JoinGameController {
         lobbyListVBox.getChildren().add(lobbyRow);
     }
 
+    // @author sagarip
+    // Checks whether a full lobby still contains a bot that a real player can replace.
     private boolean hasBotPlayer(List<String> players) {
         if (players == null) {
             return false;

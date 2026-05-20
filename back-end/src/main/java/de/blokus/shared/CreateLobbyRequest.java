@@ -2,14 +2,15 @@ package de.blokus.shared;
 
 import de.blokus.modes.BlokusMode;
 
-//@author sagarip
-//sagarip is author of the whole class
-//Creating loby request / manually setting the variabels 
+// @author sagarip
+// Carries the data required to create a lobby from a JSON request.
 public class CreateLobbyRequest {
     private String hostUsername;
     private String lobbyName;
     private BlokusMode gameMode;
 
+    // @author sagarip
+    // Empty constructor required so JSON requests can be deserialized into this object.
     public CreateLobbyRequest() {
     }
 

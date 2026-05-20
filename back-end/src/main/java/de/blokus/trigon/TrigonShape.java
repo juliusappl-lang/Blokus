@@ -1,17 +1,12 @@
-/**
- * @author sestreit
- */
 package de.blokus.trigon;
 
-import de.blokus.game.Shape;
 import de.blokus.game.Point;
-import java.util.List;
+import de.blokus.game.Shape;
 import java.util.ArrayList;
+import java.util.List;
 
-/**
- * This class creates all Trigon shapes and contains the rotation and mirroring methods
- * @author sestreit
- */
+// @author sestreit
+// Creates all Trigon shapes and contains the rotation and mirroring methods.
 public class TrigonShape extends Shape {
     private final boolean tipUpAtOrigin;
 

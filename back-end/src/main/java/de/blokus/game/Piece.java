@@ -14,6 +14,8 @@ public class Piece {
     private int pieceId;
 
     // 1x1 Pieces for now
+    // @author sagarip
+    // Creates a piece and uses the shape id as the piece id.
     public Piece(Shape shape, PlayerColor color) {
         this.shape = shape;
         this.originalShape = shape;

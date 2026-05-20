@@ -1,19 +1,24 @@
-//@author sdyulger, sagarip
 package de.blokus.network.server;
 
 import de.blokus.shared.GameMoveRequest;
 import de.blokus.shared.GameStateResponse;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
+// @author sdyulger, sagarip
 @Path("/games")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class GameResource {
     private final GameSessionManager manager = GameSessionManager.getAdmin();
 
-    //@author sagarip
+    // @author sagarip
     // Loads the current state of one game and returns it to the client.
     @GET
     @Path("/{gameId}")
@@ -29,7 +34,7 @@ public class GameResource {
         return Response.ok(toGameStateResponse(session, false, "Game state loaded")).build();
     }
 
-    //@author sagarip
+    // @author sagarip
     // Applies a move request to the game session and returns the updated game state.
     @POST
     @Path("/{gameId}/move")
@@ -47,8 +52,9 @@ public class GameResource {
 
         return Response.ok(toGameStateResponse(session, accepted, message)).build();
     }
-    //@author sdyulger
-    private GameStateResponse toGameStateResponse(GameSession session, boolean moveAccepted, String message) {
+    // @author sdyulger
+    private GameStateResponse toGameStateResponse(
+            GameSession session, boolean moveAccepted, String message) {
         GameStateResponse response = new GameStateResponse();
 
         response.setGameId(session.getGameId());
@@ -78,7 +84,7 @@ public class GameResource {
         return response;
     }
 
-    //@author sagarip
+    // @author sagarip
     // Lets a player leave a running game and returns the state after that change.
     @POST
     @Path("/{gameId}/leave")
@@ -102,7 +108,7 @@ public class GameResource {
         return Response.ok(toGameStateResponse(session, true, "Player left game")).build();
     }
 
-    //@author sagarip
+    // @author sagarip
     // Ends a game immediately and returns the final game state to the client.
     @POST
     @Path("/{gameId}/end")

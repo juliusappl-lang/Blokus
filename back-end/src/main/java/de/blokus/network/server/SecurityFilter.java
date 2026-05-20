@@ -1,16 +1,16 @@
-// @author sdyulger
 package de.blokus.network.server;
 
 import de.blokus.network.utils.SecurityUtils;
 import de.blokus.shared.User;
+import java.util.Base64;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
-import java.util.Base64;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
+// @author sdyulger
 @Provider
 public class SecurityFilter implements ContainerRequestFilter {
 
@@ -40,8 +40,9 @@ public class SecurityFilter implements ContainerRequestFilter {
         }
         
         try {
-            String base64Credentials = authHeader.substring("Basic ".length()).trim(); //remove word basic from base64 string to get encoded data
-            byte[] credDecoded = Base64.getDecoder().decode(base64Credentials); //make the base64 string into plaintext
+            // Remove the "Basic" prefix and decode the remaining Base64 credentials.
+            String base64Credentials = authHeader.substring("Basic ".length()).trim();
+            byte[] credDecoded = Base64.getDecoder().decode(base64Credentials);
             String credentials = new String(credDecoded);
             
             // separate username from pass

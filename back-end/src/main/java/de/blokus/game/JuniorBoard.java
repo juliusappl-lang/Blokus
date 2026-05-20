@@ -1,14 +1,12 @@
-/**
- * @author sestreit
- */
 package de.blokus.game;
 
 import de.blokus.exceptions.IllegalColorException;
 import de.blokus.modes.BlokusMode;
 
+// @author sestreit
 public class JuniorBoard extends AbstractBoard {
 
-    public static final int NUMBER_OF_PIECES = 24; 
+    public static final int NUMBER_OF_PIECES = 24;
 
     public static final int width = 14;
     public static final int height = 14;
@@ -16,18 +14,16 @@ public class JuniorBoard extends AbstractBoard {
     public JuniorBoard() {
         super(width, height);
     }
-    
+
     // @author sagarip
     // Returns the game mode that this board belongs to.
     @Override
     public BlokusMode getMode() {
-        return BlokusMode.JUNIOR;   
+        return BlokusMode.JUNIOR;
     }
 
-    /**
-     * This method returns the starting coordinates for each player (color)
-     * @author sestreit
-     */
+    // @author sestreit
+    // This method returns the starting coordinates for each player (color).
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         switch (color) {
@@ -39,16 +35,14 @@ public class JuniorBoard extends AbstractBoard {
                 throw new IllegalColorException("Unsupported color in Junior mode: " + color);
         }
     }
-    
-    /**
-     * Creates a deep copy of this board so the AI can simulate moves without
-     * changing the real game state.
-     * @author sestreit
-     */
+
+    // @author sestreit
+    // Creates a deep copy of this board so the AI can simulate moves without
+    // changing the real game state.
     public AbstractBoard cloneBoard() {
         JuniorBoard clonedBoard = new JuniorBoard();
-        for(int i = 0;i < sizeX;i++){
-            for(int j = 0;j < sizeY;j++){
+        for (int i = 0; i < sizeX; i++) {
+            for (int j = 0; j < sizeY; j++) {
                 clonedBoard.board[i][j] = this.board[i][j];
             }
         }

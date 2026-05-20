@@ -3,9 +3,8 @@ package de.blokus.shared;
 import java.util.ArrayList;
 import java.util.List;
 
-
 // @author sagarip
-// sagarip is author of the whole class
+// Carries one move request from the frontend to the backend game session.
 public class GameMoveRequest {
     private String username;
     private String pieceId;
@@ -17,6 +16,8 @@ public class GameMoveRequest {
     private int rotation;
     private boolean mirrored;
 
+    // @author sagarip
+    // Empty constructor required so incoming move JSON can be deserialized.
     public GameMoveRequest() {
     }
 
@@ -79,6 +80,7 @@ public class GameMoveRequest {
     public void setMirrored(boolean mirrored) {
         this.mirrored = mirrored;
     }
+
     public void setAnchorRow(int anchorRow) {
         this.anchorRow = anchorRow;
     }

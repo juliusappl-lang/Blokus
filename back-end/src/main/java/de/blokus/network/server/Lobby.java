@@ -1,4 +1,3 @@
-// @author sdyulger
 package de.blokus.network.server;
 
 import de.blokus.modes.BlokusMode;
@@ -7,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-// @author sagarip
+// @author sdyulger, sagarip
 // Holds the lobby data while players gather before a game starts.
 public class Lobby {
     private final String lobbyId;
@@ -19,6 +18,8 @@ public class Lobby {
     private final List<String> roundVariants = new ArrayList<>();
     private final List<String> messages = Collections.synchronizedList(new ArrayList<>());
 
+    // @author sagarip
+    // Creates a waiting lobby, assigns a random lobby id and adds the host as first player.
     public Lobby(String lobbyName, String hostUsername, BlokusMode gameMode) {
         this.lobbyId = generateRandomLobbyId();
         this.lobbyName = lobbyName;
@@ -83,7 +84,7 @@ public class Lobby {
         return players;
     }
 
-     // @author sagarip
+    // @author sagarip
     // Returns how many players are currently in the lobby.
     public int getPlayerSize() {
         return players.size();
@@ -124,6 +125,7 @@ public class Lobby {
     public List<String> getMessages() {
         return new ArrayList<>(messages);
     }
+
     // @author sagarip
     // Assigns a new host when the old host is no longer part of the lobby.
     public void assignNewHost() {

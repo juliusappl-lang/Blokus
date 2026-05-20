@@ -109,6 +109,8 @@ public class GameScreenController extends BaseGameController {
             startGameStatePolling();
         });
     }
+    // @author sagarip
+    // Clears the cached board occupancy arrays before loading or rebuilding the game state.
     private void resetOccupiedArrays() {
         for (int row = 0; row < MAX_BOARD_SIZE; row++) {
             for (int col = 0; col < MAX_BOARD_SIZE; col++) {

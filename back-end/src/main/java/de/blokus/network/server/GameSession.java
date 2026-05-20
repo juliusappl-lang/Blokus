@@ -1,14 +1,20 @@
-// @author sdyulger
 package de.blokus.network.server;
 
-import de.blokus.game.*;
+import de.blokus.ai.EasyBot;
+import de.blokus.ai.Move;
+import de.blokus.game.AbstractBoard;
+import de.blokus.game.Board;
+import de.blokus.game.GameController;
+import de.blokus.game.Piece;
+import de.blokus.game.Player;
+import de.blokus.game.PlayerColor;
+import de.blokus.game.Shape;
 import de.blokus.modes.BlokusMode;
 import de.blokus.modes.ClassicMode;
 import de.blokus.modes.DuoMode;
 import de.blokus.modes.JuniorMode;
 import de.blokus.shared.GameMoveRequest;
 import de.blokus.shared.PlacedCell;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -16,8 +22,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import de.blokus.ai.EasyBot;
 
+// @author sdyulger, sagarip
+// Manages one running game session, including turns, timers, bots and leave handling.
 public class GameSession {
     private static final long TURN_TIMEOUT_SECONDS = 60;
 
@@ -40,6 +47,8 @@ public class GameSession {
     private ScheduledFuture<?> botTurnFuture;
     private volatile long turnStartTime = System.currentTimeMillis();
 
+    // @author sdyulger, sagarip
+    // Creates a running session, builds its controller, starts the game and schedules bots.
     public GameSession(String lobbyId, BlokusMode gameMode, List<String> playerNames) {
         this.gameId = UUID.randomUUID().toString();
         this.lobbyId = lobbyId;
@@ -52,12 +61,15 @@ public class GameSession {
         scheduleBotTurnsIfNeeded();
     }
 
-
     // @author sestreit
-    // Returns the seconds remaining in the current player's turn (0 if not applicable). 
+    // Returns the seconds remaining in the current player's turn (0 if not applicable).
     public long getRemainingTurnSeconds() {
-        if (!"RUNNING".equals(status) || gameController.isGameOver()) return 0;
-        if (gameController.getCurrentPlayer().isBot()) return 0;
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) {
+            return 0;
+        }
+        if (gameController.getCurrentPlayer().isBot()) {
+            return 0;
+        }
         long elapsed = (System.currentTimeMillis() - turnStartTime) / 1000;
         return Math.max(0, TURN_TIMEOUT_SECONDS - elapsed);
     }
@@ -65,7 +77,9 @@ public class GameSession {
     // @author sagarip
     // Returns the active player's name while the game is running.
     public String getCurrentPlayer() {
-        if (gameController.isGameOver()) return null;
+        if (gameController.isGameOver()) {
+            return null;
+        }
         return gameController.getCurrentPlayer().getName();
     }
 
@@ -108,7 +122,9 @@ public class GameSession {
     // Finds the player position that belongs to a board color.
     private int colorToIndex(PlayerColor color, Player[] players) {
         for (int i = 0; i < players.length; i++) {
-            if (players[i].getColor() == color) return i;
+            if (players[i].getColor() == color) {
+                return i;
+            }
         }
         return 0;
     }
@@ -119,32 +135,34 @@ public class GameSession {
         Player[] players = gameController.getPlayers();
         Player current = gameController.getCurrentPlayer();
         for (int i = 0; i < players.length; i++) {
-            if (players[i] == current) return i;
+            if (players[i] == current) {
+                return i;
+            }
         }
         return 0;
-    }   
+    }
 
     // @author sagarip
     // Returns the unique id of this game session.
-    public String getGameId(){
-        return gameId; 
+    public String getGameId() {
+        return gameId;
     }
 
     // @author sagarip
     // Returns the lobby id this game was started from.
-    public String getLobbyId(){ 
+    public String getLobbyId() {
         return lobbyId;
     }
 
     // @author sagarip
     // Returns the mode this game is running in.
-    public BlokusMode getGameMode(){
+    public BlokusMode getGameMode() {
         return gameMode;
     }
 
     // @author sagarip
     // Returns the player names in their turn order.
-    public List<String> getPlayers(){
+    public List<String> getPlayers() {
         return playerNames;
     }
 
@@ -177,19 +195,19 @@ public class GameSession {
 
     // @author sagarip
     // Returns the current status text of this game session.
-    public String getStatus(){
-        return status; 
+    public String getStatus() {
+        return status;
     }
 
     // @author sagarip
     // Gives access to the controller that owns the rules and board state.
-    public GameController getGameController(){
+    public GameController getGameController() {
         return gameController;
     }
 
     // @author sagarip
     // Starts the game with the host as the first active player.
-    private void hostStartsFirst(){
+    private void hostStartsFirst() {
         gameController.setCurrentPlayerIndex(0);
     }
 
@@ -220,7 +238,9 @@ public class GameSession {
             }
 
             case TRIGON: {
-                while (names.size() < 4) names.add("Bot " + names.size());
+                while (names.size() < 4) {
+                    names.add("Bot " + names.size());
+                }
 
                 boolean p1Bot = names.get(0).startsWith("Bot");
                 boolean p2Bot = names.get(1).startsWith("Bot");
@@ -239,7 +259,9 @@ public class GameSession {
 
             case CLASSIC:
             default: {
-                while (names.size() < 4) names.add("Bot " + names.size());
+                while (names.size() < 4) {
+                    names.add("Bot " + names.size());
+                }
 
                 boolean p1Bot = names.get(0).startsWith("Bot");
                 boolean p2Bot = names.get(1).startsWith("Bot");
@@ -261,7 +283,9 @@ public class GameSession {
     // @author sagarip
     // Finds the requested piece for a player if it is still available.
     private Piece findPiece(Player player, String pieceId) {
-        if (pieceId == null) return null;
+        if (pieceId == null) {
+            return null;
+        }
 
         try {
             int numericId = Integer.parseInt(pieceId);
@@ -292,7 +316,9 @@ public class GameSession {
             for (int x = 0; x < board.getWidth(); x++) {
                 PlayerColor occupant = board.getOccupant(x, y);
                 if (occupant != null) {
-                    if (!first) sb.append(",");
+                    if (!first) {
+                        sb.append(",");
+                    }
                     sb.append("{\"row\":").append(y)
                       .append(",\"col\":").append(x)
                       .append(",\"color\":\"").append(occupant.name()).append("\"}");
@@ -305,22 +331,29 @@ public class GameSession {
     }
 
     public synchronized boolean applyMove(GameMoveRequest move) {
-        if (!"RUNNING".equals(status) || move == null) return false;
+        if (!"RUNNING".equals(status) || move == null) {
+            return false;
+        }
 
         Player currentPlayer = gameController.getCurrentPlayer();
 
-
-        if (!currentPlayer.getName().equals(move.getUsername())) return false;
+        if (!currentPlayer.getName().equals(move.getUsername())) {
+            return false;
+        }
 
         Piece piece = findPiece(currentPlayer, move.getPieceId());
-        if (piece == null) return false;
+        if (piece == null) {
+            return false;
+        }
 
         // Apply transformations (rotation and mirroring) to match frontend view
         // We always resolve from the original shape to avoid cumulative rotations
-        System.out.println("[MOVE DEBUG] Applying move: Piece=" + move.getPieceId() + ", Rot=" + move.getRotation() + ", Mir=" + move.isMirrored());
+        System.out.println(
+                "[MOVE DEBUG] Applying move: Piece=" + move.getPieceId()
+                        + ", Rot=" + move.getRotation()
+                        + ", Mir=" + move.isMirrored());
         Shape transformed = piece.getOriginalShape().resolve(move.getRotation(), move.isMirrored());
         piece.setShape(transformed);
-
 
         boolean success = gameController.makeMove(piece, move.getAnchorCol(), move.getAnchorRow());
 
@@ -330,28 +363,39 @@ public class GameSession {
             }
             scheduleBotTurnsIfNeeded();
         }
-   
 
         return success;
     }
 
     // @author sestreit
-    // Called by the turn timer when a human player's 60 s have elapsed. 
+    // Called by the turn timer when a human player's 60 seconds have elapsed.
     private synchronized void executeTimeoutMove() {
-        if (!"RUNNING".equals(status) || gameController.isGameOver()) return;
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) {
+            return;
+        }
         Player current = gameController.getCurrentPlayer();
-        if (current.isBot()) return; // safety check
+        if (current.isBot()) {
+            return; // Safety check.
+        }
 
-        System.out.println("[TIMER] Turn timeout for player: " + current.getName() + " – EasyBot takes over");
+        System.out.println(
+                "[TIMER] Turn timeout for player: " + current.getName()
+                        + " - EasyBot takes over");
 
         EasyBot bot = new EasyBot();
-        if (!(gameController.getBoard() instanceof de.blokus.game.AbstractBoard abstractBoard)) return;
+        if (!(gameController.getBoard() instanceof AbstractBoard abstractBoard)) {
+            return;
+        }
 
-        de.blokus.ai.Move decision = bot.findNextMove(current, abstractBoard);
+        Move decision = bot.findNextMove(current, abstractBoard);
         if (decision != null) {
             Piece piece = decision.getPiece();
-            if (piece != null && decision.getShape() != null) piece.setShape(decision.getShape());
-            if (piece != null) gameController.makeMove(piece, decision.getX(), decision.getY());
+            if (piece != null && decision.getShape() != null) {
+                piece.setShape(decision.getShape());
+            }
+            if (piece != null) {
+                gameController.makeMove(piece, decision.getX(), decision.getY());
+            }
         } else {
             gameController.skipPlayer();
         }
@@ -362,11 +406,11 @@ public class GameSession {
         }
 
         scheduleBotTurnsIfNeeded();
-
     }
 
     // @author sestreit
-    /* Cancels any running turn timer and starts a fresh 60-second countdown
+    /*
+     * Cancels any running turn timer and starts a fresh 60-second countdown
      * for the current player (only when the current player is human).
      */
     private void resetTurnTimer() {
@@ -375,14 +419,18 @@ public class GameSession {
             turnTimerFuture.cancel(false);
             turnTimerFuture = null;
         }
-        if (!"RUNNING".equals(status) || gameController.isGameOver()) return;
-        if (gameController.getCurrentPlayer().isBot()) return;
+        if (!"RUNNING".equals(status) || gameController.isGameOver()) {
+            return;
+        }
+        if (gameController.getCurrentPlayer().isBot()) {
+            return;
+        }
         turnTimerFuture = timerExecutor.schedule(this::executeTimeoutMove,
                 TURN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
     // @author sagarip
-    // Handles a player leaving during a running game and either replaces them with a bot or ends the game.
+    // Handles a leaving player and either replaces them with a bot or ends the game.
     public boolean leaveGame(String username) {
         if (!"RUNNING".equals(status) || username == null || username.isBlank()) {
             return false;

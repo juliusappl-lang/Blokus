@@ -1,13 +1,13 @@
-//@author sdyulger
 package de.blokus.network.server;
 
 import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.Properties;
-import java.sql.PreparedStatement;
 
+// @author sdyulger
 public class DatabaseManager {
 
     private static final String URL;
@@ -36,10 +36,10 @@ public class DatabaseManager {
         // DBeaver libSQL driver format
         Class.forName("com.dbeaver.jdbc.driver.libsql.LibSqlDriver");
         String jdbcUrl = "jdbc:dbeaver:libsql:https://" + URL;
-        return DriverManager.getConnection(jdbcUrl,null,TOKEN);
+        return DriverManager.getConnection(jdbcUrl, null, TOKEN);
     }
 
-    //@author sagarip (creating the active user)
+    // @author sagarip
     // Creates the required database tables and clears login entries from older server runs.
     public static void initialize() {
         String activeLoginsSql = "CREATE TABLE IF NOT EXISTS active_logins (" +
@@ -53,15 +53,15 @@ public class DatabaseManager {
                      "themeIndex INTEGER DEFAULT 1, " +
                      "allTimeWins INTEGER DEFAULT 0" +
                      ");";
-        
+
         long serverStartTime = System.currentTimeMillis();
         String cleanUp = "DELETE FROM active_logins WHERE loginTime < ?";
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
             stmt.execute(activeLoginsSql);
             System.out.println("Database initialized successfully.");
-            
-            try (PreparedStatement pstmt = conn.prepareStatement(cleanUp)){
+
+            try (PreparedStatement pstmt = conn.prepareStatement(cleanUp)) {
                 pstmt.setLong(1, serverStartTime);
                 pstmt.execute();
                 System.out.println("Inactive logins cleared");

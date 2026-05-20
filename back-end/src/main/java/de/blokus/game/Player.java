@@ -170,9 +170,9 @@ public class Player implements Comparable<Player> {
         this.lastPiecePlaced = lastPiecePlaced;
     }
 
-    @Override
     // @author sagarip
     // Compares players by score so they can be sorted in natural score order.
+    @Override
     public int compareTo(Player o) {
         return Integer.compare(this.score, o.score);
     }

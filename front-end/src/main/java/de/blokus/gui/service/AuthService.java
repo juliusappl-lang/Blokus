@@ -1,34 +1,38 @@
-// @author sdyulger, sagarip
 package de.blokus.gui.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import de.blokus.gui.AvatarSelectOverlay;
+import de.blokus.gui.ThemeManager;
 import de.blokus.gui.exception.AuthenticationException;
+import de.blokus.network.server.NetworkManager;
+import de.blokus.shared.GameStateResponse;
+import de.blokus.shared.LobbyResponse;
+import de.blokus.shared.PlacedCell;
+import de.blokus.shared.User;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import de.blokus.network.server.NetworkManager;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.type.TypeReference;
-import de.blokus.shared.GameStateResponse;
-import de.blokus.shared.LobbyResponse;
-import de.blokus.shared.PlacedCell;
-import de.blokus.gui.AvatarSelectOverlay;
 
-
+// @author sdyulger, sagarip
+// Handles HTTP requests for authentication, lobby, chat and game operations.
 public class AuthService {
-    
+
     private final HttpClient httpClient;
 
+    // @author sagarip
+    // Creates the HTTP client used for all authentication and lobby requests.
     public AuthService() {
         this.httpClient = HttpClient.newHttpClient();
     }
 
-    //@sdyguler 
-    //login method 
+    // @author sagarip, lohuber
+    // Sends the login request and stores the returned session data after a successful response.
     public void login(String username, String password)
         throws IOException, InterruptedException, AuthenticationException {
 
@@ -41,14 +45,15 @@ public class AuthService {
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         System.out.println("Login response status: " + response.statusCode());
         System.out.println("Login response body: " + response.body());
 
         if (response.statusCode() == 200) {
             ObjectMapper mapper = new ObjectMapper();
-            de.blokus.shared.User user = mapper.readValue(response.body(), de.blokus.shared.User.class);
+            User user = mapper.readValue(response.body(), User.class);
             SessionStore.setCurrentUsername(username);
             SessionStore.setCurrentPassword(password);
             SessionStore.setCurrentUserId(user.getPlayerID());
@@ -56,10 +61,10 @@ public class AuthService {
             AvatarSelectOverlay.setCurrentSelectedAvatarIndex(user.getAvatarIndex());
             SessionStore.setCurrentThemeIndex(user.getThemeIndex());
             int themeIndex = user.getThemeIndex();
-            de.blokus.gui.ThemeManager.apply(
+            ThemeManager.apply(
                 switch (themeIndex) {
-                    case 2  -> "retro";
-                    case 3  -> "future";
+                    case 2 -> "retro";
+                    case 3 -> "future";
                     default -> "classic";
                 }
             );
@@ -68,7 +73,8 @@ public class AuthService {
         }
 
         if (response.statusCode() == 409) {
-            throw new AuthenticationException("This account is already logged in on another device.");
+            throw new AuthenticationException(
+                    "This account is already logged in on another device.");
         }
 
         if (response.statusCode() == 401) {
@@ -77,7 +83,8 @@ public class AuthService {
 
         throw new IOException("Unexpected server response during login: " + response.statusCode());
     }
-    //@author sagarip
+
+    // @author sagarip
     // Sends a logout request so the server removes the active login for the current user.
     public void logout() throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
@@ -99,9 +106,6 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-
-
-
     // @author sagarip
     // Sends the registration data to the backend and reports expected registration errors.
     public void register(String username, String password)
@@ -116,8 +120,9 @@ public class AuthService {
             .POST(HttpRequest.BodyPublishers.ofString(json))
             .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        // just for testing
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        // Just for testing.
         System.out.println("Register at: " + url);
         System.out.println("Register response status: " + response.statusCode());
 
@@ -129,7 +134,8 @@ public class AuthService {
             throw new AuthenticationException("User name already exists.");
         }
 
-        throw new IOException("Unexpected server response during registration: " + response.statusCode());
+        throw new IOException(
+                "Unexpected server response during registration: " + response.statusCode());
     }
 
     // @author sagarip
@@ -149,7 +155,7 @@ public class AuthService {
                 .replace("\"", "\\\"");
     }
 
-    //@author sagarip
+    // @author sagarip
     // Builds the Basic Authorization header from the credentials stored in the session.
     private String getAuthorizationHeader() throws IOException {
         String username = SessionStore.getCurrentUsername();
@@ -164,18 +170,22 @@ public class AuthService {
 
         return "Basic " + encodedAuth;
     }
-
-    
-    //@author sdyulger
+    // @author sdyulger
     private List<String[]> parseLobbyJson(String json) {
         ObjectMapper mapper = new ObjectMapper();
         List<String[]> lobbyDisplayList = new ArrayList<>();
 
         try {
-            List<LobbyResponse> responses = mapper.readValue(json, new TypeReference<List<LobbyResponse>>() {});
+            List<LobbyResponse> responses =
+                    mapper.readValue(json, new TypeReference<List<LobbyResponse>>() {});
             for (LobbyResponse lobby : responses) {
-                String playersFormatted = (lobby.getPlayers() != null ? lobby.getPlayers().size() : 0) + "/4";
-                
+                int playerCount = lobby.getPlayers() != null ? lobby.getPlayers().size() : 0;
+                String playersFormatted = playerCount + "/4";
+                String avatarIndex =
+                        lobby.getAvatarIndices() != null && !lobby.getAvatarIndices().isEmpty()
+                                ? String.valueOf(lobby.getAvatarIndices().get(0))
+                                : "1";
+
                 lobbyDisplayList.add(new String[]{
                     lobby.getLobbyId(),
                     lobby.getLobbyName(),
@@ -183,15 +193,14 @@ public class AuthService {
                     lobby.getHostUsername(),
                     lobby.getStatus(),
                     playersFormatted,
-                   (lobby.getAvatarIndices() != null && !lobby.getAvatarIndices().isEmpty()) ? String.valueOf(lobby.getAvatarIndices().get(0)) : "1"
+                    avatarIndex
                 });
             }
         } catch (Exception e) {
             System.err.println("Error parsing Lobby JSON: " + e.getMessage());
             e.printStackTrace();
         }
-
-            return lobbyDisplayList;
+        return lobbyDisplayList;
     }
 
     public List<String[]> getLobbyList() throws IOException, InterruptedException {
@@ -201,19 +210,20 @@ public class AuthService {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("Authorization", getAuthorizationHeader())
-                .GET() 
+                .GET()
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
             System.out.println("Lobbies found: " + response.body());
-            return parseLobbyJson(response.body()); 
+            return parseLobbyJson(response.body());
         }
         return new ArrayList<>();
     }
 
-    //@author sagarip 
+    // @author sagarip
     // Sends a join request for the selected lobby and stores the lobby id after success.
     public void joinLobby(String lobbyId) throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
@@ -235,7 +245,8 @@ public class AuthService {
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not join lobby: " + response.statusCode());
@@ -244,7 +255,7 @@ public class AuthService {
         SessionStore.setCurrentLobbyId(lobbyId);
     }
     
-    //@author sagarip
+    // @author sagarip
     // Loads one lobby from the backend and converts the JSON response into a LobbyResponse object.
     public LobbyResponse getLobby(String lobbyId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
@@ -253,7 +264,8 @@ public class AuthService {
                 .GET()
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not load lobby: " + response.statusCode());
@@ -263,22 +275,21 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
-    //@author sagarip
+    // @author sagarip
     // Sends the lobby settings to the backend and returns the created lobby data.
-    public LobbyResponse createLobby(String lobbyName, String mode) throws IOException, InterruptedException {
+    public LobbyResponse createLobby(String lobbyName, String mode)
+            throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
         if (username == null || username.isBlank()) {
             throw new IOException("No user logged in. Cannot create lobby.");
         }
 
-        
         String json = "{"
                 + "\"hostUsername\":\"" + escapeJson(username) + "\","
                 + "\"lobbyName\":\"" + escapeJson(lobbyName) + "\","
                 + "\"gameMode\":\"" + escapeJson(mode.toUpperCase()) + "\""
                 + "}";
-
 
         HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies"))
@@ -287,7 +298,8 @@ public class AuthService {
                         .POST(HttpRequest.BodyPublishers.ofString(json))
                         .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 201) {
             throw new IOException("Could not create lobby: " + response.statusCode());
@@ -296,29 +308,35 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
-    //@author sagarip
+
+    // @author sagarip
     // Requests the backend to start the selected lobby game and returns the first game state.
     public GameStateResponse startGame(String lobbyId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/start"))
+                        .uri(URI.create(
+                                NetworkManager.getBaseUrl()
+                                        + "/lobbies/" + escapeJson(lobbyId) + "/start"))
                         .header("Content-Type", "application/json")
                         .header("Authorization", getAuthorizationHeader())
                         .POST(HttpRequest.BodyPublishers.ofString("{"
-                            + "\"username\":\"" + escapeJson(SessionStore.getCurrentUsername()) + "\","
+                            + "\"username\":\""
+                            + escapeJson(SessionStore.getCurrentUsername()) + "\","
                             + "\"lobbyId\":\"" + escapeJson(lobbyId) + "\""
                             + "}"))
                         .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-    
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
         if (response.statusCode() != 200) {
             throw new IOException("Could not start game: " + response.statusCode());
         }
-    
+
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
-    //@author sagarip
+
+    // @author sagarip
     // Loads the latest game state for the given game id from the backend.
     public GameStateResponse getGameState(String gameId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
@@ -327,7 +345,8 @@ public class AuthService {
                 .GET()
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not load game state: " + response.statusCode());
@@ -336,10 +355,18 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
-    //@author sagarip
+
+    // @author sagarip
     // Serializes the selected move and sends it to the backend for validation.
     // The returned game state is used to refresh the frontend after the move.
-    public GameStateResponse sendMove(String gameId, String pieceId, int anchorRow, int anchorCol, int rotation, boolean mirrored, List<PlacedCell> cells)
+    public GameStateResponse sendMove(
+            String gameId,
+            String pieceId,
+            int anchorRow,
+            int anchorCol,
+            int rotation,
+            boolean mirrored,
+            List<PlacedCell> cells)
             throws IOException, InterruptedException {
 
         String username = SessionStore.getCurrentUsername();
@@ -371,13 +398,16 @@ public class AuthService {
                 + "}";
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/games/" + escapeJson(gameId) + "/move"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/games/" + escapeJson(gameId) + "/move"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not send move: " + response.statusCode());
@@ -386,9 +416,11 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
-    //@author sagarip
+
+    // @author sagarip
     // Loads a discovered lobby directly from another host by using its IP address.
-    public LobbyResponse getLobbyFromHost(String hostIp, String lobbyId) throws IOException, InterruptedException {
+    public LobbyResponse getLobbyFromHost(String hostIp, String lobbyId)
+            throws IOException, InterruptedException {
         String normalizedLobbyId = lobbyId.trim().toUpperCase();
         String url = "http://" + hostIp + ":8080/api/lobbies/" + normalizedLobbyId;
 
@@ -398,7 +430,8 @@ public class AuthService {
                 .GET()
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not load discovered lobby: " + response.statusCode());
@@ -408,11 +441,14 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
-    //@author sdyulger
-    public void sendLobbyChatMessage(String lobbyId, String sender, String text) throws IOException, InterruptedException {
+    // @author sdyulger
+    public void sendLobbyChatMessage(String lobbyId, String sender, String text)
+            throws IOException, InterruptedException {
         String message = escapeJson(sender) + ": " + escapeJson(text);
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/messages"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/lobbies/" + escapeJson(lobbyId) + "/messages"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.ofString("\"" + message + "\""))
@@ -420,18 +456,26 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    public List<String> getLobbyChatMessages(String lobbyId) throws IOException, InterruptedException {
+    public List<String> getLobbyChatMessages(String lobbyId)
+            throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/messages"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/lobbies/" + escapeJson(lobbyId) + "/messages"))
                 .header("Authorization", getAuthorizationHeader())
                 .GET()
                 .build();
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() != 200) return List.of();
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) {
+            return List.of();
+        }
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), new TypeReference<List<String>>() {});
     }
 
+    // @author sagarip
+    // Notifies the backend that the current user leaves the given lobby.
     public void leaveLobby(String lobbyId) throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
@@ -454,6 +498,8 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    // @author sagarip
+    // Sends a leave-game request and returns the updated game state from the backend.
     public GameStateResponse leaveGame(String gameId) throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
@@ -466,13 +512,16 @@ public class AuthService {
                 + "}";
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/games/" + escapeJson(gameId) + "/leave"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/games/" + escapeJson(gameId) + "/leave"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not leave game: " + response.statusCode());
@@ -482,10 +531,11 @@ public class AuthService {
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
 
-    //@author sestreit
+    // @author sestreit
     // Sends a request to the server to add a bot with the given name to the lobby.
     // Returns the updated lobby state on success.
-    public LobbyResponse addBotToLobby(String lobbyId, String botName) throws IOException, InterruptedException {
+    public LobbyResponse addBotToLobby(String lobbyId, String botName)
+            throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
         String json = "{"
@@ -495,13 +545,16 @@ public class AuthService {
                 + "}";
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/bots/add"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/lobbies/" + escapeJson(lobbyId) + "/bots/add"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not add bot: " + response.statusCode());
@@ -511,10 +564,11 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
-    //@author sestreit
+    // @author sestreit
     // Sends a request to the server to remove the named bot from the lobby.
     // Returns the updated lobby state on success.
-    public LobbyResponse removeBotFromLobby(String lobbyId, String botName) throws IOException, InterruptedException {
+    public LobbyResponse removeBotFromLobby(String lobbyId, String botName)
+            throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
         String json = "{"
@@ -524,13 +578,16 @@ public class AuthService {
                 + "}";
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/bots/remove"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/lobbies/" + escapeJson(lobbyId) + "/bots/remove"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not remove bot: " + response.statusCode());
@@ -539,18 +596,18 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
-
-
-
     public GameStateResponse endGame(String gameId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/games/" + escapeJson(gameId) + "/end"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/games/" + escapeJson(gameId) + "/end"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not end game: " + response.statusCode());
@@ -560,12 +617,15 @@ public class AuthService {
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
 
-    public void updateRoundVariants(String lobbyId, List<String> variants) throws IOException, InterruptedException {
+    public void updateRoundVariants(String lobbyId, List<String> variants)
+            throws IOException, InterruptedException {
         ObjectMapper mapper = new ObjectMapper();
         String json = mapper.writeValueAsString(variants);
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/rounds"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/lobbies/" + escapeJson(lobbyId) + "/rounds"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.ofString(json))
@@ -574,10 +634,11 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
-    //@author sestreit
+    // @author sestreit
     // Sends a request to the server to change the game mode of the given lobby.
     // Only the lobby host is allowed to call this; throws IOException otherwise.
-    public LobbyResponse updateLobbyMode(String lobbyId, String mode) throws IOException, InterruptedException {
+    public LobbyResponse updateLobbyMode(String lobbyId, String mode)
+            throws IOException, InterruptedException {
         String username = SessionStore.getCurrentUsername();
 
         if (username == null || username.isBlank()) {
@@ -590,13 +651,16 @@ public class AuthService {
                 + "}";
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(NetworkManager.getBaseUrl() + "/lobbies/" + escapeJson(lobbyId) + "/mode"))
+                .uri(URI.create(
+                        NetworkManager.getBaseUrl()
+                                + "/lobbies/" + escapeJson(lobbyId) + "/mode"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", getAuthorizationHeader())
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() != 200) {
             throw new IOException("Could not update lobby mode: " + response.statusCode());

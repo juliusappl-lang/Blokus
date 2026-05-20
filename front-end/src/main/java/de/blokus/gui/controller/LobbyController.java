@@ -26,6 +26,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -550,6 +551,10 @@ public class LobbyController {
             modeCombo.getSelectionModel().selectFirst();
             modeCombo.setOnAction(e -> updateGameMode());
             modeCombo.setCellFactory(lv -> new ListCell<>() {
+                {
+                    keepComboPopupWidth(modeCombo, lv);
+                }
+
                 @Override
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
@@ -570,10 +575,36 @@ public class LobbyController {
         if (botDifficultyCombo != null) {
             botDifficultyCombo.getItems().addAll("Easy", "Medium", "Hard");
             botDifficultyCombo.getSelectionModel().selectFirst();
+            botDifficultyCombo.setCellFactory(lv -> {
+                keepComboPopupWidth(botDifficultyCombo, lv);
+                return new ListCell<>() {
+                    @Override
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setText(empty || item == null ? null : item);
+                    }
+                };
+            });
         }
 
         updateRoundModeButtonLabel();
         updateNormalModeVisibility();
+    }
+
+    /**
+     * Keeps the dropdown list aligned with the visible combo box width.
+     *
+     * @author sagarip
+     */
+    private void keepComboPopupWidth(ComboBox<String> comboBox, ListView<String> listView) {
+        double fallbackWidth = comboBox.getPrefWidth() > 0 ? comboBox.getPrefWidth() : 320.0;
+
+        listView.setMinWidth(fallbackWidth);
+        listView.setPrefWidth(fallbackWidth);
+        listView.setMaxWidth(fallbackWidth);
+        listView.minWidthProperty().bind(comboBox.widthProperty());
+        listView.prefWidthProperty().bind(comboBox.widthProperty());
+        listView.maxWidthProperty().bind(comboBox.widthProperty());
     }
 
     /**
@@ -1523,6 +1554,8 @@ public class LobbyController {
         });
     }
 
+    // @author sagarip
+    // Finds the first bot number that is not already shown in the lobby.
     private int nextAvailableBotNumber() {
         boolean[] usedBotNumbers = new boolean[4];
 
@@ -1539,6 +1572,8 @@ public class LobbyController {
         return 3;
     }
 
+    // @author sagarip
+    // Marks an existing bot label as used so duplicate bot names are avoided.
     private void markBotNumberAsUsed(boolean[] usedBotNumbers, Label nameLabel) {
         if (nameLabel == null || nameLabel.getText() == null) {
             return;

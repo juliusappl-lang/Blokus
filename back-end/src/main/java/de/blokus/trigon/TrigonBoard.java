@@ -1,26 +1,27 @@
-/**
- * This class represents the board for the Trigon mode
- * @author sestreit
- */
 package de.blokus.trigon;
 
 import de.blokus.game.AbstractBoard;
 import de.blokus.game.Piece;
-import de.blokus.game.PlayerColor;
-import de.blokus.modes.BlokusMode;
 import de.blokus.game.Point;
+import de.blokus.game.Player;
+import de.blokus.game.PlayerColor;
+import de.blokus.game.Shape;
+import de.blokus.modes.BlokusMode;
+import java.util.ArrayList;
+import java.util.List;
 
-// This class represents the board for the Trigon mode
+// @author sestreit
+// Represents the board for the Trigon mode.
 public class TrigonBoard extends AbstractBoard {
-    private static final int [] fieldsInRows = {19, 21, 23, 25, 27, 29, 31, 33, 35,
-                                                35, 33, 31, 29, 27, 25, 23, 21, 19};
+    private static final int[] fieldsInRows = {19, 21, 23, 25, 27, 29, 31, 33, 35,
+                                               35, 33, 31, 29, 27, 25, 23, 21, 19};
     private static final int width = 35;
     private static final int height = 18;
 
     private static final int[][] START_POINTS = {
-        {17, 3},  {9, 6}, 
-        {25, 6},   {9, 11},  
-        {25, 11},  {17, 14}  
+        {17, 3}, {9, 6},
+        {25, 6}, {9, 11},
+        {25, 11}, {17, 14}
     };
 
     public TrigonBoard() {
@@ -38,35 +39,31 @@ public class TrigonBoard extends AbstractBoard {
     public int getHeight() {
         return height;
     }
-    
-    public int [][] getStartPoints() {
+
+    public int[][] getStartPoints() {
         return START_POINTS;
     }
 
-    /**
-     * This method initializes the board with the correct dimensions for the Trigon mode
-     * @author sestreit
-     */
+    // @author sestreit
+    // Initializes the board with the correct dimensions for the Trigon mode.
     @Override
-    public void initialize(){
-        for(int i = 0;i < height;i++){
-            for(int j = 0;j < width;j++){
+    public void initialize() {
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
                 board[j][i] = PlayerColor.OUT_OF_BOUNDS;
             }
         }
 
-        for(int i = 0;i < height;i++){
-            int a = (width - fieldsInRows[i]) / 2; 
-            for(int j = a;j < a + fieldsInRows[i];j++){
+        for (int i = 0; i < height; i++) {
+            int a = (width - fieldsInRows[i]) / 2;
+            for (int j = a; j < a + fieldsInRows[i]; j++) {
                 board[j][i] = null;
             }
-        }  
+        }
     }
 
-    /**
-     * This method checks if the move would touch the edge of the same color
-     * @author sestreit
-     */
+    // @author sestreit
+    // Checks if the move would touch an edge of the same color.
     @Override
     protected boolean touchesOwnEdge(int x, int y, PlayerColor color) {
         int[][] directions;
@@ -78,15 +75,15 @@ public class TrigonBoard extends AbstractBoard {
         for (int[] dir : directions) {
             int nx = x + dir[0];
             int ny = y + dir[1];
-            if (isInsideBounds(nx, ny) && board[nx][ny] == color) return true;
+            if (isInsideBounds(nx, ny) && board[nx][ny] == color) {
+                return true;
+            }
         }
         return false;
     }
 
-    /**
-     * This method checks if the move would touch a corner of the same color
-     * @author sestreit
-     */
+    // @author sestreit
+    // Checks if the move would touch a corner of the same color.
     @Override
     protected boolean touchesOwnCorner(int x, int y, PlayerColor color) {
         int[][] directions;
@@ -130,12 +127,12 @@ public class TrigonBoard extends AbstractBoard {
      * @author sestreit
      */
     @Override
-    public java.util.List<de.blokus.game.Shape> getAllOrientations(de.blokus.game.Shape shape) {
-        java.util.List<de.blokus.game.Shape> result = new java.util.ArrayList<>();
+    public List<Shape> getAllOrientations(Shape shape) {
+        List<Shape> result = new ArrayList<>();
         if (!(shape instanceof TrigonShape)) {
             return super.getAllOrientations(shape);
         }
-        de.blokus.game.Shape current = shape;
+        Shape current = shape;
         for (int i = 0; i < 6; i++) {
             addIfShapeAndNotPresent(result, current);
             addIfShapeAndNotPresent(result, current.mirror());
@@ -144,14 +141,16 @@ public class TrigonBoard extends AbstractBoard {
         return result;
     }
 
-    /**
-     * @author sestreit
-     */
-    private void addIfShapeAndNotPresent(java.util.List<de.blokus.game.Shape> result, de.blokus.game.Shape s) {
-        if (!(s instanceof TrigonShape ts)) return;
-        if (!isShapeConnected(ts)) return;
+    // @author sestreit
+    private void addIfShapeAndNotPresent(List<Shape> result, Shape s) {
+        if (!(s instanceof TrigonShape ts)) {
+            return;
+        }
+        if (!isShapeConnected(ts)) {
+            return;
+        }
         String key = shapeKey(ts);
-        for (de.blokus.game.Shape existing : result) {
+        for (Shape existing : result) {
             if (existing instanceof TrigonShape ets && shapeKey(ets).equals(key)) {
                 return;
             }
@@ -159,18 +158,20 @@ public class TrigonBoard extends AbstractBoard {
         result.add(s);
     }
 
-    /**
-     * @author sestreit
-     */
+    // @author sestreit
     private String shapeKey(TrigonShape ts) {
-        java.util.List<int[]> rc = new java.util.ArrayList<>();
-        for (de.blokus.game.Point p : ts.getPointList()) {
+        List<int[]> rc = new ArrayList<>();
+        for (Point p : ts.getPointList()) {
             rc.add(new int[] { p.getX(), p.getY() });
         }
-        rc.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        rc.sort((a, b) -> a[0] != b[0]
+                ? Integer.compare(a[0], b[0])
+                : Integer.compare(a[1], b[1]));
         StringBuilder sb = new StringBuilder();
         sb.append(ts.isTipUpAtOrigin()).append('|');
-        for (int[] a : rc) sb.append(a[0]).append(',').append(a[1]).append(';');
+        for (int[] a : rc) {
+            sb.append(a[0]).append(',').append(a[1]).append(';');
+        }
         return sb.toString();
     }
 
@@ -182,7 +183,7 @@ public class TrigonBoard extends AbstractBoard {
      * @author sestreit
      */
     @Override
-    public boolean isValidMove(Piece piece, int x, int y, de.blokus.game.Player player) {
+    public boolean isValidMove(Piece piece, int x, int y, Player player) {
         if (piece != null && piece.getShape() instanceof TrigonShape ts) {
             if (!isShapeConnected(ts)) {
                 return false;
@@ -207,9 +208,11 @@ public class TrigonBoard extends AbstractBoard {
      * @author sestreit
      */
     private boolean isShapeConnected(TrigonShape ts) {
-        java.util.List<de.blokus.game.Point> pts = ts.getPointList();
+        List<Point> pts = ts.getPointList();
         int n = pts.size();
-        if (n <= 1) return true;
+        if (n <= 1) {
+            return true;
+        }
 
         boolean tipUpOrigin = ts.isTipUpAtOrigin();
         boolean[] visited = new boolean[n];
@@ -226,7 +229,9 @@ public class TrigonBoard extends AbstractBoard {
                     ? new int[][]{ {0, -1}, {0, 1}, {1, 0} }
                     : new int[][]{ {0, -1}, {0, 1}, {-1, 0} };
             for (int j = 0; j < n; j++) {
-                if (visited[j]) continue;
+                if (visited[j]) {
+                    continue;
+                }
                 int rj = pts.get(j).getX();
                 int cj = pts.get(j).getY();
                 for (int[] d : dirs) {
@@ -242,17 +247,15 @@ public class TrigonBoard extends AbstractBoard {
         return count == n;
     }
 
-    /**
-     * This method checks if the piece covers a starting coordinate
-     * @author sestreit
-     */
+    // @author sestreit
+    // Checks if the piece covers one of the Trigon starting coordinates.
     @Override
     protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
-        for(Point point : piece.getShape().getPointList()){
+        for (Point point : piece.getShape().getPointList()) {
             int px = x + point.getY(); // col offset
             int py = y + point.getX(); // row offset
-            for(int[] startPoint : START_POINTS){
-                 if(px == startPoint[0] && py == startPoint[1]){
+            for (int[] startPoint : START_POINTS) {
+                if (px == startPoint[0] && py == startPoint[1]) {
                     return true;
                 }
             }

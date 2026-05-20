@@ -1,10 +1,10 @@
-// @author sdyulger
-
 package de.blokus.network.server;
 
+import de.blokus.network.utils.SecurityUtils;
+import de.blokus.shared.User;
 import java.util.List;
-
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -12,25 +12,21 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.DELETE;
 
-import de.blokus.network.utils.SecurityUtils;
-import de.blokus.shared.User;
-
-
-@Path("/users") 
+// @author sdyulger
+@Path("/users")
 public class UserResource {
 
-    // only one database manager for web requests
+    // Only one database manager for web requests.
     private final UserRepository repository = UserRepository.getDatabaseInstance();
 
-   // Register new account
-   // @author sagarip
-   // Validates a registration request, hashes the password and stores the new user.
-   // @author sdyulger
+    // Register new account.
+    // @author sagarip
+    // Validates a registration request, hashes the password and stores the new user.
+    // @author sdyulger
     @POST
-    @Path("/register") //define url for register - /api/users/register
-    @Consumes(MediaType.APPLICATION_JSON) //server gets json data from client
+    @Path("/register") // Define url for register - /api/users/register.
+    @Consumes(MediaType.APPLICATION_JSON) // Server gets json data from client.
     @Produces(MediaType.APPLICATION_JSON)
     public Response register(User inputUser) throws Exception {
         System.out.println("/users/register called for: " + inputUser.getUsername());
@@ -43,46 +39,48 @@ public class UserResource {
                            .entity("{\"error\": \"User already exists\"}")
                            .build();
         }
-        if (inputUser.getPasswordHash() == null || inputUser.getPasswordHash().length() < 6){
+        if (inputUser.getPasswordHash() == null || inputUser.getPasswordHash().length() < 6) {
             return Response.status(Response.Status.BAD_REQUEST)
                 .entity("{\"error\": \"Password must be at least 6 characters\"}")
                 .build();
         }
-            
-        
-        // hash plaintext password before saving it to the database
+
+        // Hash plaintext password before saving it to the database.
         String secureHash = SecurityUtils.hashPassword(inputUser.getPasswordHash());
-        
-        // Create User object
+
+        // Create User object.
         User newUser = new User(inputUser.getUsername(), secureHash);
         boolean success = repository.addUser(newUser);
-        if(!success){
+        if (!success) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                            .entity("{\"error\": \"Failed to register user\"}")
                            .build();
         }
 
-        // if registrations successful, we get http 201
+        // If registration is successful, we get HTTP 201.
         return Response.status(Response.Status.CREATED)
                        .entity("{\"message\": \"Registration successful\"}")
                        .build();
     }
 
-    // login check
+    // Login check.
     @POST
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response login(User credentials) throws Exception{
-        // Log the attempt
+    public Response login(User credentials) throws Exception {
+        // Log the attempt.
         System.out.println("\n[LOGIN DEBUG] Attempting login for: " + credentials.getUsername());
 
-        // Fetch user from the SQL database
+        // Fetch user from the SQL database.
         User existingUser = repository.findByUsername(credentials.getUsername());
 
         // CHECK: Did the repository find a user?
         if (existingUser == null) {
-            System.out.println("[LOGIN DEBUG] FAILURE: Username '" + credentials.getUsername() + "' not found in database.");
+            System.out.println(
+                    "[LOGIN DEBUG] FAILURE: Username '"
+                            + credentials.getUsername()
+                            + "' not found in database.");
             return Response.status(Response.Status.UNAUTHORIZED)
                         .entity("{\"error\": \"User not found\"}")
                         .build();
@@ -90,10 +88,12 @@ public class UserResource {
 
         // CHECK: Did the repository pull the hash from SQL?
         String storedHash = existingUser.getPasswordHash();
-        String inputPlainPassword = credentials.getPasswordHash(); // Assuming this is plain text from GUI
+        String inputPlainPassword = credentials.getPasswordHash();
 
         System.out.println("[LOGIN DEBUG] User found: " + existingUser.getUsername());
-        System.out.println("[LOGIN DEBUG] Stored Hash from DB: " + (storedHash != null ? storedHash : "NULL!"));
+        System.out.println(
+                "[LOGIN DEBUG] Stored Hash from DB: "
+                        + (storedHash != null ? storedHash : "NULL!"));
         System.out.println("[LOGIN DEBUG] Input Password from GUI: " + inputPlainPassword);
 
         // Verify the password
@@ -108,25 +108,29 @@ public class UserResource {
 
         System.out.println("[LOGIN DEBUG] Password Match Result: " + isMatch);
 
-        
-        // checks for active user (account) and returns message adn evaluate result
+        // Checks for active user account and evaluates the result.
         if (isMatch) {
             if (!repository.markAsLoggedIn(existingUser.getUsername())) {
                 return Response.status(Response.Status.CONFLICT)
                                .entity("{\"error\": \"User is already logged in\"}")
                                .build();
             }
-            System.out.println("[LOGIN DEBUG] SUCCESS: User '" + existingUser.getUsername() + "' logged in.");
-            
-            // Null the passwordhash before sending the user data 
+            System.out.println(
+                    "[LOGIN DEBUG] SUCCESS: User '"
+                            + existingUser.getUsername()
+                            + "' logged in.");
+
+            // Null the password hash before sending the user data.
             existingUser.setPasswordHash(null);
 
-            // Return the whole user object
+            // Return the whole user object.
             return Response.ok(existingUser).build();
         }
 
-        // Final Fallback for 401
-        System.out.println("[LOGIN DEBUG] FAILURE: Password mismatch for user: " + credentials.getUsername());
+        // Final fallback for 401.
+        System.out.println(
+                "[LOGIN DEBUG] FAILURE: Password mismatch for user: "
+                        + credentials.getUsername());
         return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"Invalid credentials\"}")
                     .build();
@@ -156,7 +160,8 @@ public class UserResource {
     @Path("/update-avatar/{userId}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateAvatar(@PathParam("userId") int userId, User userUpdate) throws Exception {
+    public Response updateAvatar(@PathParam("userId") int userId, User userUpdate)
+            throws Exception {
         boolean updated = repository.updateAvatarIndex(userId, userUpdate.getAvatarIndex());
         if (updated) {
             return Response.ok("{\"message\": \"Avatar updated successfully\"}").build();
@@ -217,7 +222,8 @@ public class UserResource {
     @Path("/update-username/{userId}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updateUsername(@PathParam("userId") int userId, User userUpdate) throws Exception {
+    public Response updateUsername(@PathParam("userId") int userId, User userUpdate)
+            throws Exception {
         boolean updated = repository.updateUsername(userId, userUpdate.getUsername());
         
         if (updated) {
@@ -235,7 +241,8 @@ public class UserResource {
     @Path("/update-password/{userId}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response updatePassword(@PathParam("userId") int userId, User userUpdate) throws Exception {
+    public Response updatePassword(@PathParam("userId") int userId, User userUpdate)
+            throws Exception {
         boolean updated = repository.updatePassword(userId, userUpdate.getPasswordHash());
         
         if (updated) {
