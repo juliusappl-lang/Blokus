@@ -42,7 +42,8 @@ public class GameSessionManager {
         return lobbies.get(lobbyId);
     }
     // @author sagarip
-    // Adds a player to a lobby when there is space and updates the lobby status.
+    // Adds a player to a waiting lobby. If the lobby is full but still has a bot,
+    // the new player takes that bot slot instead of being rejected.
     public Lobby joinLobby(String lobbyId, String username) {
         if(lobbyId == null || username == null){
             return null;
@@ -51,13 +52,23 @@ public class GameSessionManager {
         if(lobby == null){
             return null;
         }
+
+        if ("RUNNING".equals(lobby.getStatus())) {
+            return null;
+        }
+
         int maxPlayers = getMaxPlayersForMode(lobby.getGameMode());
 
         if(!lobby.getPlayers().contains(username)){
             if(lobby.getPlayers().size() >= maxPlayers){
-                return null;
+                int botIndex = firstBotIndex(lobby.getPlayers());
+                if (botIndex < 0) {
+                    return null;
+                }
+                lobby.getPlayers().set(botIndex, username);
+            } else {
+                lobby.getPlayers().add(username);
             }
-            lobby.getPlayers().add(username);
         }
         if(lobby.getPlayers().size() >= maxPlayers){
             lobby.setStatus("FULL");
@@ -65,6 +76,19 @@ public class GameSessionManager {
             lobby.setStatus("WAITING");
         }
         return lobby;
+    }
+
+    // @author sagarip
+    // Finds the first bot slot in the lobby list so a real player can replace it.
+    private int firstBotIndex(List<String> players) {
+        for (int i = 0; i < players.size(); i++) {
+            String player = players.get(i);
+            if (player != null && player.startsWith("Bot")) {
+                return i;
+            }
+        }
+
+        return -1;
     }
     
 
