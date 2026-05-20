@@ -184,11 +184,11 @@ public class JoinGameController {
      */
    @FXML
     private void onRefreshClicked() {
-        LobbyDiscoveryService.stopListeningForLobbies();
         discoveredLobbyHosts.clear();
         displayedLobbyIds.clear();
         clearLobbyList();
-        startLobbyDiscovery();
+
+        System.out.println("Searching for local lobbies...");
     }
 
     /**
@@ -275,18 +275,19 @@ public class JoinGameController {
         HBox hostBox = createHostBox(hostName, avatarIndex);
         hostBox.setPrefWidth(250.0);
 
-        Label statusLabel = new Label(status);
+        boolean isRunning = "RUNNING".equalsIgnoreCase(status);
+        boolean hasBot = hasBotPlayer(lobbyPlayers);
+        boolean realPlayersFull = isLobbyFull(players);
+        boolean isFull = realPlayersFull && !hasBot;
+
+        String displayStatus = isRunning ? status : (isFull ? "FULL" : "WAITING");
+        Label statusLabel = new Label(displayStatus);
         statusLabel.setPrefWidth(120.0);
         statusLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
 
         Label playersLabel = new Label(players);
         playersLabel.setPrefWidth(80.0);
         playersLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
-
-        boolean isRunning = "RUNNING".equalsIgnoreCase(status);
-        boolean hasBot = hasBotPlayer(lobbyPlayers);
-        boolean realPlayersFull = isLobbyFull(players);
-        boolean isFull = realPlayersFull && !hasBot;
         HBox actionBox = new HBox();
         actionBox.setAlignment(Pos.CENTER);
         actionBox.setPrefWidth(200.0);
