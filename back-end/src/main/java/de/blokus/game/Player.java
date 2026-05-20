@@ -3,7 +3,7 @@ package de.blokus.game;
 import de.blokus.ai.BlokusBot;
 import java.util.List;
 import java.util.ArrayList;
-import de.blokus.exceptions.IllegalIdExeption;
+import de.blokus.exceptions.IllegalIdException;
 
 public class Player implements Comparable<Player> {
     private String name;
@@ -208,7 +208,7 @@ public class Player implements Comparable<Player> {
     // already set, so the player's identity cannot be silently overwritten.
     public void setPlayerId(Integer playerId) {
         if(this.playerId != null) {
-            throw new IllegalIdExeption("PlayerId wurde bereits vergeben!");
+            throw new IllegalIdException("PlayerId wurde bereits vergeben!");
         }
         this.playerId = playerId;
     }
