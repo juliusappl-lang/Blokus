@@ -7,7 +7,11 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.Properties;
 
-// @author sdyulger
+/**
+ * Manages database connectivity and schema initialization for the Turso database.
+ *
+ * @author sdyulger
+ */
 public class DatabaseManager {
 
     private static final String URL;
@@ -32,15 +36,22 @@ public class DatabaseManager {
         }
     }
 
+    /**
+     * Opens and returns a new connection to the Turso database using the libSQL driver.
+     *
+     * @author sdyulger
+     */
     public static Connection getConnection() throws Exception {
-        // DBeaver libSQL driver format
         Class.forName("com.dbeaver.jdbc.driver.libsql.LibSqlDriver");
         String jdbcUrl = "jdbc:dbeaver:libsql:https://" + URL;
         return DriverManager.getConnection(jdbcUrl, null, TOKEN);
     }
 
-    // @author sagarip
-    // Creates the required database tables and clears login entries from older server runs.
+    /**
+     * Creates the required database tables and clears login entries from older server runs.
+     *
+     * @author sagarip
+     */
     public static void initialize() {
         String activeLoginsSql = "CREATE TABLE IF NOT EXISTS active_logins (" +
              "username TEXT PRIMARY KEY, " +
@@ -69,6 +80,5 @@ public class DatabaseManager {
         } catch (Exception e) {
             System.err.println("DB Initialization failed: " + e.getMessage());
         }
-
     }
 }
