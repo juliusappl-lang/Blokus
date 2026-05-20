@@ -184,11 +184,11 @@ public class JoinGameController {
      */
    @FXML
     private void onRefreshClicked() {
+        LobbyDiscoveryService.stopListeningForLobbies();
         discoveredLobbyHosts.clear();
         displayedLobbyIds.clear();
         clearLobbyList();
-
-        System.out.println("Searching for local lobbies...");
+        startLobbyDiscovery();
     }
 
     /**
@@ -283,14 +283,15 @@ public class JoinGameController {
         playersLabel.setPrefWidth(80.0);
         playersLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.76); -fx-font-size: 13px;");
 
-        boolean isFull = isLobbyFull(players);
         boolean isRunning = "RUNNING".equalsIgnoreCase(status);
-        boolean canReplaceBot = isFull && hasBotPlayer(lobbyPlayers);
+        boolean hasBot = hasBotPlayer(lobbyPlayers);
+        boolean realPlayersFull = isLobbyFull(players);
+        boolean isFull = realPlayersFull && !hasBot;
         HBox actionBox = new HBox();
         actionBox.setAlignment(Pos.CENTER);
         actionBox.setPrefWidth(200.0);
 
-        if (isRunning || (isFull && !canReplaceBot)) {
+        if (isRunning || isFull) {
             Label fullLabel = new Label(isRunning ? "Running" : "Full");
             fullLabel.setStyle("-fx-text-fill: rgba(255, 0, 0, 0.88); -fx-font-size: 20px; -fx-font-weight: bold;");
             actionBox.getChildren().add(fullLabel);
@@ -455,8 +456,10 @@ public class JoinGameController {
      * @author lohuber
      */
     private String getPlayersText(LobbyResponse lobby) {
-        int currentPlayers = lobby.getPlayers() != null ? lobby.getPlayers().size() : 0;
-        return currentPlayers + "/" + getMaxPlayersForMode(lobby);
+        long realPlayers = lobby.getPlayers() != null
+                ? lobby.getPlayers().stream().filter(p -> p != null && !p.startsWith("Bot")).count()
+                : 0;
+        return realPlayers + "/" + getMaxPlayersForMode(lobby);
     }
 
     /**

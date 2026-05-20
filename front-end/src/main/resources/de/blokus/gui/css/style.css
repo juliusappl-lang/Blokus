@@ -472,7 +472,6 @@
     -fx-font-size: 28px;
     -fx-font-weight: bold;
     -fx-text-fill: rgba(231, 241, 252, 0.96);
-    -fx-translate-x: -25px;
 }
 
 .highscore-name {
