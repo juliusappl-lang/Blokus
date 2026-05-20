@@ -454,8 +454,10 @@ public class ProfileController {
 		});
 	}
 
-	//@author sestreit
-	// Saves username and/or password changes to the database
+	/**
+	 * Saves username and/or password changes to the database
+	 * @author sestreit
+	 */
 	@FXML
 	private void onSaveChangesClicked() {
 		Integer userId = SessionStore.getCurrentUserId();
@@ -511,8 +513,10 @@ public class ProfileController {
 		}
 	}
 
-	//@author sestreit
-	// Saves new username to database
+	/**
+	 * Saves new username to database
+	 * @author sestreit
+	 */
 	private void saveUsernameToDatabase(int userId, String newUsername) {
 		try {
 			HttpClient client = HttpClient.newHttpClient();
@@ -549,8 +553,10 @@ public class ProfileController {
 		}
 	}
 
-	//@author sestreit
-	// Saves new password to database
+	/**
+	 * Saves new password to database
+	 * @author sestreit
+	 */
 	private void savePasswordToDatabase(int userId, String newPasswordHash) {
 		try {
 			HttpClient client = HttpClient.newHttpClient();
@@ -587,8 +593,10 @@ public class ProfileController {
 		}
 	}
 
-	//@author sestreit
-	// Clears all account information fields
+	/**
+	 * Clears all account information fields
+	 * @author sestreit
+	 */
 	@FXML
 	private void onCancelClicked() {
 		usernameField.clear();
@@ -600,9 +608,11 @@ public class ProfileController {
 		confirmPasswordTextField.clear();
 	}
 
-	//@author sestreit
-	// Refreshes the username label shown above the avatar with the current
-	// session's username. Called on init and after a successful username save.
+	/**
+	 * Refreshes the username label shown above the avatar with the current
+	 * session's username. Called on init and after a successful username save.
+	 * @author sestreit
+	 */
 	private void updateUsernameDisplay() {
 		if (usernameDisplayLabel == null){
 			return;

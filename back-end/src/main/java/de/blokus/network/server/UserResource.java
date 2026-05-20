@@ -216,8 +216,10 @@ public class UserResource {
                        .build();
     }
 
-    // @author sestreit
-    // Update username for a user
+    /**
+     * Update username for a user
+     * @author sestreit
+     */
     @POST
     @Path("/update-username/{userId}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -235,8 +237,10 @@ public class UserResource {
                        .build();
     }
 
-    // @author sestreit
-    // Update password for a user
+    /**
+     * Update password for a user
+     * @author sestreit
+     */
     @POST
     @Path("/update-password/{userId}")
     @Consumes(MediaType.APPLICATION_JSON)

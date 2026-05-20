@@ -51,9 +51,11 @@ public class EndGameController {
     private static List<LeaderboardEntry> finalLeaderboard = defaultLeaderboard();
     private static boolean roundBasedFinal = false;
 
-    //@author sestreit
-    // Sets the flag that tells the end screen to sort the leaderboard
-    // by highest cumulative placement points instead of by raw game score.
+    /**
+     * Sets the flag that tells the end screen to sort the leaderboard
+     * by highest cumulative placement points instead of by raw game score.
+     * @author sestreit
+     */
     public static void setRoundBasedFinal(boolean value) {
         roundBasedFinal = value;
     }

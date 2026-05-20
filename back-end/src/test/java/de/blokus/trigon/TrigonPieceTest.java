@@ -1,4 +1,6 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.trigon;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -214,9 +214,11 @@ public class GameSessionManager {
         return new ArrayList<>(gameSessions.values());
     }
 
-    // @author sestreit
-    // Adds a bot player with the given name to the lobby. Only the lobby host
-    // may add bots; returns null if the call is invalid or unauthorized.
+    /**
+     * Adds a bot player with the given name to the lobby. Only the lobby host
+     * may add bots; returns null if the call is invalid or unauthorized.
+     * @author sestreit
+     */
     public Lobby addBotToLobby(String lobbyId, String username, String botName) {
         if (lobbyId == null || username == null || botName == null) {
             return null;
@@ -249,9 +251,11 @@ public class GameSessionManager {
         return lobby;
     }
 
-    // @author sestreit
-    // Removes the named bot from the lobby. Only the lobby host may remove
-    // bots; returns null if the call is invalid or unauthorized.
+    /**
+     * Removes the named bot from the lobby. Only the lobby host may remove
+     * bots; returns null if the call is invalid or unauthorized.
+     * @author sestreit
+     */
     public Lobby removeBotFromLobby(String lobbyId, String username, String botName) {
         if (lobbyId == null || username == null || botName == null) {
             return null;

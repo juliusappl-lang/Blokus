@@ -1,4 +1,6 @@
-//@author sestreit
+/**
+ * @author sestreit
+ */
 package de.blokus.game;
 
 import static org.junit.jupiter.api.Assertions.*;
