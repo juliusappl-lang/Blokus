@@ -251,10 +251,9 @@ public class JoinGameController {
     }
 
     /**
-     * Adds a lobby entry to the lobby list. Full lobbies with a bot still get a
-     * join button because the server can replace that bot with the joining player.
+     * Adds a lobby entry to the lobby list with avatar display.
      *
-     * @author lohuber, sagarip
+     * @author lohuber
      */
     public void addLobbyEntry(String lobbyId, String lobbyName, String mode, String hostName, String status, String players, List<String> lobbyPlayers, int avatarIndex) {
         if (lobbyListVBox == null) return;
@@ -309,11 +308,6 @@ public class JoinGameController {
         lobbyListVBox.getChildren().add(lobbyRow);
     }
 
-    /**
-     * Checks whether the displayed lobby still contains a bot slot.
-     *
-     * @author sagarip
-     */
     private boolean hasBotPlayer(List<String> players) {
         if (players == null) {
             return false;
