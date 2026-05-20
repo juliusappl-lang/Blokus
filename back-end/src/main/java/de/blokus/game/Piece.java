@@ -3,9 +3,11 @@ package de.blokus.game;
 import java.util.HashMap;
 import java.util.Map;
 
-
-// @author sagarip
-// Represents one playable piece, including its owner color and placed state.
+/**
+ * Represents one playable piece, including its owner color and placed state.
+ *
+ * @author sagarip
+ */
 public class Piece {
     private PlayerColor color;
     private boolean isPlaced;
@@ -13,9 +15,11 @@ public class Piece {
     private final Shape originalShape;
     private int pieceId;
 
-    // 1x1 Pieces for now
-    // @author sagarip
-    // Creates a piece and uses the shape id as the piece id.
+    /**
+     * Creates a piece and uses the shape id as the piece id.
+     *
+     * @author sagarip
+     */
     public Piece(Shape shape, PlayerColor color) {
         this.shape = shape;
         this.originalShape = shape;
@@ -24,6 +28,9 @@ public class Piece {
         this.pieceId = shape.getIdNumber();
     }
 
+    /**
+     * @author sagarip
+     */
     public Piece(int pieceId, Shape shape, PlayerColor color) {
         this.shape = shape;
         this.originalShape = shape;
@@ -32,20 +39,25 @@ public class Piece {
         this.pieceId = pieceId;
     }
 
+    /**
+     * @author sagarip
+     */
     public int getPieceId() {
         return pieceId;
     }
 
-    // @author sagarip
-    // Returns the color of the player who owns this piece.
+    /**
+     * @author sagarip
+     */
     public PlayerColor getPlayerColor() {
-        return color; 
+        return color;
     }
-    
-    // @author sagarip
-    // Returns the current shape of this piece.
+
+    /**
+     * @author sagarip
+     */
     public Shape getShape() {
-        return this.shape; 
+        return this.shape;
     }
 
     /**
@@ -55,26 +67,35 @@ public class Piece {
         this.shape = shape;
     }
 
+    /**
+     * @author sagarip
+     */
     public Shape getOriginalShape() {
         return originalShape;
     }
 
-    // @author sagarip
-    // Tells whether this piece has already been placed on the board.
+    /**
+     * @author sagarip
+     */
     public boolean isPlaced() {
         return isPlaced;
     }
 
-    // @author sagarip
-    // Updates whether this piece has already been placed.
+    /**
+     * @author sagarip
+     */
     public void setPlaced(boolean isPlaced) {
         this.isPlaced = isPlaced;
     }
-    // @author sagarip
-    // Builds the standard shape map where every piece id points to its matching shape.
-    // The game modes use this map to give players the correct set of pieces.
-    public static Map<Integer,Shape> createShapeMap() {
-        Map<Integer,Shape> shapeMap = new HashMap<Integer,Shape>(); 
+
+    /**
+     * Builds the standard shape map where every piece id points to its matching shape.
+     * The game modes use this map to give players the correct set of pieces.
+     *
+     * @author sagarip
+     */
+    public static Map<Integer, Shape> createShapeMap() {
+        Map<Integer, Shape> shapeMap = new HashMap<Integer, Shape>();
         shapeMap.put(1, Shape.createOnePieceSquare());
         shapeMap.put(2, Shape.createTwoPieceLine());
         shapeMap.put(3, Shape.createThreePieceLine());
@@ -99,16 +120,17 @@ public class Piece {
         shapeMap.put(20, Shape.createFivePieceY());
         shapeMap.put(21, Shape.createX());
 
-        return shapeMap; 
-
+        return shapeMap;
     }
 
     /**
-     * Builds the standard shape map where every piece id points to its matching shape
+     * Builds the Junior shape map with pairs of every shape so each player
+     * receives a doubled set of pieces matching the Junior mode rules.
+     *
      * @author sestreit
      */
-    public static Map<Integer,Shape> createJuniorShapeMap(){
-        Map<Integer,Shape> shapeMap = new HashMap<Integer,Shape>();
+    public static Map<Integer, Shape> createJuniorShapeMap() {
+        Map<Integer, Shape> shapeMap = new HashMap<Integer, Shape>();
         shapeMap.put(1, Shape.createOnePieceSquare());
         shapeMap.put(2, Shape.createOnePieceSquare());
         shapeMap.put(3, Shape.createTwoPieceLine());
@@ -135,9 +157,5 @@ public class Piece {
         shapeMap.put(24, Shape.createFivePieceP());
 
         return shapeMap;
-        
     }
-
-
-
 }

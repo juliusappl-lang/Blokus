@@ -10,7 +10,13 @@ import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
 
-// @author sdyulger
+/**
+ * JAX-RS request filter that enforces HTTP Basic authentication on all endpoints
+ * except register, login and logout. Verified credentials are cached to avoid
+ * repeated database lookups.
+ *
+ * @author sdyulger
+ */
 @Provider
 public class SecurityFilter implements ContainerRequestFilter {
 
@@ -18,36 +24,37 @@ public class SecurityFilter implements ContainerRequestFilter {
 
     private static final Map<String, User> cache = new ConcurrentHashMap<>();
 
+    /**
+     * Intercepts every incoming request and verifies the Basic auth header.
+     * Lets register, login and logout pass without credentials.
+     * Aborts with 401 if the header is missing, malformed or the credentials are invalid.
+     *
+     * @author sdyulger
+     * @author sagarip
+     */
     @Override
     public void filter(ContainerRequestContext requestContext) {
-       // bypass registration
         String path = requestContext.getUriInfo().getPath();
-        // @author sagarip
-        // Lets register, login and logout pass without a stored login.
-        if (path.endsWith("users/register") 
+        if (path.endsWith("users/register")
             || path.endsWith("users/login")
-            ||path.endsWith("users/logout")) {
-                
-            return; 
+            || path.endsWith("users/logout")) {
+            return;
         }
 
-        // Authorization header in http req
         String authHeader = requestContext.getHeaderString("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Basic ")) {
             abortWithUnauthorized(requestContext);
             return;
         }
-        
+
         try {
-            // Remove the "Basic" prefix and decode the remaining Base64 credentials.
             String base64Credentials = authHeader.substring("Basic ".length()).trim();
             byte[] credDecoded = Base64.getDecoder().decode(base64Credentials);
             String credentials = new String(credDecoded);
-            
-            // separate username from pass
+
             String[] values = credentials.split(":", 2);
-            if (values.length != 2){
+            if (values.length != 2) {
                 abortWithUnauthorized(requestContext);
                 return;
             }
@@ -56,7 +63,7 @@ public class SecurityFilter implements ContainerRequestFilter {
             String password = values[1];
 
             String cacheKey = username + ":" + password;
-            if (cache.containsKey(cacheKey)){
+            if (cache.containsKey(cacheKey)) {
                 return;
             }
 
@@ -72,11 +79,21 @@ public class SecurityFilter implements ContainerRequestFilter {
         }
     }
 
-    public static void emptyCache(String username){
+    /**
+     * Removes all cached entries for the given username so the next request
+     * is re-verified against the database.
+     *
+     * @author sdyulger
+     */
+    public static void emptyCache(String username) {
         cache.entrySet().removeIf(e -> e.getKey().startsWith(username + ":"));
     }
 
-    // if pass or user invalid - error 401 - Postman issues (405 method not allowed)
+    /**
+     * Aborts the request with a 401 Unauthorized response and a WWW-Authenticate header.
+     *
+     * @author sdyulger
+     */
     private void abortWithUnauthorized(ContainerRequestContext requestContext) {
         requestContext.abortWith(
             Response.status(Response.Status.UNAUTHORIZED)

@@ -1,33 +1,75 @@
-/**
- * @author sestreit
- */
 package de.blokus.game;
+
 import de.blokus.modes.BlokusMode;
 
+/**
+ * Defines the contract for all Blokus board implementations.
+ *
+ * @author sestreit
+ */
 public interface Board {
-    //This method initializes the board 
-    void initialize(); 
 
-    //This method checks if the move is valid accoording to the rules of the game
+    /**
+     * Initializes the board to its starting state.
+     *
+     * @author sestreit
+     */
+    void initialize();
+
+    /**
+     * Checks if the move is valid according to the rules of the game.
+     *
+     * @author sestreit
+     */
     boolean isValidMove(Piece piece, int x, int y, Player player);
 
-    //This method checks if the place is free and inside the bounds of the board
+    /**
+     * Places the piece on the board at the given coordinates for the given player.
+     *
+     * @author sestreit
+     */
     void placePiece(Piece piece, int x, int y, Player player);
 
-    //This method returns the color of the player occupying the given coordinates
+    /**
+     * Returns the color of the player occupying the given coordinates, or null if empty.
+     *
+     * @author sestreit
+     */
     PlayerColor getOccupant(int x, int y);
 
-    //This method checks if the given coordinates are inside the bounds of the board
+    /**
+     * Returns true if the given coordinates are inside the bounds of the board.
+     *
+     * @author sestreit
+     */
     boolean isInsideBounds(int x, int y);
 
-    //This method checks if the player has any valid moves left
+    /**
+     * Returns true if the given player has at least one valid move remaining.
+     *
+     * @author sestreit
+     */
     boolean hasValidMovesLeft(Player player);
 
+    /**
+     * @author sestreit
+     */
     int getWidth();
+
+    /**
+     * @author sestreit
+     */
     int getHeight();
 
+    /**
+     * @author sestreit
+     */
     BlokusMode getMode();
-    
-    //This method resets the board to its initial state
+
+    /**
+     * Resets the board to its initial state.
+     *
+     * @author sestreit
+     */
     void reset();
 }

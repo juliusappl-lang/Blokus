@@ -7,6 +7,7 @@ import java.util.logging.Logger;
  * Manual smoke test for {@link AuthService}.
  *
  * <p>Not a JUnit test — runs through register/login against a live backend.
+ * @author sdyulger
  */
 public class ClientTest {
 

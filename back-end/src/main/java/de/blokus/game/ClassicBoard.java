@@ -3,7 +3,11 @@ package de.blokus.game;
 import de.blokus.exceptions.IllegalColorException;
 import de.blokus.modes.BlokusMode;
 
-// @author sestreit
+/**
+ * Represents the standard 20x20 board used for Classic mode.
+ *
+ * @author sestreit
+ */
 public class ClassicBoard extends AbstractBoard {
 
     public static final int NUMBER_OF_PIECES = 21;
@@ -11,19 +15,27 @@ public class ClassicBoard extends AbstractBoard {
     public static final int width = 20;
     public static final int height = 20;
 
+    /**
+     * @author sestreit
+     */
     public ClassicBoard() {
         super(width, height);
     }
 
-    // @author sagarip
-    // Returns the game mode that this board belongs to.
+    /**
+     * @author sagarip
+     */
     @Override
     public BlokusMode getMode() {
         return BlokusMode.CLASSIC;
     }
 
-    // @author sestreit
-    // This method returns the starting coordinates for each player (color)
+    /**
+     * Returns the starting corner coordinates for each player color in Classic mode.
+     * Throws IllegalColorException for unsupported colors.
+     *
+     * @author sestreit
+     */
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         switch (color) {
@@ -40,9 +52,12 @@ public class ClassicBoard extends AbstractBoard {
         }
     }
 
-    // @author sestreit
-    // Creates a deep copy of this board so the AI can simulate moves without
-    // changing the real game state.
+    /**
+     * Creates a deep copy of this board so the AI can simulate moves without
+     * changing the real game state.
+     *
+     * @author sestreit
+     */
     @Override
     public AbstractBoard cloneBoard() {
         ClassicBoard clonedBoard = new ClassicBoard();

@@ -3,27 +3,36 @@ package de.blokus.game;
 import de.blokus.exceptions.IllegalColorException;
 import de.blokus.modes.BlokusMode;
 
-// @author sagarip
-// Represents the smaller board used for Duo mode.
+/**
+ * Represents the smaller board used for Duo mode.
+ *
+ * @author sagarip
+ */
 public class DuoBoard extends AbstractBoard {
 
     public static final int NUMBER_OF_PIECES = 21;
 
-    // @author sagarip
-    // Creates the smaller board that is used in Duo mode.
+    /**
+     * @author sagarip
+     */
     public DuoBoard() {
         super(14, 14);
     }
 
-    // @author sagarip
-    // Returns the game mode that this board belongs to.
+    /**
+     * @author sagarip
+     */
     @Override
     public BlokusMode getMode() {
         return BlokusMode.DUO;
     }
 
-    // @author sagarip
-    // Returns the fixed starting corner that belongs to each Duo player color.
+    /**
+     * Returns the fixed starting corner that belongs to each Duo player color.
+     * Throws IllegalColorException for unsupported colors.
+     *
+     * @author sagarip
+     */
     @Override
     protected int[] getStartCoordinate(PlayerColor color) {
         switch (color) {
@@ -36,6 +45,12 @@ public class DuoBoard extends AbstractBoard {
         }
     }
 
+    /**
+     * Creates a deep copy of this board so the AI can simulate moves without
+     * changing the real game state.
+     *
+     * @author sagarip
+     */
     public AbstractBoard cloneBoard() {
         DuoBoard clonedBoard = new DuoBoard();
         for (int i = 0; i < sizeX; i++) {

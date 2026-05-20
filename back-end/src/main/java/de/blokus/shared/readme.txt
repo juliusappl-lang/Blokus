@@ -1,1 +1,0 @@
-wird als bridge zwischen client und server - für Classes die als JSON erstellt werden

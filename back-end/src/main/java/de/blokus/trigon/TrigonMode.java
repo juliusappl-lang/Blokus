@@ -1,6 +1,3 @@
-/**
- * @author sestreit
- */
 package de.blokus.trigon;
 
 import java.util.Map;
@@ -11,6 +8,11 @@ import de.blokus.game.Shape;
 import de.blokus.game.Player;
 import de.blokus.game.PlayerColor;
 
+/**
+ * Initializes and holds the board, players and controller for a Trigon game.
+ *
+ * @author sestreit
+ */
 public class TrigonMode {
 
     public static final int NUMBER_OF_TRIGON_PIECES = 22;
@@ -20,13 +22,15 @@ public class TrigonMode {
     private GameController trigonController;
 
     /**
-     * This constructor initializes the board and the players and gives the players their pieces
+     * Initializes the board, assigns colors to all four players, distributes
+     * the 22 Trigon pieces to each player and assigns bot strategies where needed.
+     *
      * @author sestreit
      */
     public TrigonMode(String namePlayer1, boolean playerBot1,
                       String namePlayer2, boolean playerBot2,
                       String namePlayer3, boolean playerBot3,
-                      String namePlayer4, boolean playerBot4){
+                      String namePlayer4, boolean playerBot4) {
 
         this.board = new TrigonBoard();
         this.players = new Player[4];
@@ -37,9 +41,9 @@ public class TrigonMode {
 
         Map<Integer, Shape> shapeMap = TrigonPiece.createTrigonShapeMap();
 
-        for(int i = 0;i < 4;i++){
+        for (int i = 0; i < 4; i++) {
             this.players[i].setNumberOfRemainingPieces(NUMBER_OF_TRIGON_PIECES);
-            for(int j = 101;j <= 100 + NUMBER_OF_TRIGON_PIECES;j++){
+            for (int j = 101; j <= 100 + NUMBER_OF_TRIGON_PIECES; j++) {
                 TrigonPiece piece = new TrigonPiece(shapeMap.get(j), this.players[i].getColor());
                 this.players[i].addPieces(piece);
             }
@@ -53,15 +57,24 @@ public class TrigonMode {
         }
     }
 
-    public Player[] getPlayers(){
+    /**
+     * @author sestreit
+     */
+    public Player[] getPlayers() {
         return players;
     }
 
-    public TrigonBoard getBoard(){
+    /**
+     * @author sestreit
+     */
+    public TrigonBoard getBoard() {
         return board;
     }
 
-    public GameController getTrigonController(){
+    /**
+     * @author sestreit
+     */
+    public GameController getTrigonController() {
         return trigonController;
     }
 }

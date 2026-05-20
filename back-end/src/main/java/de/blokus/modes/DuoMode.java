@@ -9,15 +9,21 @@ import de.blokus.game.PlayerColor;
 import de.blokus.game.Shape;
 import java.util.Map;
 
-// @author sagarip
-// Sets up a two player Duo game with its board, players and controller.
+/**
+ * Sets up a two player Duo game with its board, players and controller.
+ *
+ * @author sagarip
+ */
 public class DuoMode {
     private DuoBoard board;
     private Player[] players;
     private GameController duoController;
 
-    // @author sagarip
-    // Creates Duo players, gives each one all pieces and connects them to a controller.
+    /**
+     * Creates Duo players, gives each one all pieces and connects them to a controller.
+     *
+     * @author sagarip
+     */
     public DuoMode(String namePlayer1, boolean player1Bot,
                    String namePlayer2, boolean player2Bot) {
         this.board = new DuoBoard();
@@ -41,20 +47,23 @@ public class DuoMode {
         }
     }
 
-    // @author sagarip
-    // Returns the two players that belong to this Duo game.
+    /**
+     * @author sagarip
+     */
     public Player[] getPlayers() {
         return players;
     }
 
-    // @author sagarip
-    // Returns the board used by this Duo game.
+    /**
+     * @author sagarip
+     */
     public DuoBoard getBoard() {
         return board;
     }
 
-    // @author sagarip
-    // Returns the controller that runs this Duo game.
+    /**
+     * @author sagarip
+     */
     public GameController getDuoController() {
         return duoController;
     }

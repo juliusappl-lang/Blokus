@@ -6,8 +6,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-// @author sdyulger, sagarip
-// Holds the lobby data while players gather before a game starts.
+/**
+ * Holds the lobby data while players gather before a game starts.
+ *
+ * @author sdyulger
+ * @author sagarip
+ */
 public class Lobby {
     private final String lobbyId;
     private String lobbyName;
@@ -18,8 +22,11 @@ public class Lobby {
     private final List<String> roundVariants = new ArrayList<>();
     private final List<String> messages = Collections.synchronizedList(new ArrayList<>());
 
-    // @author sagarip
-    // Creates a waiting lobby, assigns a random lobby id and adds the host as first player.
+    /**
+     * Creates a waiting lobby, assigns a random lobby id and adds the host as first player.
+     *
+     * @author sagarip
+     */
     public Lobby(String lobbyName, String hostUsername, BlokusMode gameMode) {
         this.lobbyId = generateRandomLobbyId();
         this.lobbyName = lobbyName;
@@ -30,8 +37,11 @@ public class Lobby {
         this.players.add(hostUsername);
     }
 
-    // @author sagarip
-    // Creates a random four letter uppercase id for a new lobby.
+    /**
+     * Creates a random four letter uppercase id for a new lobby.
+     *
+     * @author sagarip
+     */
     private static String generateRandomLobbyId() {
         String letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         Random random = new Random();
@@ -42,92 +52,119 @@ public class Lobby {
         return id.toString();
     }
 
-    // @author sagarip
-    // Returns the short code that identifies this lobby.
+    /**
+     * @author sagarip
+     */
     public String getLobbyId() {
         return lobbyId;
     }
 
-    // @author sagarip
-    // Returns the lobby name chosen by the host.
+    /**
+     * @author sagarip
+     */
     public String getLobbyName() {
         return lobbyName;
     }
 
-    // @author sagarip
-    // Returns the username of the current lobby host.
+    /**
+     * @author sagarip
+     */
     public String getHostUsername() {
         return hostUsername;
     }
 
-    // @author sagarip
-    // Returns the selected game mode for this lobby.
+    /**
+     * @author sagarip
+     */
     public BlokusMode getGameMode() {
         return gameMode;
     }
 
-    // @author sagarip
-    // Returns whether the lobby is waiting, full or already running.
+    /**
+     * @author sagarip
+     */
     public String getStatus() {
         return status;
     }
 
-    // @author sagarip
-    // Updates the lobby status shown to other players.
+    /**
+     * @author sagarip
+     */
     public void setStatus(String status) {
         this.status = status;
     }
 
-    // @author sagarip
-    // Returns the mutable list of player names in this lobby.
+    /**
+     * @author sagarip
+     */
     public List<String> getPlayers() {
         return players;
     }
 
-    // @author sagarip
-    // Returns how many players are currently in the lobby.
+    /**
+     * @author sagarip
+     */
     public int getPlayerSize() {
         return players.size();
     }
 
-    // @author sagarip
-    // Returns a copy so callers can use the player list without changing the lobby directly.
+    /**
+     * Returns a copy so callers can use the player list without changing the lobby directly.
+     *
+     * @author sagarip
+     */
     public List<String> CopyOfPlayersList() {
         return new ArrayList<>(players);
     }
 
-    // @author sagarip
-    // Changes the host username stored for this lobby.
+    /**
+     * @author sagarip
+     */
     public void setHostUsername(String hostUsername) {
         this.hostUsername = hostUsername;
     }
 
-    // @author sagarip
-    // Removes the given player name from the lobby list.
+    /**
+     * Removes the given player name from the lobby list.
+     *
+     * @author sagarip
+     */
     public boolean removePlayer(String username) {
         return players.remove(username);
     }
 
-    // @author sagarip
-    // Tells whether no players are left in the lobby.
+    /**
+     * Tells whether no players are left in the lobby.
+     *
+     * @author sagarip
+     */
     public boolean isEmpty() {
         return players.isEmpty();
     }
 
-    // @author sagarip
-    // Stores a new chat message in the lobby message list.
+    /**
+     * Stores a new chat message in the lobby message list.
+     *
+     * @author sagarip
+     */
     public void addMessage(String message) {
         messages.add(message);
     }
 
-    // @author sagarip
-    // Returns a copy of the chat messages so outside code cannot change the stored list.
+    /**
+     * Returns a copy of the chat messages so outside code cannot change the stored list.
+     *
+     * @author sagarip
+     */
     public List<String> getMessages() {
         return new ArrayList<>(messages);
     }
 
-    // @author sagarip
-    // Assigns a new host when the old host is no longer part of the lobby.
+    /**
+     * Assigns a new host when the old host is no longer part of the lobby.
+     *
+     * @author sagarip
+     */
     public void assignNewHost() {
         if (players.isEmpty()) {
             hostUsername = null;
@@ -139,14 +176,18 @@ public class Lobby {
         }
     }
 
-    // @author sagarip
-    // Returns the selected round variants for round based play.
+    /**
+     * @author sagarip
+     */
     public List<String> getRoundVariants() {
         return roundVariants;
     }
 
-    // @author sagarip
-    // Replaces the round variant list with the latest selection from the lobby setup.
+    /**
+     * Replaces the round variant list with the latest selection from the lobby setup.
+     *
+     * @author sagarip
+     */
     public void setRoundVariants(List<String> variants) {
         this.roundVariants.clear();
         if (variants != null) {
@@ -154,10 +195,10 @@ public class Lobby {
         }
     }
 
-    // @author sagarip
-    // Updates the game mode that will be used when this lobby starts.
+    /**
+     * @author sagarip
+     */
     public void setGameMode(BlokusMode gameMode) {
         this.gameMode = gameMode;
     }
-
 }

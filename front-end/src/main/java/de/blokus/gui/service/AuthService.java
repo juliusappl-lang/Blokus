@@ -34,8 +34,6 @@ public class AuthService {
     private final HttpClient httpClient;
 
     /**
-     * Creates the HTTP client used for all authentication and lobby requests.
-     *
      * @author sagarip
      */
     public AuthService() {
@@ -199,7 +197,12 @@ public class AuthService {
 
         return "Basic " + encodedAuth;
     }
-    // @author sdyulger
+
+    /**
+     * Parses a JSON lobby list into a flat string array for display in the UI.
+     *
+     * @author sdyulger
+     */
     private List<String[]> parseLobbyJson(String json) {
         ObjectMapper mapper = new ObjectMapper();
         List<String[]> lobbyDisplayList = new ArrayList<>();
@@ -231,9 +234,13 @@ public class AuthService {
         return lobbyDisplayList;
     }
 
+    /**
+     * Fetches the list of all active lobbies from the backend.
+     *
+     * @author sdyulger
+     */
     public List<String[]> getLobbyList() throws IOException, InterruptedException {
         String url = NetworkManager.getBaseUrl() + "/lobbies";
-
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
@@ -263,7 +270,6 @@ public class AuthService {
             throw new IOException("No user logged in. Cannot join lobby.");
         }
 
-
         String json = "{"
                 + "\"username\":\"" + escapeJson(username) + "\","
                 + "\"lobbyId\":\"" + escapeJson(lobbyId) + "\""
@@ -285,7 +291,7 @@ public class AuthService {
         SessionStore.clearGameContext();
         SessionStore.setCurrentLobbyId(lobbyId);
     }
-    
+
     /**
      * Loads one lobby from the backend and converts the JSON response into a LobbyResponse object.
      *
@@ -490,7 +496,11 @@ public class AuthService {
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
 
-    // @author sdyulger
+    /**
+     * Posts a chat message to the given lobby's message list on the server.
+     *
+     * @author sdyulger
+     */
     public void sendLobbyChatMessage(String lobbyId, String sender, String text)
             throws IOException, InterruptedException {
         String message = escapeJson(sender) + ": " + escapeJson(text);
@@ -505,6 +515,11 @@ public class AuthService {
         httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    /**
+     * Fetches all chat messages stored for the given lobby from the server.
+     *
+     * @author sdyulger
+     */
     public List<String> getLobbyChatMessages(String lobbyId)
             throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
@@ -589,6 +604,7 @@ public class AuthService {
     /**
      * Sends a request to the server to add a bot with the given name to the lobby.
      * Returns the updated lobby state on success.
+     *
      * @author sestreit
      */
     public LobbyResponse addBotToLobby(String lobbyId, String botName)
@@ -624,6 +640,7 @@ public class AuthService {
     /**
      * Sends a request to the server to remove the named bot from the lobby.
      * Returns the updated lobby state on success.
+     *
      * @author sestreit
      */
     public LobbyResponse removeBotFromLobby(String lobbyId, String botName)
@@ -655,6 +672,12 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
+
+    /**
+     * Sends a request to force-end the given game on the server.
+     *
+     * @author sagarip
+     */
     public GameStateResponse endGame(String gameId) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(
@@ -675,7 +698,12 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), GameStateResponse.class);
     }
-   //@auhtor sagarip 
+
+    /**
+     * Sends the updated round variant list for the given lobby to the server.
+     *
+     * @author sagarip
+     */
     public void updateRoundVariants(String lobbyId, List<String> variants)
             throws IOException, InterruptedException {
         ObjectMapper mapper = new ObjectMapper();
@@ -695,7 +723,8 @@ public class AuthService {
 
     /**
      * Sends a request to the server to change the game mode of the given lobby.
-     * Only the lobby host is allowed to call this; throws IOException otherwise.
+     * Only the lobby host is allowed to call this.
+     *
      * @author sestreit
      */
     public LobbyResponse updateLobbyMode(String lobbyId, String mode)
@@ -730,5 +759,4 @@ public class AuthService {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(response.body(), LobbyResponse.class);
     }
-
 }

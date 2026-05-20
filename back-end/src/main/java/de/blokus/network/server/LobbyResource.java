@@ -14,6 +14,11 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
+/**
+ * REST resource exposing lobby endpoints under /lobbies.
+ *
+ * @author sagarip
+ */
 @Path("/lobbies")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -21,8 +26,11 @@ public class LobbyResource {
 
     private final GameSessionManager manager = GameSessionManager.getAdmin();
 
-    // @author sagarip
-    // Creates a lobby from the request data and returns the new lobby state to the client.
+    /**
+     * Creates a lobby from the request data and returns the new lobby state to the client.
+     *
+     * @author sagarip
+     */
     @POST
     public Response createLobby(CreateLobbyRequest request) {
         Lobby lobby = manager.createLobby(
@@ -35,8 +43,12 @@ public class LobbyResource {
                 .entity(toResponse(lobby))
                 .build();
     }
-    // @author sagarip
-    // Validates the request and adds the user to the requested lobby when possible.
+
+    /**
+     * Validates the request and adds the user to the requested lobby when possible.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/join")
     public Response joinLobby(JoinLobbyRequest request) {
@@ -57,8 +69,11 @@ public class LobbyResource {
         return Response.ok(toResponse(lobby)).build();
     }
 
-    // @author sagarip
-    // Loads one lobby by its id and returns either its current state or a not found response.
+    /**
+     * Loads one lobby by its id and returns either its current state or a not found response.
+     *
+     * @author sagarip
+     */
     @GET
     @Path("/{lobbyId}")
     public Response getLobby(@PathParam("lobbyId") String lobbyId) {
@@ -72,9 +87,13 @@ public class LobbyResource {
 
         return Response.ok(toResponse(lobby)).build();
     }
-    // @author sagarip
-    // Converts the internal lobby model into a response object that the client can use.
-    // It also adds player avatars and the current game id when a game already exists.
+
+    /**
+     * Converts the internal lobby model into a response object that the client can use.
+     * Also adds player avatars and the current game id when a game already exists.
+     *
+     * @author sagarip
+     */
     private LobbyResponse toResponse(Lobby lobby) {
         LobbyResponse lobbyR = new LobbyResponse();
         lobbyR.setLobbyId(lobby.getLobbyId());
@@ -111,17 +130,19 @@ public class LobbyResource {
             lobbyR.setGameId(session.getGameId());
         }
         lobbyR.setRoundVariants(lobby.getRoundVariants());
-        
+
         return lobbyR;
     }
 
-    // @author sdyulger
-    // Returns a list of all active lobbies on this server
+    /**
+     * Returns a list of all active lobbies on this server.
+     *
+     * @author sdyulger
+     */
     @GET
     public Response getLobbyList() {
         java.util.List<Lobby> allLobbies = manager.getAllLobbies();
 
-        // Convert the internal Lobby objects into a list of DTOs (LobbyResponse)
         java.util.List<LobbyResponse> responseList = allLobbies.stream()
                 .map(this::toResponse)
                 .collect(java.util.stream.Collectors.toList());
@@ -129,8 +150,11 @@ public class LobbyResource {
         return Response.ok(responseList).build();
     }
 
-    // @author sagarip
-    // Starts a game only when the lobby exists and the request comes from the host.
+    /**
+     * Starts a game only when the lobby exists and the request comes from the host.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/{lobbyId}/start")
     public Response startGame(@PathParam("lobbyId") String lobbyId, JoinLobbyRequest request) {
@@ -161,8 +185,11 @@ public class LobbyResource {
         return Response.ok(toGameStateResponse(gameSession)).build();
     }
 
-    // @author sagarip
-    // Builds the initial game state that is sent back after a game starts.
+    /**
+     * Builds the initial game state that is sent back after a game starts.
+     *
+     * @author sagarip
+     */
     private GameStateResponse toGameStateResponse(GameSession gameSession) {
         GameStateResponse response = new GameStateResponse();
 
@@ -181,8 +208,11 @@ public class LobbyResource {
         return response;
     }
 
-    // @author sagarip
-    // Removes a player from a lobby and returns the updated lobby state when it still exists.
+    /**
+     * Removes a player from a lobby and returns the updated lobby state when it still exists.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/leave")
     public Response leaveLobby(JoinLobbyRequest request) {
@@ -208,6 +238,11 @@ public class LobbyResource {
         return Response.ok(toResponse(lobby)).build();
     }
 
+    /**
+     * Returns all chat messages stored for the given lobby.
+     *
+     * @author sagarip
+     */
     @GET
     @Path("/{lobbyId}/messages")
     public Response getChatMessages(@PathParam("lobbyId") String lobbyId) {
@@ -220,6 +255,11 @@ public class LobbyResource {
         return Response.ok(lobby.getMessages()).build();
     }
 
+    /**
+     * Appends a new chat message to the given lobby's message list.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/{lobbyId}/messages")
     public Response postChatMessage(@PathParam("lobbyId") String lobbyId, String body) {
@@ -241,6 +281,7 @@ public class LobbyResource {
 
     /**
      * REST endpoint that adds a bot with the requested name to the given lobby.
+     *
      * @author sestreit
      */
     @POST
@@ -263,6 +304,7 @@ public class LobbyResource {
 
     /**
      * REST endpoint that removes the named bot from the given lobby.
+     *
      * @author sestreit
      */
     @POST
@@ -282,7 +324,12 @@ public class LobbyResource {
 
         return Response.ok(toResponse(lobby)).build();
     }
-    //@author sagarip
+
+    /**
+     * Updates the round variant list for the given lobby.
+     *
+     * @author sagarip
+     */
     @POST
     @Path("/{lobbyId}/rounds")
     public Response updateRoundVariants(
@@ -297,6 +344,7 @@ public class LobbyResource {
 
     /**
      * REST endpoint that updates the configured game mode of the given lobby.
+     *
      * @author sestreit
      */
     @POST
@@ -335,6 +383,4 @@ public class LobbyResource {
 
         return Response.ok(toResponse(lobby)).build();
     }
-
-
 }

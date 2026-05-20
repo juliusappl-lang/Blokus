@@ -11,13 +11,20 @@ import java.util.logging.Logger;
 
 import de.blokus.shared.User;
 
-// @author sdyulger
+/**
+ * Provides all database operations for the users table and the active logins table.
+ *
+ * @author sdyulger
+ */
 public class UserRepository {
 
     private static final Logger LOG = Logger.getLogger(UserRepository.class.getName());
 
     private static UserRepository instance;
 
+    /**
+     * @author sdyulger
+     */
     public static UserRepository getDatabaseInstance() {
         if (instance == null) {
             instance = new UserRepository();
@@ -25,7 +32,11 @@ public class UserRepository {
         return instance;
     }
 
-    // Saves a user to the SQL table
+    /**
+     * Saves a new user record to the users table.
+     *
+     * @author sdyulger
+     */
     public boolean addUser(User user) throws Exception {
         String sql = "INSERT INTO users("
                 + "username, passwordHash, avatarIndex, themeIndex, allTimeWins)"
@@ -39,7 +50,7 @@ public class UserRepository {
             pstmt.setInt(3, user.getAvatarIndex());
             pstmt.setInt(4, user.getThemeIndex());
             pstmt.setInt(5, user.getAllTimeWins());
-            
+
             pstmt.execute();
             return true;
         } catch (SQLException e) {
@@ -48,7 +59,11 @@ public class UserRepository {
         }
     }
 
-    // Fetches a user and all their stats from SQL
+    /**
+     * Fetches a user and all their stats from the database by username.
+     *
+     * @author sdyulger
+     */
     public User findByUsername(String username) throws Exception {
         String sql = "SELECT * FROM users WHERE username = ?";
 
@@ -74,8 +89,11 @@ public class UserRepository {
         return null;
     }
 
-    // Fetches only avatar and theme preferences for a user by userId
-    // author: lohuber
+    /**
+     * Fetches only the avatar index, theme index and win count for a user by their player id.
+     *
+     * @author lohuber
+     */
     public User getUserPreferencesById(int userId) throws Exception {
         String sql = "SELECT playerID, username, avatarIndex, themeIndex, allTimeWins "
                 + "FROM users WHERE playerID = ?";
@@ -101,8 +119,11 @@ public class UserRepository {
         return null;
     }
 
-    // Updates avatar index for a user
-    // author: lohuber
+    /**
+     * Updates the avatar index for a user.
+     *
+     * @author lohuber
+     */
     public boolean updateAvatarIndex(int userId, int avatarIndex) throws Exception {
         String sql = "UPDATE users SET avatarIndex = ? WHERE playerID = ?";
 
@@ -120,9 +141,8 @@ public class UserRepository {
         }
     }
 
-    
-  /**
-     * Updates theme index for a user
+    /**
+     * Updates the theme index for a user.
      *
      * @author lohuber
      */
@@ -143,7 +163,11 @@ public class UserRepository {
         }
     }
 
-    // @author sdyulger
+    /**
+     * Deletes a user record from the database by player id.
+     *
+     * @author sdyulger
+     */
     public boolean deleteUser(int id) throws Exception {
         String sql = "DELETE FROM users WHERE playerID = ?";
         try (Connection conn = DatabaseManager.getConnection();
@@ -156,8 +180,12 @@ public class UserRepository {
             return false;
         }
     }
-    // @author sagarip
-    // Marks a user as active only when no active login already exists for that username.
+
+    /**
+     * Marks a user as active only when no active login already exists for that username.
+     *
+     * @author sagarip
+     */
     public boolean markAsLoggedIn(String username) {
         String normalized = username.trim().toLowerCase();
 
@@ -189,8 +217,11 @@ public class UserRepository {
         }
     }
 
-    // @author sagarip
-    // Removes the active login entry so the user can sign in again later.
+    /**
+     * Removes the active login entry so the user can sign in again later.
+     *
+     * @author sagarip
+     */
     public void logout(String username) {
         String sql = "DELETE FROM active_logins WHERE username = ?";
 
@@ -208,7 +239,8 @@ public class UserRepository {
     }
 
     /**
-     * Updates username for a user
+     * Updates the username for a user.
+     *
      * @author sestreit
      */
     public boolean updateUsername(int userId, String newUsername) throws Exception {
@@ -216,10 +248,10 @@ public class UserRepository {
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setString(1, newUsername);
             pstmt.setInt(2, userId);
-            
+
             pstmt.execute();
             return true;
         } catch (SQLException e) {
@@ -229,7 +261,8 @@ public class UserRepository {
     }
 
     /**
-     * Updates password for a user
+     * Updates the password hash for a user.
+     *
      * @author sestreit
      */
     public boolean updatePassword(int userId, String newPasswordHash) throws Exception {
@@ -249,7 +282,11 @@ public class UserRepository {
         }
     }
 
-    // @author sdyulger
+    /**
+     * Returns the top players sorted by all-time wins descending, limited to the given count.
+     *
+     * @author sdyulger
+     */
     public List<User> getLeaderboard(int limit) throws Exception {
         String sql = "SELECT playerID, username, avatarIndex, allTimeWins " +
                     "FROM users ORDER BY allTimeWins DESC LIMIT ?";
@@ -276,6 +313,11 @@ public class UserRepository {
         return leaderboard;
     }
 
+    /**
+     * Increments the all-time win count by one for the given user id.
+     *
+     * @author sdyulger
+     */
     public boolean incrementWins(int userId) throws Exception {
         String sql = "UPDATE users SET allTimeWins = COALESCE(allTimeWins, 0) + 1 "
                 + "WHERE playerID = ?";
@@ -293,5 +335,4 @@ public class UserRepository {
             return false;
         }
     }
-
 }

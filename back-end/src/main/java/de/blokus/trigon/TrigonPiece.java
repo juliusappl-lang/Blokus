@@ -1,6 +1,3 @@
-/**
- * @author sestreit
- */
 package de.blokus.trigon;
 
 import de.blokus.game.Piece;
@@ -9,8 +6,16 @@ import de.blokus.game.Shape;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Represents a single Trigon piece and provides the full shape map for the Trigon mode.
+ *
+ * @author sestreit
+ */
 public class TrigonPiece extends Piece {
 
+    /**
+     * @author sestreit
+     */
     public TrigonPiece(Shape shape, PlayerColor color) {
         super(shape, color);
     }
@@ -18,11 +23,12 @@ public class TrigonPiece extends Piece {
     /**
      * Builds the full Trigon shape map (ids 101-122) so the Trigon mode can hand
      * every player a complete set of triangle pieces.
+     *
      * @author sestreit
      */
     public static Map<Integer, Shape> createTrigonShapeMap() {
         Map<Integer, Shape> shapeMap = new HashMap<>();
-        
+
         shapeMap.put(101, TrigonShape.createShape1());
         shapeMap.put(102, TrigonShape.createShape2());
         shapeMap.put(103, TrigonShape.createShape3());
@@ -48,5 +54,4 @@ public class TrigonPiece extends Piece {
 
         return shapeMap;
     }
-
 }

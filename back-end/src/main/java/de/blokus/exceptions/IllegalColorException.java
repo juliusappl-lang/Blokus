@@ -1,10 +1,18 @@
 package de.blokus.exceptions;
-// @author sagarip
-// Signals that a color is not allowed in the current game mode.
+
+/**
+ * Signals that a color is not allowed in the current game mode.
+ *
+ * @author sagarip
+ */
 public class IllegalColorException extends RuntimeException {
-    // @author sagarip
-    // Creates an exception for invalid player color input.
+
+    /**
+     * Creates an exception for invalid player color input.
+     *
+     * @author sagarip
+     */
     public IllegalColorException(String message) {
-        super(message); 
+        super(message);
     }
 }

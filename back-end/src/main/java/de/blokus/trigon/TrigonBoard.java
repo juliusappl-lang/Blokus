@@ -10,8 +10,11 @@ import de.blokus.modes.BlokusMode;
 import java.util.ArrayList;
 import java.util.List;
 
-// @author sestreit
-// Represents the board for the Trigon mode.
+/**
+ * Represents the board for the Trigon mode.
+ *
+ * @author sestreit
+ */
 public class TrigonBoard extends AbstractBoard {
     private static final int[] fieldsInRows = {19, 21, 23, 25, 27, 29, 31, 33, 35,
                                                35, 33, 31, 29, 27, 25, 23, 21, 19};
@@ -24,28 +27,47 @@ public class TrigonBoard extends AbstractBoard {
         {25, 11}, {17, 14}
     };
 
+    /**
+     * @author sestreit
+     */
     public TrigonBoard() {
         super(width, height);
     }
 
+    /**
+     * @author sestreit
+     */
     public int[] getFieldsInRows() {
         return fieldsInRows;
     }
 
+    /**
+     * @author sestreit
+     */
     public int getWidth() {
         return width;
     }
 
+    /**
+     * @author sestreit
+     */
     public int getHeight() {
         return height;
     }
 
+    /**
+     * @author sestreit
+     */
     public int[][] getStartPoints() {
         return START_POINTS;
     }
 
-    // @author sestreit
-    // Initializes the board with the correct dimensions for the Trigon mode.
+    /**
+     * Initializes the board with OUT_OF_BOUNDS for all cells outside the
+     * hexagonal boundary and null for all valid playable cells.
+     *
+     * @author sestreit
+     */
     @Override
     public void initialize() {
         for (int i = 0; i < height; i++) {
@@ -62,8 +84,12 @@ public class TrigonBoard extends AbstractBoard {
         }
     }
 
-    // @author sestreit
-    // Checks if the move would touch an edge of the same color.
+    /**
+     * Checks if the cell at (x, y) shares a triangle edge with any cell of the same color.
+     * Edge directions differ depending on whether the triangle is tip-up or tip-down.
+     *
+     * @author sestreit
+     */
     @Override
     protected boolean touchesOwnEdge(int x, int y, PlayerColor color) {
         int[][] directions;
@@ -82,8 +108,12 @@ public class TrigonBoard extends AbstractBoard {
         return false;
     }
 
-    // @author sestreit
-    // Checks if the move would touch a corner of the same color.
+    /**
+     * Checks if the cell at (x, y) touches a corner of any cell of the same color.
+     * Corner directions differ depending on whether the triangle is tip-up or tip-down.
+     *
+     * @author sestreit
+     */
     @Override
     protected boolean touchesOwnCorner(int x, int y, PlayerColor color) {
         int[][] directions;
@@ -114,16 +144,19 @@ public class TrigonBoard extends AbstractBoard {
         return false;
     }
 
+    /**
+     * @author sestreit
+     */
     @Override
     public BlokusMode getMode() {
         return BlokusMode.TRIGON;
     }
 
     /**
-     * Trigon-specific orientation generation. Triangle pieces have 6 rotational
-     * orientations (60° each) plus mirror, for up to 12 distinct shapes.
-     * Generate all of them and deduplicate by their (normalized) point pattern.
-     * Filter out any disjoint variants so bots never pick a broken placement.
+     * Generates all distinct orientations for a Trigon piece by applying all
+     * six 60-degree rotations and their mirrors, then deduplicating by normalized
+     * point pattern and filtering out any disjoint variants.
+     *
      * @author sestreit
      */
     @Override
@@ -141,7 +174,12 @@ public class TrigonBoard extends AbstractBoard {
         return result;
     }
 
-    // @author sestreit
+    /**
+     * Adds the given shape to the result list only if it is a connected TrigonShape
+     * and no shape with the same normalized key is already present.
+     *
+     * @author sestreit
+     */
     private void addIfShapeAndNotPresent(List<Shape> result, Shape s) {
         if (!(s instanceof TrigonShape ts)) {
             return;
@@ -158,7 +196,12 @@ public class TrigonBoard extends AbstractBoard {
         result.add(s);
     }
 
-    // @author sestreit
+    /**
+     * Builds a canonical string key for a TrigonShape by sorting its points
+     * and prepending the tip-up flag, used for deduplication.
+     *
+     * @author sestreit
+     */
     private String shapeKey(TrigonShape ts) {
         List<int[]> rc = new ArrayList<>();
         for (Point p : ts.getPointList()) {
@@ -176,10 +219,9 @@ public class TrigonBoard extends AbstractBoard {
     }
 
     /**
-     * Trigon-specific move validation: in addition to the standard checks,
-     * reject any placement whose shape's points are not edge-connected on the
-     * triangle grid. This catches geometrically broken rotated/mirrored
-     * variants that the orientation filter might miss.
+     * Validates a move with Trigon-specific checks: rejects placements whose shape
+     * is not edge-connected and ensures the piece orientation matches the board cell parity.
+     *
      * @author sestreit
      */
     @Override
@@ -200,11 +242,9 @@ public class TrigonBoard extends AbstractBoard {
     }
 
     /**
-     * Returns true iff the shape's points form a single edge-connected
-     * component on the triangle grid. Triangle at piece coord (r, c) has
-     * tip-up iff ((r + c) % 2 == 0) == shape.tipUpAtOrigin.
-     * Tip-up shares edges with (r, c-1), (r, c+1), (r+1, c).
-     * Tip-down shares edges with (r, c-1), (r, c+1), (r-1, c).
+     * Returns true if all points in the shape form a single edge-connected component
+     * on the triangle grid. Uses a BFS over triangle-edge adjacency to verify connectivity.
+     *
      * @author sestreit
      */
     private boolean isShapeConnected(TrigonShape ts) {
@@ -247,13 +287,16 @@ public class TrigonBoard extends AbstractBoard {
         return count == n;
     }
 
-    // @author sestreit
-    // Checks if the piece covers one of the Trigon starting coordinates.
+    /**
+     * Checks if the piece covers one of the six Trigon starting coordinates.
+     *
+     * @author sestreit
+     */
     @Override
     protected boolean coversStartCoordinate(Piece piece, int x, int y, PlayerColor color) {
         for (Point point : piece.getShape().getPointList()) {
-            int px = x + point.getY(); // col offset
-            int py = y + point.getX(); // row offset
+            int px = x + point.getY();
+            int py = y + point.getX();
             for (int[] startPoint : START_POINTS) {
                 if (px == startPoint[0] && py == startPoint[1]) {
                     return true;
@@ -267,6 +310,7 @@ public class TrigonBoard extends AbstractBoard {
      * Trigon uses six fixed start points instead of one per color, so this
      * single-color lookup is not used. coversStartCoordinate() handles the
      * Trigon-specific logic.
+     *
      * @author sestreit
      */
     @Override
@@ -277,6 +321,7 @@ public class TrigonBoard extends AbstractBoard {
     /**
      * Creates a deep copy of this board so the AI can simulate moves without
      * changing the real game state.
+     *
      * @author sestreit
      */
     @Override

@@ -3,43 +3,54 @@ package de.blokus.game;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a Blokus piece shape defined by a list of grid points.
+ *
+ * @author sagarip
+ */
 public class Shape {
-    private int value;  // one square equals one point for the Score
+    private int value;
     private List<Point> pointList;
-    private int idNumber; 
+    private int idNumber;
 
-    // @author sagarip
-    // Creates a shape with its value, occupied points and piece id.
+    /**
+     * Creates a shape with its value, occupied points and piece id.
+     *
+     * @author sagarip
+     */
     public Shape(int value, List<Point> pointList, int idNumber) {
-        this.value = value; 
+        this.value = value;
         this.pointList = pointList;
-        this.idNumber = idNumber; 
-
+        this.idNumber = idNumber;
     }
 
-    // @author sagarip
-    // Returns how many board cells this shape is worth.
+    /**
+     * @author sagarip
+     */
     public int getValue() {
-        return  value;
+        return value;
     }
 
-    // @author sagarip
-    // Returns the grid points that make up this shape.
+    /**
+     * @author sagarip
+     */
     public List<Point> getPointList() {
         return pointList;
     }
 
-    // @author sagarip
-    // Returns the id used to identify this shape.
+    /**
+     * @author sagarip
+     */
     public int getIdNumber() {
         return idNumber;
     }
 
     /**
-     * This method rotates the shape 90 degrees clockwise.
+     * Rotates the shape 90 degrees clockwise.
+     *
      * @author sestreit
      */
-    public Shape rotate(){
+    public Shape rotate() {
         List<Point> rotatedPoints = new ArrayList<>();
         for (Point point : pointList) {
             int newX = point.getY();
@@ -48,13 +59,13 @@ public class Shape {
         }
         return normalizeBackToOrigin(rotatedPoints);
     }
-    
+
     /**
-     * This method mirrors the shape vertically.
-     * This is done by changing the x coordinate to the negative x coordinate.
+     * Mirrors the shape vertically by negating each point's y coordinate.
+     *
      * @author sestreit
      */
-    public Shape mirror(){
+    public Shape mirror() {
         List<Point> mirroredPoints = new ArrayList<>();
         for (Point point : pointList) {
             int newX = point.getX();
@@ -63,9 +74,11 @@ public class Shape {
         }
         return normalizeBackToOrigin(mirroredPoints);
     }
+
     /**
      * Returns this shape after applying mirror (if requested) then rotation.
      * Mirror is applied first to match backend convention.
+     *
      * @author juliappl
      */
     public Shape resolve(int rotationSteps, boolean doMirror) {
@@ -78,6 +91,7 @@ public class Shape {
     /**
      * Converts the point list to a 2-D boolean grid (row = x, col = y).
      * Useful for grid-based rendering in the frontend.
+     *
      * @author juliappl
      */
     public boolean[][] toGrid() {
@@ -92,7 +106,8 @@ public class Shape {
     }
 
     /**
-     * Idea: This method normalizes the shape back to the origin
+     * Translates all points so the minimum row and column become zero.
+     *
      * @author sestreit
      */
     private Shape normalizeBackToOrigin(List<Point> pointList) {
@@ -112,291 +127,305 @@ public class Shape {
             int newY = point.getY() - minY;
             normalizedPoints.add(new Point(newX, newY));
         }
-       return new Shape(value, normalizedPoints, idNumber);
+        return new Shape(value, normalizedPoints, idNumber);
     }
 
-    // @author sagarip
-    // One piece square, with 1 score point
+    /**
+     * One piece square worth 1 score point.
+     *
+     * @author sagarip
+     */
     public static Shape createOnePieceSquare() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0)); 
-        return new Shape(1, pointList,1); 
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        return new Shape(1, pointList, 1);
     }
-    // @author sagarip
-    // Creates I --> 2 piece
+
+    /**
+     * Two piece I-shape worth 2 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createTwoPieceLine() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1)); 
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
         return new Shape(2, pointList, 2);
     }
-    // @author sagarip
-    // Creates I --> 3 piece
-    public static Shape createThreePieceLine() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2));
-        return new Shape(3, pointList,3);
-    }
-    // @author sagarip
-    // Creates L  --> 3 Piece
-    public static Shape createThreePieceL() { 
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(1,1));
-        return new Shape(3, pointList,4);
-    }
-    // @author sagarip
-    // Creates I --> 4 piece
-    public static Shape createFourPieceLine(){
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(0,3));
-        return new Shape(4, pointList,5);
-    }
-    // @author sagarip
-    // Creates L --> 4 piece
-    public static Shape createFourPieceL() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(1,2)); 
-        return new Shape(4, pointList,6);
-    }
-    // @author sagarip
-    /*                   *
-    // Creates shape -->  * *
-                         *    */
 
-    public static Shape createFourPieceT() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(1,1)); 
-        return new Shape(4, pointList,7);
-    }
-    // @author sagarip
-    // Creates Square --> 4 piece
-    public static Shape createFourPieceSquare() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(1,0)); 
-        pointList.add(new Point(1,1)); 
-        return new Shape(4, pointList,8);
-    }
-    // @author sagarip
-    /*                                  * *
-    Creates  (4 piece)  this shape  -->   * *   
+    /**
+     * Three piece I-shape worth 3 score points.
+     *
+     * @author sagarip
      */
+    public static Shape createThreePieceLine() {
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        return new Shape(3, pointList, 3);
+    }
 
+    /**
+     * Three piece L-shape worth 3 score points.
+     *
+     * @author sagarip
+     */
+    public static Shape createThreePieceL() {
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 1));
+        return new Shape(3, pointList, 4);
+    }
+
+    /**
+     * Four piece I-shape worth 4 score points.
+     *
+     * @author sagarip
+     */
+    public static Shape createFourPieceLine() {
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(0, 3));
+        return new Shape(4, pointList, 5);
+    }
+
+    /**
+     * Four piece L-shape worth 4 score points.
+     *
+     * @author sagarip
+     */
+    public static Shape createFourPieceL() {
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 2));
+        return new Shape(4, pointList, 6);
+    }
+
+    /**
+     * Four piece T-shape worth 4 score points.
+     *
+     * @author sagarip
+     */
+    public static Shape createFourPieceT() {
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 1));
+        return new Shape(4, pointList, 7);
+    }
+
+    /**
+     * Four piece square worth 4 score points.
+     *
+     * @author sagarip
+     */
+    public static Shape createFourPieceSquare() {
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 0));
+        pointList.add(new Point(1, 1));
+        return new Shape(4, pointList, 8);
+    }
+
+    /**
+     * Four piece Z-shape worth 4 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFourPieceZ() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(1,1)); 
-        pointList.add(new Point(2,1)); 
-        return new Shape(4, pointList,9);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(1, 0));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(2, 1));
+        return new Shape(4, pointList, 9);
     }
-    // @author sagarip
-    // Creates line like I -> 5 piece
+
+    /**
+     * Five piece I-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceI() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(0,3));
-        pointList.add(new Point(0,4)); 
-        return new Shape(5, pointList,10);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(0, 3));
+        pointList.add(new Point(0, 4));
+        return new Shape(5, pointList, 10);
     }
-    // @author sagarip
-    // Creates L -> 5 piece
+
+    /**
+     * Five piece L-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceL() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(0,3));
-        pointList.add(new Point(1,3)); 
-        return new Shape(5, pointList,11);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(0, 3));
+        pointList.add(new Point(1, 3));
+        return new Shape(5, pointList, 11);
     }
-    // @author sagarip
-    /* Creates this shape  N : 
-                    *
-                    *
-                    * *
-                      * 
+
+    /**
+     * Five piece N-shape worth 5 score points.
+     *
+     * @author sagarip
      */
     public static Shape createFivePieceN() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(1,2)); 
-        pointList.add(new Point(1,3));       
-        return new Shape(5, pointList,12);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 2));
+        pointList.add(new Point(1, 3));
+        return new Shape(5, pointList, 12);
     }
 
-    // @author sagarip
-     /* Creates this shape P : 
-                    
-                        *
-                        * *
-                        * *
+    /**
+     * Five piece P-shape worth 5 score points.
+     *
+     * @author sagarip
      */
     public static Shape createFivePieceP() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(1,1)); 
-        pointList.add(new Point(0,2));
-        pointList.add(new Point(1,2)); 
-        return new Shape(5, pointList,13);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 2));
+        return new Shape(5, pointList, 13);
     }
-    // @author sagarip
-    /*
-    Creates the shape U :
-            * *
-            *
-            * *
-    */
+
+    /**
+     * Five piece U-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceU() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(1,2)); 
-        return new Shape(5, pointList,14);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 0));
+        pointList.add(new Point(1, 2));
+        return new Shape(5, pointList, 14);
     }
-    // @author sagarip
-    /*
-    Creates the shape F : 
-                    *
-                    *
-                    * *
-                    *
-    */
+
+    /**
+     * Five piece F-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceF() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(0,3));
-        pointList.add(new Point(1,2)); 
-        return new Shape(5, pointList,15);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(0, 3));
+        pointList.add(new Point(1, 2));
+        return new Shape(5, pointList, 15);
     }
-    // @author sagarip
-    /*
-    Creates the shape T : 
-                  *
-                  *
-                * * *
-    */
+
+    /**
+     * Five piece T-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceT() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,2));
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(1,1)); 
-        pointList.add(new Point(1,2));
-        pointList.add(new Point(2,2)); 
-        return new Shape(5, pointList,16);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 0));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(1, 2));
+        pointList.add(new Point(2, 2));
+        return new Shape(5, pointList, 16);
     }
-    // @author sagarip
-    /*
-        Creates the shape V : 
 
-                *
-                *
-                * * * 
-                
-         */
+    /**
+     * Five piece V-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceV() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(0,2)); 
-        pointList.add(new Point(1,2));
-        pointList.add(new Point(2,2)); 
-        return new Shape(5, pointList,17);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(0, 2));
+        pointList.add(new Point(1, 2));
+        pointList.add(new Point(2, 2));
+        return new Shape(5, pointList, 17);
     }
-    // @author sagarip
-    /*
-    Creates the shape W : 
-        *
-        * *
-          * *
 
-    */
-
+    /**
+     * Five piece W-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceW() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(1,1)); 
-        pointList.add(new Point(2,2));
-        pointList.add(new Point(1,2)); 
-        return new Shape(5, pointList,18);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(2, 2));
+        pointList.add(new Point(1, 2));
+        return new Shape(5, pointList, 18);
     }
 
-    // @author sagarip
-    /*
-    Creates the shape Z : 
-        *
-        * * *
-            * 
-    */
+    /**
+     * Five piece Z-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceZ() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,0));
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(1,1)); 
-        pointList.add(new Point(2,1));
-        pointList.add(new Point(2,2)); 
-        return new Shape(5, pointList,19);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 0));
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(2, 1));
+        pointList.add(new Point(2, 2));
+        return new Shape(5, pointList, 19);
     }
-    // @author sagarip
-    /*
-    Creates the shape Y : 
 
-             * *
-           * *
-             *
-    */
+    /**
+     * Five piece Y-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createFivePieceY() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(1,1));
-        pointList.add(new Point(1,2)); 
-        pointList.add(new Point(1,0));
-        pointList.add(new Point(2,0)); 
-        return new Shape(5, pointList,20);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(1, 2));
+        pointList.add(new Point(1, 0));
+        pointList.add(new Point(2, 0));
+        return new Shape(5, pointList, 20);
     }
-    // @author sagarip
-    /* 
 
-    Creates the shape X : 
-        *
-      * * *
-        *
-
-    */
+    /**
+     * Five piece X-shape worth 5 score points.
+     *
+     * @author sagarip
+     */
     public static Shape createX() {
-        List<Point> pointList = new ArrayList<>(); 
-        pointList.add(new Point(0,1));
-        pointList.add(new Point(1,1));
-        pointList.add(new Point(2,1)); 
-        pointList.add(new Point(1,2));
-        pointList.add(new Point(1,0)); 
-        return new Shape(5, pointList,21);
+        List<Point> pointList = new ArrayList<>();
+        pointList.add(new Point(0, 1));
+        pointList.add(new Point(1, 1));
+        pointList.add(new Point(2, 1));
+        pointList.add(new Point(1, 2));
+        pointList.add(new Point(1, 0));
+        return new Shape(5, pointList, 21);
     }
-
-    
-    
 }

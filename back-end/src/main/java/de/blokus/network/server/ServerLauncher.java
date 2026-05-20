@@ -1,4 +1,3 @@
-//@author sdyulger
 package de.blokus.network.server;
 
 import java.util.logging.Level;
@@ -11,13 +10,22 @@ import org.eclipse.jetty.servlet.ServletHolder;
 import org.eclipse.jetty.websocket.jsr356.server.deploy.WebSocketServerContainerInitializer;
 import org.glassfish.jersey.servlet.ServletContainer;
 
+/**
+ * Bootstraps the Jetty server with both the REST API and WebSocket endpoints.
+ *
+ * @author sdyulger
+ */
 public class ServerLauncher {
 
     private static final Logger LOG = Logger.getLogger(ServerLauncher.class.getName());
 
     private static Server server;
 
-    // For manual testing
+    /**
+     * Entry point for manual testing. Starts the server on all interfaces at port 8080.
+     *
+     * @author sdyulger
+     */
     public static void main(String[] args) {
         try {
             startServer("0.0.0.0", 8080);
@@ -26,7 +34,12 @@ public class ServerLauncher {
         }
     }
 
-   //To start the server from NetworkManager, creates the Database if it doesn't already exist
+    /**
+     * Initializes the database, configures Jetty with the Jersey REST servlet and
+     * the WebSocket endpoint, then starts the server on the given host and port.
+     *
+     * @author sdyulger
+     */
     public static void startServer(String host, int port) throws Exception {
         DatabaseManager.initialize();
         server = new Server();
@@ -34,17 +47,15 @@ public class ServerLauncher {
         connector.setPort(port);
         connector.setHost("0.0.0.0");
         server.addConnector(connector);
-        
+
         ServletContextHandler sch = new ServletContextHandler(ServletContextHandler.SESSIONS);
         sch.setContextPath("/");
         server.setHandler(sch);
 
-        // REST API setup
         ServletHolder servlet = sch.addServlet(ServletContainer.class, "/api/*");
         servlet.setInitOrder(0);
         servlet.setInitParameter("jersey.config.server.provider.packages", "de.blokus.network.server");
 
-        
         ServerContainer wsContainer = WebSocketServerContainerInitializer.configureContext(sch);
         wsContainer.addEndpoint(WebSocketHandler.class);
         LOG.log(Level.INFO, "Initializing server on 0.0.0.0:{0}", port);

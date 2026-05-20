@@ -1,24 +1,31 @@
 package de.blokus.game;
-// @author sagarip
-// Represents one coordinate on a board or shape grid.
-public class Point {
-    int x,y; 
 
-    // @author sagarip
-    // Stores one grid coordinate with its x and y values.
+/**
+ * Represents one coordinate on a board or shape grid.
+ *
+ * @author sagarip
+ */
+public class Point {
+    int x, y;
+
+    /**
+     * @author sagarip
+     */
     public Point(int x, int y) {
-        this.x = x; 
-        this.y = y; 
+        this.x = x;
+        this.y = y;
     }
 
-    // @author sagarip
-    // Returns the x coordinate.
+    /**
+     * @author sagarip
+     */
     public int getX() {
         return x;
     }
 
-    // @author sagarip
-    // Returns the y coordinate.
+    /**
+     * @author sagarip
+     */
     public int getY() {
         return y;
     }
