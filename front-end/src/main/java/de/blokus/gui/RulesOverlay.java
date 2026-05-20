@@ -67,7 +67,7 @@ public class RulesOverlay {
     private static final String[] SUBTITLES = {
         "Simple Rules, Endless Strategy", "21 Unique Shapes", "Corner Coverage Required",
         "Corner-to-Corner Only", "No Side Restrictions", null, null,
-        "Basic and Advanced Scoring", null, "The Head-to-Head Challenge",
+        "Classic/Duo/Junior: Basic Scoring | Trigon: Advanced Scoring", null, "The Head-to-Head Challenge",
         "A New Dimension", "The Strategy Game for Kids", "Good Luck!"
     };
 
@@ -89,10 +89,10 @@ public class RulesOverlay {
          "If you cannot place a piece according to the rules, you must pass your turn."},
         {"The game ends when no more pieces can be placed by any player.",
          "This includes players who have successfully placed all their pieces."},
-        {"Basic Scoring: Count the unit squares in your remaining pieces; the player with the lowest number wins.",
-         "Advanced Scoring: Each remaining square counts as -1 point.",
-         "A player earns +15 points for placing all 21 pieces.",
-         "Earn +5 bonus points if your last piece placed was the smallest (one-square) piece."},
+        {"Basic Scoring (Classic, Duo, Junior): Count the unit squares in your remaining pieces; the player with the lowest number wins.",
+        "Advanced Scoring (Trigon only): Each remaining square counts as -1 point.",
+        "In Trigon, a player earns +15 points for placing all pieces.",
+        "In Trigon, earn +5 bonus points if your last piece placed was the smallest piece."},
         {"Place your largest pieces early while there is still plenty of open space.",
          "Always keep at least one 'escape route' or open corner to avoid being boxed in.",
          "Watch your opponent's remaining pieces to anticipate and block their moves."},
@@ -324,9 +324,29 @@ public class RulesOverlay {
         switch (index) {
             case 2:  return captionedGrid(buildGrid("#2ae88a", 0,0, 0,1, 1,0),
                          "First piece must cover your corner");
-            case 3:  return validInvalidPair(
-                         buildGrid("#339dff", 0,0, 1,0, 0,1,  2,2, 1,3, 2,3), "✓ Corner touch",
-                         buildGrid("#339dff", 0,0, 1,0, 0,1,  1,1),           "✗ Edge touch");
+            case 3: {
+                
+                GridPane piece1 = buildGrid("#339dff", 0,0, 1,0, 0,1);
+                GridPane piece2 = buildGrid("#339dff", 0,0, 1,0, 1,1);
+                javafx.scene.layout.Pane cornerPane = new javafx.scene.layout.Pane();
+                cornerPane.setPrefSize(100, 100);
+                piece1.setLayoutX(0); piece1.setLayoutY(0);
+                piece2.setLayoutX(48); piece2.setLayoutY(48);
+                cornerPane.getChildren().addAll(piece1, piece2);
+                Label validLbl = new Label("✓ Corner touch");
+                validLbl.setStyle("-fx-text-fill: #2ae88a; -fx-font-size: 12px; -fx-font-weight: bold;");
+                VBox validBox = new VBox(5, cornerPane, validLbl);
+                validBox.setAlignment(Pos.CENTER);
+                GridPane edgePiece = buildGrid("#339dff", 0,0, 1,0, 0,1, 1,1);
+                Label invalidLbl = new Label("✗ Edge touch");
+                invalidLbl.setStyle("-fx-text-fill: #e8304a; -fx-font-size: 12px; -fx-font-weight: bold;");
+                VBox invalidBox = new VBox(5, edgePiece, invalidLbl);
+                invalidBox.setAlignment(Pos.CENTER);
+                HBox row = new HBox(32, validBox, invalidBox);
+                row.setAlignment(Pos.CENTER_LEFT);
+                row.setPadding(new Insets(8, 0, 8, 0));
+                return row;
+            }
             case 4:  return captionedGrid(buildGrid2("#2ae88a", new int[]{0,0, 0,1, 0,2}, "#a855f7", new int[]{1,0, 1,1}),
                          "Different colors may share sides — allowed");
             case 7:  return buildScoringVisual();
