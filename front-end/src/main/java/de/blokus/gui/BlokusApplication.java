@@ -37,6 +37,8 @@ public class BlokusApplication extends Application {
         UiAnimations.warmUpSounds();
     }
 
+    // @author sagarip
+    // Logs out the active user and clears the stored session when the application closes.
     public void stop(){
         try {
             de.blokus.gui.service.AuthService authService = new de.blokus.gui.service.AuthService();
@@ -54,4 +56,3 @@ public class BlokusApplication extends Application {
         launch(args);
     }
 }
-

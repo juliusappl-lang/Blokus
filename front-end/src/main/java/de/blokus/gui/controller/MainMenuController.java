@@ -1,5 +1,3 @@
-// @author juliappl
-
 package de.blokus.gui.controller;
 
 import java.io.IOException;
@@ -43,6 +41,7 @@ import javafx.util.Duration;
  * Controller for the Main Menu / Auth screen.
  * Provides Login and Register forms with animated toggle.
  */
+// @author juliappl
 public class MainMenuController {
 
     // ── FXML nodes ──
@@ -262,6 +261,8 @@ public class MainMenuController {
         }).start();
     }
 
+    // @author sagarip
+    // Validates the registration form and sends a register request to the backend.
     @FXML
     private void onRegisterSubmit(ActionEvent event) {
         System.out.println("Register button clicked");
@@ -448,6 +449,8 @@ public class MainMenuController {
         });
         settingsButton.setOnMouseExited(e -> settingsButton.getStyleClass().remove("settings-button-hover"));
     }
+    // @author sagarip
+    // Plays a short horizontal shake animation to highlight invalid input.
     private void shakeNode(javafx.scene.Node node) {
         TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);

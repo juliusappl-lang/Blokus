@@ -1,14 +1,11 @@
 package de.blokus.shared;
 
+import de.blokus.modes.BlokusMode;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.blokus.modes.BlokusMode;
-
-
-//@author sagarip 
-//sagarip is author of the whole class
-//Contains all the information needed for the frontend (players, status, name, gamemode etc).
+// @author sagarip
+// Contains the lobby data sent back to the frontend.
 public class LobbyResponse {
     private String lobbyId;
     private String lobbyName;
@@ -20,6 +17,8 @@ public class LobbyResponse {
     private List<Integer> avatarIndices = new ArrayList<>();
     private List<String> roundVariants = new ArrayList<>();
 
+    // @author sagarip
+    // Empty constructor required so lobby responses can be serialized and deserialized.
     public LobbyResponse() {
     }
 

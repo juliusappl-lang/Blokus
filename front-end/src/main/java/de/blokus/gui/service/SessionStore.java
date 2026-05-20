@@ -1,9 +1,7 @@
 package de.blokus.gui.service;
 
-//@author sagarip, sdyulger
-//This class helps to store the current user and is important for different functions
-// for example showing the name during the lobby, game, join screen
-// All the methods function as their name states
+// @author sagarip, sdyulger
+// Stores the current user, lobby and game context shared across frontend screens.
 public final class SessionStore {
     private static String currentUsername;
     private static Integer currentUserId;
@@ -19,6 +17,8 @@ public final class SessionStore {
     private static String currentGameMode;
     private static String hostUsername;
 
+    // @author sagarip
+    // Prevents creating SessionStore objects because all session data is stored statically.
     private SessionStore() {
     }
 
@@ -86,6 +86,8 @@ public final class SessionStore {
         currentUserId = userId;
     }
 
+    // @author sagarip
+    // Stores the current username and logs it for debugging after login.
     public static void setCurrentUsername(String username) {
         currentUsername = username;
         System.out.println("Logged in as : " + username);
@@ -128,7 +130,7 @@ public final class SessionStore {
     }
 
 
-    //@author sagarip
+    // @author sagarip
     // Clears only the current game data while keeping the user session active.
     public static void clearGameContext() {
         currentLobbyId = null;
@@ -140,7 +142,7 @@ public final class SessionStore {
         currentGameMode = null;
     }
 
-    //@author sagarip
+    // @author sagarip
     // Clears the full session state when the user logs out.
     public static void clear() {
         currentUsername = null;
@@ -150,6 +152,7 @@ public final class SessionStore {
         currentThemeIndex = null;
         clearGameContext();
     }
+
     public static boolean isLoggedIn() {
         return currentUsername != null;
     }

@@ -1,6 +1,6 @@
-//@author sdyulger
 package de.blokus.network.server;
 
+import de.blokus.shared.User;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -8,9 +8,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.blokus.shared.User;
-
-
+// @author sdyulger
 public class UserRepository {
     private static UserRepository instance;
 
@@ -23,11 +21,13 @@ public class UserRepository {
 
     // Saves a user to the SQL table
     public boolean addUser(User user) throws Exception {
-        String sql = "INSERT INTO users(username, passwordHash, avatarIndex, themeIndex, allTimeWins) VALUES(?,?,?,?,?)";
+        String sql = "INSERT INTO users("
+                + "username, passwordHash, avatarIndex, themeIndex, allTimeWins)"
+                + " VALUES(?,?,?,?,?)";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setString(1, user.getUsername());
             pstmt.setString(2, user.getPasswordHash());
             pstmt.setInt(3, user.getAvatarIndex());
@@ -39,17 +39,17 @@ public class UserRepository {
         } catch (SQLException e) {
             System.err.println("Database Error: " + e.getMessage());
             e.printStackTrace();
-            return false; 
+            return false;
         }
     }
 
     // Fetches a user and all their stats from SQL
-    public User findByUsername(String username) throws Exception{
+    public User findByUsername(String username) throws Exception {
         String sql = "SELECT * FROM users WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setString(1, username);
             ResultSet rs = pstmt.executeQuery();
 
@@ -71,12 +71,13 @@ public class UserRepository {
 
     // Fetches only avatar and theme preferences for a user by userId
     // author: lohuber
-    public User getUserPreferencesById(int userId) throws Exception{
-        String sql = "SELECT playerID, username, avatarIndex, themeIndex, allTimeWins FROM users WHERE playerID = ?";
+    public User getUserPreferencesById(int userId) throws Exception {
+        String sql = "SELECT playerID, username, avatarIndex, themeIndex, allTimeWins "
+                + "FROM users WHERE playerID = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setInt(1, userId);
             ResultSet rs = pstmt.executeQuery();
 
@@ -102,10 +103,10 @@ public class UserRepository {
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setInt(1, avatarIndex);
             pstmt.setInt(2, userId);
-            
+
             pstmt.execute();
             return true;
         } catch (SQLException e) {
@@ -121,10 +122,10 @@ public class UserRepository {
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             pstmt.setInt(1, themeIndex);
             pstmt.setInt(2, userId);
-            
+
             pstmt.execute();
             return true;
         } catch (SQLException e) {
@@ -133,8 +134,8 @@ public class UserRepository {
         }
     }
     
-    //@author sdyulger
-    public boolean deleteUser(int id) throws Exception{
+    // @author sdyulger
+    public boolean deleteUser(int id) throws Exception {
         String sql = "DELETE FROM users WHERE playerID = ?";
         try (Connection conn = DatabaseManager.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -147,7 +148,7 @@ public class UserRepository {
             return false;
         }
     }
-    //@author sagarip
+    // @author sagarip
     // Marks a user as active only when no active login already exists for that username.
     public boolean markAsLoggedIn(String username) {
         String normalized = username.trim().toLowerCase();
@@ -174,14 +175,13 @@ public class UserRepository {
                 return true;
             }
 
-        } catch (Exception e) {  
+        } catch (Exception e) {
             e.printStackTrace();
             return false;
         }
     }
 
-
-    //@author sagarip
+    // @author sagarip
     // Removes the active login entry so the user can sign in again later.
     public void logout(String username) {
         String sql = "DELETE FROM active_logins WHERE username = ?";
@@ -200,7 +200,7 @@ public class UserRepository {
         }
     }
 
-        //@author sestreit
+    // @author sestreit
     // Updates username for a user
     public boolean updateUsername(int userId, String newUsername) throws Exception {
         String sql = "UPDATE users SET username = ? WHERE playerID = ?";
@@ -219,7 +219,7 @@ public class UserRepository {
         }
     }
 
-    //@author sestreit
+    // @author sestreit
     // Updates password for a user
     public boolean updatePassword(int userId, String newPasswordHash) throws Exception {
         String sql = "UPDATE users SET passwordHash = ? WHERE playerID = ?";
@@ -238,7 +238,7 @@ public class UserRepository {
         }
     }
 
-    //@author sdyulger
+    // @author sdyulger
     public List<User> getLeaderboard(int limit) throws Exception {
         String sql = "SELECT playerID, username, avatarIndex, allTimeWins " +
                     "FROM users ORDER BY allTimeWins DESC LIMIT ?";
@@ -267,7 +267,8 @@ public class UserRepository {
     }
 
     public boolean incrementWins(int userId) throws Exception {
-        String sql = "UPDATE users SET allTimeWins = COALESCE(allTimeWins, 0) + 1 WHERE playerID = ?";
+        String sql = "UPDATE users SET allTimeWins = COALESCE(allTimeWins, 0) + 1 "
+                + "WHERE playerID = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {

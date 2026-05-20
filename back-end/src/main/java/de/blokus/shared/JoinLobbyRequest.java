@@ -1,12 +1,14 @@
 package de.blokus.shared;
-//@author sagarip
-//sagarip author of the whole class
-//Join request class , all information have to be manually setted  
+
+// @author sagarip
+// Carries the data required to join a lobby from a JSON request.
 public class JoinLobbyRequest {
     private String username;
     private String lobbyId;
     private String botName;
 
+    // @author sagarip
+    // Empty constructor required so join-lobby JSON can be deserialized.
     public JoinLobbyRequest() {
     }
 
@@ -18,7 +20,7 @@ public class JoinLobbyRequest {
         return lobbyId;
     }
 
-    //@author sestreit
+    // @author sestreit
     public String getBotName() {
         return botName;
     }
@@ -31,7 +33,7 @@ public class JoinLobbyRequest {
         this.username = username;
     }
 
-    //@author sestreit
+    // @author sestreit
     public void setBotName(String botName) {
         this.botName = botName;
     }

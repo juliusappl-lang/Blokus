@@ -1,9 +1,10 @@
-// @author sagarip
 package de.blokus.shared;
 
 import java.util.ArrayList;
 import java.util.List;
 
+// @author sagarip
+// Contains the current game state sent from the backend to the frontend.
 public class GameStateResponse {
     private boolean moveAccepted;
     private boolean gameOver;
