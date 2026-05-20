@@ -123,7 +123,7 @@ public final class ConfirmDialog {
         if ("Leave".equalsIgnoreCase(text)) {
             btn.getStyleClass().add("game-back-btn"); // Red-style
         } else {
-            btn.getStyleClass().add("game-Confirm-Button");
+            btn.getStyleClass().add("game-back-btn");
         }
         btn.setStyle("-fx-font-size: 14px; -fx-padding: 10 26;");
         return btn;
