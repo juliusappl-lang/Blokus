@@ -184,6 +184,8 @@ public class Player implements Comparable<Player> {
     }
 
     // @author sestreit
+    // Assigns the player id exactly once; throws IllegalIdExeption if an id is
+    // already set, so the player's identity cannot be silently overwritten.
     public void setPlayerId(Integer playerId) {
         if(this.playerId != null) {
             throw new IllegalIdExeption("PlayerId wurde bereits vergeben!");

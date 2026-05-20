@@ -431,6 +431,8 @@ public class GameSession {
     }
 
     // @author sestreit
+    // Cancels any pending turn timer and bot-move task and shuts down the
+    // scheduled executor so no callback fires after the game has ended.
     private void cancelTurnTimer() {
         if (turnTimerFuture != null) {
             turnTimerFuture.cancel(false);

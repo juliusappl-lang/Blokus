@@ -35,6 +35,9 @@ public class JuniorBoard extends AbstractBoard {
                 throw new IllegalColorException("Unsupported color in Junior mode: " + color);
         }
     }
+    // @author sestreit
+    // Creates a deep copy of this board so the AI can simulate moves without
+    // changing the real game state.
     public AbstractBoard cloneBoard() {
         JuniorBoard clonedBoard = new JuniorBoard();
         for(int i = 0;i < sizeX;i++){

@@ -13,6 +13,9 @@ public class TrigonPiece extends Piece {
         super(shape, color);
     }
 
+    //@author sestreit
+    // Builds the full Trigon shape map (ids 101-122) so the Trigon mode can hand
+    // every player a complete set of triangle pieces.
     public static Map<Integer, Shape> createTrigonShapeMap() {
         Map<Integer, Shape> shapeMap = new HashMap<>();
         

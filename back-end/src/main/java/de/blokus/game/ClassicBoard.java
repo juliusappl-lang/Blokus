@@ -41,6 +41,8 @@ public class ClassicBoard extends AbstractBoard {
     }
 
 
+    // Creates a deep copy of this board so the AI can simulate moves without
+    // changing the real game state.
     @Override
     public AbstractBoard cloneBoard() {
         ClassicBoard clonedBoard = new ClassicBoard();
