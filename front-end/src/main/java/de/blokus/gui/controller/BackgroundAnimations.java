@@ -1,5 +1,3 @@
-// @author lohuber
-
 package de.blokus.gui.controller;
 
 import java.util.Random;
@@ -21,6 +19,11 @@ public final class BackgroundAnimations {
 
     private static final Random random = new Random();
 
+    /**
+     * Returns the current theme's player colours used for the falling background pieces.
+     *
+     * @author lohuber
+     */
     private static Color[] COLORS() { return de.blokus.gui.ThemeManager.getPlayerColors(); }
 
     private static final int[][][] PIECE_SHAPES = {
@@ -32,10 +35,19 @@ public final class BackgroundAnimations {
         {{0,0},{1,0},{2,0},{0,1},{0,2}}
     };
 
+    /**
+     * Public no-arg constructor; the class is used only through its static helpers.
+     *
+     * @author lohuber
+     */
     public BackgroundAnimations() {
     }
 
-    // Starts continuous spawning of falling animated pieces in the background
+    /**
+     * Starts continuous spawning of falling animated pieces in the background.
+     *
+     * @author lohuber
+     */
     public static void startFallingPieces(Pane particleLayer, Pane rootPane) {
         Timeline spawner = new Timeline(
             new KeyFrame(Duration.millis(1400),
@@ -49,7 +61,11 @@ public final class BackgroundAnimations {
         }
     }
 
-    // Creates and animates a single falling piece with rotation, drift, and fade effects
+    /**
+     * Creates and animates a single falling piece with rotation, drift, and fade effects.
+     *
+     * @author lohuber
+     */
     public static void spawnFallingPiece(Pane particleLayer, Pane rootPane) {
        int[][] shape = PIECE_SHAPES[random.nextInt(PIECE_SHAPES.length)];
 		Color[] colors = COLORS();
