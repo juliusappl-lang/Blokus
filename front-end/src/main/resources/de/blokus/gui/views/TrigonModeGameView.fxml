@@ -42,9 +42,9 @@
                                         <Insets bottom="20.0" />
                                     </padding>
                                     <children>
-                                        <Button fx:id="confirmButton" mnemonicParsing="false" onAction="#onConfirmButtonClicked" prefHeight="60.0" prefWidth="240.0" styleClass="game-Confirm-Button" text="Confirm" />
-                                        <Button fx:id="rotateButton" mnemonicParsing="false" onAction="#onRotateButtonClicked" prefHeight="58.0" prefWidth="240.0" styleClass="game-Rotate-Button" text="Rotate" />
-                                        <Button fx:id="mirrorButton" mnemonicParsing="false" onAction="#onMirrorButtonClicked" prefHeight="59.0" prefWidth="240.0" styleClass="game-Mirror-Button" text="Mirror" />
+                                        <Button fx:id="confirmButton" mnemonicParsing="false" onAction="#onConfirmButtonClicked" prefHeight="60.0" prefWidth="240.0" styleClass="game-Confirm-Button" text="Confirm (C/Enter)" />
+                                        <Button fx:id="rotateButton" mnemonicParsing="false" onAction="#onRotateButtonClicked" prefHeight="58.0" prefWidth="240.0" styleClass="game-Rotate-Button" text="Rotate (R)" />
+                                        <Button fx:id="mirrorButton" mnemonicParsing="false" onAction="#onMirrorButtonClicked" prefHeight="59.0" prefWidth="240.0" styleClass="game-Mirror-Button" text="Mirror (M)" />
                                     </children>
                                 </VBox>
                             </children>
