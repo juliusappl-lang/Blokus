@@ -1661,6 +1661,11 @@
 	-fx-cursor: hand;
 	-fx-effect: dropshadow(gaussian, rgba(75, 125, 175, 0.36), 16, 0.14, 0, 4);
 }
+.game-turn-label {
+    -fx-font-size: 15px;
+    -fx-padding: 0 8;
+    -fx-alignment: center;
+}
 
 .join-backToMenu-button {
 	-fx-background-color:
@@ -1679,6 +1684,7 @@
 }
 
 /* ----------- Trigon board ----------- */
+
 .trigon-root-pane {
 	-fx-background-color: #1a1f2e;
 }
