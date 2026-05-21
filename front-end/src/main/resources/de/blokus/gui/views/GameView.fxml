@@ -29,7 +29,7 @@
 
         <HBox fx:id="gameLayout" alignment="CENTER" fillHeight="true" spacing="24.0" styleClass="game-main-layout">
             <children>
-                <VBox minWidth="220.0" prefWidth="260.0" styleClass="game-card glass-panel game-piece-card-panel" HBox.hgrow="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="leftPanel" minWidth="190.0" prefWidth="260.0" styleClass="game-card glass-panel game-piece-card-panel" HBox.hgrow="NEVER" VBox.vgrow="ALWAYS">
                     <children>
                         <VBox alignment="TOP_CENTER" spacing="8.0" styleClass="game-piece-scroll-pane" VBox.vgrow="ALWAYS">
                             <padding>

@@ -37,6 +37,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.layout.VBox;
 
 /**
  * Controller for the standard (20×20 and 14×14) Blokus game screen.
@@ -58,6 +59,9 @@ public class GameScreenController extends BaseGameController {
     @FXML private FlowPane piecePalette;
     @FXML private ScrollPane piecePaletteScrollPane;
     @FXML private GridPane boardGrid;
+    @FXML private HBox gameLayout;
+    @FXML private VBox leftPanel;
+    @FXML private VBox rightPanel;
 
 
     private final boolean[][] occupied = new boolean[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
@@ -190,7 +194,7 @@ public class GameScreenController extends BaseGameController {
         updateBoardLayersSize();
         boardHost.widthProperty().addListener((obs, o, n) -> updateBoardScale());
         boardHost.heightProperty().addListener((obs, o, n) -> updateBoardScale());
-        rootPane.widthProperty().addListener((obs, o, n) -> updateBoardScale());
+        rootPane.widthProperty().addListener((obs, oldWidth, newWidth) -> {applyResponsiveLayout(newWidth.doubleValue());updateBoardScale();});
         rootPane.heightProperty().addListener((obs, o, n) -> updateBoardScale());
         rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene == null) return;
@@ -205,6 +209,28 @@ public class GameScreenController extends BaseGameController {
             });
             Platform.runLater(() -> { boardGrid.applyCss(); updateBoardScale(); });
         });
+    }
+
+    /**
+     * Applies responsive layout settings based on the current window width.
+     * In compact mode, the spacing between the main game panels is reduced and
+     * the left piece panel becomes narrower. In very compact mode, the right
+     * scoreboard/chat panel is hidden so the board has more available space.
+     *
+     * @param width current width of the game screen in pixels
+     * @author julius
+     */
+    private void applyResponsiveLayout(double width) {
+        boolean compact = width < 1150;
+        boolean veryCompact = width < 950;
+
+        gameLayout.setSpacing(compact ? 12 : 24);
+
+        leftPanel.setMinWidth(compact ? 190 : 220);
+        leftPanel.setPrefWidth(compact ? 210 : 260);
+
+        rightPanel.setVisible(!veryCompact);
+        rightPanel.setManaged(!veryCompact);
     }
 
     /**
