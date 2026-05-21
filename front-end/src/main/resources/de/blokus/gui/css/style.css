@@ -1661,11 +1661,7 @@
 	-fx-cursor: hand;
 	-fx-effect: dropshadow(gaussian, rgba(75, 125, 175, 0.36), 16, 0.14, 0, 4);
 }
-.game-turn-label {
-    -fx-font-size: 15px;
-    -fx-padding: 0 8;
-    -fx-alignment: center;
-}
+
 
 .join-backToMenu-button {
 	-fx-background-color:
@@ -1866,6 +1862,12 @@
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 2, 2);
 }
+.game-turn-label {
+    -fx-font-size: 15px;
+    -fx-padding: 0 8;
+    -fx-alignment: center;
+}
+
 
 /* Round transition subtitle — used on RoundTransitionView */
 .round-transition-subtitle {
