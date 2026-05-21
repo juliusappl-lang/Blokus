@@ -52,7 +52,7 @@ public class GameScreenController extends BaseGameController {
     private int boardSize = 20;
     private static final int PALETTE_CELL_SIZE = 28;
     private static final int GRID_GAP = 1;
-    private static final int MIN_CELL_SIZE = 20;
+    private static final int MIN_CELL_SIZE = 14;
     private static final int MAX_CELL_SIZE = 72;
     private static final int ROTATION_STEPS = 4;
 
