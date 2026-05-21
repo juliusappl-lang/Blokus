@@ -1947,7 +1947,7 @@ public class TrigonGameScreenController extends BaseGameController {
         } 
         int[] lastSeenChatCount = {0};
         gameStatePolling = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
-            if (hasPendingPlacement() || activeDragPieceId != null) return;
+            if ((hasPendingPlacement() || activeDragPieceId != null) && !isLocalTurnTimerExpired()) return;
             try {
                 renderGameState(new AuthService().getGameState(gameId));
             } catch (Exception ex) {
@@ -1987,4 +1987,18 @@ public class TrigonGameScreenController extends BaseGameController {
         }
     }
 
+    /**
+     * Returns true once the client-side countdown has reached zero. This lets the
+     * next server poll clear any stale pending placement after the backend timeout
+     * move has been applied.
+     *
+     * @author sestreit
+     */
+    private boolean isLocalTurnTimerExpired() {
+        if (lastKnownRemainingSeconds <= 0 || lastResponseTimestampMs <= 0) {
+            return false;
+        }
+        long elapsed = (System.currentTimeMillis() - lastResponseTimestampMs) / 1000;
+        return elapsed >= lastKnownRemainingSeconds;
+    }
 }
