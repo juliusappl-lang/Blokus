@@ -40,6 +40,11 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Controller for the home screen, handling navigation, leaderboard display and profile updates.
+ *
+ * @author lohuber
+ */
 public class HomeController {
 
 	private static final Logger LOG = Logger.getLogger(HomeController.class.getName());
@@ -63,7 +68,6 @@ public class HomeController {
 	@FXML private VBox floatingProfileBox;
 	@FXML private VBox highscoreVBox;
 	@FXML private ImageView profileAvatarRing;
-	
 
 	/**
 	 * Initializes the home view, sets up bindings, animations and loads user preferences.
@@ -146,12 +150,12 @@ public class HomeController {
 
 		if (logoutButton != null) {
 			UiAnimations.setupButtonHoverAnimation(logoutButton);
-        UiAnimations.clickButtonSound(logoutButton);
+			UiAnimations.clickButtonSound(logoutButton);
 		}
 
 		if (profileButton != null) {
 			UiAnimations.setupButtonHoverAnimation(profileButton);
-        UiAnimations.clickButtonSound(profileButton);
+			UiAnimations.clickButtonSound(profileButton);
 		}
 
 		if (floatingProfileBox != null) {
@@ -203,79 +207,76 @@ public class HomeController {
 							LOG.log(Level.WARNING, "Failed to parse preferences JSON", e);
 						}
 					}
-					 HttpRequest lbReq = HttpRequest.newBuilder()
-            .uri(URI.create(NetworkManager.getBaseUrl() + "/users/leaderboard"))
-            .header("Authorization", authHeader)
-            .GET()
-            .build();
+					HttpRequest lbReq = HttpRequest.newBuilder()
+						.uri(URI.create(NetworkManager.getBaseUrl() + "/users/leaderboard"))
+						.header("Authorization", authHeader)
+						.GET()
+						.build();
 
-        HttpResponse<String> lbResp = client.send(lbReq, HttpResponse.BodyHandlers.ofString());
-        if (lbResp.statusCode() == 200) {
-            ObjectMapper mapper = new ObjectMapper();
-            List<de.blokus.shared.User> leaderboard = mapper.readValue(
-                lbResp.body(),
-                mapper.getTypeFactory().constructCollectionType(List.class, de.blokus.shared.User.class)
-            );
+					HttpResponse<String> lbResp = client.send(lbReq, HttpResponse.BodyHandlers.ofString());
+					if (lbResp.statusCode() == 200) {
+						ObjectMapper mapper = new ObjectMapper();
+						List<de.blokus.shared.User> leaderboard = mapper.readValue(
+							lbResp.body(),
+							mapper.getTypeFactory().constructCollectionType(List.class, de.blokus.shared.User.class)
+						);
 
-            List<Object[]> playerData = new ArrayList<>();
-            for (de.blokus.shared.User u : leaderboard) {
-                playerData.add(new Object[]{
-                    u.getUsername(),
-                    u.getAllTimeWins(),
-                    u.getAvatarIndex()
-                });
-            }
+						List<Object[]> playerData = new ArrayList<>();
+						for (de.blokus.shared.User u : leaderboard) {
+							playerData.add(new Object[]{
+								u.getUsername(),
+								u.getAllTimeWins(),
+								u.getAvatarIndex()
+							});
+						}
 
-            de.blokus.shared.User selfUser = null;
-            try {
-                ObjectMapper selfMapper = new ObjectMapper();
-                selfUser = selfMapper.readValue(resp.body(), de.blokus.shared.User.class);
-            } catch (Exception ignore) {
-                // Self-user fetch is optional; UI continues without the prefetched user object.
-            }
-            final de.blokus.shared.User selfFinal = selfUser;
-            javafx.application.Platform.runLater(() -> {
-                updateHighscoreList(playerData);
-                String currentUsername = SessionStore.getCurrentUsername();
-                if (selfFinal != null) {
-                    addPersonalStatsHeader(
-                            selfFinal.getUsername() != null ? selfFinal.getUsername() : currentUsername,
-                            selfFinal.getAllTimeWins(),
-                            selfFinal.getAvatarIndex());
-                } else {
-                    for (de.blokus.shared.User u : leaderboard) {
-                        if (u.getUsername() != null && u.getUsername().equalsIgnoreCase(currentUsername)) {
-                            addPersonalStatsHeader(u.getUsername(), u.getAllTimeWins(), u.getAvatarIndex());
-                            break;
-                        }
-                    }
-                }
-            });
-        } else {
-            LOG.log(Level.WARNING, "Leaderboard fetch failed with status {0}", lbResp.statusCode());
-        }
+						de.blokus.shared.User selfUser = null;
+						try {
+							ObjectMapper selfMapper = new ObjectMapper();
+							selfUser = selfMapper.readValue(resp.body(), de.blokus.shared.User.class);
+						} catch (Exception ignore) {
+						}
+						final de.blokus.shared.User selfFinal = selfUser;
+						javafx.application.Platform.runLater(() -> {
+							updateHighscoreList(playerData);
+							String currentUsername = SessionStore.getCurrentUsername();
+							if (selfFinal != null) {
+								addPersonalStatsHeader(
+										selfFinal.getUsername() != null ? selfFinal.getUsername() : currentUsername,
+										selfFinal.getAllTimeWins(),
+										selfFinal.getAvatarIndex());
+							} else {
+								for (de.blokus.shared.User u : leaderboard) {
+									if (u.getUsername() != null && u.getUsername().equalsIgnoreCase(currentUsername)) {
+										addPersonalStatsHeader(u.getUsername(), u.getAllTimeWins(), u.getAvatarIndex());
+										break;
+									}
+								}
+							}
+						});
+					} else {
+						LOG.log(Level.WARNING, "Leaderboard fetch failed with status {0}", lbResp.statusCode());
+					}
 
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error fetching user preferences", e);
-		}
+				} catch (Exception e) {
+					LOG.log(Level.WARNING, "Error fetching user preferences", e);
+				}
 			}).start();
 		} else {
 			int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
 			updateProfileAvatarImage(savedAvatarIndex);
 		}
-	
 
 		if (particleLayer != null) BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
-
 	}
-	
+
 	/**
 	 * Maps a theme index to its corresponding theme name.
 	 *
 	 * @author lohuber
 	 */
-	private static String indexToThemeName(int index){
-		return switch(index){
+	private static String indexToThemeName(int index) {
+		return switch (index) {
 			case 2 -> "retro";
 			case 3 -> "future";
 			default -> "classic";
@@ -344,7 +345,6 @@ public class HomeController {
 		}
 	}
 
-
 	/**
 	 * Navigates to the profile view.
 	 *
@@ -361,7 +361,7 @@ public class HomeController {
 	}
 
 	/**
-	 * Update profile avatar image display.
+	 * Updates the profile avatar image displayed in the home screen.
 	 *
 	 * @author lohuber
 	 */
@@ -537,13 +537,13 @@ public class HomeController {
 			addHighscorePlayer(i + 1, name, points, avatarIndex);
 		}
 	}
+
 	/**
 	 * Animates the home logo with a breathing scale, floating motion and a pulsing glow.
 	 *
 	 * @author lohuber
 	 */
 	private void animateLogo() {
-
 		if (homeLogo.getImage() == null) {
 			homeLogo.setImage(new javafx.scene.image.Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
 		}
@@ -581,7 +581,11 @@ public class HomeController {
 		glowPulse.play();
 	}
 
-	//@author sdyulger
+	/**
+	 * Builds and inserts the current user's personal stats header above the leaderboard.
+	 *
+	 * @author sdyulger
+	 */
 	private void addPersonalStatsHeader(String username, int wins, int avatarIndex) {
 		Label yourStatsLabel = new Label("YOUR STATS");
 		yourStatsLabel.getStyleClass().add("highscore-name");
@@ -594,7 +598,6 @@ public class HomeController {
 		hbox.setPrefWidth(610.0);
 		hbox.setSpacing(0);
 		hbox.getStyleClass().addAll("highscore-item", "endgame-row-you");
-
 
 		StackPane avatarStackPane = new StackPane();
 		avatarStackPane.setPrefHeight(62.0);
@@ -637,7 +640,6 @@ public class HomeController {
 
 		hbox.getChildren().addAll(avatarStackPane, nameLabel, winsLabel);
 
-		// Divider
 		Label divider = new Label("─────────────── TOP PLAYERS ───────────────");
 		divider.getStyleClass().add("highscore-name");
 		divider.setMaxWidth(Double.MAX_VALUE);
@@ -648,5 +650,4 @@ public class HomeController {
 		highscoreVBox.getChildren().add(0, hbox);
 		highscoreVBox.getChildren().add(0, yourStatsLabel);
 	}
-
 }

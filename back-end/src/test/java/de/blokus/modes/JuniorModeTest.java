@@ -1,6 +1,3 @@
-/**
- * @author sestreit
- */
 package de.blokus.modes;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -14,10 +11,18 @@ import de.blokus.game.Piece;
 import de.blokus.game.Player;
 import de.blokus.game.PlayerColor;
 
+/**
+ * Tests the JuniorMode player setup, piece distribution and bot strategy assignment.
+ *
+ * @author sestreit
+ */
 class JuniorModeTest {
 
     private JuniorMode mode;
 
+    /**
+     * Creates a Junior game with one human and one bot player before each test.
+     */
     @BeforeEach
     void setUp() {
         mode = new JuniorMode(
@@ -25,18 +30,27 @@ class JuniorModeTest {
                 "Bot 1", true);
     }
 
+    /**
+     * Verifies that the board is a JuniorBoard instance and is not null.
+     */
     @Test
     void testGetBoardIsJuniorBoard() {
         assertNotNull(mode.getBoard());
         assertInstanceOf(JuniorBoard.class, mode.getBoard());
     }
 
+    /**
+     * Verifies that the controller is initialized and references the same board.
+     */
     @Test
     void testGetJuniorControllerIsInitialized() {
         assertNotNull(mode.getJuniorController());
         assertSame(mode.getBoard(), mode.getJuniorController().getBoard());
     }
 
+    /**
+     * Verifies that the player array contains exactly two slots.
+     */
     @Test
     void testGetPlayersHasTwoSlots() {
         Player[] players = mode.getPlayers();
@@ -45,6 +59,9 @@ class JuniorModeTest {
         assertEquals(2, players.length);
     }
 
+    /**
+     * Verifies that each player receives the correct name, color and bot flag.
+     */
     @Test
     void testPlayersGetCorrectNamesAndColorsAndBotFlags() {
         Player[] players = mode.getPlayers();
@@ -58,6 +75,9 @@ class JuniorModeTest {
         assertTrue(players[1].isBot());
     }
 
+    /**
+     * Verifies that every player receives the full set of Junior pieces.
+     */
     @Test
     void testEveryPlayerGetsAllJuniorPieces() {
         for (Player p : mode.getPlayers()) {
@@ -66,6 +86,9 @@ class JuniorModeTest {
         }
     }
 
+    /**
+     * Verifies that each piece belongs to its player's color and starts unplaced.
+     */
     @Test
     void testPlayerPiecesHaveMatchingColor() {
         for (Player p : mode.getPlayers()) {
@@ -76,6 +99,10 @@ class JuniorModeTest {
         }
     }
 
+    /**
+     * Verifies that every player's pieces use valid Junior map ids from 1 to 24
+     * with no id missing.
+     */
     @Test
     void testPlayerPiecesUseJuniorMapIds() {
         for (Player p : mode.getPlayers()) {
@@ -92,11 +119,17 @@ class JuniorModeTest {
         }
     }
 
+    /**
+     * Verifies that the bot player is assigned an EasyBot strategy.
+     */
     @Test
     void testBotGetsEasyBotStrategy() {
         assertInstanceOf(EasyBot.class, mode.getPlayers()[1].getBotStrategy());
     }
 
+    /**
+     * Verifies that the human player has no bot strategy assigned.
+     */
     @Test
     void testHumanPlayerHasNoBotStrategy() {
         assertNull(mode.getPlayers()[0].getBotStrategy());

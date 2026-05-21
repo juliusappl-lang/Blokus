@@ -116,10 +116,14 @@ public class RulesOverlay {
     private double zoomLevel    = 1.0;
     private VBox   contentCard;
 
+    /**
+     * @author sdyulger
+     */
     private RulesOverlay() {}
 
     /**
-     * Singleton access.
+     * Returns the singleton instance of this overlay.
+     *
      * @author sdyulger
      */
     public static RulesOverlay getInstance() {
@@ -127,9 +131,9 @@ public class RulesOverlay {
         return instance;
     }
 
-
     /**
      * Shows the rules overlay on top of the given root pane.
+     *
      * @author sdyulger
      */
     public void show(StackPane root) {
@@ -184,7 +188,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Fades the overlay out and removes it.
+     * Fades the overlay out and removes it from the root pane.
+     *
      * @author sdyulger
      */
     private void dismiss(StackPane root, Pane backdrop) {
@@ -216,9 +221,9 @@ public class RulesOverlay {
         exit.play();
     }
 
-
     /**
-     * Builds the main card with header, separator, slide area, and nav row.
+     * Builds the main card with header, separator, slide area and nav row.
+     *
      * @author sdyulger
      */
     private VBox buildCard(StackPane root, Pane backdrop) {
@@ -247,7 +252,9 @@ public class RulesOverlay {
     }
 
     /**
-     * Header: title on the left, zoom buttons + counter + close on the right.
+     * Builds the header row with the title on the left and zoom buttons, counter
+     * and close button on the right.
+     *
      * @author sdyulger
      */
     private HBox buildHeaderRow(StackPane root, Pane backdrop) {
@@ -274,9 +281,9 @@ public class RulesOverlay {
         return row;
     }
 
-
     /**
-     * Clears and repopulates the slide area for the given index.
+     * Clears and repopulates the slide area for the given slide index.
+     *
      * @author sdyulger
      */
     private void populateSlide(VBox area, int index) {
@@ -317,7 +324,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Returns a slide-specific visual, or null if the slide has none.
+     * Returns a slide-specific visual node, or null if the slide has none.
+     *
      * @author sdyulger
      */
     private Node buildVisualForSlide(int index) {
@@ -325,7 +333,6 @@ public class RulesOverlay {
             case 2:  return captionedGrid(buildGrid("#2ae88a", 0,0, 0,1, 1,0),
                          "First piece must cover your corner");
             case 3: {
-                
                 GridPane piece1 = buildGrid("#339dff", 0,0, 1,0, 0,1);
                 GridPane piece2 = buildGrid("#339dff", 0,0, 1,0, 1,1);
                 javafx.scene.layout.Pane cornerPane = new javafx.scene.layout.Pane();
@@ -360,6 +367,7 @@ public class RulesOverlay {
     /**
      * Builds a GridPane of same-colored cells at the given (col, row) pairs.
      * Empty cells are auto-filled to complete the bounding box.
+     *
      * @author sdyulger
      */
     private GridPane buildGrid(String hex, int... colRowPairs) {
@@ -380,7 +388,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Builds a 2-color grid: hex1 cells at c1Pairs, hex2 cells at c2Pairs.
+     * Builds a two-color grid with hex1 cells at c1Pairs positions and hex2 cells at c2Pairs positions.
+     *
      * @author sdyulger
      */
     private GridPane buildGrid2(String hex1, int[] c1Pairs, String hex2, int[] c2Pairs) {
@@ -406,6 +415,7 @@ public class RulesOverlay {
 
     /**
      * Wraps a grid with a small caption label underneath.
+     *
      * @author sdyulger
      */
     private HBox captionedGrid(GridPane grid, String caption) {
@@ -419,7 +429,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Side-by-side valid/invalid grid pair with colored labels.
+     * Returns a side-by-side valid and invalid grid pair with colored labels.
+     *
      * @author sdyulger
      */
     private HBox validInvalidPair(GridPane left, String leftLabel, GridPane right, String rightLabel) {
@@ -430,7 +441,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Grid with a colored label beneath it.
+     * Returns a VBox containing a grid with a colored label beneath it.
+     *
      * @author sdyulger
      */
     private VBox labeledGrid(GridPane grid, String label, String color) {
@@ -442,7 +454,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Score pills for the scoring slide.
+     * Builds the score pills visual for the scoring slide.
+     *
      * @author sdyulger
      */
     private HBox buildScoringVisual() {
@@ -455,7 +468,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Single colored score pill with value and label.
+     * Builds a single colored score pill with a value label and a description label.
+     *
      * @author sdyulger
      */
     private VBox scorePill(String value, String label, String color) {
@@ -474,7 +488,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Bottom row with Prev/Next buttons.
+     * Builds the bottom navigation row with Prev and Next buttons.
+     *
      * @author sdyulger
      */
     private HBox buildNavRow() {
@@ -503,7 +518,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Fades to the next/previous slide.
+     * Fades to the next or previous slide with a cross-fade animation.
+     *
      * @author sdyulger
      */
     private void navigate(int delta) {
@@ -533,7 +549,8 @@ public class RulesOverlay {
     }
 
     /**
-     * Scales the card within the defined min/max range.
+     * Scales the card within the defined min and max zoom range.
+     *
      * @author sdyulger
      */
     private void zoom(double delta) {
@@ -545,10 +562,19 @@ public class RulesOverlay {
         st.play();
     }
 
+    /**
+     * @author sdyulger
+     */
     private boolean isLastSlide() { return currentSlide == TITLES.length - 1; }
 
+    /**
+     * @author sdyulger
+     */
     private String slideCounter() { return (currentSlide + 1) + " / " + TITLES.length; }
 
+    /**
+     * @author sdyulger
+     */
     private Button iconButton(String text) {
         Button btn = new Button(text);
         btn.setStyle(ICON_BTN_NORMAL);
@@ -557,6 +583,9 @@ public class RulesOverlay {
         return btn;
     }
 
+    /**
+     * @author sdyulger
+     */
     private Button navButton(String text) {
         Button btn = new Button(text);
         btn.setStyle(NAV_BTN_NORMAL);
@@ -565,6 +594,9 @@ public class RulesOverlay {
         return btn;
     }
 
+    /**
+     * @author sdyulger
+     */
     private Rectangle coloredCell(String hex, double opacity) {
         Rectangle r = new Rectangle(22, 22, Color.web(hex, opacity));
         r.setArcWidth(4);
@@ -572,10 +604,16 @@ public class RulesOverlay {
         return r;
     }
 
+    /**
+     * @author sdyulger
+     */
     private Rectangle emptyCell() {
         return coloredCell("#ffffff", 0.14);
     }
 
+    /**
+     * @author sdyulger
+     */
     private Rectangle colorBar(double width, double height, String color) {
         Rectangle r = new Rectangle(width, height, Color.web(color));
         r.setArcWidth(1);
@@ -584,6 +622,11 @@ public class RulesOverlay {
         return r;
     }
 
+    /**
+     * Builds the decorative colored separator bar shown between the header and slide content.
+     *
+     * @author sdyulger
+     */
     private HBox buildSeparator() {
         HBox sep = new HBox(0,
             colorBar(30, 1, "#ffffff15"), colorBar(10, 2, "#339dff"),

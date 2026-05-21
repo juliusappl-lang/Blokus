@@ -1,6 +1,3 @@
-/**
- * @author sestreit
- */
 package de.blokus.game;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -10,6 +7,11 @@ import org.junit.jupiter.api.Test;
 
 import de.blokus.modes.BlokusMode;
 
+/**
+ * Tests the placement and move validation logic of AbstractBoard.
+ *
+ * @author sestreit
+ */
 class AbstractBoardTest {
 
     private AbstractBoard board;
@@ -37,6 +39,9 @@ class AbstractBoardTest {
         }
     }
 
+    /**
+     * Creates a fresh 5x5 test board, a blue player and a two-piece line before each test.
+     */
     @BeforeEach
     void setUp() {
         board = new TestBoard();
@@ -45,6 +50,9 @@ class AbstractBoardTest {
         bluePiece = new Piece(Shape.createTwoPieceLine(), PlayerColor.BLUE);
     }
 
+    /**
+     * Verifies that coordinates within the 5x5 board are recognised as inside bounds.
+     */
     @Test
     void testIsInsideBoundsForValidCoordinates() {
         assertTrue(board.isInsideBounds(0, 0));
@@ -52,12 +60,19 @@ class AbstractBoardTest {
         assertTrue(board.isInsideBounds(2, 3));
     }
 
+    /**
+     * Verifies that coordinates outside the 5x5 board are rejected.
+     */
     @Test
     void testIsInsideBoundsForInvalidCoordinates() {
         assertFalse(board.isInsideBounds(-1, 0));
         assertFalse(board.isInsideBounds(0, 5));
     }
 
+    /**
+     * Verifies that placing a piece marks the correct cells as occupied,
+     * marks the piece as placed and clears the player's first-move flag.
+     */
     @Test
     void testPlacePieceUpdatesBoardAndPlayer() {
         board.placePiece(bluePiece, 1, 1, bluePlayer);
@@ -70,6 +85,9 @@ class AbstractBoardTest {
         assertFalse(bluePlayer.isFirstMove());
     }
 
+    /**
+     * Verifies that a first move not covering the start coordinate is rejected.
+     */
     @Test
     void testIsValidMoveFirstMoveNotOnStartCoordinate() {
         bluePlayer.setFirstMove(true);
@@ -77,6 +95,9 @@ class AbstractBoardTest {
         assertFalse(board.isValidMove(bluePiece, 1, 1, bluePlayer));
     }
 
+    /**
+     * Verifies that a first move covering the start coordinate is accepted.
+     */
     @Test
     void testIsValidMoveFirstMoveOnStartCoordinate() {
         bluePlayer.setFirstMove(true);
@@ -84,6 +105,10 @@ class AbstractBoardTest {
         assertTrue(board.isValidMove(bluePiece, 0, 0, bluePlayer));
     }
 
+    /**
+     * Verifies that cells orthogonally adjacent to a placed piece of the same color
+     * are detected as touching an own edge.
+     */
     @Test
     void testTouchesOwnEdgeWithAdjacentPiece() {
         board.placePiece(bluePiece, 2, 2, bluePlayer);
@@ -93,6 +118,10 @@ class AbstractBoardTest {
         assertFalse(board.touchesOwnEdge(0, 0, PlayerColor.BLUE));
     }
 
+    /**
+     * Verifies that cells diagonally adjacent to a placed piece of the same color
+     * are detected as touching an own corner.
+     */
     @Test
     void testTouchesOwnCornerWithDiagonalPiece() {
         board.placePiece(bluePiece, 2, 2, bluePlayer);

@@ -1,7 +1,4 @@
-// @author lohuber
-
 package de.blokus.gui.controller;
-
 
 import java.io.IOException;
 import java.net.URI;
@@ -39,6 +36,12 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Controller for the profile screen, handling avatar selection, theme switching
+ * and account credential updates.
+ *
+ * @author lohuber
+ */
 public class ProfileController {
 
     private static final Logger LOG = Logger.getLogger(ProfileController.class.getName());
@@ -77,72 +80,70 @@ public class ProfileController {
     @FXML private ImageView themeFutureImage;
     @FXML private Label themeFutureLabel;
 
-	@FXML private StackPane themeClassicCard;
-	@FXML private StackPane themeRetroCard;
-	@FXML private StackPane themeFutureCard;
+    @FXML private StackPane themeClassicCard;
+    @FXML private StackPane themeRetroCard;
+    @FXML private StackPane themeFutureCard;
 
-	@FXML private Label themeClassicCheckmark;
-	@FXML private Label themeRetroCheckmark;
-	@FXML private Label themeFutureCheckmark;
+    @FXML private Label themeClassicCheckmark;
+    @FXML private Label themeRetroCheckmark;
+    @FXML private Label themeFutureCheckmark;
 
-	private String currentSelectedThemeName = "classic";
+    private String currentSelectedThemeName = "classic";
 
-	 // Initialize profile view: bind background sizes, setup animations and load saved avatar
-	 @FXML
- 	private void initialize() {
-		
-		if (backgroundImage != null && rootPane != null) {
-			backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
-			backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
-			backgroundImage.setPreserveRatio(false);
-			backgroundImage.setEffect(new GaussianBlur(8));
-			
-			backgroundImage.setPickOnBounds(false);
-		}
+    /**
+     * Initializes the profile view, binds background sizes, sets up animations
+     * and loads the saved avatar and theme selection.
+     *
+     * @author lohuber
+     */
+    @FXML
+    private void initialize() {
+        if (backgroundImage != null && rootPane != null) {
+            backgroundImage.fitWidthProperty().bind(rootPane.widthProperty());
+            backgroundImage.fitHeightProperty().bind(rootPane.heightProperty());
+            backgroundImage.setPreserveRatio(false);
+            backgroundImage.setEffect(new GaussianBlur(8));
+            backgroundImage.setPickOnBounds(false);
+        }
 
-	
-		if (vignetteLayer != null && rootPane != null) {
-			vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
-			vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
-		}
+        if (vignetteLayer != null && rootPane != null) {
+            vignetteLayer.prefWidthProperty().bind(rootPane.widthProperty());
+            vignetteLayer.prefHeightProperty().bind(rootPane.heightProperty());
+        }
 
-		
-  
-		if(logoImage.getImage() == null) {
-			logoImage.setImage(new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
-		}
+        if (logoImage.getImage() == null) {
+            logoImage.setImage(new Image(getClass().getResource("/de/blokus/images/Logo.png").toExternalForm()));
+        }
 
-		
-		if (contentCard != null) {
-			contentCard.setOpacity(0);
-			contentCard.setTranslateY(28);
-			new Timeline(
-					new KeyFrame(Duration.ZERO,
-							new KeyValue(contentCard.opacityProperty(), 0),
-							new KeyValue(contentCard.translateYProperty(), 28)),
-					new KeyFrame(Duration.millis(700),
-							new KeyValue(contentCard.opacityProperty(), 1, Interpolator.EASE_OUT),
-							new KeyValue(contentCard.translateYProperty(), 0, Interpolator.EASE_OUT))
-			).play();
-		}
+        if (contentCard != null) {
+            contentCard.setOpacity(0);
+            contentCard.setTranslateY(28);
+            new Timeline(
+                    new KeyFrame(Duration.ZERO,
+                            new KeyValue(contentCard.opacityProperty(), 0),
+                            new KeyValue(contentCard.translateYProperty(), 28)),
+                    new KeyFrame(Duration.millis(700),
+                            new KeyValue(contentCard.opacityProperty(), 1, Interpolator.EASE_OUT),
+                            new KeyValue(contentCard.translateYProperty(), 0, Interpolator.EASE_OUT))
+            ).play();
+        }
 
-		// Button hover behaviours
-		 UiAnimations.setupButtonHoverAnimation(changeAvatarButton);
+        UiAnimations.setupButtonHoverAnimation(changeAvatarButton);
         UiAnimations.clickButtonSound(changeAvatarButton);
-		 changeAvatarButton.setOnAction(e -> onChangeAvatarClicked());
-		 UiAnimations.clickButtonSound(changeAvatarButton);
-		 UiAnimations.setupButtonHoverAnimation(deleteAccountButton);
-		 UiAnimations.clickButtonSound(deleteAccountButton);
-		 UiAnimations.setupButtonHoverAnimation(backToMenuButton);
-		 UiAnimations.clickButtonSound(backToMenuButton);
-         UiAnimations.setupButtonHoverAnimation(cancelButton);
-		 UiAnimations.clickButtonSound(cancelButton);
-         UiAnimations.setupButtonHoverAnimation(saveChangesButton);
-		 UiAnimations.clickButtonSound(saveChangesButton);
+        changeAvatarButton.setOnAction(e -> onChangeAvatarClicked());
+        UiAnimations.clickButtonSound(changeAvatarButton);
+        UiAnimations.setupButtonHoverAnimation(deleteAccountButton);
+        UiAnimations.clickButtonSound(deleteAccountButton);
+        UiAnimations.setupButtonHoverAnimation(backToMenuButton);
+        UiAnimations.clickButtonSound(backToMenuButton);
+        UiAnimations.setupButtonHoverAnimation(cancelButton);
+        UiAnimations.clickButtonSound(cancelButton);
+        UiAnimations.setupButtonHoverAnimation(saveChangesButton);
+        UiAnimations.clickButtonSound(saveChangesButton);
 
-	if (particleLayer != null && rootPane != null) {
-        BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
-    }
+        if (particleLayer != null && rootPane != null) {
+            BackgroundAnimations.startFallingPieces(particleLayer, rootPane);
+        }
 
         setupPasswordEye(currentPasswordField, currentPasswordTextField, currentPasswordEye);
         setupPasswordEye(newPasswordField, newPasswordTextField, newPasswordEye);
@@ -150,30 +151,33 @@ public class ProfileController {
 
         updateUsernameDisplay();
 
-		Integer themeIndexOrNull = SessionStore.getCurrentThemeIndex();
-		int currentThemeIndex = (themeIndexOrNull != null) ? themeIndexOrNull : 1;
-		String themeName = indexToThemeName(currentThemeIndex);
-		selectThemeCard(themeName);
-		currentSelectedThemeName = themeName;
+        Integer themeIndexOrNull = SessionStore.getCurrentThemeIndex();
+        int currentThemeIndex = (themeIndexOrNull != null) ? themeIndexOrNull : 1;
+        String themeName = indexToThemeName(currentThemeIndex);
+        selectThemeCard(themeName);
+        currentSelectedThemeName = themeName;
 
-		
-		int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
-		updateAvatarImage(savedAvatarIndex);
+        int savedAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+        updateAvatarImage(savedAvatarIndex);
     }
 
-    // Configures the password eye icon to toggle password visibility when pressed and held.
+    /**
+     * Configures a password eye icon to toggle password visibility when pressed and held.
+     *
+     * @author lohuber
+     */
     private void setupPasswordEye(PasswordField passwordField, TextField textField, ImageView eyeIcon) {
         if (passwordField == null || textField == null || eyeIcon == null) return;
-        
+
         textField.textProperty().bindBidirectional(passwordField.textProperty());
-        
+
         eyeIcon.setOnMousePressed(e -> {
             passwordField.setVisible(false);
             passwordField.setManaged(false);
             textField.setVisible(true);
             textField.setManaged(true);
         });
-        
+
         eyeIcon.setOnMouseReleased(e -> {
             textField.setVisible(false);
             textField.setManaged(false);
@@ -189,441 +193,475 @@ public class ProfileController {
         });
     }
 
-	
-	 // Sets the theme to 'classic' when the user clicks the Classic theme card.
-	 // Saves the selection to the database immediately.
-	@FXML
-	private void onThemeClassicClicked() {
-		selectThemeCard("classic");
-	}
+    /**
+     * Sets the theme to classic and saves the selection.
+     *
+     * @author lohuber
+     */
+    @FXML
+    private void onThemeClassicClicked() {
+        selectThemeCard("classic");
+    }
 
-	
-	// Sets the theme to 'retro' when the user clicks the Retro theme card.
-	 // Theme is saved to database when user navigates back to Home.
-	@FXML
-	private void onThemeRetroClicked() {
-		selectThemeCard("retro");
-	}
+    /**
+     * Sets the theme to retro and saves the selection.
+     *
+     * @author lohuber
+     */
+    @FXML
+    private void onThemeRetroClicked() {
+        selectThemeCard("retro");
+    }
 
-	//Sets the theme to 'future' when the user clicks the Future theme card.
-	// Theme is saved to database when user navigates back to Home.
-	@FXML
-	private void onThemeFutureClicked() {
-		selectThemeCard("future");
-	}
+    /**
+     * Sets the theme to future and saves the selection.
+     *
+     * @author lohuber
+     */
+    @FXML
+    private void onThemeFutureClicked() {
+        selectThemeCard("future");
+    }
 
-	
-	 //Updates theme card visuals and checkmarks based on the provided theme name.
-	 // Stores the selected theme in currentSelectedThemeName for later persistence.
-	private void selectThemeCard(String themeKey) {
-		currentSelectedThemeName = themeKey;
-		de.blokus.gui.ThemeManager.apply(themeKey);
-		SessionStore.setCurrentThemeIndex(themeNameToIndex(themeKey));
-		if (themeClassicCard == null || themeRetroCard == null || themeFutureCard == null) {
-			return;
-		}
+    /**
+     * Updates theme card visuals and checkmarks based on the provided theme name
+     * and stores the selection in currentSelectedThemeName for later persistence.
+     *
+     * @author lohuber
+     */
+    private void selectThemeCard(String themeKey) {
+        currentSelectedThemeName = themeKey;
+        de.blokus.gui.ThemeManager.apply(themeKey);
+        SessionStore.setCurrentThemeIndex(themeNameToIndex(themeKey));
+        if (themeClassicCard == null || themeRetroCard == null || themeFutureCard == null) {
+            return;
+        }
 
-		themeClassicCard.getStyleClass().remove("theme-card-selected");
-		themeRetroCard.getStyleClass().remove("theme-card-selected");
-		themeFutureCard.getStyleClass().remove("theme-card-selected");
+        themeClassicCard.getStyleClass().remove("theme-card-selected");
+        themeRetroCard.getStyleClass().remove("theme-card-selected");
+        themeFutureCard.getStyleClass().remove("theme-card-selected");
 
-		themeClassicCheckmark.setVisible(false);
-		themeClassicCheckmark.setManaged(false);
-		themeRetroCheckmark.setVisible(false);
-		themeRetroCheckmark.setManaged(false);
-		themeFutureCheckmark.setVisible(false);
-		themeFutureCheckmark.setManaged(false);
+        themeClassicCheckmark.setVisible(false);
+        themeClassicCheckmark.setManaged(false);
+        themeRetroCheckmark.setVisible(false);
+        themeRetroCheckmark.setManaged(false);
+        themeFutureCheckmark.setVisible(false);
+        themeFutureCheckmark.setManaged(false);
 
-		switch (themeKey) {
-			case "retro" -> {
-				themeRetroCard.getStyleClass().add("theme-card-selected");
-				themeRetroCheckmark.setVisible(true);
-				themeRetroCheckmark.setManaged(true);
-			}
-			case "future" -> {
-				themeFutureCard.getStyleClass().add("theme-card-selected");
-				themeFutureCheckmark.setVisible(true);
-				themeFutureCheckmark.setManaged(true);
-			}
-			default -> {
-				themeClassicCard.getStyleClass().add("theme-card-selected");
-				themeClassicCheckmark.setVisible(true);
-				themeClassicCheckmark.setManaged(true);
-			}
-		}
-	}
+        switch (themeKey) {
+            case "retro" -> {
+                themeRetroCard.getStyleClass().add("theme-card-selected");
+                themeRetroCheckmark.setVisible(true);
+                themeRetroCheckmark.setManaged(true);
+            }
+            case "future" -> {
+                themeFutureCard.getStyleClass().add("theme-card-selected");
+                themeFutureCheckmark.setVisible(true);
+                themeFutureCheckmark.setManaged(true);
+            }
+            default -> {
+                themeClassicCard.getStyleClass().add("theme-card-selected");
+                themeClassicCheckmark.setVisible(true);
+                themeClassicCheckmark.setManaged(true);
+            }
+        }
+    }
 
-	
-	// Converts theme name string to database theme index.
-	 // Maps: classic -> 1, retro -> 2, future -> 3.
-	private int themeNameToIndex(String themeName) {
-		return switch (themeName) {
-			case "classic" -> 1;
-			case "retro"   -> 2;
-			case "future"  -> 3;
-			default        -> 1;
-		};
-	}
+    /**
+     * Converts a theme name to its corresponding database index.
+     *
+     * @author lohuber
+     */
+    private int themeNameToIndex(String themeName) {
+        return switch (themeName) {
+            case "classic" -> 1;
+            case "retro"   -> 2;
+            case "future"  -> 3;
+            default        -> 1;
+        };
+    }
 
-	private String indexToThemeName(int themeIndex) {
-		return switch (themeIndex) {
-			case 1  -> "classic";
-			case 2  -> "retro";
-			case 3  -> "future";
-			default -> "classic";
-		};
-	}
+    /**
+     * @author lohuber
+     */
+    private String indexToThemeName(int themeIndex) {
+        return switch (themeIndex) {
+            case 1  -> "classic";
+            case 2  -> "retro";
+            case 3  -> "future";
+            default -> "classic";
+        };
+    }
 
-	
-	 // Saves the selected theme index to the database for the current user.
-	 // Sends a POST request with Basic authentication to persist theme preference.
-	private void saveThemeToDatabase(int themeIndex) {
-		Integer userId = SessionStore.getCurrentUserId();
-		if (userId == null) {
-			LOG.warning("User ID not available when saving theme");
-			return;
-		}
+    /**
+     * Saves the selected theme index to the database for the current user.
+     *
+     * @author lohuber
+     */
+    private void saveThemeToDatabase(int themeIndex) {
+        Integer userId = SessionStore.getCurrentUserId();
+        if (userId == null) {
+            LOG.warning("User ID not available when saving theme");
+            return;
+        }
 
-		try {
-			LOG.log(Level.FINE,
-					"Saving theme for userId={0}, themeIndex={1}",
-					new Object[] {userId, themeIndex});
+        try {
+            LOG.log(Level.FINE,
+                    "Saving theme for userId={0}, themeIndex={1}",
+                    new Object[] {userId, themeIndex});
 
-			HttpClient client = HttpClient.newHttpClient();
-			String url = NetworkManager.getBaseUrl() + "/users/update-theme/" + userId;
+            HttpClient client = HttpClient.newHttpClient();
+            String url = NetworkManager.getBaseUrl() + "/users/update-theme/" + userId;
 
-			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
-			userUpdate.setThemeIndex(themeIndex);
+            de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+            userUpdate.setThemeIndex(themeIndex);
 
-			ObjectMapper mapper = new ObjectMapper();
-			String json = mapper.writeValueAsString(userUpdate);
+            ObjectMapper mapper = new ObjectMapper();
+            String json = mapper.writeValueAsString(userUpdate);
 
-			String username = SessionStore.getCurrentUsername();
-			String password = SessionStore.getCurrentPassword();
-			String auth = username + ":" + password;
-			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
-			String authHeader = "Basic " + encodedAuth;
+            String username = SessionStore.getCurrentUsername();
+            String password = SessionStore.getCurrentPassword();
+            String auth = username + ":" + password;
+            String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+            String authHeader = "Basic " + encodedAuth;
 
-			HttpRequest req = HttpRequest.newBuilder()
-				.uri(URI.create(url))
-				.header("Content-Type", "application/json")
-				.header("Authorization", authHeader)
-				.POST(HttpRequest.BodyPublishers.ofString(json))
-				.build();
+            HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", authHeader)
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
 
-			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
-			if (resp.statusCode() == 200) {
-				LOG.log(Level.FINE, "Theme saved to database: themeIndex={0}", themeIndex);
-			} else {
-				LOG.log(Level.WARNING, "Failed to save theme: status {0}", resp.statusCode());
-			}
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error saving theme to database", e);
-		}
-	}
-	
-	// Handle change avatar button click.
-	
-	private void onChangeAvatarClicked() {
-		AvatarSelectOverlay.getInstance().show(
-				rootPane,
-				AvatarSelectOverlay.getCurrentSelectedAvatarIndex(),
-				avatarIndex -> updateAvatarImage(avatarIndex)
-		);
-	}
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 200) {
+                LOG.log(Level.FINE, "Theme saved to database: themeIndex={0}", themeIndex);
+            } else {
+                LOG.log(Level.WARNING, "Failed to save theme: status {0}", resp.statusCode());
+            }
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Error saving theme to database", e);
+        }
+    }
 
-	
-	 // Update avatar image display and save to database.
-	 
-	private void updateAvatarImage(int avatarIndex) {
-		try {
-			String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
-			AvatarSelectOverlay.setAvatarImage(avatarImage, avatarFile, 145.0);
-			AvatarSelectOverlay.setCurrentSelectedAvatarIndex(avatarIndex);
-        
-			
-			saveAvatarToDatabase(avatarIndex);
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error loading avatar with index: " + avatarIndex, e);
-		}
-	}
+    /**
+     * Opens the avatar selection overlay for the current user.
+     *
+     * @author lohuber
+     */
+    private void onChangeAvatarClicked() {
+        AvatarSelectOverlay.getInstance().show(
+                rootPane,
+                AvatarSelectOverlay.getCurrentSelectedAvatarIndex(),
+                avatarIndex -> updateAvatarImage(avatarIndex)
+        );
+    }
 
-	// Save avatar index to database (synchronous)
-	private void saveAvatarToDatabase(int avatarIndex) {
-		Integer userId = SessionStore.getCurrentUserId();
-		if (userId == null) {
-			LOG.warning("User ID not available when saving avatar");
-			return;
-		}
+    /**
+     * Updates the avatar image displayed on the profile screen and saves the selection to the database.
+     *
+     * @author lohuber
+     */
+    private void updateAvatarImage(int avatarIndex) {
+        try {
+            String avatarFile = AvatarSelectOverlay.getAvatarFilename(avatarIndex);
+            AvatarSelectOverlay.setAvatarImage(avatarImage, avatarFile, 145.0);
+            AvatarSelectOverlay.setCurrentSelectedAvatarIndex(avatarIndex);
+            saveAvatarToDatabase(avatarIndex);
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Error loading avatar with index: " + avatarIndex, e);
+        }
+    }
 
-		try {
-			LOG.log(Level.FINE,
-					"Saving avatar for userId={0}, avatarIndex={1}",
-					new Object[] {userId, avatarIndex});
+    /**
+     * Persists the given avatar index to the database for the current user.
+     *
+     * @author lohuber
+     */
+    private void saveAvatarToDatabase(int avatarIndex) {
+        Integer userId = SessionStore.getCurrentUserId();
+        if (userId == null) {
+            LOG.warning("User ID not available when saving avatar");
+            return;
+        }
 
-			HttpClient client = HttpClient.newHttpClient();
-			String url = NetworkManager.getBaseUrl() + "/users/update-avatar/" + userId;
+        try {
+            LOG.log(Level.FINE,
+                    "Saving avatar for userId={0}, avatarIndex={1}",
+                    new Object[] {userId, avatarIndex});
 
-			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
-			userUpdate.setAvatarIndex(avatarIndex);
+            HttpClient client = HttpClient.newHttpClient();
+            String url = NetworkManager.getBaseUrl() + "/users/update-avatar/" + userId;
 
-			ObjectMapper mapper = new ObjectMapper();
-			String json = mapper.writeValueAsString(userUpdate);
+            de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+            userUpdate.setAvatarIndex(avatarIndex);
 
-			String username = SessionStore.getCurrentUsername();
-			String password = SessionStore.getCurrentPassword();
-			String auth = username + ":" + password;
-			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
-			String authHeader = "Basic " + encodedAuth;
+            ObjectMapper mapper = new ObjectMapper();
+            String json = mapper.writeValueAsString(userUpdate);
 
-			HttpRequest req = HttpRequest.newBuilder()
-				.uri(URI.create(url))
-				.header("Content-Type", "application/json")
-				.header("Authorization", authHeader)
-				.POST(HttpRequest.BodyPublishers.ofString(json))
-				.build();
+            String username = SessionStore.getCurrentUsername();
+            String password = SessionStore.getCurrentPassword();
+            String auth = username + ":" + password;
+            String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+            String authHeader = "Basic " + encodedAuth;
 
-			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
-			if (resp.statusCode() == 200) {
-				LOG.log(Level.FINE, "Avatar saved to database: avatarIndex={0}", avatarIndex);
-			} else {
-				LOG.log(Level.WARNING, "Failed to save avatar: status {0}", resp.statusCode());
-			}
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error saving avatar to database", e);
-		}
-	}
+            HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", authHeader)
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
 
-	 //Saves both avatar and theme selections to the database before navigating back to Home.
-	 //Ensures all user preferences are persisted before leaving the Profile view.
-	// author: lohuber
-	@FXML
-	private void onBackToMenuClicked() {
-		try {
-			int currentAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
-			saveAvatarToDatabase(currentAvatarIndex);
-			
-			int currentThemeIndex = themeNameToIndex(currentSelectedThemeName);
-			saveThemeToDatabase(currentThemeIndex);
-			
-			Stage stage = SceneManager.getStage(rootPane);
-			SceneManager.switchTo(stage, "HomeView.fxml");
-		} catch (IOException e) {
-			LOG.log(Level.WARNING, "Failed to navigate to HomeView", e);
-		}
-	}
-	//@author sdyulger
-	//enable account deletion when pressing on delete account
-	@FXML
-	private void ondeleteAccountClicked() {
-		DeleteAccountDialog.show(rootPane, () -> {
-			Integer userId = SessionStore.getCurrentUserId();
-			if (userId == null) {
-				LOG.warning("No user ID in session — cannot delete account.");
-				return;
-			}
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 200) {
+                LOG.log(Level.FINE, "Avatar saved to database: avatarIndex={0}", avatarIndex);
+            } else {
+                LOG.log(Level.WARNING, "Failed to save avatar: status {0}", resp.statusCode());
+            }
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Error saving avatar to database", e);
+        }
+    }
 
-			try {
-				HttpClient client = HttpClient.newHttpClient();
-				String url = NetworkManager.getBaseUrl() + "/users/" + userId;
+    /**
+     * Saves the current avatar and theme to the database before navigating back to the home screen.
+     *
+     * @author lohuber
+     */
+    @FXML
+    private void onBackToMenuClicked() {
+        try {
+            int currentAvatarIndex = AvatarSelectOverlay.getCurrentSelectedAvatarIndex();
+            saveAvatarToDatabase(currentAvatarIndex);
 
-				String username = SessionStore.getCurrentUsername();
-				String password = SessionStore.getCurrentPassword();
-				String auth = username + ":" + password;
-				String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+            int currentThemeIndex = themeNameToIndex(currentSelectedThemeName);
+            saveThemeToDatabase(currentThemeIndex);
 
-				HttpRequest req = HttpRequest.newBuilder()
-					.uri(URI.create(url))
-					.header("Authorization", "Basic " + encodedAuth)
-					.DELETE()
-					.build();
+            Stage stage = SceneManager.getStage(rootPane);
+            SceneManager.switchTo(stage, "HomeView.fxml");
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Failed to navigate to HomeView", e);
+        }
+    }
 
-				HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+    /**
+     * Opens the delete account confirmation dialog and removes the account on confirmation.
+     *
+     * @author sdyulger
+     */
+    @FXML
+    private void ondeleteAccountClicked() {
+        DeleteAccountDialog.show(rootPane, () -> {
+            Integer userId = SessionStore.getCurrentUserId();
+            if (userId == null) {
+                LOG.warning("No user ID in session — cannot delete account.");
+                return;
+            }
 
-				if (resp.statusCode() == 200) {
-					LOG.info("Account deleted successfully.");
-					SessionStore.clear();
-					Stage stage = SceneManager.getStage(rootPane);
-					javafx.application.Platform.runLater(() -> {
-						try {
-							SceneManager.switchTo(stage, "WelcomeView.fxml");
-						} catch (IOException e) {
-							LOG.log(Level.WARNING, "Failed to navigate to WelcomeView", e);
-						}
-					});
-				} else {
-					LOG.log(Level.WARNING,
-							"Failed to delete account: status {0}",
-							resp.statusCode());
-				}
-			} catch (Exception e) {
-				LOG.log(Level.WARNING, "Error deleting account", e);
-			}
-		});
-	}
+            try {
+                HttpClient client = HttpClient.newHttpClient();
+                String url = NetworkManager.getBaseUrl() + "/users/" + userId;
 
-	/**
-	 * Saves username and/or password changes to the database
-	 * @author sestreit
-	 */
-	@FXML
-	private void onSaveChangesClicked() {
-		Integer userId = SessionStore.getCurrentUserId();
-		if (userId == null) {
-			LOG.warning("User ID not available when saving changes");
-			Toast.showError(rootPane, "Error: User ID not available");
-			return;
-		}
+                String username = SessionStore.getCurrentUsername();
+                String password = SessionStore.getCurrentPassword();
+                String auth = username + ":" + password;
+                String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
 
-		String newUsername = usernameField.getText().trim();
-		String newPassword = newPasswordField.getText();
-		String confirmPassword = confirmPasswordField.getText();
+                HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .header("Authorization", "Basic " + encodedAuth)
+                    .DELETE()
+                    .build();
 
-		if (newUsername.isEmpty() && newPassword.isEmpty()) {
-			Toast.showInfo(rootPane, "Please enter at least one change");
-			return;
-		}
+                HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
 
-		if (!newPassword.isEmpty()) {
-			if (newPassword.length() < 6) {
-				Toast.showError(rootPane, "Password must be at least 6 characters");
-				return;
-			}
-			if (!newPassword.equals(confirmPassword)) {
-				Toast.showError(rootPane, "Passwords do not match");
-				return;
-			}
-		}
+                if (resp.statusCode() == 200) {
+                    LOG.info("Account deleted successfully.");
+                    SessionStore.clear();
+                    Stage stage = SceneManager.getStage(rootPane);
+                    javafx.application.Platform.runLater(() -> {
+                        try {
+                            SceneManager.switchTo(stage, "WelcomeView.fxml");
+                        } catch (IOException e) {
+                            LOG.log(Level.WARNING, "Failed to navigate to WelcomeView", e);
+                        }
+                    });
+                } else {
+                    LOG.log(Level.WARNING,
+                            "Failed to delete account: status {0}",
+                            resp.statusCode());
+                }
+            } catch (Exception e) {
+                LOG.log(Level.WARNING, "Error deleting account", e);
+            }
+        });
+    }
 
-		try {
-			if (!newUsername.isEmpty()) {
-				saveUsernameToDatabase(userId, newUsername);
-				SessionStore.setCurrentUsername(newUsername);
-				updateUsernameDisplay();
-			}
+    /**
+     * Validates and saves username and password changes to the database.
+     *
+     * @author sestreit
+     */
+    @FXML
+    private void onSaveChangesClicked() {
+        Integer userId = SessionStore.getCurrentUserId();
+        if (userId == null) {
+            LOG.warning("User ID not available when saving changes");
+            Toast.showError(rootPane, "Error: User ID not available");
+            return;
+        }
 
-			if (!newPassword.isEmpty()) {
-				String hashedPassword = de.blokus.network.utils.SecurityUtils.hashPassword(newPassword);
-				savePasswordToDatabase(userId, hashedPassword);
-				SessionStore.setCurrentPassword(newPassword);
-			}
+        String newUsername = usernameField.getText().trim();
+        String newPassword = newPasswordField.getText();
+        String confirmPassword = confirmPasswordField.getText();
 
-			// Clear the fields after successful save
-			usernameField.clear();
-			newPasswordField.clear();
-			confirmPasswordField.clear();
-			currentPasswordField.clear();
+        if (newUsername.isEmpty() && newPassword.isEmpty()) {
+            Toast.showInfo(rootPane, "Please enter at least one change");
+            return;
+        }
 
-			Toast.showSuccess(rootPane, "Changes saved successfully!");
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error saving changes", e);
-			Toast.showError(rootPane, "Error saving changes");
-		}
-	}
+        if (!newPassword.isEmpty()) {
+            if (newPassword.length() < 6) {
+                Toast.showError(rootPane, "Password must be at least 6 characters");
+                return;
+            }
+            if (!newPassword.equals(confirmPassword)) {
+                Toast.showError(rootPane, "Passwords do not match");
+                return;
+            }
+        }
 
-	/**
-	 * Saves new username to database
-	 * @author sestreit
-	 */
-	private void saveUsernameToDatabase(int userId, String newUsername) {
-		try {
-			HttpClient client = HttpClient.newHttpClient();
-			String url = NetworkManager.getBaseUrl() + "/users/update-username/" + userId;
+        try {
+            if (!newUsername.isEmpty()) {
+                saveUsernameToDatabase(userId, newUsername);
+                SessionStore.setCurrentUsername(newUsername);
+                updateUsernameDisplay();
+            }
 
-			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
-			userUpdate.setUsername(newUsername);
+            if (!newPassword.isEmpty()) {
+                String hashedPassword = de.blokus.network.utils.SecurityUtils.hashPassword(newPassword);
+                savePasswordToDatabase(userId, hashedPassword);
+                SessionStore.setCurrentPassword(newPassword);
+            }
 
-			ObjectMapper mapper = new ObjectMapper();
-			String json = mapper.writeValueAsString(userUpdate);
+            usernameField.clear();
+            newPasswordField.clear();
+            confirmPasswordField.clear();
+            currentPasswordField.clear();
 
-			String username = SessionStore.getCurrentUsername();
-			String password = SessionStore.getCurrentPassword();
-			String auth = username + ":" + password;
-			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
-			String authHeader = "Basic " + encodedAuth;
+            Toast.showSuccess(rootPane, "Changes saved successfully!");
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Error saving changes", e);
+            Toast.showError(rootPane, "Error saving changes");
+        }
+    }
 
-			HttpRequest req = HttpRequest.newBuilder()
-				.uri(URI.create(url))
-				.header("Content-Type", "application/json")
-				.header("Authorization", authHeader)
-				.POST(HttpRequest.BodyPublishers.ofString(json))
-				.build();
+    /**
+     * Sends a POST request to update the username in the database.
+     *
+     * @author sestreit
+     */
+    private void saveUsernameToDatabase(int userId, String newUsername) {
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            String url = NetworkManager.getBaseUrl() + "/users/update-username/" + userId;
 
-			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
-			if (resp.statusCode() == 200) {
-				LOG.log(Level.FINE, "Username saved to database: {0}", newUsername);
-			} else {
-				LOG.log(Level.WARNING, "Failed to save username: status {0}", resp.statusCode());
-			}
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error saving username to database", e);
-		}
-	}
+            de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+            userUpdate.setUsername(newUsername);
 
-	/**
-	 * Saves new password to database
-	 * @author sestreit
-	 */
-	private void savePasswordToDatabase(int userId, String newPasswordHash) {
-		try {
-			HttpClient client = HttpClient.newHttpClient();
-			String url = NetworkManager.getBaseUrl() + "/users/update-password/" + userId;
+            ObjectMapper mapper = new ObjectMapper();
+            String json = mapper.writeValueAsString(userUpdate);
 
-			de.blokus.shared.User userUpdate = new de.blokus.shared.User();
-			userUpdate.setPasswordHash(newPasswordHash);
+            String username = SessionStore.getCurrentUsername();
+            String password = SessionStore.getCurrentPassword();
+            String auth = username + ":" + password;
+            String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+            String authHeader = "Basic " + encodedAuth;
 
-			ObjectMapper mapper = new ObjectMapper();
-			String json = mapper.writeValueAsString(userUpdate);
+            HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", authHeader)
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
 
-			String username = SessionStore.getCurrentUsername();
-			String password = SessionStore.getCurrentPassword();
-			String auth = username + ":" + password;
-			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
-			String authHeader = "Basic " + encodedAuth;
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 200) {
+                LOG.log(Level.FINE, "Username saved to database: {0}", newUsername);
+            } else {
+                LOG.log(Level.WARNING, "Failed to save username: status {0}", resp.statusCode());
+            }
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Error saving username to database", e);
+        }
+    }
 
-			HttpRequest req = HttpRequest.newBuilder()
-				.uri(URI.create(url))
-				.header("Content-Type", "application/json")
-				.header("Authorization", authHeader)
-				.POST(HttpRequest.BodyPublishers.ofString(json))
-				.build();
+    /**
+     * Sends a POST request to update the password hash in the database.
+     *
+     * @author sestreit
+     */
+    private void savePasswordToDatabase(int userId, String newPasswordHash) {
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            String url = NetworkManager.getBaseUrl() + "/users/update-password/" + userId;
 
-			HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
-			if (resp.statusCode() == 200) {
-				LOG.fine("Password saved to database");
-			} else {
-				LOG.log(Level.WARNING, "Failed to save password: status {0}", resp.statusCode());
-			}
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error saving password to database", e);
-		}
-	}
+            de.blokus.shared.User userUpdate = new de.blokus.shared.User();
+            userUpdate.setPasswordHash(newPasswordHash);
 
-	/**
-	 * Clears all account information fields
-	 * @author sestreit
-	 */
-	@FXML
-	private void onCancelClicked() {
-		usernameField.clear();
-		currentPasswordField.clear();
-		newPasswordField.clear();
-		confirmPasswordField.clear();
-		currentPasswordTextField.clear();
-		newPasswordTextField.clear();
-		confirmPasswordTextField.clear();
-	}
+            ObjectMapper mapper = new ObjectMapper();
+            String json = mapper.writeValueAsString(userUpdate);
 
-	/**
-	 * Refreshes the username label shown above the avatar with the current
-	 * session's username. Called on init and after a successful username save.
-	 * @author sestreit
-	 */
-	private void updateUsernameDisplay() {
-		if (usernameDisplayLabel == null){
-			return;
-		}
-		String name = SessionStore.getCurrentUsername();
-		usernameDisplayLabel.setText(name == null || name.isBlank() ? "" : name);
-	}
+            String username = SessionStore.getCurrentUsername();
+            String password = SessionStore.getCurrentPassword();
+            String auth = username + ":" + password;
+            String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes());
+            String authHeader = "Basic " + encodedAuth;
+
+            HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", authHeader)
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+            HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() == 200) {
+                LOG.fine("Password saved to database");
+            } else {
+                LOG.log(Level.WARNING, "Failed to save password: status {0}", resp.statusCode());
+            }
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Error saving password to database", e);
+        }
+    }
+
+    /**
+     * Clears all account information input fields.
+     *
+     * @author sestreit
+     */
+    @FXML
+    private void onCancelClicked() {
+        usernameField.clear();
+        currentPasswordField.clear();
+        newPasswordField.clear();
+        confirmPasswordField.clear();
+        currentPasswordTextField.clear();
+        newPasswordTextField.clear();
+        confirmPasswordTextField.clear();
+    }
+
+    /**
+     * Refreshes the username label shown above the avatar with the current session username.
+     * Called on init and after a successful username save.
+     *
+     * @author sestreit
+     */
+    private void updateUsernameDisplay() {
+        if (usernameDisplayLabel == null) {
+            return;
+        }
+        String name = SessionStore.getCurrentUsername();
+        usernameDisplayLabel.setText(name == null || name.isBlank() ? "" : name);
+    }
 }

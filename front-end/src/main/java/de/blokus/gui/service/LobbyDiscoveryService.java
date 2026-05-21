@@ -1,4 +1,3 @@
-//@author sdyulger
 package de.blokus.gui.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,6 +19,11 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Handles UDP broadcast and listening for LAN lobby discovery.
+ *
+ * @author sdyulger
+ */
 public final class LobbyDiscoveryService {
 
     private static final Logger LOG = Logger.getLogger(LobbyDiscoveryService.class.getName());
@@ -31,14 +35,31 @@ public final class LobbyDiscoveryService {
     private static volatile boolean broadcasting = false;
     private static volatile boolean listening = false;
 
+    /**
+     * @author sdyulger
+     */
     public record DiscoveryMessage(String type, String code, String host, int port) {}
 
+    /**
+     * Callback interface invoked when a lobby broadcast is received on the local network.
+     *
+     * @author sdyulger
+     */
     public interface LobbyFoundHandler {
         void onLobbyFound(String lobbyCode, String hostIp, int serverPort);
     }
 
+    /**
+     * @author sdyulger
+     */
     private LobbyDiscoveryService() {}
 
+    /**
+     * Starts broadcasting the given lobby code over UDP on a background thread.
+     * Does nothing if a broadcast is already running.
+     *
+     * @author sdyulger
+     */
     public static void startBroadcastingLobby(String lobbyCode) {
         if (broadcasting) return;
         broadcasting = true;
@@ -76,10 +97,21 @@ public final class LobbyDiscoveryService {
         }, "blokus-lobby-broadcast").start();
     }
 
+    /**
+     * Stops the active lobby broadcast.
+     *
+     * @author sdyulger
+     */
     public static void stopBroadcastingLobby() {
         broadcasting = false;
     }
 
+    /**
+     * Starts listening for lobby broadcasts on the LAN and notifies the handler
+     * when one is found. Does nothing if a listener is already running.
+     *
+     * @author sdyulger
+     */
     public static void startListeningForLobbies(LobbyFoundHandler handler) {
         if (listening) return;
         listening = true;
@@ -109,7 +141,6 @@ public final class LobbyDiscoveryService {
                                 message.port()
                         );
                     } catch (SocketTimeoutException ignored) {
-                        // Keep listening.
                     }
                 }
             } catch (Exception e) {
@@ -118,10 +149,21 @@ public final class LobbyDiscoveryService {
         }, "blokus-lobby-listener").start();
     }
 
+    /**
+     * Stops the active lobby listener.
+     *
+     * @author sdyulger
+     */
     public static void stopListeningForLobbies() {
         listening = false;
     }
 
+    /**
+     * Collects all available broadcast addresses from active non-loopback network interfaces,
+     * always including the global broadcast address 255.255.255.255.
+     *
+     * @author sdyulger
+     */
     private static Set<InetAddress> getBroadcastTargets() throws SocketException, UnknownHostException {
         Set<InetAddress> targets = new LinkedHashSet<>();
         targets.add(InetAddress.getByName("255.255.255.255"));
@@ -143,6 +185,12 @@ public final class LobbyDiscoveryService {
         return targets;
     }
 
+    /**
+     * Returns the local IPv4 site-local address of the machine, falling back to
+     * the default localhost address if none is found.
+     *
+     * @author sdyulger
+     */
     private static String getLocalIpAddress() throws SocketException, UnknownHostException {
         Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
 

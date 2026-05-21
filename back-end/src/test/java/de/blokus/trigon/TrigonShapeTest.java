@@ -1,6 +1,3 @@
-/**
- * @author sestreit
- */
 package de.blokus.trigon;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,8 +9,16 @@ import org.junit.jupiter.api.Test;
 import de.blokus.game.Point;
 import de.blokus.game.Shape;
 
+/**
+ * Tests the TrigonShape factory methods, rotation, mirroring and resolve logic.
+ *
+ * @author sestreit
+ */
 class TrigonShapeTest {
 
+    /**
+     * Verifies that shape 1 is a single tip-down triangle with value 1 and id 101.
+     */
     @Test
     void testCreateShape1HasSingleTriangle() {
         TrigonShape shape = TrigonShape.createShape1();
@@ -24,6 +29,9 @@ class TrigonShapeTest {
         assertFalse(shape.isTipUpAtOrigin());
     }
 
+    /**
+     * Verifies that shape 13 has six triangles, is tip-up and has id 113.
+     */
     @Test
     void testCreateShape13HasSixTrianglesAndTipUp() {
         TrigonShape shape = TrigonShape.createShape13();
@@ -34,6 +42,9 @@ class TrigonShapeTest {
         assertTrue(shape.isTipUpAtOrigin());
     }
 
+    /**
+     * Verifies that for every Trigon shape the value equals the number of points.
+     */
     @Test
     void testShapeValueMatchesTriangleCount() {
         TrigonShape[] all = {
@@ -55,6 +66,9 @@ class TrigonShapeTest {
         }
     }
 
+    /**
+     * Verifies that selected shapes have id numbers in the expected range 101 to 122.
+     */
     @Test
     void testIdNumbersAreInRange101To122() {
         assertEquals(101, TrigonShape.createShape1().getIdNumber());
@@ -62,6 +76,10 @@ class TrigonShapeTest {
         assertEquals(122, TrigonShape.createShape22().getIdNumber());
     }
 
+    /**
+     * Verifies that rotating a TrigonShape returns another TrigonShape with the same
+     * point count and value.
+     */
     @Test
     void testRotateReturnsTrigonShapeWithSameSizeAndValue() {
         TrigonShape original = TrigonShape.createShape2();
@@ -73,6 +91,10 @@ class TrigonShapeTest {
         assertEquals(original.getPointList().size(), rotated.getPointList().size());
     }
 
+    /**
+     * Verifies that mirroring a TrigonShape returns another TrigonShape with the same
+     * point count and value.
+     */
     @Test
     void testMirrorReturnsTrigonShapeWithSameSizeAndValue() {
         TrigonShape original = TrigonShape.createShape5();
@@ -84,6 +106,9 @@ class TrigonShapeTest {
         assertEquals(original.getPointList().size(), mirrored.getPointList().size());
     }
 
+    /**
+     * Verifies that after rotation all points are normalized so the minimum x and y are zero.
+     */
     @Test
     void testRotateNormalizesPointsBackToOrigin() {
         TrigonShape original = TrigonShape.createShape4();
@@ -99,6 +124,10 @@ class TrigonShapeTest {
         assertEquals(0, minY);
     }
 
+    /**
+     * Verifies that resolve with zero steps and no mirror returns an equivalent shape
+     * with identical points and tip orientation.
+     */
     @Test
     void testResolveZeroStepsNoMirrorReturnsEquivalentShape() {
         TrigonShape original = TrigonShape.createShape2();
@@ -115,6 +144,10 @@ class TrigonShapeTest {
         }
     }
 
+    /**
+     * Verifies that six rotation steps (a full 360°) produce a shape with the same
+     * point count and tip orientation as the original.
+     */
     @Test
     void testResolveSixRotationsIsIdentity() {
         TrigonShape original = TrigonShape.createShape3();

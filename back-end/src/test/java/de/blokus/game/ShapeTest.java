@@ -1,6 +1,3 @@
-/**
- * @author sestreit
- */
 package de.blokus.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,8 +8,16 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests the Shape factory methods, rotation, mirroring and normalization logic.
+ *
+ * @author sestreit
+ */
 class ShapeTest {
 
+    /**
+     * Verifies that the one-piece square has value 1 and a single point at the origin.
+     */
     @Test
     void testCreateOnePieceSquareHasValueAndPoint() {
         Shape shape = Shape.createOnePieceSquare();
@@ -23,6 +28,10 @@ class ShapeTest {
         assertEquals(0, shape.getPointList().get(0).getY());
     }
 
+    /**
+     * Verifies that rotating a shape preserves point count and value but changes
+     * at least one point's coordinates.
+     */
     @Test
     void testRotateKeepsPointCountAndValue() {
         Shape original = Shape.createTwoPieceLine();
@@ -38,6 +47,9 @@ class ShapeTest {
                 || originalPoint.getY() != rotatedPoint.getY());
     }
 
+    /**
+     * Verifies that mirroring a shape preserves its point count and value.
+     */
     @Test
     void testMirrorKeepsPointCountAndValue() {
         Shape original = Shape.createThreePieceL();
@@ -48,6 +60,10 @@ class ShapeTest {
         assertEquals(original.getValue(), mirrored.getValue());
     }
 
+    /**
+     * Verifies that after two rotations the shape is normalized back to the origin,
+     * meaning minimum x and y are both zero.
+     */
     @Test
     void testRotateNormalizesBackToOrigin() {
         Shape shape = Shape.createFourPieceLine();
@@ -70,6 +86,9 @@ class ShapeTest {
         assertEquals(0, minY);
     }
 
+    /**
+     * Verifies that selected shape factory methods return shapes with the expected id numbers.
+     */
     @Test
     void testShapeFactoryIds() {
         assertEquals(1, Shape.createOnePieceSquare().getIdNumber());

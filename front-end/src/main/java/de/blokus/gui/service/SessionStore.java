@@ -35,66 +35,114 @@ public final class SessionStore {
     private SessionStore() {
     }
 
+    /**
+     * @author sagarip
+     */
     public static String getCurrentLobbyId() {
         return currentLobbyId;
     }
 
+    /**
+     * @author sagarip
+     */
     public static String getCurrentGameId() {
         return currentGameId;
     }
 
+    /**
+     * @author sagarip
+     */
     public static String getCurrentUsername() {
         return currentUsername;
     }
 
+    /**
+     * @author sagarip
+     */
     public static Integer getCurrentUserId() {
         return currentUserId;
     }
 
+    /**
+     * @author sagarip
+     */
     public static String getCurrentPassword() {
         return currentPassword;
     }
 
+    /**
+     * @author sagarip
+     */
     public static Integer getCurrentThemeIndex() {
         return currentThemeIndex;
     }
 
+    /**
+     * @author sagarip
+     */
     public static String getSessionToken() {
         return sessionToken;
     }
 
+    /**
+     * @author sagarip
+     */
     public static String[] getPlayerNames() {
         return playerNames;
     }
 
+    /**
+     * @author sagarip
+     */
     public static boolean[] getActiveSlots() {
         return activeSlots;
     }
 
+    /**
+     * @author sagarip
+     */
     public static int getPlayerCount() {
         return playerCount;
     }
 
+    /**
+     * @author sagarip
+     */
     public static String getCurrentGameMode() {
         return currentGameMode;
     }
 
+    /**
+     * @author sagarip
+     */
     public static String getHostUsername() {
         return hostUsername;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setCurrentLobbyId(String lobbyId) {
         currentLobbyId = lobbyId;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setCurrentGameId(String gameId) {
         currentGameId = gameId;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setCurrentPassword(String password) {
         currentPassword = password;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setCurrentUserId(Integer userId) {
         currentUserId = userId;
     }
@@ -109,42 +157,68 @@ public final class SessionStore {
         LOG.log(Level.FINE, "Logged in as : {0}", username);
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setCurrentThemeIndex(Integer themeIndex) {
         currentThemeIndex = themeIndex;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setSessionToken(String token) {
         sessionToken = token;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setPlayerCount(int count) {
         playerCount = count;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setCurrentGameMode(String gameMode) {
         currentGameMode = gameMode;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setHostUsername(String host) {
         hostUsername = host;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setPlayerNames(String[] names) {
         playerNames = names;
     }
 
+    /**
+     * @author sagarip
+     */
     public static int[] getPlayerAvatars() {
         return playerAvatars;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setPlayerAvatars(int[] avatars) {
         playerAvatars = avatars;
     }
 
+    /**
+     * @author sagarip
+     */
     public static void setActiveSlots(boolean[] slots) {
         activeSlots = slots;
     }
-
 
     /**
      * Clears only the current game data while keeping the user session active.
@@ -175,8 +249,12 @@ public final class SessionStore {
         clearGameContext();
     }
 
+    /**
+     * Returns true if a user is currently logged in.
+     *
+     * @author sagarip
+     */
     public static boolean isLoggedIn() {
         return currentUsername != null;
     }
-
 }
