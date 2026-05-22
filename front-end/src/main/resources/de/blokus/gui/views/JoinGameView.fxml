@@ -32,7 +32,7 @@
          <children>
             <VBox fx:id="joinLogoBox" alignment="CENTER" maxWidth="620.0" spacing="0.0" styleClass="join-logo-box">
                <children>
-                  <ImageView fx:id="logoImage" fitHeight="250.0" fitWidth="520.0" preserveRatio="true" styleClass="join-logo">
+                  <ImageView fx:id="logoImage" fitHeight="250.0" fitWidth="520.0" preserveRatio="true" styleClass="join-logo" translateY="-24.0">
                      <image>
                         <Image url="@../../images/Logo.png" />
                      </image>
