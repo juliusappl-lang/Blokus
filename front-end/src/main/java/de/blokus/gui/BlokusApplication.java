@@ -11,6 +11,8 @@ import javafx.stage.Stage;
 
 /**
  * Main JavaFX Application entry point for Blokus.
+ * 
+ *  @author lohuber
  */
 public class BlokusApplication extends Application {
 
