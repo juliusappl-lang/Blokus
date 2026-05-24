@@ -5,6 +5,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.blokus.gui.SoundManager;
+import de.blokus.gui.ThemeManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -87,7 +88,11 @@ public final class UiAnimations {
     }
 
 
-    private static final AudioClip CLICK_SOUND = loadSound("/de/blokus/sounds/universal-button.mp3");
+    private static final AudioClip CLASSIC_CLICK_SOUND = loadSound("/de/blokus/sounds/universal-button.mp3");
+    private static final AudioClip RETRO_CLICK_SOUND = loadSound("/de/blokus/sounds/retro-universal-button.mp3");
+    private static final AudioClip FUTURE_CLICK_SOUND = loadSound("/de/blokus/sounds/future-universal-button.mp3");
+    private static final AudioClip RETRO_FANCY_SOUND = loadSound("/de/blokus/sounds/retro-fancy-button.mp3");
+    private static final AudioClip FUTURE_FANCY_SOUND = loadSound("/de/blokus/sounds/future-fancy-Button.mp3");
 
     /**
      * Loads an AudioClip from the given resource path or returns null on failure.
@@ -111,12 +116,15 @@ public final class UiAnimations {
      */
     public static void warmUpSounds() {
         AudioClip[] clips = {
-                CLICK_SOUND
+                CLASSIC_CLICK_SOUND,
+                RETRO_CLICK_SOUND,
+                FUTURE_CLICK_SOUND,
+                RETRO_FANCY_SOUND,
+                FUTURE_FANCY_SOUND
         };
         for (AudioClip clip : clips) {
             if (clip != null) {
-                clip.setVolume(0.0);
-                clip.play();
+                clip.play(0.0);
             }
         }
     }
@@ -158,6 +166,7 @@ public final class UiAnimations {
         EventHandler<MouseEvent> handler = e -> {
             AudioClip sound = soundSupplier.get();
             if (sound != null) {
+                sound.stop();
                 sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
                 sound.play();
             }
@@ -172,7 +181,13 @@ public final class UiAnimations {
      * @author lohuber
      */
     private static AudioClip getClickSound() {
-        return CLICK_SOUND;
+        if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
+            return RETRO_CLICK_SOUND;
+        }
+        if (ThemeManager.FUTURE.equals(ThemeManager.getActiveTheme())) {
+            return FUTURE_CLICK_SOUND;
+        }
+        return CLASSIC_CLICK_SOUND;
     }
 
     /**
@@ -181,6 +196,12 @@ public final class UiAnimations {
      * @author lohuber
      */
     private static AudioClip getFancySound() {
-        return CLICK_SOUND;
+        if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
+            return RETRO_FANCY_SOUND;
+        }
+        if (ThemeManager.FUTURE.equals(ThemeManager.getActiveTheme())) {
+            return FUTURE_FANCY_SOUND;
+        }
+        return CLASSIC_CLICK_SOUND;
     }
 }
