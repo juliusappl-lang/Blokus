@@ -1,25 +1,28 @@
 package de.blokus;
 
-import de.blokus.gui.ThemeManager;
+import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import de.blokus.gui.SoundManager;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
+import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.media.AudioClip;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.media.AudioClip;
 import javafx.scene.paint.Color;
-import de.blokus.gui.SoundManager;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javafx.util.Duration;
 
 public final class UiAnimations {
 
     private static final Logger LOG = Logger.getLogger(UiAnimations.class.getName());
+    private static final String SOUND_HANDLER_PROPERTY = UiAnimations.class.getName() + ".soundHandler";
 
     /**
      * Private constructor to prevent instantiation of this utility class.
@@ -84,12 +87,7 @@ public final class UiAnimations {
     }
 
 
-    private static final AudioClip FANCY_SOUND = loadSound("/de/blokus/sounds/fancy-button.mp3");
     private static final AudioClip CLICK_SOUND = loadSound("/de/blokus/sounds/universal-button.mp3");
-    private static final AudioClip RETRO_FANCY_SOUND = loadSound("/de/blokus/sounds/retro-fancy-button.mp3");
-    private static final AudioClip RETRO_CLICK_SOUND = loadSound("/de/blokus/sounds/retro-universal-button.mp3");
-    private static final AudioClip FUTURE_FANCY_SOUND = loadSound("/de/blokus/sounds/future-fancy-Button.mp3");
-    private static final AudioClip FUTURE_CLICK_SOUND = loadSound("/de/blokus/sounds/future-universal-button.mp3");
 
     /**
      * Loads an AudioClip from the given resource path or returns null on failure.
@@ -113,12 +111,7 @@ public final class UiAnimations {
      */
     public static void warmUpSounds() {
         AudioClip[] clips = {
-                FANCY_SOUND,
-                CLICK_SOUND,
-                RETRO_FANCY_SOUND,
-                RETRO_CLICK_SOUND,
-                FUTURE_FANCY_SOUND,
-                FUTURE_CLICK_SOUND
+                CLICK_SOUND
         };
         for (AudioClip clip : clips) {
             if (clip != null) {
@@ -134,17 +127,7 @@ public final class UiAnimations {
      * @author lohuber
      */
     public static void clickButtonSound(ButtonBase button) {
-        if (button == null) return;
-        if (!button.getStyleClass().contains("universal-button")) {
-            button.getStyleClass().add("universal-button");
-        }
-        button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
-            AudioClip sound = getClickSound();
-            if (sound != null) {
-                sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
-                sound.play();
-            }
-        });
+        attachButtonSound(button, "universal-button", UiAnimations::getClickSound);
     }
 
     /**
@@ -157,13 +140,30 @@ public final class UiAnimations {
         if (!button.getStyleClass().contains("fancybutton")) {
             button.getStyleClass().add("fancybutton");
         }
-        button.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
-            AudioClip sound = getFancySound();
+        attachButtonSound(button, "fancybutton", UiAnimations::getFancySound);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void attachButtonSound(ButtonBase button, String styleClass, Supplier<AudioClip> soundSupplier) {
+        if (button == null) return;
+        if (!button.getStyleClass().contains(styleClass)) {
+            button.getStyleClass().add(styleClass);
+        }
+
+        Object existingHandler = button.getProperties().get(SOUND_HANDLER_PROPERTY);
+        if (existingHandler instanceof EventHandler<?>) {
+            button.removeEventHandler(MouseEvent.MOUSE_PRESSED, (EventHandler<MouseEvent>) existingHandler);
+        }
+
+        EventHandler<MouseEvent> handler = e -> {
+            AudioClip sound = soundSupplier.get();
             if (sound != null) {
                 sound.setVolume(SoundManager.getInstance().getFinalEffectsVolume());
                 sound.play();
             }
-        });
+        };
+        button.getProperties().put(SOUND_HANDLER_PROPERTY, handler);
+        button.addEventHandler(MouseEvent.MOUSE_PRESSED, handler);
     }
 
     /**
@@ -172,12 +172,6 @@ public final class UiAnimations {
      * @author lohuber
      */
     private static AudioClip getClickSound() {
-        if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
-            return RETRO_CLICK_SOUND;
-        }
-        if (ThemeManager.FUTURE.equals(ThemeManager.getActiveTheme())) {
-            return FUTURE_CLICK_SOUND;
-        }
         return CLICK_SOUND;
     }
 
@@ -187,12 +181,6 @@ public final class UiAnimations {
      * @author lohuber
      */
     private static AudioClip getFancySound() {
-        if (ThemeManager.RETRO.equals(ThemeManager.getActiveTheme())) {
-            return RETRO_FANCY_SOUND;
-        }
-        if (ThemeManager.FUTURE.equals(ThemeManager.getActiveTheme())) {
-            return FUTURE_FANCY_SOUND;
-        }
-        return FANCY_SOUND;
+        return CLICK_SOUND;
     }
 }
