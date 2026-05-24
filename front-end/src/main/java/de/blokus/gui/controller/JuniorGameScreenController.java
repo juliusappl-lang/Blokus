@@ -850,7 +850,7 @@ public class JuniorGameScreenController {
     }
 
     /**
-     * Installs the keyboard event filter that drives the rotation shortcut.
+     * Installs the keyboard event filter that drives rotation and confirm shortcuts.
      *
      * @author lohuber
      */
@@ -867,13 +867,16 @@ public class JuniorGameScreenController {
     }
 
     /**
-     * Handles keyboard input, rotating the pending piece when R is pressed.
+     * Handles keyboard input for rotating and confirming a pending piece.
      *
      * @author lohuber
      */
     private void handleKeyPressed(KeyEvent event) {
         if (event.getCode() == KeyCode.R && hasPendingPlacement()) {
             rotateActiveDragPiece();
+            event.consume();
+        } else if ((event.getCode() == KeyCode.C || event.getCode() == KeyCode.ENTER) && hasPendingPlacement()) {
+            onConfirmButtonClicked();
             event.consume();
         }
     }

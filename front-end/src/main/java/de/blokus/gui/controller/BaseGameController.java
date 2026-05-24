@@ -4,10 +4,11 @@ package de.blokus.gui.controller;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
 import de.blokus.UiAnimations;
 import de.blokus.gui.SceneManager;
-import de.blokus.gui.service.SessionStore;
 import de.blokus.gui.service.AuthService;
+import de.blokus.gui.service.SessionStore;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
@@ -160,7 +161,7 @@ abstract class BaseGameController {
     }
 
     /**
-     * Registers keyboard (R/M/Enter) and global drag/release event filters.
+     * Registers keyboard (R/M/C/Enter) and global drag/release event filters.
      *
      * @author juliappl
      */
@@ -190,7 +191,7 @@ abstract class BaseGameController {
     }
 
     /**
-     * Suppresses R, M and Enter key-typed events while a piece is active so
+     * Suppresses R, M, C and Enter key-typed events while a piece is active so
      * they don't propagate to text fields or other controls.
      *
      * @param event the key-typed event
@@ -205,6 +206,7 @@ abstract class BaseGameController {
 
         if ("r".equalsIgnoreCase(character)
                 || "m".equalsIgnoreCase(character)
+                || "c".equalsIgnoreCase(character)
                 || "\r".equals(character)
                 || "\n".equals(character)) {
             event.consume();
@@ -213,7 +215,7 @@ abstract class BaseGameController {
 
 
     /**
-     * Handles R (rotate), M (mirror) and Enter (confirm) shortcuts when a piece
+     * Handles R (rotate), M (mirror) and C/Enter (confirm) shortcuts when a piece
      * is being dragged or has a pending placement.
      *
      * @param event the key-pressed event
@@ -224,7 +226,7 @@ abstract class BaseGameController {
             rotateActiveDragPiece(); event.consume();
         } else if (event.getCode() == KeyCode.M && (hasPendingPlacement() || activeDragPieceId != null)) {
             mirrorActiveDragPiece(); event.consume();
-        } else if (event.getCode() == KeyCode.ENTER && hasPendingPlacement()) {
+        } else if ((event.getCode() == KeyCode.C || event.getCode() == KeyCode.ENTER) && hasPendingPlacement()) {
             onConfirmButtonClicked(); event.consume();
         }
     }
