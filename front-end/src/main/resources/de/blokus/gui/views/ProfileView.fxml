@@ -186,7 +186,7 @@
                                              <children>
                                                 <ImageView fx:id="themeFutureImage" fitHeight="68.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true">
                                                    <image>
-                                                      <Image url="@../../images/BackGround-Future.png" />
+                                                      <Image url="@../../images/Background-Future.png" />
                                                    </image>
                                                 </ImageView>
                                                 <Label fx:id="themeFutureLabel" styleClass="theme-card-label" text="Future" />

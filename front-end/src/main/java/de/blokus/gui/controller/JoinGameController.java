@@ -377,7 +377,7 @@ public class JoinGameController {
         ringView.setFitHeight(55.0);
         ringView.setFitWidth(55.0);
         ringView.setPreserveRatio(true);
-        ringView.setStyle("-fx-image: url('de/blokus/images/Ring-Avatar.png');");
+        ringView.setImage(new Image(getClass().getResource("/de/blokus/images/Ring-Avatar.png").toExternalForm()));
 
         ImageView avatarView = new ImageView();
         avatarView.setPickOnBounds(true);
