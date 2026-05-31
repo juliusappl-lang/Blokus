@@ -67,3 +67,9 @@ tmp/
 temp/
 *.tmp
 
+# Database
+*.db
+
+# Local config (contains secrets — use config.properties.example as template)
+back-end/src/main/resources/config.properties
+

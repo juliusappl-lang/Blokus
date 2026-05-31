@@ -1,0 +1,2 @@
+turso.url=your-database.region.turso.io
+turso.token=your-turso-jwt-token
